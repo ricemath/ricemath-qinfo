@@ -74,4 +74,15 @@ on the target being installed. Route X is absent in 38 successful fixture rows p
   Package review: both fixture TSV files, MANIFEST, all test helpers, specifications, the validation
   example and report are included; missing required files: 0. All current `docs/` files are included.
   `Cargo.toml.orig` and `.cargo_vcs_info.json` are Cargo-generated package entries.
-- `nice -n 10 tools/gate.sh`: verification pending.
+- `nice -n 10 cargo test --offline --locked -j 2 --lib version_is_set`: exit 0;
+  last nonempty stdout line: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s`.
+- `nice -n 10 tools/gate.sh`: exit 0. Last stdout line: `GATE GREEN`.
+  Default and no_std tests, doctests, clippy, fixture/spec/lint checks, report comparison and
+  documentation passed. The `thumbv7em-none-eabihf` build passed. C lint was skipped (no C files).
+- `git diff --check`: exit 0, no output.
+
+Acceptance evidence: `src/lib.rs`, `tests::version_is_set` checks the Given/When/Then release
+criteria: all 31 README rows and their four report measurements; version metadata and the publication
+guard; and checklist commands plus the package-list result. The package membership check compared
+Cargo's live listing with every file under `tests/fixtures/`, `tests/common/`, `docs/`, `spec/` and
+`examples/validation_report.rs`; no required file was missing.
