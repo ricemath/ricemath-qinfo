@@ -8,7 +8,6 @@ import importlib
 import math
 import pathlib
 import platform
-import sys
 from collections.abc import Callable
 from typing import Any
 
@@ -16,9 +15,6 @@ import numpy as np
 
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-# Explicitly import only this repository's helpers when running with isolated Python.
-sys.path.insert(0, str(ROOT / "tools/oracle"))
-F = importlib.import_module("formulas")
 PT, PERM = "partial_trace_multi", "permute_subsystems"
 Q2, Q4, Q6 = [2, 2], [2, 2, 2, 2], [2] * 6
 # Value rows: (case, function, dims, keep or perm).
@@ -90,8 +86,8 @@ def value_row(case: tuple, a: np.ndarray, ty: str) -> list[str]:
         kept = [s for s in range(m) if sel[s]]
         cols = [m + s if sel[s] else s for s in range(m)]
         size = math.prod(dims[s] for s in kept)
-        x_matrix = np.einsum(r, list(range(m)) + cols, kept + [m + s for s in kept])
-        x_matrix = x_matrix.reshape(size, size)
+        out_axes = kept + [m + s for s in kept]
+        x_matrix = np.einsum(r, list(range(m)) + cols, out_axes).reshape(size, size)
     exact = [[mp.mpc(w) for w in row] for row in a.tolist()]
     ct = np.dtype("complex64" if ty == "f32" else "complex128")
     matrices = (a, definition(fn, dims, sel, exact, mp.fsum),
