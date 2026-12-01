@@ -38,28 +38,21 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, set};
 use crate::types::MAX_DIM;
 
-/// The Haar random pure state `psi = z / |z|` in `out[..d]`.
-///
-/// Sample `k` is `z_k = normals[2k] + i normals[2k + 1]` (`2 d` real samples). With the sum
-/// in ascending order, `s = sum_k |z_k|^2`, `r = sqrt(s)` and `out_k = (z_k.re / r, z_k.im / r)`.
-/// The caller supplies the samples.
+/// Writes `psi = z / sqrt(sum_k |z_k|^2)` to `out[..d]`, summing in ascending order.
+/// Sample `k` is `normals[2k] + i normals[2k + 1]`; supply independent standard normals.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] `"d"` when `d` is outside `1..=MAX_DIM`; `"normals"` when the length
-/// is not `2 d` or an entry is NaN or infinite; `"out"` when the slice is shorter than `d`.
-/// [`Error::NoValue`] when `s` is zero.
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, `normals` not exactly `2 d`
+/// finite values, or `out` shorter than `d`, checked in that order.
+/// [`Error::NoValue`] for a zero sample norm.
 ///
 /// # Example
-///
-/// The samples `(0, 4)` are the second basis vector times 4, so the state is `|1>` exactly.
-///
+/// These samples give the second basis vector exactly.
 /// ```
 /// use ricemath_qinfo::Complex;
 /// let mut psi = [Complex::zero(); 2];
 /// ricemath_qinfo::haar::haar_state(2, &[0.0_f64, 0.0, 4.0, 0.0], &mut psi).unwrap();
-/// assert!(psi[0].re.to_bits() == 0.0_f64.to_bits() && psi[0].im.to_bits() == 0.0_f64.to_bits());
-/// assert!(psi[1].re.to_bits() == 1.0_f64.to_bits() && psi[1].im.to_bits() == 0.0_f64.to_bits());
+/// assert_eq!(psi, [Complex::zero(), Complex::one()]);
 /// ```
 pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
@@ -82,39 +75,24 @@ pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> 
     Ok(())
 }
 
-/// The Haar random unitary `Q` of `Z = Q R` in the row-major `out[..d * d]`, with a positive
-/// diagonal of `R`.
-///
-/// `Z_ij = z_(i d + j)` from `2 d * d` real samples (`z_k = normals[2k] + i normals[2k + 1]`).
-/// For each column `j` in ascending order, copy the column to `v` and run two passes of the
-/// modified Gram-Schmidt method: for each `k < j` ascending,
-/// `h = sum_i conj(q_ik) v_i` (`i` ascending) and `v_i = v_i - h q_ik`. Then
-/// `r = sqrt(sum_i |v_i|^2)` and `q_ij = (v_i.re / r, v_i.im / r)`. The positive `r` is what
-/// makes the result Haar distributed.
+/// Writes the row-major Haar unitary `Q` of `Z = Q R` with positive diagonal `R`.
+/// `Z_ij = normals[2(i d + j)] + i normals[2(i d + j) + 1]`; supply independent
+/// standard normals. Uses two ascending modified Gram-Schmidt passes per column,
+/// then divides each part by `sqrt(sum_i |v_i|^2)` as described in the module doc.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] `"d"` when `d` is outside `1..=MAX_DIM`; `"normals"` when the length
-/// is not `2 d * d` or an entry is NaN or infinite; `"out"` when the slice is shorter than
-/// `d * d`. [`Error::NoValue`] when a column has norm zero after the projections (the samples
-/// are linearly dependent).
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, `normals` not exactly `2 d * d`
+/// finite values, or `out` shorter than `d * d`, checked in that order.
+/// [`Error::NoValue`] for a column with zero norm after projection (dependent columns).
 ///
 /// # Example
-///
-/// Columns `(1, 0)` and `(1, 1)` become the identity exactly: the second column loses its
-/// component along the first, and both norms are 1.
-///
+/// These columns give the identity exactly.
 /// ```
 /// use ricemath_qinfo::Complex;
 /// let mut u = [Complex::zero(); 4];
-/// ricemath_qinfo::haar::haar_unitary(
-///     2,
-///     &[1.0_f64, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0],
-///     &mut u,
-/// )
-/// .unwrap();
-/// assert!(u[0].re.to_bits() == 1.0_f64.to_bits() && u[1].abs() == 0.0);
-/// assert!(u[2].abs() == 0.0 && u[3].re.to_bits() == 1.0_f64.to_bits());
+/// let samples = [1.0_f64, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+/// ricemath_qinfo::haar::haar_unitary(2, &samples, &mut u).unwrap();
+/// assert_eq!(u, [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()]);
 /// ```
 pub fn haar_unitary<T: Float>(
     d: usize,
