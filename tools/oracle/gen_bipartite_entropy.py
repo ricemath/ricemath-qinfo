@@ -9,10 +9,11 @@ import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.linalg import eigvalsh
+
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+eigvalsh = importlib.import_module("scipy.linalg").eigvalsh
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("mirror", ROOT / "tools/oracle/mirror.py")
@@ -20,15 +21,11 @@ assert SPEC is not None
 assert SPEC.loader is not None
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
-mp.mp.dps = 60
-
-
-def entropy(a: np.ndarray | mp.matrix, route: str) -> mp.mpf | float:
-    """Evaluate entropy with independent spectral routines, discarding numerical zeros."""
-    if route == "X":
-        return -sum(v * math.log2(v) for v in eigvalsh(a) if v > 1e-50)
-    values = mp.eighe(a, eigvals_only=True) if route == "O" else mp.eig(a, left=False, right=False)
-    return -sum(mp.re(v) * mp.log(mp.re(v), 2) for v in values if mp.re(v) > mp.mpf("1e-50"))
+SPEC = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+assert SPEC is not None
+assert SPEC.loader is not None
+F = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(F)
 
 
 def reference(a: np.ndarray, da: int, db: int, route: str) -> list:
@@ -42,7 +39,15 @@ def reference(a: np.ndarray, da: int, db: int, route: str) -> list:
                          for j in range(da)] for i in range(da)])
         bb = mp.matrix([[sum(a[i * db + k, i * db + col] for i in range(da))
                          for col in range(db)] for k in range(db)])
-    ab, sa, sb = (entropy(v, route) for v in (a, aa, bb))
+    entropies = []
+    for matrix in (a, aa, bb):
+        if route == "X":
+            entropies.append(-sum(v * math.log2(v) for v in eigvalsh(matrix) if v > 1e-50))
+        else:
+            values = (mp.eighe(matrix, eigvals_only=True) if route == "O"
+                      else mp.eig(matrix, left=False, right=False))
+            entropies.append(F.ent([mp.re(v) for v in values if mp.re(v) > mp.mpf("1e-50")]))
+    ab, sa, sb = entropies
     return [ab - sb, (sa + sb) - ab]
 
 
@@ -70,7 +75,7 @@ def cases() -> list[tuple]:
         values.append(("mixed", da, db, a / np.trace(a).real))
     values += [("scaled", 2, 2, bell * 2**-20), ("trivial-A", 1, 2, np.diag([0.75, 0.25]))]
     rows = [(name, da, db, a, 3 * (da * db) ** 2, "-") for name, da, db, a in values]
-    for name, da, db, a, work, error in [
+    for name, da, db, a, work, error in (
         ("da-first", 0, 0, [], 0, "da"),
         ("rho-nonhermitian", 1, 2, [[0.5, 0.25], [0, 0.5]], 0, "rho"),
         ("db-zero", 2, 0, [], 0, "db"),
@@ -79,7 +84,7 @@ def cases() -> list[tuple]:
         ("rho-nan", 1, 1, [[float("nan")]], 0, "rho"),
         ("rho-negative", 2, 2, np.diag([-0.5, 0.5, 0.5, 0.5]), 48, "rho"),
         ("work-short", 2, 2, bell, 47, "work"),
-    ]:
+    ):
         rows.append((name, da, db, a, work, f"InvalidInput:{error}"))
     return rows
 
@@ -105,6 +110,7 @@ def main() -> None:
             if error == "-":
                 a = np.tril(a, -1) + np.tril(a, -1).conj().T + np.diag(a.diagonal().real)
             args = [float(v) for z in a.flat for v in (z.real, z.imag)]
+            o, x, m = [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]
             if error == "-":
                 o, s, x = (reference(a, da, db, route) for route in ("O", "S", "X"))
                 assert max(abs(v - w) for v, w in zip(o, s, strict=True)) < mp.mpf("1e-35"), (
@@ -118,7 +124,7 @@ def main() -> None:
                 if error == "-":
                     scale = max(1, abs(float(o[j])), math.hypot(*args))
                     assert abs(float(o[j]) - x[j]) <= 1e-6 * scale
-                    eps = float(np.finfo(np.float32 if ty == "f32" else np.float64).eps)
+                    eps = float(np.finfo("float32" if ty == "f32" else "float64").eps)
                     k = 32
                     while k < 8 * abs(m[j] - float(o[j])) / (eps * scale):
                         k *= 2
@@ -142,4 +148,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
