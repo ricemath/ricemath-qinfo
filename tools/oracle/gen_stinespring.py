@@ -1,6 +1,5 @@
 """Generate Stinespring references independently of the Rust implementation."""
 import argparse
-import importlib
 import importlib.util
 import math
 import pathlib
@@ -26,13 +25,12 @@ def references(
 ) -> tuple[list[float], list[float], list[float]]:
     """Compute O/S/X independently and mirror the prescribed finite-precision sums."""
     args = a.view(np.float64).tolist()
-    z = F.cpairs(args, len(a))
     if fn != "complementary_channel":
         order = [m*d*d+i*d+j for i in range(d) for m in range(n) for j in range(d)]
         if fn == "kraus_from_stinespring":
             order = [order.index(k) for k in range(n*d*d)]
-        o = [float(v) for k in order for v in (z[k].real, z[k].imag)]
-        return o, a[order].view(np.float64).tolist(), o
+        o = a[order].view(np.float64).tolist()
+        return o, o, o
     ks = F.kraus_list(args[:2*n*d*d], d)
     rho = F.mat(args[2*n*d*d:], d)
     o = [F.trace(ks[m]*rho*F.adj(ks[ell])) for m in range(n) for ell in range(n)]
@@ -52,8 +50,7 @@ def references(
     for i, j in product(range(d), repeat=2):
         out += work[:, i, j, None]*k[:, i, j].conj()[None, :]
     y = out.astype(np.complex128).ravel().view(np.float64).tolist()
-    return ([float(v) for q in o for v in (q.real, q.imag)],
-            x.ravel().view(np.float64).tolist(), y)
+    return list(map(float, F.flat(mp.matrix(o)))), x.ravel().view(np.float64).tolist(), y
 
 
 def main() -> None:
@@ -101,8 +98,7 @@ def main() -> None:
         for fn, case, ints, a, error in rows:
             o, x, scale, bound = [], [], 1.0, 8
             if error == "-":
-                d, n = ints[:2]
-                o, x, y = references(fn, d, n, a, dtype)
+                o, x, y = references(fn, *ints[:2], a, dtype)
                 scale = max(1, *map(abs, o), float(np.linalg.norm(a)))
                 eps = float(np.finfo("float32" if suffix else "float64").eps)
                 err = max(abs(v-w) for v, w in zip(y, o, strict=True))
