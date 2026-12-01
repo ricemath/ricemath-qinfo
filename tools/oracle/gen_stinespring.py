@@ -36,12 +36,8 @@ def references(fn: str, d: int, n: int, a: np.ndarray) -> tuple[list[float], lis
     k = a[:n*d*d].reshape(n, d, d)
     x = np.einsum("mij,jk,lik->ml", k, a[n*d*d:].reshape(d, d), k.conj())
     return [float(v) for q in o for v in (q.real, q.imag)], flat(x)
-def mirror(
-    fn: str, d: int, n: int, a: np.ndarray, dtype: type[np.complex64] | type[np.complex128],
-) -> list[float]:
+def mirror(d: int, n: int, a: np.ndarray, dtype: type) -> list[float]:
     """Mirror the prescribed ascending sums in numpy f32 or f64 arithmetic."""
-    if fn != "complementary_channel":
-        return references(fn, d, n, a)[0]
     k = a[:n*d*d].astype(dtype).reshape(n, d, d)
     rho = a[n*d*d:].astype(dtype).reshape(d, d)
     work = np.zeros_like(k)
@@ -99,7 +95,8 @@ def main() -> None:
                 o, x = references(fn, *ints[:2], a)
                 scale = max(1, *map(abs, o), float(np.linalg.norm(a)))
                 eps = np.finfo(np.float32 if suffix else np.float64).eps
-                err = max(abs(v-w) for v, w in zip(mirror(fn, *ints[:2], a, dtype), o, strict=True))
+                y = mirror(*ints[:2], a, dtype) if fn == "complementary_channel" else o
+                err = max(abs(v-w) for v, w in zip(y, o, strict=True))
                 bound = math.ceil(8*max(1, err/(eps*scale)))
             lines.append("\t".join([fn, "-", case, text(ints), text(flat(a)), error,
                                     text(o), str(scale), str(bound), text(x)]))

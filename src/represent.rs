@@ -469,16 +469,14 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
     Ok(n)
 }
 /// Writes `V[(i n + m) d + j] = K_m[i d + j]`, returning the operator count `n`.
-/// `d` and `n` are positive, `d n <= MAX_DIM`; Kraus blocks are finite and nonempty.
-/// `out` needs `n d^2` entries; its remaining entries are untouched.
+/// Positive `d n <= MAX_DIM`; finite nonempty Kraus blocks; `out` needs `n d^2` entries.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `d`, `kraus`, or short `out`, in order.
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::stinespring_from_kraus};
 /// let mut v = [Complex::<f64>::zero(); 1];
-/// assert_eq!(stinespring_from_kraus(1, &[Complex::one()], &mut v)?, 1);
-/// # Ok::<(), ricemath_qinfo::Error>(())
+/// assert_eq!(stinespring_from_kraus(1, &[Complex::one()], &mut v).unwrap(), 1);
 /// ```
 pub fn stinespring_from_kraus<T: Float>(
     d: usize,
@@ -494,16 +492,14 @@ pub fn stinespring_from_kraus<T: Float>(
     Ok(n)
 }
 /// Extracts `n` Kraus blocks from the system-major `(d n) x d` matrix `v`.
-/// `d` and `n` are positive, `d n <= MAX_DIM`; `v` has exactly `n d^2` finite entries.
-/// `out` needs `n d^2` entries. No isometry or trace-preservation check is made.
+/// Positive `d n <= MAX_DIM`; `v` has `n d^2` finite entries; `out` needs `n d^2` entries.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `d`, `n`, `v`, or short `out`, in order.
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::kraus_from_stinespring};
 /// let mut k = [Complex::<f64>::zero(); 1];
-/// kraus_from_stinespring(1, 1, &[Complex::one()], &mut k)?;
-/// # Ok::<(), ricemath_qinfo::Error>(())
+/// kraus_from_stinespring(1, 1, &[Complex::one()], &mut k).unwrap();
 /// ```
 pub fn kraus_from_stinespring<T: Float>(
     d: usize,
@@ -532,8 +528,7 @@ pub fn kraus_from_stinespring<T: Float>(
 /// use ricemath_qinfo::{Complex, represent::complementary_channel};
 /// let mut out = [Complex::<f64>::zero(); 1];
 /// let mut work = out;
-/// assert_eq!(complementary_channel(1, &[Complex::one()], &[Complex::one()], &mut out, &mut work)?, 1);
-/// # Ok::<(), ricemath_qinfo::Error>(())
+/// assert_eq!(complementary_channel(1, &[Complex::one()], &[Complex::one()], &mut out, &mut work).unwrap(), 1);
 /// ```
 pub fn complementary_channel<T: Float>(
     d: usize,

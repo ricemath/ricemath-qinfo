@@ -82,11 +82,8 @@ fn properties<T: Float>() {
                 let sum = (0..2 * n).fold(Complex::zero(), |s, r| {
                     s + v[r * 2 + i].conj() * v[r * 2 + j]
                 });
-                assert!(common::close(
-                    sum.re,
-                    if i == j { T::ONE } else { T::ZERO },
-                    16.0
-                ));
+                let want = if i == j { T::ONE } else { T::ZERO };
+                assert!(common::close(sum.re, want, 16.0));
                 assert!(common::close(sum.im, T::ZERO, 16.0));
             }
         }
@@ -101,12 +98,9 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn replay_both_precisions() {
+fn references_and_properties_both_precisions() {
     replay::<f64>();
     replay::<f32>();
-}
-#[test]
-fn route_p_both_precisions() {
     properties::<f64>();
     properties::<f32>();
 }
