@@ -454,7 +454,6 @@ pub fn kraus_from_choi<T: Float>(
     reject_negative(values, block, limit)?;
     Ok(write_ops(d, block, values, vectors, limit, out))
 }
-
 fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Error> {
     crate::error::check_dim("d", d)?;
     check_kraus(d * d, kraus)?;
@@ -512,7 +511,6 @@ pub fn kraus_from_stinespring<T: Float>(
     Ok(())
 }
 /// Computes `out[m n + l] = Tr(K_m rho K_l^dagger)`, returning `n`.
-/// Uses `work_m = K_m rho`, with ascending inner sums, then ascending `(i,j)` sums.
 /// Kraus dimensions obey [`stinespring_from_kraus`]; `rho` is any `d^2` finite entries.
 /// `out` needs `n^2` entries and `work` needs `n d^2`; tails are untouched.
 /// # Errors
