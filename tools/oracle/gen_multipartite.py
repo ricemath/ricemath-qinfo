@@ -4,6 +4,7 @@ Run with the oracle Python, -I, and --date YYYY-MM-DD. No crate code is called.
 """
 
 import argparse
+import functools
 import importlib
 import math
 import pathlib
@@ -40,7 +41,7 @@ def definition(fn: str, dims: list[int], sel: list[int], a: list | np.ndarray,
         return [[a[i][j] for j in src] for i in src]
     # full[u][c]: the full index of the kept digits u and the traced digits c.
     axes = sorted(range(len(dims)), key=lambda s: not sel[s])
-    full = index.transpose(axes).reshape(math.prod(np.compress(sel, dims)), -1)
+    full = index.transpose(axes).reshape(math.prod(d for d, k in zip(dims, sel, strict=True) if k), -1)
     return [[total([a[i][j] for i, j in zip(u, v, strict=True)]) for v in full] for u in full]
 
 
@@ -68,12 +69,18 @@ def references(fn: str, dims: list[int], sel: list[int], args: list[float],
     a = np.array(args).view(np.complex128).reshape(n, n)
     kept = sel if fn == PERM else [s for s in rows if sel[s]]
     cols = [len(dims) + s if fn == PERM or sel[s] else s for s in rows]
-    out = np.einsum(a.reshape(dims + dims), rows + cols, kept + [len(dims) + s for s in kept])
+    letters = "abcdefghijkl"
+    spec = (
+        "".join(letters[i] for i in rows + cols)
+        + "->"
+        + "".join(letters[i] for i in kept + [len(dims) + s for s in kept])
+    )
+    out = np.einsum(spec, a.reshape(dims + dims))
     exact = [[mp.mpc(w) for w in line] for line in a.tolist()]
     ct = np.dtype("complex64" if ty == "f32" else "complex128")
     matrices = (definition(fn, dims, sel, exact, mp.fsum), independent(fn, dims, sel, exact),
                 out.reshape(math.prod(out.shape[:len(kept)]), -1),
-                definition(fn, dims, sel, a.astype(ct), lambda terms: sum(terms, ct.type(0))))
+                definition(fn, dims, sel, a.astype(ct), functools.partial(sum, start=ct.type(0))))
     o, s, x, mirrored = ([v for line in z for w in line for v in (w.real, w.imag)]
                          for z in matrices)
     scale = max(1.0, *(abs(float(v)) for v in o), math.hypot(*args))
@@ -83,16 +90,6 @@ def references(fn: str, dims: list[int], sel: list[int], args: list[float],
     need = 8 * worst / (float(np.finfo(ct).eps) * scale)
     k = 2 ** math.ceil(math.log2(max(32, need)))
     return [float(v) for v in o], [float(v) for v in x], scale, k
-
-
-def row(spec: tuple, args: list[float], error: str, ty: str) -> str:
-    """Join one data row; spec = (case, function, dims, sel); an error row has no references."""
-    case, fn, dims, sel = spec
-    o, x, scale, k = references(fn, dims, sel, args, ty) if error == "-" else ([], [], 1, 32)
-    ints, a, o_text, x_text = (";".join(map(repr, v)) or "-"
-                               for v in ([len(dims), *dims, *sel], args, o, x))
-    error = error if error == "-" else f"InvalidInput:{error}"
-    return "\t".join([fn, "-", case, ints, a, error, o_text, repr(scale), str(k), x_text])
 
 
 def main() -> None:
@@ -109,6 +106,7 @@ def main() -> None:
              " k=2^p>=max(32,8*mirror_err/(eps*scale))"),
             "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx",
         ]
+        jobs: list[tuple] = []
         for spec in VALUES.split():
             kind, case, *digits = spec.split(":")
             dims, sel = ([int(c) for c in d] for d in digits)
@@ -118,8 +116,17 @@ def main() -> None:
             if n == 64:
                 g = np.where((rng.random((n, n)) < 0.02) | np.eye(n, dtype=bool), g, 0)
             args = g.astype(np.complex64).astype(np.complex128).ravel().view(np.float64).tolist()
-            lines.append(row((case, PT if kind == "T" else PERM, dims, sel), args, "-", ty))
-        lines += [row(error[:4], *error[4:], ty) for error in ERRORS]
+            jobs.append((case, PT if kind == "T" else PERM, dims, sel, args, "-"))
+        for case, fn, dims, sel, args, error in jobs + ERRORS:
+            o, x, scale, k = (
+                references(fn, dims, sel, args, ty) if error == "-" else ([], [], 1, 32)
+            )
+            ints, a, o_text, x_text = (
+                ";".join(map(repr, v)) or "-" for v in ([len(dims), *dims, *sel], args, o, x)
+            )
+            error = error if error == "-" else f"InvalidInput:{error}"
+            cells = [fn, "-", case, ints, a, error, o_text, repr(scale), str(k), x_text]
+            lines.append("\t".join(cells))
         path = ROOT / "tests/data" / f"multipartite{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
