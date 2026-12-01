@@ -1,6 +1,7 @@
 //! Replays all fixture rows through the crate root and prints a deterministic validation report.
 use core::error::Error as StdError;
-use ricemath_qinfo::*;
+use ricemath_qinfo as q;
+use ricemath_qinfo::{Complex, Error, Float, Pauli, QubitChannel, Subsystem};
 use std::{
     collections::BTreeMap,
     fs,
@@ -70,10 +71,18 @@ fn choi_of<T: Float>(
     count: usize,
 ) -> core::result::Result<Vec<T>, Error> {
     let mut out = zeros(d * d * d * d);
-    choi_from_kraus(d, k.get(..count * d * d).ok_or_else(invalid)?, &mut out)?;
+    q::choi_from_kraus(d, k.get(..count * d * d).ok_or_else(invalid)?, &mut out)?;
     let mut values = vec![T::from_usize(count)];
     values.extend(flat(&out));
     Ok(values)
+}
+// Each adapter uses the same argument split and output convention as its module replay test.
+macro_rules! output {
+    ($n:expr, $out:ident, $call:expr) => {{
+        let mut $out = zeros($n);
+        $call?;
+        Ok(flat(&$out))
+    }};
 }
 fn evaluate_0<T: Float>(
     f: &str,
@@ -81,241 +90,132 @@ fn evaluate_0<T: Float>(
     i: &[usize],
     a: &[T],
 ) -> core::result::Result<Vec<T>, Error> {
+    let d = i.first().copied().unwrap_or(0);
+    let db = i.get(1).copied().unwrap_or(0);
+    let n = d * db;
+    let m = cm(a);
     match f {
-        "kron" => (|_: &str, i: &[usize], args: &[T]| {
-            let da = at(i, 0)?;
-            let db = at(i, 1)?;
-            let (a, b) = split(args, 2 * da * da);
-            let mut out = zeros((da * db) * (da * db));
-            kron(da, &cm(a), db, &cm(b), &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "partial_trace" => (|v: &str, i: &[usize], args: &[T]| {
-            let da = at(i, 0)?;
-            let db = at(i, 1)?;
-            let keep = subsystem(v)?;
-            let n = match keep {
-                Subsystem::A => da,
-                Subsystem::B => db,
-            };
-            let mut out = zeros(n * n);
-            partial_trace(da, db, keep, &cm(args), &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "partial_transpose" => (|variant: &str, ints: &[usize], args: &[T]| {
-            let n = at(ints, 0)? * at(ints, 1)?;
-            let mut out = zeros(n * n);
-            partial_transpose(
-                at(ints, 0)?,
-                at(ints, 1)?,
-                subsystem(variant)?,
-                &cm(args),
-                &mut out,
-            )?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "negativity" => (|_: &str, ints: &[usize], args: &[T]| {
-            let n = at(ints, 0)? * at(ints, 1)?;
-            let mut work = zeros(2 * n * n);
-            negativity(at(ints, 0)?, at(ints, 1)?, &cm(args), &mut work).map(|x| vec![x])
-        })(v, i, a),
-        "log_negativity" => (|_: &str, ints: &[usize], args: &[T]| {
-            let n = at(ints, 0)? * at(ints, 1)?;
-            let mut work = zeros(2 * n * n);
-            log_negativity(at(ints, 0)?, at(ints, 1)?, &cm(args), &mut work).map(|x| vec![x])
-        })(v, i, a),
-        "shannon_entropy" => {
-            (|_: &str, _: &[usize], a: &[T]| shannon_entropy(a).map(|x| vec![x]))(v, i, a)
+        "kron" => {
+            let (a, b) = split(a, 2 * d * d);
+            output!(n * n, out, q::kron(d, &cm(a), db, &cm(b), &mut out))
         }
-        _ => evaluate_1(f, v, i, a),
+        "partial_trace" => {
+            let keep = subsystem(v)?;
+            let k = if keep == Subsystem::A { d } else { db };
+            output!(k * k, out, q::partial_trace(d, db, keep, &m, &mut out))
+        }
+        "partial_transpose" => output!(
+            n * n,
+            out,
+            q::partial_transpose(d, db, subsystem(v)?, &m, &mut out)
+        ),
+        "negativity" => q::negativity(d, db, &m, &mut zeros(2 * n * n)).map(|x| vec![x]),
+        "log_negativity" => q::log_negativity(d, db, &m, &mut zeros(2 * n * n)).map(|x| vec![x]),
+        "shannon_entropy" => q::shannon_entropy(a).map(|x| vec![x]),
+        "concurrence" => q::concurrence(&m, &mut zeros(64)).map(|x| vec![x]),
+        "entanglement_of_formation" => {
+            q::entanglement_of_formation(&m, &mut zeros(64)).map(|x| vec![x])
+        }
+        "bloch_vector" => q::bloch_vector(&m).map(|r| r.to_vec()),
+        "density_from_bloch" => output!(
+            4,
+            out,
+            q::density_from_bloch([at(a, 0)?, at(a, 1)?, at(a, 2)?], &mut out)
+        ),
+        "pauli_expectation" => q::pauli_expectation(&paulis(v)?, &m).map(|x| vec![x]),
+        _ => evaluate_1(f, v, d, a),
     }
 }
 fn evaluate_1<T: Float>(
     f: &str,
     v: &str,
-    i: &[usize],
+    d: usize,
     a: &[T],
 ) -> core::result::Result<Vec<T>, Error> {
-    match f {
-        "von_neumann_entropy" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            von_neumann_entropy(d, &cm(a), &mut zeros(d * d)).map(|x| vec![x])
-        })(v, i, a),
-        "renyi_entropy" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let (alpha, rho) = split(a, 1);
-            renyi_entropy(
-                d,
-                alpha.first().copied().unwrap_or(T::ZERO),
-                &cm(rho),
-                &mut zeros(d * d),
-            )
-            .map(|x| vec![x])
-        })(v, i, a),
-        "relative_entropy" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let (rho, sigma) = split(a, 2 * d * d);
-            relative_entropy(d, &cm(rho), &cm(sigma), &mut zeros(3 * d * d)).map(|x| vec![x])
-        })(v, i, a),
-        "fidelity" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let (rho, sigma) = split(a, 2 * d * d);
-            let mut work = zeros(4 * d * d);
-            let x = fidelity(d, &cm(rho), &cm(sigma), &mut work)?;
-            Ok(vec![x])
-        })(v, i, a),
-        "trace_distance" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let (rho, sigma) = split(a, 2 * d * d);
-            let mut work = zeros(2 * d * d);
-            let x = trace_distance(d, &cm(rho), &cm(sigma), &mut work)?;
-            Ok(vec![x])
-        })(v, i, a),
-        "bures_distance" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let (rho, sigma) = split(a, 2 * d * d);
-            let mut work = zeros(4 * d * d);
-            let x = bures_distance(d, &cm(rho), &cm(sigma), &mut work)?;
-            Ok(vec![x])
-        })(v, i, a),
-        _ => evaluate_2(f, v, i, a),
-    }
+    let (rho, sigma) = split(a, 2 * d * d);
+    let (rho, sigma) = (cm(rho), cm(sigma));
+    let mut work = zeros(4 * d * d);
+    let x = match f {
+        "purity" => q::purity(d, &rho),
+        "von_neumann_entropy" => q::von_neumann_entropy(d, &rho, &mut work),
+        "relative_entropy" => q::relative_entropy(d, &rho, &sigma, &mut work),
+        "renyi_entropy" => {
+            let (alpha, r) = split(a, 1);
+            q::renyi_entropy(d, at(alpha, 0)?, &cm(r), &mut work)
+        }
+        "fidelity" => q::fidelity(d, &rho, &sigma, &mut work),
+        "trace_distance" => q::trace_distance(d, &rho, &sigma, &mut work),
+        "bures_distance" => q::bures_distance(d, &rho, &sigma, &mut work),
+        _ => return evaluate_2(f, v, d, a),
+    }?;
+    Ok(vec![x])
 }
 fn evaluate_2<T: Float>(
     f: &str,
     v: &str,
-    i: &[usize],
+    d: usize,
     a: &[T],
 ) -> core::result::Result<Vec<T>, Error> {
+    let m = cm(a);
     match f {
-        "concurrence" => {
-            (|_: &str, _: &[usize], a: &[T]| concurrence(&cm(a), &mut zeros(64)).map(|x| vec![x]))(
-                v, i, a,
-            )
-        }
-        "entanglement_of_formation" => (|_: &str, _: &[usize], a: &[T]| {
-            entanglement_of_formation(&cm(a), &mut zeros(64)).map(|x| vec![x])
-        })(v, i, a),
-        "bloch_vector" => {
-            (|_: &str, _: &[usize], args: &[T]| bloch_vector(&cm(args)).map(|r| r.to_vec()))(
-                v, i, a,
-            )
-        }
-        "density_from_bloch" => (|_: &str, _: &[usize], args: &[T]| {
-            let r = [at(args, 0)?, at(args, 1)?, at(args, 2)?];
-            let mut out = zeros(4);
-            density_from_bloch(r, &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "pauli_expectation" => (|variant: &str, _: &[usize], args: &[T]| {
-            let paulis = paulis(variant)?;
-            let x = pauli_expectation(&paulis, &cm(args))?;
-            Ok(vec![x])
-        })(v, i, a),
-        "qubit_channel_kraus" => (|v: &str, _: &[usize], a: &[T]| {
+        "qubit_channel_kraus" => {
             let mut out = zeros(16);
-            let count = qubit_channel_kraus(qubit_channel(v)?, at(a, 0)?, &mut out)?;
-            Ok(flat(out.get(..4 * count).ok_or_else(invalid)?))
-        })(v, i, a),
-        _ => evaluate_3(f, v, i, a),
-    }
-}
-fn evaluate_3<T: Float>(
-    f: &str,
-    v: &str,
-    i: &[usize],
-    a: &[T],
-) -> core::result::Result<Vec<T>, Error> {
-    match f {
-        "apply_kraus" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let (kraus, rho) = split(a, a.len().saturating_sub(2 * d * d));
-            let mut out = zeros(d * d);
-            let mut work = zeros(d * d);
-            apply_kraus(d, &cm(kraus), &cm(rho), &mut out, &mut work)?;
+            let n = q::qubit_channel_kraus(qubit_channel(v)?, at(a, 0)?, &mut out)?;
+            out.truncate(4 * n);
             Ok(flat(&out))
-        })(v, i, a),
-        "depolarize" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let (p, rho) = split(a, 1);
-            let mut out = zeros(d * d);
-            depolarize(d, at(p, 0)?, &cm(rho), &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "choi_from_kraus" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
+        }
+        "apply_kraus" => {
+            let (k, r) = split(a, a.len().saturating_sub(2 * d * d));
+            output!(
+                d * d,
+                out,
+                q::apply_kraus(d, &cm(k), &cm(r), &mut out, &mut zeros(d * d))
+            )
+        }
+        "depolarize" => {
+            let (p, r) = split(a, 1);
+            output!(d * d, out, q::depolarize(d, at(p, 0)?, &cm(r), &mut out))
+        }
+        "choi_from_kraus" => output!(d * d * d * d, out, q::choi_from_kraus(d, &m, &mut out)),
+        "superoperator_from_kraus" => output!(
+            d * d * d * d,
+            out,
+            q::superoperator_from_kraus(d, &m, &mut out)
+        ),
+        "kraus_from_choi" => {
             let mut out = zeros(d * d * d * d);
-            choi_from_kraus(d, &cm(a), &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "superoperator_from_kraus" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let mut out = zeros(d * d * d * d);
-            superoperator_from_kraus(d, &cm(a), &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "ptm_from_kraus" => (|_: &str, i: &[usize], a: &[T]| {
-            let n = at(i, 0)?;
-            let d = if n < 8 { 1_usize << n } else { 1 };
-            let mut out = vec![T::ZERO; d * d * d * d];
-            let mut work = zeros(3 * d * d);
-            ptm_from_kraus(n, &cm(a), &mut out, &mut work)?;
+            let n = q::kraus_from_choi(d, &m, &mut out, &mut zeros(2 * d * d * d * d))?;
+            choi_of(d, &out, n)
+        }
+        "ptm_from_kraus" => {
+            let dim = if d < 8 { 1_usize << d } else { 1 };
+            let mut out = vec![T::ZERO; dim * dim * dim * dim];
+            q::ptm_from_kraus(d, &m, &mut out, &mut zeros(3 * dim * dim))?;
             Ok(out)
-        })(v, i, a),
-        "kraus_from_choi" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let wide = d * d * d * d;
-            let mut out = zeros(wide);
-            let mut work = zeros(2 * wide);
-            let count = kraus_from_choi(d, &cm(a), &mut out, &mut work)?;
-            choi_of(d, &out, count)
-        })(v, i, a),
-        _ => evaluate_4(f, v, i, a),
+        }
+        _ => evaluate_3(f, d, a),
     }
 }
-fn evaluate_4<T: Float>(
-    f: &str,
-    v: &str,
-    i: &[usize],
-    a: &[T],
-) -> core::result::Result<Vec<T>, Error> {
+fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> core::result::Result<Vec<T>, Error> {
     match f {
-        "haar_state" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let mut out = zeros(d);
-            haar_state(d, a, &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
-        "haar_unitary" => (|_: &str, i: &[usize], a: &[T]| {
-            let d = at(i, 0)?;
-            let mut out = zeros(d * d);
-            haar_unitary(d, a, &mut out)?;
-            Ok(flat(&out))
-        })(v, i, a),
+        "haar_state" => output!(d, out, q::haar_state(d, a, &mut out)),
+        "haar_unitary" => output!(d * d, out, q::haar_unitary(d, a, &mut out)),
+        "density_from_ket" => output!(d * d, out, q::density_from_ket(d, &cm(a), &mut out)),
+        "psd_sqrt" => output!(
+            d * d,
+            out,
+            q::psd_sqrt(d, &cm(a), &mut out, &mut zeros(2 * d * d))
+        ),
         "hermitian_eigen" | "hermitian_eigenvalues" => {
-            let d = at(i, 0)?;
             let mut out = vec![T::ZERO; d];
-            let mut vectors = zeros(d * d);
             let mut work = zeros(d * d);
             if f == "hermitian_eigen" {
-                hermitian_eigen(d, &cm(a), &mut out, &mut vectors, &mut work)?;
+                q::hermitian_eigen(d, &cm(a), &mut out, &mut zeros(d * d), &mut work)?;
             } else {
-                hermitian_eigenvalues(d, &cm(a), &mut out, &mut work)?;
+                q::hermitian_eigenvalues(d, &cm(a), &mut out, &mut work)?;
             }
             Ok(out)
         }
-        "psd_sqrt" | "density_from_ket" => {
-            let d = at(i, 0)?;
-            let mut out = zeros(d * d);
-            if f == "psd_sqrt" {
-                psd_sqrt(d, &cm(a), &mut out, &mut zeros(2 * d * d))?;
-            } else {
-                density_from_ket(d, &cm(a), &mut out)?;
-            }
-            Ok(flat(&out))
-        }
-        "purity" => purity(at(i, 0)?, &cm(a)).map(|x| vec![x]),
-
         _ => Err(invalid()),
     }
 }
