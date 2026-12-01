@@ -236,6 +236,13 @@ fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize
 /// `n` is the product of `dims` (first subsystem most significant). Returns the kept dimension
 /// `k` and writes `out[..k * k]`; traced terms are added in ascending order from 0.
 ///
+/// # Usage
+///
+/// Use it for the reduced matrix of any set of subsystems of a multipartite system. `dims` has
+/// at least one entry, each at least 1, with a product of at most `MAX_DIM`; `keep` has one flag
+/// for each entry of `dims`. Common mistakes: `keep` names the parts that remain, not the parts
+/// traced out; the first subsystem is the most significant.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dims"` (empty, a 0, or product above `MAX_DIM`), `"keep"` (length
@@ -251,6 +258,11 @@ fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize
 /// assert!((out[1].re - 0.5).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`partial_trace`]: the same for two parts.
+/// - [`permute_subsystems`]: reorders the subsystems.
 pub fn partial_trace_multi<T: Float>(
     dims: &[usize],
     keep: &[bool],
@@ -283,6 +295,13 @@ pub fn partial_trace_multi<T: Float>(
 
 /// `P rho P^T`, written into `out[..n * n]`: output subsystem `s` is input subsystem `perm[s]`.
 ///
+/// # Usage
+///
+/// Use it to reorder the subsystems of a multipartite matrix, for example before a partial trace.
+/// `dims` has at least one entry, each at least 1, with a product of at most `MAX_DIM`. Common
+/// mistakes: `perm[s]` names the input subsystem for output `s`, which is the inverse of the
+/// other reading; `dims` is in input order.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dims"` (empty, a 0, or product above `MAX_DIM`), `"perm"` (not a
@@ -299,6 +318,11 @@ pub fn partial_trace_multi<T: Float>(
 /// assert!(out[10] == Complex::one());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`partial_trace_multi`]: traces out chosen subsystems.
+/// - [`kron`]: builds a product matrix.
 pub fn permute_subsystems<T: Float>(
     dims: &[usize],
     perm: &[usize],
