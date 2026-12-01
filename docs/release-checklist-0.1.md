@@ -1,0 +1,71 @@
+# Release 0.1.0 checklist (owner publishes)
+
+The dry run prepares 0.1.0 with `publish = false`. No publication, tag or push was performed.
+The steps below are for the owner, after review; they were not run by this row.
+
+## Owner steps
+
+1. Licence and provenance check:
+   `cat LICENSE-MIT LICENSE-APACHE NOTICE PROVENANCE.md` and
+   `cargo tree --offline --locked`.
+   Expected: MIT OR Apache-2.0 terms, the copyright holder Kevin J. Rice, provenance consistent
+   with the source policy, and only `libm` as a library dependency. Review dependency licence
+   metadata and the terms of any included material before publishing.
+2. Review the package contents:
+   `cargo package --list --allow-dirty --offline`.
+   Expected: a successful list including both fixture TSV files, their MANIFEST, test helpers,
+   specifications, licences, the validation example and `docs/validation-report.json`.
+   Check the final clean release tree again with `cargo package --list --offline`.
+3. Remove the publication guard: edit `Cargo.toml` to remove `publish = false`, then run
+   `git diff -- Cargo.toml`.
+   Expected: the reviewed diff removes that guard and retains package version `0.1.0`.
+   This is an owner action; the prepared tree keeps the guard.
+4. Verify the final owner tree: `nice -n 10 tools/gate.sh`.
+   Expected: exit 0, last line `GATE GREEN`; inspect any skipped optional checks.
+5. Check packaging and registry readiness: `nice -n 10 cargo publish --dry-run -j 2`.
+   Expected: package verification succeeds and Cargo reports that upload was aborted because
+   of dry-run mode. This may require registry/network access and was not run here.
+6. After reviewing and committing the owner changes, tag: `git tag -a v0.1.0 -m '0.1.0'`,
+   then `git tag --list v0.1.0`.
+   Expected: tag creation exits 0 without output; the list prints `v0.1.0`.
+7. Push through the owner's approved release process: `git push` and
+   `git push origin v0.1.0`.
+   Expected: the reviewed release commit and `v0.1.0` tag reach the intended remote.
+   These commands are owner instructions only; this row does not deploy or push.
+8. When the owner approves publication: `nice -n 10 cargo publish -j 2`.
+   Expected: Cargo reports a successful upload of `ricemath-qinfo` version `0.1.0`.
+   This command is documented only; it was not executed in the dry run.
+
+## Owner decisions from PLAN.md
+
+The seven adjustments remain recorded in `PLAN.md`; marking implementation rows done does not
+approve a wider scope or change these decisions:
+
+1. Keep the internal complex type and Hermitian Jacobi solver, with `libm` as the only dependency;
+   no general non-Hermitian solver. The original dense linear-algebra dependency is not used.
+2. Stinespring dilations are deferred pending environment-basis and convention decisions.
+3. Partial trace and transpose cover two subsystems; multipartite support remains later work.
+4. Haar functions take caller-supplied standard normal samples; the crate has no RNG.
+5. The six one-parameter qubit channels are included; general Pauli channels and generalized
+   amplitude damping remain later work.
+6. Relative entropy uses Hermitian decompositions and eigenbasis overlaps.
+7. Route X uses numpy/scipy float64; toqito and Qiskit were not installed or read, and no comparison
+   against them is claimed.
+
+The later list remains outside 0.1: Stinespring dilations; multipartite partial traces; general
+Pauli channels; a complex linear-algebra dependency (currently prohibited by the libm-only rule);
+the diamond norm and other SDP measures (QUANTUM-5); unitary decompositions (QUANTUM-3);
+a Python package in its own repository; calculator pages; a C ABI and other languages; and the
+platform matrix from the owner decision of 2026-11-28, in a separate row after 0.1.
+
+Other validation limits from the plan: no toqito/Qiskit comparison; no actual Rust 1.85 build
+(the MSRV lint is used); no CI workflow; speed is unmeasured; the microcontroller build depends
+on the target being installed. Route X is absent in 38 successful fixture rows per precision
+(36 qubit-channel rows and two singular relative-entropy rows), with route S checks instead.
+
+## Commands run in this row
+
+- `nice -n 10 cargo test --offline --locked -j 2 --lib version_is_set` initially failed as intended:
+  the existing package version was `0.0.0`, while the release test requires `0.1.0`.
+- `cargo package --list --allow-dirty --offline`: verification pending.
+- `nice -n 10 tools/gate.sh`: verification pending.
