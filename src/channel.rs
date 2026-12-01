@@ -136,7 +136,14 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
     check_p(p)?;
     let (u, v) = (p.sqrt(), (T::ONE - p).sqrt());
     let (s, t) = ((T::ONE - gamma).sqrt(), gamma.sqrt());
-    let entries = [(0, u), (3, u * s), (5, u * t), (8, v * s), (11, v), (14, v * t)];
+    let entries = [
+        (0, u),
+        (3, u * s),
+        (5, u * t),
+        (8, v * s),
+        (11, v),
+        (14, v * t),
+    ];
     four(out, &entries.map(|(i, x)| (i, Complex::real(x))))
 }
 
