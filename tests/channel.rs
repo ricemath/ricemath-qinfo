@@ -6,8 +6,12 @@ use ricemath_qinfo::channel::{apply_kraus, depolarize, qubit_channel_kraus};
 use ricemath_qinfo::{Complex, Error, Float, QubitChannel};
 
 const CHANNELS: [QubitChannel; 6] = [
-    QubitChannel::BitFlip, QubitChannel::PhaseFlip, QubitChannel::BitPhaseFlip,
-    QubitChannel::Depolarizing, QubitChannel::AmplitudeDamping, QubitChannel::PhaseDamping,
+    QubitChannel::BitFlip,
+    QubitChannel::PhaseFlip,
+    QubitChannel::BitPhaseFlip,
+    QubitChannel::Depolarizing,
+    QubitChannel::AmplitudeDamping,
+    QubitChannel::PhaseDamping,
 ];
 
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
@@ -37,12 +41,19 @@ fn replay_all<T: Float>() -> [(usize, usize); 3] {
 }
 
 #[test]
-fn replay_f64() { assert_eq!(replay_all::<f64>(), [(39, 3), (12, 3), (12, 2)]); }
+fn replay_f64() {
+    assert_eq!(replay_all::<f64>(), [(39, 3), (12, 3), (12, 2)]);
+}
 #[test]
-fn replay_f32() { assert_eq!(replay_all::<f32>(), [(39, 3), (12, 3), (12, 2)]); }
+fn replay_f32() {
+    assert_eq!(replay_all::<f32>(), [(39, 3), (12, 3), (12, 2)]);
+}
 
 fn near<T: Float>(a: Complex<T>, b: Complex<T>, factor: f64) {
-    assert!(common::within((a - b).abs().to_f64(), factor * common::eps::<T>()));
+    assert!(common::within(
+        (a - b).abs().to_f64(),
+        factor * common::eps::<T>()
+    ));
 }
 
 fn properties<T: Float>() {
@@ -50,12 +61,23 @@ fn properties<T: Float>() {
     let one = Complex::one();
     let half = Complex::real(T::HALF);
     let off = Complex::new(T::from_f64(0.125), T::from_f64(-0.25));
-    let states = [[one, z, z, z], [half, half, half, half], [half, off, off.conj(), half]];
+    let states = [
+        [one, z, z, z],
+        [half, half, half, half],
+        [half, off, off.conj(), half],
+    ];
     for channel in CHANNELS {
         for p in [T::ZERO, T::from_f64(0.3), T::ONE] {
             let mut kraus = [z; 16];
             let n = qubit_channel_kraus(channel, p, &mut kraus).unwrap();
-            assert_eq!(n, if channel == QubitChannel::Depolarizing { 4 } else { 2 });
+            assert_eq!(
+                n,
+                if channel == QubitChannel::Depolarizing {
+                    4
+                } else {
+                    2
+                }
+            );
             for i in 0..2 {
                 for j in 0..2 {
                     let mut sum = z;
@@ -75,7 +97,9 @@ fn properties<T: Float>() {
                 if channel == QubitChannel::Depolarizing {
                     let mut dep = [z; 4];
                     depolarize(2, p, &rho, &mut dep).unwrap();
-                    for (a, b) in out.into_iter().zip(dep) { near(a, b, 64.0); }
+                    for (a, b) in out.into_iter().zip(dep) {
+                        near(a, b, 64.0);
+                    }
                 }
                 depolarize(2, T::ZERO, &rho, &mut out).unwrap();
                 for (a, b) in out.into_iter().zip(rho) {
@@ -83,25 +107,42 @@ fn properties<T: Float>() {
                     assert_eq!(a.im.to_f64().to_bits(), b.im.to_f64().to_bits());
                 }
             }
-            assert!(matches!(qubit_channel_kraus(channel, T::from_f64(1.5), &mut kraus),
-                Err(Error::InvalidInput { name: "p", .. })));
+            assert!(matches!(
+                qubit_channel_kraus(channel, T::from_f64(1.5), &mut kraus),
+                Err(Error::InvalidInput { name: "p", .. })
+            ));
         }
     }
     let mut out = [z; 4];
-    assert!(matches!(depolarize(2, T::from_f64(1.5), &states[0], &mut out),
-        Err(Error::InvalidInput { name: "p", .. })));
+    assert!(matches!(
+        depolarize(2, T::from_f64(1.5), &states[0], &mut out),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
 }
 
 #[test]
-fn route_p_f64() { properties::<f64>(); }
+fn route_p_f64() {
+    properties::<f64>();
+}
 #[test]
-fn route_p_f32() { properties::<f32>(); }
+fn route_p_f32() {
+    properties::<f32>();
+}
 
 #[test]
 fn f32_agrees_with_f64() {
-    let rho = [Complex::new(0.5_f64, 0.0), Complex::new(0.125, -0.25),
-        Complex::new(0.125, 0.25), Complex::new(0.5, 0.0)];
-    let rho32 = rho.map(|z| Complex::new(<f32 as Float>::from_f64(z.re), <f32 as Float>::from_f64(z.im)));
+    let rho = [
+        Complex::new(0.5_f64, 0.0),
+        Complex::new(0.125, -0.25),
+        Complex::new(0.125, 0.25),
+        Complex::new(0.5, 0.0),
+    ];
+    let rho32 = rho.map(|z| {
+        Complex::new(
+            <f32 as Float>::from_f64(z.re),
+            <f32 as Float>::from_f64(z.im),
+        )
+    });
     for channel in CHANNELS {
         for p32 in [0.0_f32, 0.3, 1.0] {
             let p = f64::from(p32);
@@ -116,12 +157,18 @@ fn f32_agrees_with_f64() {
             apply_kraus(2, &k[..4 * n], &rho, &mut a, &mut w).unwrap();
             apply_kraus(2, &k32[..4 * n], &rho32, &mut b, &mut w32).unwrap();
             for (x, y) in k.iter().zip(k32).chain(a.iter().zip(b)) {
-                assert!((*x - Complex::new(f64::from(y.re), f64::from(y.im))).abs() <= 64.0 * f64::from(f32::EPSILON));
+                assert!(
+                    (*x - Complex::new(f64::from(y.re), f64::from(y.im))).abs()
+                        <= 64.0 * f64::from(f32::EPSILON)
+                );
             }
             depolarize(2, p, &rho, &mut a).unwrap();
             depolarize(2, p32, &rho32, &mut b).unwrap();
             for (x, y) in a.into_iter().zip(b) {
-                assert!((x - Complex::new(f64::from(y.re), f64::from(y.im))).abs() <= 64.0 * f64::from(f32::EPSILON));
+                assert!(
+                    (x - Complex::new(f64::from(y.re), f64::from(y.im))).abs()
+                        <= 64.0 * f64::from(f32::EPSILON)
+                );
             }
         }
     }
