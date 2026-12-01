@@ -3,3 +3,4 @@ Read the plan, provenance rules, and existing entropy/composite helpers first.
 Add failing Rust coverage and independently generated oracle data before implementation.
 Validate both float types, error order, physical identities, and the project gate.
 Added Rust replay and property tests first; focused test fails because both APIs and their generated data are absent, as expected.
+Oracle generator now covers ten state cases per API plus argument errors; investigating an O/S agreement failure before saving data.
