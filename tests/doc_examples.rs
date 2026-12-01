@@ -132,6 +132,9 @@ fn guide_pages_match_runnable_examples() {
         "partial-transpose-negativity-and-concurrence",
         "shannon-von-neumann-renyi-relative-entropy",
         "fidelity-trace-distance-and-bures-distance",
+        "bloch-vectors-and-pauli-expectations",
+        "qubit-channels-and-kraus-choi-representations",
+        "haar-random-states-and-unitaries",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).unwrap();
@@ -222,4 +225,50 @@ fn shannon_von_neumann_renyi_relative_entropy_block_1() {
     let renyi = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
     let relative = relative_entropy(2, &rho, &rho, &mut work).unwrap();
     println!("Shannon={classical}, von Neumann={quantum}, Renyi={renyi}, relative={relative} bits");
+}
+
+#[test]
+fn readme_and_guide_links_resolve_inside_repository() {
+    // Given README and all guides, when links are resolved, then every target exists in the repository.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            paths.push(path);
+        }
+    }
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap();
+        for tail in text.split("](").skip(1) {
+            let (target, _) = tail.split_once(')').unwrap();
+            let file = target.split('#').next().unwrap();
+            let resolved = if file.is_empty() {
+                path.clone()
+            } else {
+                path.parent().unwrap().join(file)
+            };
+            let resolved = resolved.canonicalize().unwrap_or_else(|error| {
+                panic!("{}: {target}: {error}", path.display());
+            });
+            assert!(resolved.starts_with(root), "{}: {target}", path.display());
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_question_map() {
+    // Given README task groups, when the index is read, then each has a page and question mapping.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let (_, questions) = index.split_once("## Which function do I need?").unwrap();
+    let readme = include_str!("../README.md");
+    let tasks = readme.split_once("## What you can compute").unwrap().1;
+    let tasks = tasks.split_once("## Install").unwrap().0;
+    for tail in tasks.split("](docs/guide/").skip(1) {
+        let (page, _) = tail.split_once(')').unwrap();
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+        assert!(index.contains(&format!("]({page})")), "{page}");
+        assert!(questions.contains(&format!("]({page})")), "{page}");
+    }
 }
