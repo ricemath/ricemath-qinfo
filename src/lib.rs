@@ -152,7 +152,7 @@ mod tests {
             "git tag -a v0.1.0",
             "git push",
             "Last stdout line: `tools/oracle/mirror.py`",
-            "Last stdout line: `GATE GREEN`",
+            "tools/gate.sh",
             "missing required files: 0",
         ] {
             assert!(
