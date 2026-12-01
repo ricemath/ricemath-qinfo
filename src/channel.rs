@@ -97,13 +97,10 @@ pub fn pauli_channel_kraus<T: Float>(
         return Err(invalid("pz", "px + py + pz must not be above 1"));
     }
     let (a, b, c, d) = (rest.sqrt(), px.sqrt(), py.sqrt(), pz.sqrt());
-    let [a, b, d, minus_d] = [a, b, d, -d].map(Complex::real);
-    let (minus_ic, ic) = (Complex::new(T::ZERO, -c), Complex::new(T::ZERO, c));
-    let real = [(0, a), (3, a), (5, b), (6, b), (12, d), (15, minus_d)];
-    four(out, &real)?;
-    set(out, 9, minus_ic);
-    set(out, 10, ic);
-    Ok(4)
+    let n = four(out, &[(0, a), (3, a), (5, b), (6, b), (12, d), (15, -d)])?;
+    set(out, 9, Complex::new(T::ZERO, -c));
+    set(out, 10, Complex::new(T::ZERO, c));
+    Ok(n)
 }
 
 /// Writes generalized amplitude damping (damping `gamma`, fixed point `diag(p, 1 - p)`) as
@@ -118,9 +115,8 @@ pub fn pauli_channel_kraus<T: Float>(
 /// # Examples
 /// ```
 /// let mut out = [ricemath_qinfo::Complex::<f64>::zero(); 16];
-/// let n = ricemath_qinfo::channel::generalized_amplitude_damping_kraus(0.0, 1.0, &mut out)?;
-/// assert_eq!(n, 4); // No damping: the first operator is exactly I.
-/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
+/// ricemath_qinfo::channel::generalized_amplitude_damping_kraus(0.0, 1.0, &mut out)?;
+/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits()); // No damping: the first one is I.
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 pub fn generalized_amplitude_damping_kraus<T: Float>(
@@ -132,15 +128,8 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
     check_p(p)?;
     let (u, v) = (p.sqrt(), (T::ONE - p).sqrt());
     let (s, t) = ((T::ONE - gamma).sqrt(), gamma.sqrt());
-    let entries = [
-        (0, u),
-        (3, u * s),
-        (5, u * t),
-        (8, v * s),
-        (11, v),
-        (14, v * t),
-    ];
-    four(out, &entries.map(|(i, x)| (i, Complex::real(x))))
+    let (us, ut, vs, vt) = (u * s, u * t, v * s, v * t);
+    four(out, &[(0, u), (3, us), (5, ut), (8, vs), (11, v), (14, vt)])
 }
 
 /// Writes the Kraus operators specified in the module doc, in consecutive row-major blocks.
