@@ -83,7 +83,9 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
 /// assert!(h.abs() < 1e-15);
 /// ```
 pub fn von_neumann_entropy<T: Float>(
-    d: usize, rho: &[Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("rho", d, rho)?;
@@ -111,7 +113,10 @@ pub fn von_neumann_entropy<T: Float>(
 /// assert!(h.abs() < 1e-15);
 /// ```
 pub fn renyi_entropy<T: Float>(
-    d: usize, alpha: T, rho: &[Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    alpha: T,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     check_dim("d", d)?;
     if !alpha.is_finite() || alpha <= T::ZERO {
@@ -128,7 +133,9 @@ pub fn renyi_entropy<T: Float>(
     trim("rho", d, values)?;
     let mut sum = T::ZERO;
     for &x in values.iter() {
-        if x > T::ZERO { sum = sum + x.powf(alpha); }
+        if x > T::ZERO {
+            sum = sum + x.powf(alpha);
+        }
     }
     Ok(sum.log2() / (T::ONE - alpha))
 }
@@ -152,7 +159,10 @@ pub fn renyi_entropy<T: Float>(
 /// assert!(h.abs() < 1e-15);
 /// ```
 pub fn relative_entropy<T: Float>(
-    d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("rho", d, rho)?;
@@ -180,7 +190,9 @@ pub fn relative_entropy<T: Float>(
         if m > T::ZERO {
             s = s - weight * m.log2();
         } else if weight > support {
-            return Err(Error::NoValue { reason: "rho lies outside the support of sigma" });
+            return Err(Error::NoValue {
+                reason: "rho lies outside the support of sigma",
+            });
         }
     }
     Ok(s)
@@ -189,7 +201,9 @@ pub fn relative_entropy<T: Float>(
 fn entropy_sum<T: Float>(values: &[T]) -> T {
     let mut sum = T::ZERO;
     for &x in values {
-        if x > T::ZERO { sum = sum - x * x.log2(); }
+        if x > T::ZERO {
+            sum = sum - x * x.log2();
+        }
     }
     sum
 }
@@ -197,8 +211,12 @@ fn entropy_sum<T: Float>(values: &[T]) -> T {
 fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, Error> {
     let c = cutoff(d, values.iter().fold(T::ZERO, |top, x| top.max(x.abs())));
     for x in values {
-        if *x < -c { return Err(invalid(name, "has a negative eigenvalue")); }
-        if *x <= c { *x = T::ZERO; }
+        if *x < -c {
+            return Err(invalid(name, "has a negative eigenvalue"));
+        }
+        if *x <= c {
+            *x = T::ZERO;
+        }
     }
     Ok(c)
 }
