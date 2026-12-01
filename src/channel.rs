@@ -63,15 +63,11 @@ use crate::float::Float;
 use crate::matrix::{get, set};
 use crate::types::QubitChannel;
 
-fn check_unit<T: Float>(name: &'static str, value: T) -> Result<(), Error> {
-    if !value.is_finite() || value < T::ZERO || value > T::ONE {
-        return Err(invalid(name, "must be finite and in [0, 1]"));
+fn check_p<T: Float>(p: T) -> Result<(), Error> {
+    if !p.is_finite() || p < T::ZERO || p > T::ONE {
+        return Err(invalid("p", "must be finite and in [0, 1]"));
     }
     Ok(())
-}
-
-fn check_p<T: Float>(p: T) -> Result<(), Error> {
-    check_unit("p", p)
 }
 
 /// Writes the four Kraus operators of the general Pauli channel
@@ -99,9 +95,9 @@ pub fn pauli_channel_kraus<T: Float>(
     pz: T,
     out: &mut [Complex<T>],
 ) -> Result<usize, Error> {
-    check_unit("px", px)?;
-    check_unit("py", py)?;
-    check_unit("pz", pz)?;
+    for (name, value) in [("px", px), ("py", py), ("pz", pz)] {
+        check_p(value).map_err(|_| invalid(name, "must be finite and in [0, 1]"))?;
+    }
     let rest = ((T::ONE - px) - py) - pz;
     if rest < T::ZERO {
         return Err(invalid("pz", "px + py + pz must not be above 1"));
@@ -149,7 +145,7 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
     p: T,
     out: &mut [Complex<T>],
 ) -> Result<usize, Error> {
-    check_unit("gamma", gamma)?;
+    check_p(gamma).map_err(|_| invalid("gamma", "must be finite and in [0, 1]"))?;
     check_p(p)?;
     check_room("out", out.len(), 16)?;
     for i in 0..16 {
