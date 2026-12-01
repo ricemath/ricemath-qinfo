@@ -78,7 +78,7 @@ fn readme_index_covers_root_function_exports() {
                         || cells[1].contains("unitless")
                         || cells[1].contains("bits")
                 );
-                assert!(!cells[2].trim().is_empty());
+                assert_ne!(cells[2].trim(), "");
                 count += 1;
             }
         }
