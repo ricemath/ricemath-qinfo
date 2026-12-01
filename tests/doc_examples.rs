@@ -272,3 +272,58 @@ fn guide_index_covers_readme_tasks_and_question_map() {
         assert!(questions.contains(&format!("]({page})")), "{page}");
     }
 }
+
+#[test]
+fn bloch_vectors_and_pauli_expectations_block_1() {
+    use ricemath_qinfo::{Complex, Pauli, bloch_vector, density_from_bloch, pauli_expectation};
+    let r = [0.0_f64, 1.0, 0.0]; // The +Y qubit state, not spherical angles.
+    let mut rho = [Complex::zero(); 4];
+    density_from_bloch(r, &mut rho).unwrap();
+    let recovered = bloch_vector(&rho).unwrap();
+    let y = pauli_expectation(&[Pauli::Y], &rho).unwrap();
+    assert_eq!(recovered.map(f64::to_bits), r.map(f64::to_bits));
+    assert_eq!(y.to_bits(), 1.0_f64.to_bits());
+    println!("rho={rho:?}, Bloch vector={recovered:?}, Y expectation={y}");
+}
+
+#[test]
+fn qubit_channels_and_kraus_choi_representations_block_1() {
+    use ricemath_qinfo::{Complex, QubitChannel, apply_kraus, choi_from_kraus, depolarize};
+    use ricemath_qinfo::{kraus_from_choi, ptm_from_kraus, qubit_channel_kraus, superoperator_from_kraus};
+    let z = Complex::zero();
+    let rho = [Complex::real(1.0_f64), z, z, z]; // |0><0|.
+    let mut kraus = [z; 16];
+    let n = qubit_channel_kraus(QubitChannel::Depolarizing, 0.5, &mut kraus).unwrap();
+    let mut out = [z; 4];
+    let mut work = [z; 32];
+    apply_kraus(2, &kraus[..4 * n], &rho, &mut out, &mut work).unwrap();
+    let mut direct = [z; 4];
+    depolarize(2, 0.5, &rho, &mut direct).unwrap();
+    assert!(out.iter().zip(direct).all(|(a, b)| (*a - b).abs() <= 32.0 * f64::EPSILON));
+    let mut choi = [z; 16];
+    choi_from_kraus(2, &kraus[..4 * n], &mut choi).unwrap();
+    let mut superoperator = [z; 16];
+    superoperator_from_kraus(2, &kraus[..4 * n], &mut superoperator).unwrap();
+    let mut ptm = [0.0; 16];
+    ptm_from_kraus(1, &kraus[..4 * n], &mut ptm, &mut work).unwrap();
+    let mut recovered = [z; 16];
+    let count = kraus_from_choi(2, &choi, &mut recovered, &mut work).unwrap();
+    println!("output={out:?}, Choi={choi:?}, S={superoperator:?}, PTM={ptm:?}, Kraus count={count}");
+}
+
+#[test]
+fn haar_random_states_and_unitaries_block_1() {
+    use ricemath_qinfo::{Complex, density_from_ket, haar_state, haar_unitary};
+    // Fixed samples demonstrate storage, not a source of randomness.
+    let state_samples = [1.0_f64, 0.0, 0.0, 1.0];
+    let mut ket = [Complex::zero(); 2];
+    haar_state(2, &state_samples, &mut ket).unwrap();
+    let mut rho = [Complex::zero(); 4];
+    density_from_ket(2, &ket, &mut rho).unwrap();
+    let matrix_samples = [1.0_f64, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    let mut unitary = [Complex::zero(); 4];
+    haar_unitary(2, &matrix_samples, &mut unitary).unwrap();
+    let norm_squared: f64 = ket.iter().map(|z| z.norm_sqr()).sum();
+    assert!((norm_squared - 1.0).abs() <= 32.0 * f64::EPSILON);
+    println!("ket={ket:?}, density={rho:?}, unitary={unitary:?}");
+}

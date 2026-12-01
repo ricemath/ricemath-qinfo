@@ -5,7 +5,7 @@ Uhlmann fidelity, Wootters concurrence, Kraus channels, and Haar sampling with a
 
 ## What you can compute
 
-Guide paths below are reserved for the next documentation rows; these pages are not present yet.
+Browse the [how-to guide index and function chooser](docs/guide/index.md), or choose a task below.
 
 - [Compute density matrices, purity, and Hermitian eigenvalues](docs/guide/density-matrices-and-hermitian-eigenvalues.md).
 - [Compute Kronecker products and partial traces](docs/guide/kronecker-products-and-partial-traces.md).
