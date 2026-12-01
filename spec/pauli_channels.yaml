@@ -1,0 +1,27 @@
+name: pauli_channels
+module: channel
+status: implemented
+row: QINFO-GENERAL-PAULI-AND-GAD-CHANNEL-KRAUS
+functions: [pauli_channel_kraus, generalized_amplitude_damping_kraus]
+signatures: |
+  pub fn pauli_channel_kraus<T: Float>(px: T, py: T, pz: T, out: &mut [Complex<T>]) -> Result<usize, Error>
+  pub fn generalized_amplitude_damping_kraus<T: Float>(gamma: T, p: T, out: &mut [Complex<T>]) -> Result<usize, Error>
+summary: "the Kraus operators of the general Pauli channel and of generalized amplitude damping"
+fixture: ../data/pauli_channels.tsv pauli_channel_kraus
+formula: "Pauli: sqrt(1 - px - py - pz) I, sqrt(px) X, sqrt(py) Y, sqrt(pz) Z; generalized amplitude damping: the four operators of the module doc"
+range_note: "px, py, pz, gamma, p finite in [0, 1] (else InvalidInput with that name); ((1 - px) - py) - pz not below 0 (else InvalidInput pz); out at least 16 entries (else InvalidInput out)"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: completeness and the closed-form action), tests/data/pauli_channels.tsv and its _f32 twin, made by tools/oracle/gen_pauli_channels.py; the error rows"
+    test: tests/pauli_channels.rs
+  - route: X
+    what: "numpy in float64 (BSD-3-Clause); check as in the data file header"
+    test: tests/pauli_channels.rs
+  - route: P
+    what: "sum K^dagger K = I; (p, 0, 0) and (0, 0, p) act as BitFlip and PhaseFlip; generalized amplitude damping with p = 1 is AmplitudeDamping and keeps diag(p, 1 - p)"
+    test: tests/pauli_channels.rs
+types: [f32, f64]
