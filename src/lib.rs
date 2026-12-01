@@ -15,10 +15,8 @@
 //! [`MAX_DIM`]; the functions take output and work slices from the caller. Entropies are in
 //! bits.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`eigen`] and [`state`] are written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_qinfo::eigen::hermitian_eigenvalues`.
+//! All 31 functions are implemented and available at the crate root as well as through
+//! their public modules, for example `ricemath_qinfo::hermitian_eigenvalues`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -35,6 +33,24 @@
 //! let mut work = [Complex::zero(); 4];
 //! hermitian_eigenvalues(2, &rho, &mut values, &mut work).unwrap();
 //! assert!((values[0] - 0.5).abs() < 1e-15 && (values[1] - 0.5).abs() < 1e-15);
+//! ```
+//!
+//! Every function module is also available through the crate root:
+//! ```
+//! use ricemath_qinfo::{Complex, Subsystem};
+//! let rho = [Complex::real(1.0_f64), Complex::zero(), Complex::zero(), Complex::zero()];
+//! let mut out = [Complex::zero(); 16];
+//! let mut work = [Complex::zero(); 64];
+//! ricemath_qinfo::kron(2, &rho, 2, &rho, &mut out)?;
+//! ricemath_qinfo::partial_transpose(2, 2, Subsystem::A, &out, &mut work[..16])?;
+//! assert!(ricemath_qinfo::shannon_entropy(&[1.0_f64, 0.0])?.abs() < 1e-15);
+//! assert!(ricemath_qinfo::trace_distance(2, &rho, &rho, &mut work)?.abs() < 1e-15);
+//! assert!(ricemath_qinfo::concurrence(&out, &mut work)?.abs() < 1e-15);
+//! let _ = ricemath_qinfo::bloch_vector(&rho)?;
+//! ricemath_qinfo::depolarize(2, 0.5, &rho, &mut out[..4])?;
+//! ricemath_qinfo::choi_from_kraus(2, &rho, &mut out)?;
+//! ricemath_qinfo::haar_state(2, &[1.0, 0.0, 0.0, 0.0], &mut out[..2])?;
+//! # Ok::<(), ricemath_qinfo::Error>(())
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -62,9 +78,17 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{MAX_DIM, Pauli, QubitChannel, Subsystem};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports preserve the public module paths.
+pub use bloch::{bloch_vector, density_from_bloch, pauli_expectation};
+pub use channel::{apply_kraus, depolarize, qubit_channel_kraus};
+pub use composite::{kron, partial_trace};
+pub use concurrence::{concurrence, entanglement_of_formation};
+pub use distance::{bures_distance, fidelity, trace_distance};
 pub use eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
+pub use entropy::{relative_entropy, renyi_entropy, shannon_entropy, von_neumann_entropy};
+pub use haar::{haar_state, haar_unitary};
+pub use ppt::{log_negativity, negativity, partial_transpose};
+pub use represent::{choi_from_kraus, kraus_from_choi, ptm_from_kraus, superoperator_from_kraus};
 pub use state::{density_from_ket, purity};
 
 /// The crate version, from `Cargo.toml`.
