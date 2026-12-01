@@ -153,7 +153,7 @@ pub fn qubit_channel_kraus<T: Float>(
 ///
 /// # Usage
 /// Use it to apply any channel given as Kraus operators once. For depolarizing alone use
-/// [`depolarize`]; to reuse one channel as a matrix see [`superoperator_from_kraus`](crate::superoperator_from_kraus).
+/// [`depolarize`]; to reuse one channel as a matrix, see the superoperator under See also.
 /// `kraus` holds the `d x d` operators one after the other, each row-major; all entries are
 /// finite and dimensionless. `rho` need not be Hermitian.
 /// Common mistakes: passing the whole 16-entry buffer of [`qubit_channel_kraus`] instead of
