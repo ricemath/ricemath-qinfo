@@ -36,6 +36,24 @@
 //! hermitian_eigenvalues(2, &rho, &mut values, &mut work).unwrap();
 //! assert!((values[0] - 0.5).abs() < 1e-15 && (values[1] - 0.5).abs() < 1e-15);
 //! ```
+//!
+//! Every function module is also available through the crate root:
+//! ```
+//! use ricemath_qinfo::{Complex, Subsystem};
+//! let rho = [Complex::real(1.0_f64), Complex::zero(), Complex::zero(), Complex::zero()];
+//! let mut out = [Complex::zero(); 16];
+//! let mut work = [Complex::zero(); 64];
+//! ricemath_qinfo::kron(2, &rho, 2, &rho, &mut out)?;
+//! ricemath_qinfo::partial_transpose(2, 2, Subsystem::A, &out, &mut work[..16])?;
+//! assert!(ricemath_qinfo::shannon_entropy(&[1.0_f64, 0.0])?.abs() < 1e-15);
+//! assert!(ricemath_qinfo::trace_distance(2, &rho, &rho, &mut work)?.abs() < 1e-15);
+//! assert!(ricemath_qinfo::concurrence(&out, &mut work)?.abs() < 1e-15);
+//! let _ = ricemath_qinfo::bloch_vector(&rho)?;
+//! ricemath_qinfo::depolarize(2, 0.5, &rho, &mut out[..4])?;
+//! ricemath_qinfo::choi_from_kraus(2, &rho, &mut out)?;
+//! ricemath_qinfo::haar_state(2, &[1.0, 0.0, 0.0, 0.0], &mut out[..2])?;
+//! # Ok::<(), ricemath_qinfo::Error>(())
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
