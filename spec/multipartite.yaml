@@ -17,12 +17,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "index sums in mpmath at 60 digits (checked against P rho P^T and repeated bipartite traces), tests/data/multipartite.tsv and its _f32 twin; the error rows"
+    what: "mpmath index sums, 60 digits (against P rho P^T and repeated traces); error rows"
     test: tests/multipartite.rs
   - route: X
-    what: "numpy einsum and transpose, float64; check as in the data header"
+    what: "numpy einsum, float64; check as in the data header"
     test: tests/multipartite.rs
   - route: P
-    what: "keep all is rho by bits; two subsystems equal partial_trace by bits; keep none gives dimension 1 and the trace; a permutation then its inverse is rho by bits"
+    what: "keep all, keep none, two subsystems as partial_trace, permutation then inverse; by bits"
     test: tests/multipartite.rs
 types: [f32, f64]

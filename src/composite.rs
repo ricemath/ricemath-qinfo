@@ -212,13 +212,11 @@ fn trace_over_a<T: Float>(da: usize, db: usize, rho: &[Complex<T>], out: &mut [C
 
 /// The product of `dims`: non-empty, each at least 1, product at most `MAX_DIM`.
 fn check_dims(dims: &[usize]) -> Result<usize, Error> {
-    let fits = |p: &usize| (1..=MAX_DIM).contains(p);
-    let product = dims
-        .iter()
-        .try_fold(1_usize, |n, &d| n.checked_mul(d).filter(fits));
-    product
-        .filter(|_| !dims.is_empty())
-        .ok_or_else(|| invalid("dims", "need dimensions >= 1 with product <= MAX_DIM"))
+    // An empty list starts at 0; a 0 after a saturated product still gives 0.
+    let first = usize::from(!dims.is_empty());
+    let n = dims.iter().fold(first, |n, &d| n.saturating_mul(d));
+    check_dim("dims", n)?;
+    Ok(n)
 }
 
 /// The full index with kept digits from `kept` and traced digits from `traced`.
@@ -271,14 +269,13 @@ pub fn partial_trace_multi<T: Float>(
     for a in 0..kept {
         for b in 0..kept {
             let at = |c| merge_index(dims, keep, a, c) * n + merge_index(dims, keep, b, c);
-            let sum = |s, c| s + get(rho, at(c));
-            // A copy keeps the sign of a zero; a sum from 0 does not.
-            let value = if all {
-                get(rho, at(0))
-            } else {
-                (0..n / kept).fold(Complex::zero(), sum)
-            };
-            set(out, a * kept + b, value);
+            // With all kept, copy: a copy keeps the sign of a zero, a sum from 0 does not.
+            let first = get(rho, at(0));
+            let mut sum = if all { first } else { Complex::zero() + first };
+            for c in 1..n / kept {
+                sum = sum + get(rho, at(c));
+            }
+            set(out, a * kept + b, sum);
         }
     }
     Ok(kept)
