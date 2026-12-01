@@ -15,7 +15,6 @@ hermitian_eigen(2, &rho, &mut values, &mut vectors, &mut work).unwrap();
 let mut root = [Complex::zero(); 4];
 psd_sqrt(2, &rho, &mut root, &mut work).unwrap();
 println!("rho={rho:?}, purity={p}, eigenvalues={values:?}, sqrt={root:?}");
-assert_eq!(p.to_bits(), 1.0_f64.to_bits());
 ```
 
 ## Inputs

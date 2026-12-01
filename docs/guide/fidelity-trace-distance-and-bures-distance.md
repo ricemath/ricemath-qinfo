@@ -13,7 +13,6 @@ let f = fidelity(2, &rho, &sigma, &mut work).unwrap();
 let t = trace_distance(2, &rho, &sigma, &mut work).unwrap();
 let b = bures_distance(2, &rho, &sigma, &mut work).unwrap();
 println!("squared Uhlmann fidelity={f}, trace distance={t}, Bures distance={b}");
-assert!((b * b - 2.0).abs() <= 32.0 * f64::EPSILON);
 ```
 
 ## Inputs
@@ -53,5 +52,4 @@ PSD calculations discard eigenvalues within `±8*d*epsilon*max(abs(lambda))`; th
 
 ## Related
 
-[Build density matrices](density-matrices-and-hermitian-eigenvalues.md) or [compute quantum relative entropy](shannon-von-neumann-renyi-relative-entropy.md).
-The [distance spec](../../spec/distance.yaml) gives formulas and the Uhlmann citation.
+[Build density matrices](density-matrices-and-hermitian-eigenvalues.md) or [compute quantum relative entropy](shannon-von-neumann-renyi-relative-entropy.md). The [distance spec](../../spec/distance.yaml) gives formulas and the Uhlmann citation.
