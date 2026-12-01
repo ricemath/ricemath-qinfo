@@ -227,24 +227,31 @@ fn f32_agrees_with_f64() {
     let e64 = log_negativity(2, 2, &b64, &mut w64).unwrap();
     let e32 = log_negativity(2, 2, &b32, &mut w32).unwrap();
     assert!(common::close(e32, Float::from_f64(e64), 256.0));
-    let c64 = classical_2x3::<f64>();
-    let c32 = classical_2x3::<f32>();
-    let mut u64 = common::zeros(72);
-    let mut u32 = common::zeros(72);
-    let cn64 = negativity(2, 3, &c64, &mut u64).unwrap();
-    let cn32 = negativity(2, 3, &c32, &mut u32).unwrap();
-    assert!(common::close(cn32, Float::from_f64(cn64), 256.0));
-    let ce64 = log_negativity(2, 3, &c64, &mut u64).unwrap();
-    let ce32 = log_negativity(2, 3, &c32, &mut u32).unwrap();
-    assert!(common::close(ce32, Float::from_f64(ce64), 256.0));
+    let wide64 = classical_2x3::<f64>();
+    let wide32 = classical_2x3::<f32>();
+    let mut slot64 = common::zeros(72);
+    let mut slot32 = common::zeros(72);
+    let neg_wide64 = negativity(2, 3, &wide64, &mut slot64).unwrap();
+    let neg_wide32 = negativity(2, 3, &wide32, &mut slot32).unwrap();
+    assert!(common::close(
+        neg_wide32,
+        Float::from_f64(neg_wide64),
+        256.0
+    ));
+    let log_wide64 = log_negativity(2, 3, &wide64, &mut slot64).unwrap();
+    let log_wide32 = log_negativity(2, 3, &wide32, &mut slot32).unwrap();
+    assert!(common::close(
+        log_wide32,
+        Float::from_f64(log_wide64),
+        256.0
+    ));
 }
 
-/// The input checks come first, in the order of the arguments.
+/// `partial_transpose` names the first bad argument, in signature order.
 #[test]
-fn checks_name_the_first_bad_argument() {
+fn partial_transpose_names_the_first_bad_argument() {
     let nan = [Complex::new(f64::NAN, 0.0); 16];
     let mut out = [Complex::<f64>::zero(); 16];
-    let mut work = [Complex::<f64>::zero(); 32];
     assert!(matches!(
         partial_transpose(0, 2, Subsystem::A, &nan, &mut out),
         Err(Error::InvalidInput { name: "da", .. })
@@ -270,6 +277,13 @@ fn checks_name_the_first_bad_argument() {
         partial_transpose(2, 2, Subsystem::B, &rho, &mut out[..3]),
         Err(Error::InvalidInput { name: "out", .. })
     ));
+}
+
+/// `negativity` and `log_negativity` name the first bad argument, in signature order.
+#[test]
+fn negativity_names_the_first_bad_argument() {
+    let nan = [Complex::new(f64::NAN, 0.0); 16];
+    let mut work = [Complex::<f64>::zero(); 32];
     assert!(matches!(
         negativity(0, 2, &nan, &mut work),
         Err(Error::InvalidInput { name: "da", .. })
