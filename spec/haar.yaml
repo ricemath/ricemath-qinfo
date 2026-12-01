@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: haar
 module: haar
-status: planned
+status: implemented
 row: HAAR-RANDOM-STATES-AND-UNITARIES
 functions: [haar_state, haar_unitary]
 signatures: |
