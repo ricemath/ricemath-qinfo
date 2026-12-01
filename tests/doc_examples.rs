@@ -28,6 +28,7 @@ fn readme_quick_start_block_1() {
     let mut rho = [Complex::zero(); 4];
     density_from_ket(2, &ket, &mut rho).unwrap();
     let p = purity(2, &rho).unwrap();
+    assert_eq!(p.to_bits(), 1.0_f64.to_bits());
     let mut mixed = [Complex::zero(); 4];
     ricemath_qinfo::depolarize(2, 1.0, &rho, &mut mixed).unwrap();
     let mixed_purity = purity(2, &mixed).unwrap();
@@ -136,10 +137,7 @@ fn guide_pages_match_runnable_examples() {
         let guide = std::fs::read_to_string(path).unwrap();
         assert!(guide.lines().count() <= 70);
         for section in "Inputs Errors Accuracy Pitfalls Related".split_whitespace() {
-            assert!(
-                guide.contains(&format!("## {section}")),
-                "{page}: {section}"
-            );
+            assert!(guide.contains(&format!("## {section}")));
         }
         let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
         assert_eq!(blocks.len(), 1);
@@ -147,14 +145,8 @@ fn guide_pages_match_runnable_examples() {
         let (_, tail) = source.split_once(&marker).unwrap();
         let (body, _) = tail.split_once("\n}").unwrap();
         let (documented, _) = blocks[0].split_once("```").unwrap();
-        assert!(
-            documented
-                .trim()
-                .lines()
-                .map(str::trim)
-                .eq(body.lines().map(str::trim)),
-            "{page}"
-        );
+        let documented = documented.trim().lines().map(str::trim);
+        assert!(documented.eq(body.lines().map(str::trim)), "{page}");
     }
 }
 
@@ -178,9 +170,8 @@ fn density_matrices_and_hermitian_eigenvalues_block_1() {
 fn fidelity_trace_distance_and_bures_distance_block_1() {
     use ricemath_qinfo::{Complex, bures_distance, fidelity, trace_distance};
     let z = Complex::zero();
-    let one = Complex::real(1.0_f64);
-    let rho = [one, z, z, z]; // Unitless |0><0|.
-    let sigma = [z, z, z, one]; // Unitless |1><1|.
+    let rho = [Complex::real(1.0_f64), z, z, z]; // Unitless |0><0|.
+    let sigma = [z, z, z, Complex::real(1.0)]; // Unitless |1><1|.
     let mut work = [z; 16];
     let f = fidelity(2, &rho, &sigma, &mut work).unwrap();
     let t = trace_distance(2, &rho, &sigma, &mut work).unwrap();
@@ -224,8 +215,7 @@ fn shannon_von_neumann_renyi_relative_entropy_block_1() {
     use ricemath_qinfo::{shannon_entropy, von_neumann_entropy};
     let weights = [0.5_f64, 0.5]; // Unitless probabilities.
     let z = Complex::zero();
-    let h = Complex::real(0.5);
-    let rho = [h, z, z, h]; // Unitless I/2, row-major.
+    let rho = [Complex::real(0.5), z, z, Complex::real(0.5)]; // Unitless I/2, row-major.
     let mut work = [z; 12];
     let classical = shannon_entropy(&weights).unwrap();
     let quantum = von_neumann_entropy(2, &rho, &mut work).unwrap();

@@ -5,9 +5,8 @@ Compute squared Uhlmann fidelity, trace distance, and Bures distance between den
 ```rust
 use ricemath_qinfo::{Complex, bures_distance, fidelity, trace_distance};
 let z = Complex::zero();
-let one = Complex::real(1.0_f64);
-let rho = [one, z, z, z]; // Unitless |0><0|.
-let sigma = [z, z, z, one]; // Unitless |1><1|.
+let rho = [Complex::real(1.0_f64), z, z, z]; // Unitless |0><0|.
+let sigma = [z, z, z, Complex::real(1.0)]; // Unitless |1><1|.
 let mut work = [z; 16];
 let f = fidelity(2, &rho, &sigma, &mut work).unwrap();
 let t = trace_distance(2, &rho, &sigma, &mut work).unwrap();

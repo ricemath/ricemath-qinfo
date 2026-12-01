@@ -7,8 +7,7 @@ use ricemath_qinfo::{Complex, relative_entropy, renyi_entropy};
 use ricemath_qinfo::{shannon_entropy, von_neumann_entropy};
 let weights = [0.5_f64, 0.5]; // Unitless probabilities.
 let z = Complex::zero();
-let h = Complex::real(0.5);
-let rho = [h, z, z, h]; // Unitless I/2, row-major.
+let rho = [Complex::real(0.5), z, z, Complex::real(0.5)]; // Unitless I/2, row-major.
 let mut work = [z; 12];
 let classical = shannon_entropy(&weights).unwrap();
 let quantum = von_neumann_entropy(2, &rho, &mut work).unwrap();
