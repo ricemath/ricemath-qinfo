@@ -43,6 +43,21 @@ fn missing_sections_fail_and_complete_docs_pass() {
             .contains("missing # Errors")
     );
     assert!(check(&format!("/// # Errors\n{result}")).status.success());
+    // Given a callback returning Result, then the enclosing unit function needs no Errors.
+    assert!(
+        check(&format!(
+            "{docs}pub fn callback(f: fn() -> Result<(), ()>) {{}}"
+        ))
+        .status
+        .success()
+    );
+    // Given headings hidden inside a block comment, then they cannot document a function.
+    assert_eq!(
+        check(&format!("/*\n{docs}*/\npub fn absent() {{}}"))
+            .status
+            .code(),
+        Some(1)
+    );
     // Given private items and function text in comments or strings, then they are ignored.
     assert!(
         check(

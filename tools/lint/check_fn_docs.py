@@ -19,12 +19,14 @@ TOKENS = re.compile(
 FUNCTION = re.compile(r"\bpub\s+(?:(?:const|async|unsafe)\s+)*fn\s+(\w+)\b")
 
 
-def mask(text: str) -> str:
-    """Blank comments and literals, preserving offsets and newlines, then attributes."""
+def mask(text: str) -> tuple[str, str]:
+    """Return code and real line docs separately, preserving offsets and newlines."""
     parts = []
+    docs = []
     pos = 0
     while match := TOKENS.search(text, pos):
         parts.append(text[pos:match.start()])
+        docs.append(re.sub(r"[^\n]", " ", text[pos:match.start()]))
         end = match.end()
         if match.group() == "/*":
             depth = 1
@@ -36,11 +38,13 @@ def mask(text: str) -> str:
                 depth += 1 if marker.group() == "/*" else -1
                 end += marker.end()
         parts.append(re.sub(r"[^\n]", " ", text[match.start():end]))
+        docs.append(text[match.start():end] if match.group().startswith("///") else parts[-1])
         pos = end
     parts.append(text[pos:])
+    docs.append(re.sub(r"[^\n]", " ", text[pos:]))
     code = "".join(parts)
     return re.sub(r"#\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]",
-                  lambda m: re.sub(r"[^\n]", " ", m.group()), code)
+                  lambda m: re.sub(r"[^\n]", " ", m.group()), code), "".join(docs)
 
 
 def headings(doc: str) -> set[str]:
@@ -69,14 +73,20 @@ def headings(doc: str) -> set[str]:
 def check(path: pathlib.Path) -> list[str]:
     """Return file:line diagnostics for missing function documentation sections."""
     text = path.read_text(encoding="utf-8")
-    code = mask(text)
+    code, docs = mask(text)
     faults = []
     for match in FUNCTION.finditer(code):
         start = len(code[:match.start()].rstrip())
-        sections = headings(text[start:match.start()])
+        sections = headings(docs[start:match.start()])
         signature = re.split(r"[\{;]", code[match.end():], maxsplit=1)[0]
+        depth = 0
+        for pos in range(signature.find("("), len(signature)):
+            depth += {"(": 1, ")": -1}.get(signature[pos], 0)
+            if depth == 0:
+                signature = signature[pos + 1:]
+                break
         required = ["Usage", "Examples", "See also"]
-        if re.search(r"->\s*(?:\w+::)*Result\b", signature):
+        if re.match(r"\s*->\s*(?:\w+::)*Result\b", signature):
             required.append("Errors")
         missing = [f"# {name}" for name in required if name not in sections]
         if missing:
