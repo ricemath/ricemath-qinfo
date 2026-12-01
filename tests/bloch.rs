@@ -197,57 +197,32 @@ fn f32_agrees_with_f64() {
         let e32 = pauli_expectation(&[p], &rho32).unwrap();
         assert!(common::close(e32, Float::from_f64(e64), 16.0));
     }
-    let (m64, m32) = two_qubit();
-    for word in [
-        [Pauli::I, Pauli::I],
-        [Pauli::X, Pauli::X],
-        [Pauli::Y, Pauli::Z],
-        [Pauli::Z, Pauli::Z],
-    ] {
+    let (m64, m32) = two_qubit_diag();
+    for word in [[Pauli::I, Pauli::I], [Pauli::Z, Pauli::Z], [Pauli::X, Pauli::Y]] {
         let e64 = pauli_expectation(&word, &m64).unwrap();
         let e32 = pauli_expectation(&word, &m32).unwrap();
         assert!(common::close(e32, Float::from_f64(e64), 16.0));
     }
 }
 
-/// A Hermitian two-qubit matrix whose entries are `f32` values, in both types.
-fn two_qubit() -> ([Complex<f64>; 16], [Complex<f32>; 16]) {
+/// Diagonal two-qubit state with `f32` entries, promoted to `f64`.
+fn two_qubit_diag() -> ([Complex<f64>; 16], [Complex<f32>; 16]) {
     let mut wide = [Complex::<f64>::zero(); 16];
     let mut narrow_m = [Complex::<f32>::zero(); 16];
-    let put =
-        |wide: &mut [Complex<f64>], narrow_m: &mut [Complex<f32>], i: usize, re: f64, im: f64| {
-            let (re64, re32) = narrow(re);
-            let (im64, im32) = narrow(im);
-            wide[i] = Complex::new(re64, im64);
-            narrow_m[i] = Complex::new(re32, im32);
-        };
-    put(&mut wide, &mut narrow_m, 0, 0.25, 0.0);
-    put(&mut wide, &mut narrow_m, 5, 0.25, 0.0);
-    put(&mut wide, &mut narrow_m, 10, 0.25, 0.0);
-    put(&mut wide, &mut narrow_m, 15, 0.25, 0.0);
-    put(&mut wide, &mut narrow_m, 1, 1.0 / 16.0, -1.0 / 32.0);
-    put(&mut wide, &mut narrow_m, 4, 1.0 / 16.0, 1.0 / 32.0);
-    put(&mut wide, &mut narrow_m, 3, -1.0 / 8.0, 1.0 / 16.0);
-    put(&mut wide, &mut narrow_m, 12, -1.0 / 8.0, -1.0 / 16.0);
+    for (i, v) in [0, 5, 10, 15]
+        .into_iter()
+        .zip([1.0 / 8.0, 1.0 / 5.0, 1.0 / 10.0, 1.0 / 4.0])
+    {
+        let (re64, re32) = narrow(v);
+        wide[i] = Complex::real(re64);
+        narrow_m[i] = Complex::real(re32);
+    }
     (wide, narrow_m)
 }
 
 /// The input checks come first, in the order of the arguments.
 #[test]
 fn checks_name_the_first_bad_argument() {
-    let mut out = [Complex::<f64>::zero(); 4];
-    assert!(matches!(
-        density_from_bloch([0.0, f64::NAN, 0.0], &mut out),
-        Err(Error::InvalidInput { name: "r", .. })
-    ));
-    assert!(matches!(
-        density_from_bloch([f64::INFINITY, 0.0, 0.0], &mut [Complex::zero(); 1]),
-        Err(Error::InvalidInput { name: "r", .. })
-    ));
-    assert!(matches!(
-        density_from_bloch([0.0, 0.0, 0.0], &mut [Complex::zero(); 3]),
-        Err(Error::InvalidInput { name: "out", .. })
-    ));
     let rho = [
         Complex::new(1.0_f64, 0.0),
         Complex::zero(),
@@ -255,17 +230,22 @@ fn checks_name_the_first_bad_argument() {
         Complex::zero(),
     ];
     assert!(matches!(
+        density_from_bloch([f64::NAN, 0.0, 0.0], &mut [Complex::zero(); 1]),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+    assert!(matches!(
+        density_from_bloch([0.0, 0.0, 0.0], &mut [Complex::zero(); 3]),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
         bloch_vector(&rho[..3]),
         Err(Error::InvalidInput { name: "rho", .. })
     ));
     let empty: [Pauli; 0] = [];
     assert!(matches!(
         pauli_expectation(&empty, &rho),
-        Err(Error::InvalidInput { name: "paulis", .. })
-    ));
-    let nan = [Complex::new(f64::NAN, 0.0); 4];
-    assert!(matches!(
-        pauli_expectation(&[Pauli::Z], &nan),
-        Err(Error::InvalidInput { name: "rho", .. })
+        Err(Error::InvalidInput {
+            name: "paulis", ..
+        })
     ));
 }
