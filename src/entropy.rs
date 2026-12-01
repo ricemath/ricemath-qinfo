@@ -82,7 +82,8 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
 /// `d` is in `1..=MAX_DIM`; `rho` is a row-major, finite Hermitian matrix of `d * d`
 /// dimensionless entries. Supply a normalized state: its trace is not checked.
 /// Eigenvalues at most `c = 8 d eps max |lambda|` count as zero; those below `-c` fail.
-/// `work` needs at least `d * d` complex entries and is overwritten.
+/// `work` needs at least `d * d` complex entries and is overwritten; `eps` is the type's
+/// machine epsilon, so the cutoff is larger for `f32` than for `f64`.
 /// Do not interpret the result as nats or expect eigenvalues within the cutoff to survive.
 ///
 /// # Errors
@@ -94,9 +95,12 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
 /// ```
 /// use ricemath_qinfo::von_neumann_entropy;
 /// use ricemath_qinfo::Complex;
-/// let h = von_neumann_entropy(
-///     1, &[Complex::real(1.0_f64)], &mut [Complex::zero()]).unwrap();
-/// assert!(h.abs() < 32.0 * f64::EPSILON);
+/// // The maximally mixed qubit has one bit of entropy.
+/// let z = Complex::<f64>::zero();
+/// let h = Complex::real(0.5);
+/// let rho = [h, z, z, h];
+/// let entropy = von_neumann_entropy(2, &rho, &mut [z; 4]).unwrap();
+/// assert!((entropy - 1.0).abs() <= 32.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also
@@ -137,9 +141,12 @@ pub fn von_neumann_entropy<T: Float>(
 /// ```
 /// use ricemath_qinfo::renyi_entropy;
 /// use ricemath_qinfo::Complex;
-/// let h = renyi_entropy(
-///     1, 2.0, &[Complex::real(1.0_f64)], &mut [Complex::zero()]).unwrap();
-/// assert!(h.abs() < 32.0 * f64::EPSILON);
+/// // The maximally mixed qubit also has one bit at order 2.
+/// let z = Complex::<f64>::zero();
+/// let h = Complex::real(0.5);
+/// let rho = [h, z, z, h];
+/// let entropy = renyi_entropy(2, 2.0, &rho, &mut [z; 4]).unwrap();
+/// assert!((entropy - 1.0).abs() <= 32.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also
@@ -195,10 +202,13 @@ pub fn renyi_entropy<T: Float>(
 /// ```
 /// use ricemath_qinfo::relative_entropy;
 /// use ricemath_qinfo::Complex;
-/// let rho = [Complex::real(1.0_f64)];
-/// let h = relative_entropy(
-///     1, &rho, &rho, &mut [Complex::zero(); 3]).unwrap();
-/// assert!(h.abs() < 32.0 * f64::EPSILON);
+/// // A pure qubit relative to the maximally mixed qubit.
+/// let z = Complex::<f64>::zero();
+/// let rho = [Complex::one(), z, z, z];
+/// let h = Complex::real(0.5);
+/// let sigma = [h, z, z, h];
+/// let entropy = relative_entropy(2, &rho, &sigma, &mut [z; 12]).unwrap();
+/// assert!((entropy - 1.0).abs() <= 128.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also

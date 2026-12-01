@@ -339,9 +339,14 @@ fn one_column<T: Float>(
 /// ```
 /// use ricemath_qinfo::choi_from_kraus;
 /// use ricemath_qinfo::Complex;
-/// let mut out = [Complex::<f64>::zero()];
-/// choi_from_kraus(1, &[Complex::one()], &mut out)?;
-/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// // Identity qubit channel: the Choi trace is d, not 1.
+/// let z = Complex::<f64>::zero();
+/// let kraus = [Complex::one(), z, z, Complex::one()];
+/// let mut out = [z; 16];
+/// choi_from_kraus(2, &kraus, &mut out)?;
+/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
+/// let trace: f64 = (0..4).map(|i| out[5 * i].re).sum();
+/// assert_eq!(trace.to_bits(), 2.0_f64.to_bits());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 ///
@@ -377,9 +382,13 @@ pub fn choi_from_kraus<T: Float>(
 /// ```
 /// use ricemath_qinfo::superoperator_from_kraus;
 /// use ricemath_qinfo::Complex;
-/// let mut out = [Complex::<f64>::zero()];
-/// superoperator_from_kraus(1, &[Complex::one()], &mut out)?;
-/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// // A Pauli Z channel reverses the off-diagonal entries of a qubit state.
+/// let z = Complex::<f64>::zero();
+/// let kraus = [Complex::one(), z, z, Complex::real(-1.0)];
+/// let mut out = [z; 16];
+/// superoperator_from_kraus(2, &kraus, &mut out)?;
+/// assert_eq!(out[5].re.to_bits(), (-1.0_f64).to_bits());
+/// assert_eq!(out[15].re.to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 ///
@@ -468,12 +477,16 @@ pub fn ptm_from_kraus<T: Float>(
 /// ```
 /// use ricemath_qinfo::kraus_from_choi;
 /// use ricemath_qinfo::Complex;
-/// let choi = [Complex::<f64>::one()];
-/// let mut out = [Complex::zero()];
-/// let mut work = [Complex::zero(); 2];
-/// let n = kraus_from_choi(1, &choi, &mut out, &mut work)?;
+/// // Recover the single operator of the identity qubit channel.
+/// let z = Complex::<f64>::zero();
+/// let mut choi = [z; 16];
+/// for i in [0, 3, 12, 15] { choi[i] = Complex::one(); }
+/// let mut out = [z; 16];
+/// let mut work = [z; 32];
+/// let n = kraus_from_choi(2, &choi, &mut out, &mut work)?;
 /// assert_eq!(n, 1);
-/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// let norm_squared: f64 = out[..4].iter().map(|k| k.norm_sqr()).sum();
+/// assert!((norm_squared - 2.0).abs() <= 32.0 * f64::EPSILON * 2.0);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 ///
