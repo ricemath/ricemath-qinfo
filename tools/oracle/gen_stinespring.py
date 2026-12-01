@@ -10,7 +10,6 @@ from types import SimpleNamespace
 
 import numpy as np
 
-# Oracle dependencies are loaded at runtime in the dedicated oracle environment.
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 F = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
@@ -23,11 +22,12 @@ def references(
     """Compute O/S/X independently and mirror the prescribed finite-precision sums."""
     args = a.view(np.float64).tolist()
     if fn != "complementary_channel":
+        z = F.cpairs(args, len(a))
         order = [m*d*d+i*d+j for i in range(d) for m in range(n) for j in range(d)]
         if fn == "kraus_from_stinespring":
             order = [order.index(k) for k in range(n*d*d)]
-        o = a[order].view(np.float64).tolist()
-        return o, o, o
+        o = [float(v) for k in order for v in (z[k].real, z[k].imag)]
+        return o, a[order].view(np.float64).tolist(), o
     ks = F.kraus_list(args[:2*n*d*d], d)
     rho = F.mat(args[2*n*d*d:], d)
     o = [F.trace(ks[m]*rho*F.adj(ks[ell])) for m in range(n) for ell in range(n)]
@@ -53,8 +53,7 @@ def main() -> None:
     """Write both precisions with measured C9 bounds and identical f32 inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    rng = np.random.default_rng(81723)
+    date, rng = parser.parse_args().date, np.random.default_rng(81723)
     damping = np.array([[[1, 0], [0, math.sqrt(0.7)]], [[0, math.sqrt(0.3)], [0, 0]]])
     paulis = np.array([[[1, 0], [0, 1]], [[0, 1], [1, 0]],
                        [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
@@ -96,16 +95,15 @@ def main() -> None:
             if error == "-":
                 o, x, y = references(fn, *ints[:2], a, dtype)
                 scale = max(1, *map(abs, o), float(np.linalg.norm(a)))
-                eps = np.finfo("float32" if suffix else "float64").eps
-                bound = math.ceil(8*max(1, max(abs(v-w) for v, w in zip(y, o, strict=True))/
-                                      (eps*scale)))
+                eps = float(np.finfo("float32" if suffix else "float64").eps)
+                err = max(abs(v-w) for v, w in zip(y, o, strict=True))
+                bound = math.ceil(8*max(1, err/(eps*scale)))
             fields = [";".join(map(str, values)) or "-"
                       for values in (ints, a.view(np.float64).tolist(), o, x)]
             lines.append("\t".join([fn, "-", case, fields[0], fields[1], error,
                                     fields[2], str(scale), str(bound), fields[3]]))
-        path = ROOT/"tests"/"data"/f"stinespring{suffix}.tsv"
-        path.parent.mkdir(exist_ok=True)
-        path.write_text("\n".join(lines)+"\n", encoding="utf-8")
+        (ROOT/"tests"/"data"/f"stinespring{suffix}.tsv").write_text(
+            "\n".join(lines)+"\n", encoding="utf-8")
 if __name__ == "__main__":
     with mp.workdps(60):
         main()
