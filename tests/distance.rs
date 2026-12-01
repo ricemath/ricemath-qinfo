@@ -167,7 +167,7 @@ fn trace_distance_bounds_fidelity() {
         mixed4[i * 4 + i] = real(0.25);
     }
     let slack = 64.0 * common::eps::<f64>();
-    let mut check = |rho: &[Complex<f64>], sigma: &[Complex<f64>], d: usize| {
+    let check = |rho: &[Complex<f64>], sigma: &[Complex<f64>], d: usize| {
         let (f, t, _) = distances(d, rho, sigma);
         let lower = 1.0 - f.sqrt();
         let upper = (1.0 - f).sqrt();
