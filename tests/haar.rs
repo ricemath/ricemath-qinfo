@@ -59,6 +59,16 @@ fn grid<T: Float>(n: usize) -> Vec<T> {
         .collect()
 }
 
+/// Strict diagonal dominance keeps these property-test matrices full rank.
+fn unitary_samples<T: Float>(d: usize) -> Vec<T> {
+    let mut samples = grid::<T>(2 * d * d);
+    for i in 0..d {
+        let k = 2 * (i * d + i);
+        samples[k] = samples[k] + T::from_usize(16 * d);
+    }
+    samples
+}
+
 fn modulus<T: Float>(z: &[Complex<T>]) -> f64 {
     z.iter().map(|c| c.norm_sqr().to_f64()).sum::<f64>().sqrt()
 }
@@ -102,7 +112,7 @@ fn column_product<T: Float>(u: &[Complex<T>], d: usize, c: usize, r: usize) -> C
 /// Route P (b): `U^dagger U = I` within `64 d eps` for `d` = 2, 3, 8.
 fn unitary_is_orthonormal<T: Float>() {
     for d in [2_usize, 3, 8] {
-        let n = grid::<T>(2 * d * d);
+        let n = unitary_samples::<T>(d);
         let mut u = common::zeros(d * d);
         haar_unitary(d, &n, &mut u).unwrap();
         let tol = 64.0 * <f64 as Float>::from_usize(d) * common::eps::<T>();
@@ -145,7 +155,7 @@ fn column_samples<T: Float>(normals: &[T], d: usize, j: usize) -> Vec<T> {
 /// Route P (c): the first column of `haar_unitary` matches `haar_state` of that column, by bits.
 fn first_column_matches_state<T: Float>() {
     for d in [1_usize, 2, 3, 8] {
-        let n = grid::<T>(2 * d * d);
+        let n = unitary_samples::<T>(d);
         let mut u = common::zeros(d * d);
         haar_unitary(d, &n, &mut u).unwrap();
         let mut psi = common::zeros(d);
@@ -212,7 +222,7 @@ fn restored_matrix<T: Float>(normals: &[T]) -> Vec<Complex<T>> {
 /// Route P (e): the diagonal of `U^dagger Z` is real and positive for two sample sets.
 fn phase_rule<T: Float>() {
     let negative = reals::<T>(&[-2.0, 0.0, 0.0, 0.0, 0.0, 0.0, -3.0, 0.0]);
-    let generated = grid::<T>(2 * 3 * 3);
+    let generated = unitary_samples::<T>(3);
     for (d, normals) in [(2_usize, negative), (3, generated)] {
         let mut u = common::zeros(d * d);
         haar_unitary(d, &normals, &mut u).unwrap();
@@ -265,8 +275,8 @@ fn f32_agrees_with_f64() {
         agree(&y32, &y64);
     }
     for d in [2_usize, 3, 8] {
-        let n64 = grid::<f64>(2 * d * d);
-        let n32 = grid::<f32>(2 * d * d);
+        let n64 = unitary_samples::<f64>(d);
+        let n32 = unitary_samples::<f32>(d);
         let mut y64 = common::zeros(d * d);
         let mut y32 = common::zeros(d * d);
         haar_unitary(d, &n64, &mut y64).unwrap();
