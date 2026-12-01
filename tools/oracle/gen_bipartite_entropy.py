@@ -110,7 +110,7 @@ def main():
             args = [float(v) for z in a.flat for v in (z.real, z.imag)]
             if error == "-":
                 o, s, x = (reference(a, da, db, route) for route in ("O", "S", "X"))
-                assert max(abs(v - w) for v, w in zip(o, s, strict=True)) < mp.mpf("1e-35")
+                assert max(abs(v - w) for v, w in zip(o, s, strict=True)) < mp.mpf("1e-35"), (name, o, s)
                 m = mirror(a, da, db, ty)
             for j, fn in enumerate(("conditional_entropy", "mutual_information")):
                 result = ["-", "1", "32", "-"]
