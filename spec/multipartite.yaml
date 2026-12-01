@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: multipartite
+module: composite
+status: implemented
+row: QINFO-MULTIPARTITE-PARTIAL-TRACE-AND-PERMUTE
+functions: [partial_trace_multi, permute_subsystems]
+signatures: |
+  pub fn partial_trace_multi<T: Float>(dims: &[usize], keep: &[bool], rho: &[Complex<T>], out: &mut [Complex<T>]) -> Result<usize, Error>
+  pub fn permute_subsystems<T: Float>(dims: &[usize], perm: &[usize], rho: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the partial trace over any set of subsystems and the permutation of subsystems"
+fixture: ../data/multipartite.tsv partial_trace_multi
+formula: "partial trace: out[a, b] = sum_c rho[(a, c), (b, c)] with a, b over the kept and c over the traced subsystems; permutation: out = P rho P^T, output subsystem s = input subsystem perm[s]"
+range_note: "dims non-empty, each >= 1, product <= MAX_DIM (else InvalidInput dims); keep and perm as long as dims, perm a permutation (keep, perm); rho finite n x n (rho); out long enough (out)"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath index sums, 60 digits (against P rho P^T and repeated traces); error rows"
+    test: tests/multipartite.rs
+  - route: X
+    what: "numpy einsum, float64; check as in the data header"
+    test: tests/multipartite.rs
+  - route: P
+    what: "keep all, keep none, two subsystems as partial_trace, permutation then inverse; by bits"
+    test: tests/multipartite.rs
+types: [f32, f64]
