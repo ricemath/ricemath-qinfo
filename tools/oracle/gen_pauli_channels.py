@@ -16,7 +16,6 @@ import mpmath as mp
 import numpy as np
 
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-# Function names by the number of arguments.
 NAMES = {3: "pauli_channel_kraus", 2: "generalized_amplitude_damping_kraus"}
 
 
@@ -36,7 +35,7 @@ def kraus(args: list[float], kind: Callable[[Any], Any],
 
 
 def closed_form(args: list[float], rho: mp.matrix) -> mp.matrix:
-    """Return the closed form of the channel on rho."""
+    """Return the closed form of the channel on rho (the identity for the identity)."""
     a = [mp.mpf(v) for v in args]
     if len(a) == len("xyz"):
         paulis = ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
@@ -54,8 +53,9 @@ def route_s(args: list[float], values: list[Any]) -> float:
     zs = [mp.mpc(*values[i:i + 2]) for i in range(0, len(values), 2)]
     ks = [mp.matrix([zs[m:m + 2], zs[m + 2:m + 4]]) for m in range(0, 16, 4)]
     errors = [sum((k.transpose_conj() * k for k in ks), mp.matrix(2, 2)) - mp.eye(2)]
-    for i in range(4):
-        rho = mp.matrix([[int(i == 0), int(i == 1)], [int(i // 2 and not i % 2), int(i // 3)]])
+    for cell in itertools.product(range(2), repeat=2):
+        rho = mp.matrix(2, 2)
+        rho[cell] = 1
         got = sum((k * rho * k.transpose_conj() for k in ks), mp.matrix(2, 2))
         errors.append(got - closed_form(args, rho))
     return float(max(abs(v) for e in errors for v in e))
@@ -63,14 +63,13 @@ def route_s(args: list[float], values: list[Any]) -> float:
 
 def row(args: list[float], error: str, ty: type) -> str:
     """Return one data line; ty is the type of the numpy mirror."""
-    head = [NAMES[len(args)], "-", "error" if error != "-" else "exact", "-",
-            ";".join(map(repr, args)), error]
+    name, kind = NAMES[len(args)], "error" if error != "-" else "exact"
+    head = [name, "-", kind, "-", ";".join(map(repr, args)), error]
     if error != "-":
         return "\t".join(head + ["-"] * 4)
     exact = kraus(args, mp.mpf, mp.sqrt)
     s_error = route_s(args, exact)
-    o = [float(v) for v in exact]
-    x = [float(v) for v in kraus(args, np.float64, np.sqrt)]
+    o, x = list(map(float, exact)), list(map(float, kraus(args, np.float64, np.sqrt)))
     scale = max(1.0, *map(abs, o))
     if s_error > mp.mpf("1e-35") or not np.allclose(x, o, rtol=0, atol=1e-6):
         msg = f"{args}: routes O, S or X differ"
@@ -100,7 +99,6 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
-    DATA.mkdir(parents=True, exist_ok=True)
     for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
         header = (f"# tools/oracle/gen_pauli_channels.py; python {platform.python_version()};"
                   f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}; f32 inputs;"

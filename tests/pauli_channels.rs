@@ -57,10 +57,8 @@ fn replay_both_types() {
 
 fn near<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) {
     assert_eq!(a.len(), b.len());
-    for (x, y) in a.iter().zip(b) {
-        let err = (*x - *y).abs().to_f64();
-        assert!(common::within(err, 16.0 * common::eps::<T>()));
-    }
+    let mut pairs = common::flat(a).into_iter().zip(common::flat(b));
+    assert!(pairs.all(|(x, y)| common::close(x, y, 16.0)));
 }
 
 fn complete<T: Float>(kraus: &[Complex<T>]) {
@@ -84,11 +82,8 @@ fn action<T: Float>(kraus: &[Complex<T>], rho: &[Complex<T>]) -> [Complex<T>; 4]
 
 fn properties<T: Float>() {
     let z = Complex::zero();
-    let half = Complex::real(T::HALF);
-    let off = Complex::new(T::from_f64(0.125), T::from_f64(-0.25));
-    let rho = [half, off, off.conj(), half];
-    let mut k = [z; 16];
-    let mut q = [z; 16];
+    let rho = common::cm(&[0.5, 0.0, 0.125, -0.25, 0.125, 0.25, 0.5, 0.0].map(T::from_f64));
+    let (mut k, mut q) = ([z; 16], [z; 16]);
     for p in [0.0, 0.1, 0.3, 1.0].map(T::from_f64) {
         for (px, pz, channel) in [
             (p, T::ZERO, QubitChannel::BitFlip),
