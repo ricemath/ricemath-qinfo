@@ -41,7 +41,8 @@ def definition(fn: str, dims: list[int], sel: list[int], a: list | np.ndarray,
         return [[a[i][j] for j in src] for i in src]
     # full[u][c]: the full index of the kept digits u and the traced digits c.
     axes = sorted(range(len(dims)), key=lambda s: not sel[s])
-    full = index.transpose(axes).reshape(math.prod(d for d, k in zip(dims, sel, strict=True) if k), -1)
+    nkeep = math.prod(d for d, k in zip(dims, sel, strict=True) if k)
+    full = index.transpose(axes).reshape(nkeep, -1)
     return [[total([a[i][j] for i, j in zip(u, v, strict=True)]) for v in full] for u in full]
 
 
@@ -124,8 +125,8 @@ def main() -> None:
             ints, a, o_text, x_text = (
                 ";".join(map(repr, v)) or "-" for v in ([len(dims), *dims, *sel], args, o, x)
             )
-            error = error if error == "-" else f"InvalidInput:{error}"
-            cells = [fn, "-", case, ints, a, error, o_text, repr(scale), str(k), x_text]
+            err_cell = error if error == "-" else f"InvalidInput:{error}"
+            cells = [fn, "-", case, ints, a, err_cell, o_text, repr(scale), str(k), x_text]
             lines.append("\t".join(cells))
         path = ROOT / "tests/data" / f"multipartite{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
