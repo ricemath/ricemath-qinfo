@@ -15,7 +15,7 @@ fn evaluate<T: Float>(name: &str, i: &[usize], args: &str) -> Result<T, Error> {
 }
 
 fn replay<T: Float>(text: &str) {
-    let mut counts = [0; 3];
+    let mut counts = [0; 2];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 10);
@@ -39,10 +39,9 @@ fn replay<T: Float>(text: &str) {
             let cross_bound = 64.0 * f64::from(f32::EPSILON) * common::num(c[7]);
             assert!(common::within((y - y64).abs(), cross_bound));
             counts[0] += 1;
-            counts[2] += 1;
         }
     }
-    assert_eq!(counts, [20, 16, 20]);
+    assert_eq!(counts, [20, 16]);
 }
 #[test]
 fn replay_both_precisions() {

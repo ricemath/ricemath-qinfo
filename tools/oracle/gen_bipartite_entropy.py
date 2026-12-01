@@ -27,20 +27,15 @@ def reference(a: np.ndarray, da: int, db: int, route: str) -> list:
     """Use oracle partial traces (O: index sums; S: projections), tensor traces for X."""
     if route == "X":
         r = a.reshape(da, db, da, db)
-        aa, bb = np.trace(r, axis1=1, axis2=3), np.trace(r, axis1=0, axis2=2)
+        matrices = (a, np.trace(r, axis1=1, axis2=3), np.trace(r, axis1=0, axis2=2))
+        ab, sa, sb = (-sum(v * math.log2(v) for v in eigvalsh(m) if v > 1e-50)
+                      for m in matrices)
     else:
         args = [float(v) for z in a.flat for v in (z.real, z.imag)]
-        trace = F.o_ptrace if route == "O" else F.s_ptrace
-        aa, bb = (F.mat(trace(v, [da, db], args), d) for v, d in (("A", da), ("B", db)))
-        a = F.mat(args, da * db)
-    entropies = []
-    for matrix in (a, aa, bb):
-        if route == "X":
-            entropies.append(-sum(v * math.log2(v) for v in eigvalsh(matrix) if v > 1e-50))
-        else:
-            values = F.eigh(matrix)[0] if route == "O" else F.eig_general(matrix)
-            entropies.append(F.ent(F.psd(values)))
-    ab, sa, sb = entropies
+        trace, vn = (F.o_ptrace, F.o_vn) if route == "O" else (F.s_ptrace, F.s_vn)
+        inputs = ((da * db, args), (da, trace("A", [da, db], args)),
+                  (db, trace("B", [da, db], args)))
+        ab, sa, sb = (vn("-", [d], values)[0] for d, values in inputs)
     return [ab - sb, (sa + sb) - ab]
 
 
@@ -68,7 +63,7 @@ def cases() -> list[tuple]:
         values.append(("mixed", da, db, a / np.trace(a).real))
     values += [("scaled", 2, 2, bell * 2**-20), ("trivial-A", 1, 2, np.diag([0.75, 0.25]))]
     rows = [(name, da, db, a, 3 * (da * db) ** 2, "-") for name, da, db, a in values]
-    for name, da, db, a, work, error in (
+    errors = (
         ("da-first", 0, 0, [], 0, "da"),
         ("rho-nonhermitian", 1, 2, [[0.5, 0.25], [0, 0.5]], 0, "rho"),
         ("db-zero", 2, 0, [], 0, "db"),
@@ -77,9 +72,9 @@ def cases() -> list[tuple]:
         ("rho-nan", 1, 1, [[float("nan")]], 0, "rho"),
         ("rho-negative", 2, 2, np.diag([-0.5, 0.5, 0.5, 0.5]), 48, "rho"),
         ("work-short", 2, 2, bell, 47, "work"),
-    ):
-        rows.append((name, da, db, a, work, f"InvalidInput:{error}"))
-    return rows
+    )
+    return rows + [(name, da, db, a, work, f"InvalidInput:{err}")
+                   for name, da, db, a, work, err in errors]
 
 
 def main() -> None:
