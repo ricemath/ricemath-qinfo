@@ -54,7 +54,8 @@ fn same_bits<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> bool {
 }
 
 fn bell<T: Float>() -> Vec<Complex<T>> {
-    let mut rho = common::zeros(4);
+    // Two qubits: `n = 4`, so the matrix has `n * n` entries.
+    let mut rho = common::zeros(16);
     let h = Complex::real(T::HALF);
     rho[0] = h;
     rho[3] = h;
@@ -64,14 +65,14 @@ fn bell<T: Float>() -> Vec<Complex<T>> {
 }
 
 fn product_00<T: Float>() -> Vec<Complex<T>> {
-    let mut rho = common::zeros(4);
+    let mut rho = common::zeros(16);
     rho[0] = Complex::one();
     rho
 }
 
 /// `2 |00><00|`: trace 2, still a product operator.
 fn scaled_product<T: Float>() -> Vec<Complex<T>> {
-    let mut rho = common::zeros(4);
+    let mut rho = common::zeros(16);
     rho[0] = Complex::real(T::TWO);
     rho
 }
