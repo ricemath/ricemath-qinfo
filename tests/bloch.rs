@@ -198,7 +198,11 @@ fn f32_agrees_with_f64() {
         assert!(common::close(e32, Float::from_f64(e64), 16.0));
     }
     let (m64, m32) = two_qubit_diag();
-    for word in [[Pauli::I, Pauli::I], [Pauli::Z, Pauli::Z], [Pauli::X, Pauli::Y]] {
+    for word in [
+        [Pauli::I, Pauli::I],
+        [Pauli::Z, Pauli::Z],
+        [Pauli::X, Pauli::Y],
+    ] {
         let e64 = pauli_expectation(&word, &m64).unwrap();
         let e32 = pauli_expectation(&word, &m32).unwrap();
         assert!(common::close(e32, Float::from_f64(e64), 16.0));
@@ -244,8 +248,6 @@ fn checks_name_the_first_bad_argument() {
     let empty: [Pauli; 0] = [];
     assert!(matches!(
         pauli_expectation(&empty, &rho),
-        Err(Error::InvalidInput {
-            name: "paulis", ..
-        })
+        Err(Error::InvalidInput { name: "paulis", .. })
     ));
 }
