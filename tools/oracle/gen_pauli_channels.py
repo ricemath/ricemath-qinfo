@@ -10,6 +10,7 @@ from typing import Any
 
 import mpmath as mp
 import numpy as np
+import scipy
 
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 NAMES = {3: "pauli_channel_kraus", 2: "generalized_amplitude_damping_kraus"}
@@ -96,8 +97,9 @@ def main() -> None:
     date = parser.parse_args().date
     mp.mp.dps = 60
     for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
-        header = (f"# tools/oracle/gen_pauli_channels.py; python {platform.python_version()};"
-                  f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}; f32 inputs;"
+        header = (f"# tools/oracle/gen_pauli_channels.py; version 1; python {platform.python_version()};"
+                  f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__};"
+                  f" date {date}; precision 60 digits; f32 inputs;"
                   f" bound |y-o| <= k*eps*scale; k: 2^n >= 8*numpy {ty.__name__} error, min 32")
         lines = [header, "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         lines += [row(args, error, ty) for args, error in cases()]

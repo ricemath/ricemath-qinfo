@@ -33,6 +33,7 @@ fn check_row<T: Float>(line: &str) {
         return;
     }
     assert_eq!(got.unwrap(), 4, "{line}");
+    complete(&out);
     let y: Vec<f64> = common::flat(&out).iter().map(|v| v.to_f64()).collect();
     let (o, x) = (common::nums(r[6]), common::nums(r[9]));
     let bound = common::num(r[8]) * common::eps::<T>() * common::num(r[7]);
@@ -42,6 +43,8 @@ fn check_row<T: Float>(line: &str) {
 }
 
 fn replay<T: Float>(text: &str) {
+    assert!(text.starts_with("# tools/oracle/gen_pauli_channels.py; version 1;"));
+    assert!(text.lines().next().unwrap().contains("precision 60 digits"));
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     assert!(lines.next().is_some_and(|l| l.starts_with("function\t")));
     assert_eq!(lines.map(check_row::<T>).count(), 33);
