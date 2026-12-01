@@ -265,7 +265,8 @@ fn guide_index_covers_readme_tasks_and_question_map() {
     let readme = include_str!("../README.md");
     let tasks = readme.split_once("## What you can compute").unwrap().1;
     let tasks = tasks.split_once("## Install").unwrap().0;
-    for tail in tasks.split("](docs/guide/").skip(1) {
+    for task in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let (_, tail) = task.split_once("](docs/guide/").unwrap();
         let (page, _) = tail.split_once(')').unwrap();
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         assert!(index.contains(&format!("]({page})")), "{page}");
