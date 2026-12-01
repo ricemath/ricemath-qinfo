@@ -94,7 +94,8 @@ def main() -> None:
     for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
         header = ("# tools/oracle/gen_pauli_channels.py; version 1;"
                   f" python {platform.python_version()};"
-                  f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {metadata.version("scipy")};"
+                  f" mpmath {mp.__version__}; numpy {np.__version__};"
+                  f" scipy {metadata.version('scipy')};"
                   f" date {date}; precision 60 digits; f32 inputs;"
                   f" bound |y-o| <= k*eps*scale; k: 2^n >= 8*numpy {ty.__name__} error, min 32")
         lines = [header, "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
