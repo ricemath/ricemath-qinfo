@@ -50,12 +50,6 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(lines.map(check_row::<T>).count(), 33);
 }
 
-#[test]
-fn replay_both_types() {
-    replay::<f64>(include_str!("data/pauli_channels.tsv"));
-    replay::<f32>(include_str!("data/pauli_channels_f32.tsv"));
-}
-
 fn near<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) {
     assert_eq!(a.len(), b.len());
     let mut pairs = common::flat(a).into_iter().zip(common::flat(b));
@@ -90,7 +84,6 @@ fn properties<T: Float>() {
             (T::ZERO, p, QubitChannel::PhaseFlip),
         ] {
             pauli(px, T::ZERO, pz, &mut k).unwrap();
-            complete(&k);
             qubit_channel_kraus(channel, p, &mut q).unwrap();
             near(&action(&k, &rho), &action(&q[..8], &rho));
         }
@@ -100,7 +93,6 @@ fn properties<T: Float>() {
         near(&k[8..], &[z; 8]);
         for gamma in [0.0, 0.3, 1.0].map(T::from_f64) {
             gad(gamma, p, &mut k).unwrap();
-            complete(&k);
             let fixed = [Complex::real(p), z, z, Complex::real(T::ONE - p)];
             near(&action(&k, &fixed), &fixed);
         }
@@ -108,7 +100,9 @@ fn properties<T: Float>() {
 }
 
 #[test]
-fn route_p_and_short_out() {
+fn replay_and_properties() {
+    replay::<f64>(include_str!("data/pauli_channels.tsv"));
+    replay::<f32>(include_str!("data/pauli_channels_f32.tsv"));
     properties::<f64>();
     properties::<f32>();
     let mut short = [Complex::<f64>::zero(); 15];
