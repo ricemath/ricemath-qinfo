@@ -5,7 +5,6 @@ use ricemath_qinfo::represent::{
     complementary_channel, kraus_from_stinespring, stinespring_from_kraus,
 };
 use ricemath_qinfo::{Complex, Error, Float, QubitChannel};
-
 fn run<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     let (d, n) = (i[0], i[1]);
     let z = common::cm(a);
@@ -22,7 +21,6 @@ fn run<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     }
     Ok(common::flat(&out))
 }
-
 fn replay<T: Float>() {
     let source = if T::MANTISSA_DIGITS == 53 {
         include_str!("data/stinespring.tsv")
@@ -65,7 +63,6 @@ fn replay<T: Float>() {
     }
     assert_eq!(counts, (15, 10, 15));
 }
-
 fn properties<T: Float>() {
     for channel in [QubitChannel::AmplitudeDamping, QubitChannel::Depolarizing] {
         let mut k = common::zeros(16);
@@ -94,12 +91,7 @@ fn properties<T: Float>() {
                 assert!(common::close(sum.im, T::ZERO, 16.0));
             }
         }
-        let rho = [
-            Complex::real(T::from_f64(0.25)),
-            Complex::new(T::ZERO, T::from_f64(0.125)),
-            Complex::new(T::ZERO, T::from_f64(-0.125)),
-            Complex::real(T::from_f64(0.75)),
-        ];
+        let rho = [Complex::real(T::HALF); 4];
         let mut out = common::zeros(n * n + 1);
         out[n * n] = Complex::one();
         let mut work = common::zeros(n * 4 + 1);
@@ -111,20 +103,13 @@ fn properties<T: Float>() {
         assert!(common::close(work[n * 4].re, T::ONE, 0.0));
     }
 }
-
 #[test]
-fn replay_f64() {
+fn replay_both_precisions() {
     replay::<f64>();
-}
-#[test]
-fn replay_f32() {
     replay::<f32>();
 }
 #[test]
-fn route_p_f64() {
+fn route_p_both_precisions() {
     properties::<f64>();
-}
-#[test]
-fn route_p_f32() {
     properties::<f32>();
 }
