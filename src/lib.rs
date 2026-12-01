@@ -15,10 +15,8 @@
 //! [`MAX_DIM`]; the functions take output and work slices from the caller. Entropies are in
 //! bits.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`eigen`] and [`state`] are written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_qinfo::eigen::hermitian_eigenvalues`.
+//! All 31 functions are implemented and available at the crate root as well as through
+//! their public modules, for example `ricemath_qinfo::hermitian_eigenvalues`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -80,8 +78,16 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{MAX_DIM, Pauli, QubitChannel, Subsystem};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports preserve the public module paths.
+pub use bloch::{bloch_vector, density_from_bloch, pauli_expectation};
+pub use channel::{apply_kraus, depolarize, qubit_channel_kraus};
+pub use composite::{kron, partial_trace};
+pub use concurrence::{concurrence, entanglement_of_formation};
+pub use distance::{bures_distance, fidelity, trace_distance};
+pub use entropy::{relative_entropy, renyi_entropy, shannon_entropy, von_neumann_entropy};
+pub use haar::{haar_state, haar_unitary};
+pub use ppt::{log_negativity, negativity, partial_transpose};
+pub use represent::{choi_from_kraus, kraus_from_choi, ptm_from_kraus, superoperator_from_kraus};
 pub use eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
 pub use state::{density_from_ket, purity};
 
