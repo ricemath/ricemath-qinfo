@@ -1,52 +1,45 @@
 """Generate Stinespring references independently of the Rust implementation."""
 import argparse
+import importlib
+import importlib.util
 import math
 import pathlib
 import platform
 from itertools import product
 
-import mpmath as mp
 import numpy as np
 
-mp.mp.dps = 60
+# Oracle dependencies are loaded at runtime in the dedicated oracle environment.
+mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-def flat(a: np.ndarray) -> list[float]:
-    """Serialize complex arrays as real/imaginary pairs."""
-    return [float(v) for z in np.asarray(a).flat for v in (z.real, z.imag)]
-def text(a: list[float] | list[int]) -> str:
-    """Serialize a numeric field."""
-    return ";".join(map(str, a)) or "-"
+spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+if spec is None or spec.loader is None:
+    raise SystemExit("cannot load oracle formulas")
+F = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(F)
+
+
 def references(fn: str, d: int, n: int, a: np.ndarray) -> tuple[list[float], list[float]]:
     """Compute O by scalar definitions, S by dilation, X by numpy einsum."""
-    z = [mp.mpc(float(v.real), float(v.imag)) for v in a]
+    args = a.view(np.float64).tolist()
+    z = F.cpairs(args, len(a))
     if fn != "complementary_channel":
         order = [m*d*d+i*d+j for i in range(d) for m in range(n) for j in range(d)]
         if fn == "kraus_from_stinespring":
             order = [order.index(k) for k in range(n*d*d)]
-        return [float(v) for k in order for v in (z[k].real, z[k].imag)], flat(a[order])
-    ks = [mp.matrix([[z[m*d*d+i*d+j] for j in range(d)] for i in range(d)])
-          for m in range(n)]
-    rho = mp.matrix([[z[n*d*d+i*d+j] for j in range(d)] for i in range(d)])
-    o = [sum((ks[m]*rho*ks[ell].H)[i, i] for i in range(d))
-         for m in range(n) for ell in range(n)]
+        return [float(v) for k in order for v in (z[k].real, z[k].imag)], a[order].view(np.float64).tolist()
+    ks = F.kraus_list(args[:2*n*d*d], d)
+    rho = F.mat(args[2*n*d*d:], d)
+    o = [F.trace(ks[m]*rho*F.adj(ks[ell])) for m in range(n) for ell in range(n)]
     v = mp.matrix([[ks[m][i, j] for j in range(d)] for i in range(d) for m in range(n)])
     joint = v*rho*v.H
     s = [sum(joint[i*n+m, i*n+ell] for i in range(d)) for m in range(n) for ell in range(n)]
     assert max(abs(x-y) for x, y in zip(o, s, strict=True)) < mp.mpf("1e-55")
     k = a[:n*d*d].reshape(n, d, d)
     x = np.einsum("mij,jk,lik->ml", k, a[n*d*d:].reshape(d, d), k.conj())
-    return [float(v) for q in o for v in (q.real, q.imag)], flat(x)
-def mirror(d: int, n: int, a: np.ndarray, dtype: type) -> list[float]:
-    """Mirror the prescribed ascending sums in numpy f32 or f64 arithmetic."""
-    k = a[:n*d*d].astype(dtype).reshape(n, d, d)
-    rho = a[n*d*d:].astype(dtype).reshape(d, d)
-    work = np.zeros_like(k)
-    out = np.zeros((n, n), dtype=dtype)
-    for i, j, h in product(range(d), repeat=3):
-        work[:, i, j] += k[:, i, h]*rho[h, j]
-    for i, j in product(range(d), repeat=2):
-        out += work[:, i, j, None]*k[:, i, j].conj()[None, :]
-    return flat(out)
+    return [float(v) for q in o for v in (q.real, q.imag)], x.ravel().view(np.float64).tolist()
+
+
 def main() -> None:
     """Write both precisions with measured C9 bounds and identical f32 inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -71,7 +64,7 @@ def main() -> None:
                 a = np.concatenate((a, rho.ravel()))
             out = n*n if fn == "complementary_channel" else n*d*d
             rows.append((fn, str(case), [d, n, n*d*d, d*d, out, n*d*d], a, "-"))
-    for fn, ints, a, error in [
+    for fn, ints, a, error in (
         ("stinespring_from_kraus", [0, 1, 0, 0, 0, 0], [], "d"),
         ("stinespring_from_kraus", [2, 1, 1, 0, 4, 0], [1], "kraus"),
         ("stinespring_from_kraus", [2, 1, 4, 0, 3, 0], [1]*4, "out"),
@@ -80,7 +73,7 @@ def main() -> None:
         ("complementary_channel", [2, 1, 4, 1, 1, 4], [1]*5, "rho"),
         ("complementary_channel", [2, 1, 4, 4, 0, 4], [1]*8, "out"),
         ("complementary_channel", [2, 1, 4, 4, 1, 3], [1]*8, "work"),
-    ]:
+    ):
         rows.append((fn, "error", ints, np.asarray(a, dtype=complex), "InvalidInput:"+error))
     for suffix, dtype in (("", np.complex128), ("_f32", np.complex64)):
         lines = [(f"# generator gen_stinespring.py v1; Python {platform.python_version()}; "
@@ -92,16 +85,31 @@ def main() -> None:
         for fn, case, ints, a, error in rows:
             o, x, scale, bound = [], [], 1.0, 8
             if error == "-":
-                o, x = references(fn, *ints[:2], a)
+                d, n = ints[:2]
+                o, x = references(fn, d, n, a)
                 scale = max(1, *map(abs, o), float(np.linalg.norm(a)))
-                eps = np.finfo(np.float32 if suffix else np.float64).eps
-                y = mirror(*ints[:2], a, dtype) if fn == "complementary_channel" else o
+                eps = float(np.finfo("float32" if suffix else "float64").eps)
+                y = o
+                if fn == "complementary_channel":
+                    # Mirror the prescribed ascending sums in the selected precision.
+                    k = a[:n*d*d].astype(dtype).reshape(n, d, d)
+                    rho = a[n*d*d:].astype(dtype).reshape(d, d)
+                    work = np.zeros_like(k)
+                    out = np.zeros((n, n), dtype=dtype)
+                    for i, j, h in product(range(d), repeat=3):
+                        work[:, i, j] += k[:, i, h]*rho[h, j]
+                    for i, j in product(range(d), repeat=2):
+                        out += work[:, i, j, None]*k[:, i, j].conj()[None, :]
+                    y = out.astype(np.complex128).ravel().view(np.float64).tolist()
                 err = max(abs(v-w) for v, w in zip(y, o, strict=True))
                 bound = math.ceil(8*max(1, err/(eps*scale)))
-            lines.append("\t".join([fn, "-", case, text(ints), text(flat(a)), error,
-                                    text(o), str(scale), str(bound), text(x)]))
+            fields = [";".join(map(str, values)) or "-"
+                      for values in (ints, a.view(np.float64).tolist(), o, x)]
+            lines.append("\t".join([fn, "-", case, fields[0], fields[1], error,
+                                    fields[2], str(scale), str(bound), fields[3]]))
         path = ROOT/"tests"/"data"/f"stinespring{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
