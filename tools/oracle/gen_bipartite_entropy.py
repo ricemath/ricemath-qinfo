@@ -4,10 +4,11 @@ Run with the oracle Python, -I, and --date YYYY-MM-DD. No crate code is called.
 """
 
 import argparse
-import importlib.util
+import importlib
 import math
 import pathlib
 import platform
+import sys
 
 import numpy as np
 
@@ -17,21 +18,13 @@ eigvalsh = importlib.import_module("scipy.linalg").eigvalsh
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-
-def load(name: str):
-    """Load an adjacent oracle helper even when Python runs with -I."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / f"tools/oracle/{name}.py")
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-M, F = load("mirror"), load("formulas")
+# Explicitly import only this repository's helpers when running with isolated Python.
+sys.path.insert(0, str(ROOT / "tools/oracle"))
+M, F = (importlib.import_module(name) for name in ("mirror", "formulas"))
 
 
 def reference(a: np.ndarray, da: int, db: int, route: str) -> list:
-    """Build marginal matrices by explicit sums for mpmath, tensor traces for scipy."""
+    """Use oracle partial traces (O: index sums; S: projections), tensor traces for X."""
     if route == "X":
         r = a.reshape(da, db, da, db)
         aa, bb = np.trace(r, axis1=1, axis2=3), np.trace(r, axis1=0, axis2=2)
