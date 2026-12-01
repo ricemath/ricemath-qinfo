@@ -28,7 +28,6 @@ use crate::matrix::{get, herm_at, set};
 /// ```
 /// use ricemath_qinfo::density_from_ket;
 /// use ricemath_qinfo::Complex;
-/// use density_from_ket;
 /// let h = 0.5_f64.sqrt();
 /// let plus = [Complex::new(h, 0.0), Complex::new(h, 0.0)];
 /// let mut rho = [Complex::zero(); 4];
@@ -75,7 +74,6 @@ pub fn density_from_ket<T: Float>(
 /// ```
 /// use ricemath_qinfo::purity;
 /// use ricemath_qinfo::Complex;
-/// use purity;
 /// let mixed = [
 ///     Complex::new(0.5_f64, 0.0), Complex::zero(),
 ///     Complex::zero(), Complex::new(0.5, 0.0),
