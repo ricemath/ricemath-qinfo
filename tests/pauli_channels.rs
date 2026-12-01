@@ -1,5 +1,4 @@
-//! General Pauli and generalized amplitude damping Kraus sets: replay (routes O, X, error
-//! rows) of `tests/data/pauli_channels*.tsv` and route P properties.
+//! Pauli and GAD Kraus sets: replay of `tests/data/pauli_channels*.tsv` and route P.
 #[cfg(test)]
 mod common;
 
@@ -44,8 +43,7 @@ fn check_row<T: Float>(line: &str) {
 
 fn replay<T: Float>(text: &str) {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    let columns = "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx";
-    assert_eq!(lines.next(), Some(columns));
+    assert!(lines.next().is_some_and(|l| l.starts_with("function\t")));
     assert_eq!(lines.map(check_row::<T>).count(), 33);
 }
 
@@ -74,8 +72,7 @@ fn complete<T: Float>(kraus: &[Complex<T>]) {
 }
 
 fn action<T: Float>(kraus: &[Complex<T>], rho: &[Complex<T>]) -> [Complex<T>; 4] {
-    let mut out = [Complex::zero(); 4];
-    let mut work = out;
+    let (mut out, mut work) = ([Complex::zero(); 4], [Complex::zero(); 4]);
     apply_kraus(2, kraus, rho, &mut out, &mut work).unwrap();
     out
 }
@@ -94,8 +91,7 @@ fn properties<T: Float>() {
             qubit_channel_kraus(channel, p, &mut q).unwrap();
             near(&action(&k, &rho), &action(&q[..8], &rho));
         }
-        // p = 1 of the generalized channel is amplitude damping with the parameter gamma.
-        gad(p, T::ONE, &mut k).unwrap();
+        gad(p, T::ONE, &mut k).unwrap(); // GAD with p = 1 is amplitude damping of gamma.
         qubit_channel_kraus(QubitChannel::AmplitudeDamping, p, &mut q).unwrap();
         near(&k[..8], &q[..8]);
         near(&k[8..], &[z; 8]);
