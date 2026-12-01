@@ -13,9 +13,29 @@ import platform
 import numpy as np
 
 mp = importlib.import_module("mpmath")
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PT, PERM = "partial_trace_multi", "permute_subsystems"
+Q2, Q4, Q6 = [2, 2], [2, 2, 2, 2], [2] * 6
+# Value rows: (case, function, dims, keep or perm).
+VALUES = [
+    ("all", PT, Q2, [1, 1]), ("none", PT, Q2, [0, 0]), ("second", PT, Q2, [0, 1]),
+    ("swap", PERM, Q2, [1, 0]), ("middle", PT, [2, 3, 2], [0, 1, 0]),
+    ("ends", PT, [2, 3, 2], [1, 0, 1]), ("cycle", PERM, [2, 3, 2], [2, 0, 1]),
+    ("middle", PT, Q4, [0, 1, 1, 0]), ("none", PT, Q4, [0, 0, 0, 0]),
+    ("reverse", PERM, Q4, [3, 2, 1, 0]), ("ends", PT, [3, 2, 4], [1, 0, 1]),
+    ("all", PT, [3, 2, 4], [1, 1, 1]), ("cycle", PERM, [3, 2, 4], [1, 2, 0]),
+    ("reverse", PERM, [3, 2, 4], [2, 1, 0]), ("middle", PT, Q6, [0, 0, 1, 1, 0, 0]),
+    ("mixed", PERM, Q6, [5, 0, 4, 1, 3, 2]),
+]
+OK = [0.25, 0.0] * 16
+# Error rows: (case, function, dims, keep or perm, rho args, argument name).
+ERRORS = [
+    ("dims-empty", PT, [], [], [], "dims"), ("dims-zero", PERM, [2, 0], [0, 0], [], "dims"),
+    ("dims-product", PT, [9, 8], [1], [], "dims"), ("keep-length", PT, Q2, [1], [], "keep"),
+    ("perm-repeat", PERM, Q2, [0, 0], [], "perm"),
+    ("rho-nan", PT, [1], [1], [float("nan"), 0.0], "rho"),
+    ("rho-short", PERM, Q2, [1, 0], OK[:30], "rho"), ("out-short", PT, Q2, [1, 0], OK, "out"),
+]
 
 
 def index(dims: list[int], digits: list[int]) -> int:
@@ -31,12 +51,11 @@ def digit_lists(dims: list[int]) -> list[tuple]:
     return list(itertools.product(*(range(d) for d in dims)))
 
 
-def route_o(fn: str, dims: list[int], sel: list[int], a: list) -> list:
-    """Apply the definition: index sums in mpmath. `a` is a list of rows."""
-    m = len(dims)
+def definition(fn: str, dims: list[int], sel: list[int], a: list, total: object) -> list:
+    """Apply the definition to the rows `a`; `total` adds the traced terms (ascending)."""
     if fn == PERM:
-        out_dims = [dims[p] for p in sel]
-        src = [index(dims, [g[sel.index(s)] for s in range(m)]) for g in digit_lists(out_dims)]
+        groups = digit_lists([dims[p] for p in sel])
+        src = [index(dims, [g[sel.index(s)] for s in range(len(dims))]) for g in groups]
         return [[a[i][j] for j in src] for i in src]
     kept = digit_lists([d for d, k in zip(dims, sel, strict=True) if k])
     traced = digit_lists([d for d, k in zip(dims, sel, strict=True) if not k])
@@ -45,29 +64,24 @@ def route_o(fn: str, dims: list[int], sel: list[int], a: list) -> list:
         iu, ic = iter(u), iter(c)
         return index(dims, [next(iu) if k else next(ic) for k in sel])
 
-    return [[mp.fsum(a[full(u, c)][full(v, c)] for c in traced) for v in kept] for u in kept]
+    return [[total([a[full(u, c)][full(v, c)] for c in traced]) for v in kept] for u in kept]
 
 
-def route_s(fn: str, dims: list[int], sel: list[int], a: list) -> list:
-    """Compute P rho P^T, or repeated bipartite traces (one subsystem at a time)."""
-    n = math.prod(dims)
+def independent(fn: str, dims: list[int], sel: list[int], a: list) -> list:
+    """Route S: P rho P^T, or repeated bipartite traces (one subsystem at a time)."""
     if fn == PERM:
+        n = len(a)
         p = mp.zeros(n, n)
-        out_dims = [dims[s] for s in sel]
         for g in digit_lists(dims):
-            p[index(out_dims, [g[s] for s in sel]), index(dims, list(g))] = 1
+            p[index([dims[s] for s in sel], [g[s] for s in sel]), index(dims, list(g))] = 1
         r = p * mp.matrix(a) * p.T
         return [[r[i, j] for j in range(n)] for i in range(n)]
     cur, left = a, list(dims)
-    for s in reversed(range(len(dims))):
-        if sel[s]:
-            continue
-        before, d, after = math.prod(left[:s]), left[s], math.prod(left[s + 1:])
-        size = before * after
+    for s in reversed([s for s, k in enumerate(sel) if not k]):
+        d, after = left[s], math.prod(left[s + 1:])
         at = [[(i // after) * d * after + x * after + i % after for x in range(d)]
-              for i in range(size)]
-        cur = [[mp.fsum(cur[at[i][x]][at[j][x]] for x in range(d)) for j in range(size)]
-               for i in range(size)]
+              for i in range(len(cur) // d)]
+        cur = [[mp.fsum(cur[u[x]][v[x]] for x in range(d)) for v in at] for u in at]
         del left[s]
     return cur
 
@@ -77,82 +91,25 @@ def route_x(fn: str, dims: list[int], sel: list[int], a: np.ndarray) -> np.ndarr
     m = len(dims)
     r = a.reshape(dims + dims)
     if fn == PERM:
-        n = math.prod(dims)
-        return r.transpose(sel + [m + s for s in sel]).reshape(n, n)
-    rows = list(range(m))
+        return r.transpose(sel + [m + s for s in sel]).reshape(a.shape)
     cols = [m + s if sel[s] else s for s in range(m)]
     kept = [s for s in range(m) if sel[s]]
     size = math.prod(dims[s] for s in kept)
-    return np.einsum(r, rows + cols, kept + [m + s for s in kept]).reshape(size, size)
-
-
-def mirror(fn: str, dims: list[int], sel: list[int], a: np.ndarray) -> np.ndarray:
-    """Follow the stated method in the precision of `a`: ascending traced sums from 0."""
-    if fn == PERM:
-        return route_x(fn, dims, sel, a)  # a permutation of entries is exact
-    kept = digit_lists([d for d, k in zip(dims, sel, strict=True) if k])
-    traced = digit_lists([d for d, k in zip(dims, sel, strict=True) if not k])
-
-    def full(u: tuple, c: tuple) -> int:
-        iu, ic = iter(u), iter(c)
-        return index(dims, [next(iu) if k else next(ic) for k in sel])
-
-    out = np.zeros((len(kept), len(kept)), dtype=a.dtype)
-    for i, u in enumerate(kept):
-        for j, v in enumerate(kept):
-            total = a.dtype.type(0)
-            for c in traced:
-                total = total + a[full(u, c), full(v, c)]
-            out[i, j] = total
-    return out
+    out = np.einsum(r, list(range(m)) + cols, kept + [m + s for s in kept])
+    return out.reshape(size, size)
 
 
 def matrix(rng: np.random.Generator, n: int) -> np.ndarray:
     """Return a general complex f32 matrix; for n = 64 a sparse one (small data file)."""
     g = (rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))) / n
     if n == 64:
-        mask = rng.random((n, n)) < 0.02
-        np.fill_diagonal(mask, True)
-        g = np.where(mask, g, 0)
+        g = np.where((rng.random((n, n)) < 0.02) | np.eye(n, dtype=bool), g, 0)
     return g.astype(np.complex64).astype(np.complex128)
 
 
-def value_cases() -> list[tuple]:
-    """Sixteen value rows: (case, function, dims, keep or perm)."""
-    q2, q4, q6 = [2, 2], [2, 2, 2, 2], [2] * 6
-    return [
-        ("all", PT, q2, [1, 1]),
-        ("none", PT, q2, [0, 0]),
-        ("second", PT, q2, [0, 1]),
-        ("swap", PERM, q2, [1, 0]),
-        ("middle", PT, [2, 3, 2], [0, 1, 0]),
-        ("ends", PT, [2, 3, 2], [1, 0, 1]),
-        ("cycle", PERM, [2, 3, 2], [2, 0, 1]),
-        ("middle", PT, q4, [0, 1, 1, 0]),
-        ("none", PT, q4, [0, 0, 0, 0]),
-        ("reverse", PERM, q4, [3, 2, 1, 0]),
-        ("ends", PT, [3, 2, 4], [1, 0, 1]),
-        ("all", PT, [3, 2, 4], [1, 1, 1]),
-        ("cycle", PERM, [3, 2, 4], [1, 2, 0]),
-        ("reverse", PERM, [3, 2, 4], [2, 1, 0]),
-        ("middle", PT, q6, [0, 0, 1, 1, 0, 0]),
-        ("mixed", PERM, q6, [5, 0, 4, 1, 3, 2]),
-    ]
-
-
-def error_cases() -> list[tuple]:
-    """Eight input-error rows: (case, function, dims, keep or perm, rho args, name)."""
-    ok = [0.25, 0.0] * 16
-    return [
-        ("dims-empty", PT, [], [], [], "dims"),
-        ("dims-zero", PERM, [2, 0], [0, 0], [], "dims"),
-        ("dims-product", PT, [9, 8], [1], [], "dims"),
-        ("keep-length", PT, [2, 2], [1], [], "keep"),
-        ("perm-repeat", PERM, [2, 2], [0, 0], [], "perm"),
-        ("rho-nan", PT, [1], [1], [float("nan"), 0.0], "rho"),
-        ("rho-short", PERM, [2, 2], [1, 0], ok[:30], "rho"),
-        ("out-short", PT, [2, 2], [1, 0], ok, "out"),
-    ]
+def flat(z: object) -> list:
+    """Return re, im parts in row-major order."""
+    return [v for row in z for w in row for v in (w.real, w.imag)]
 
 
 def joined(values: list) -> str:
@@ -160,32 +117,26 @@ def joined(values: list) -> str:
     return ";".join(map(repr, values)) or "-"
 
 
-def flat(z: np.ndarray) -> list[float]:
-    """Return re;im pairs in row-major order."""
-    return [float(v) for w in np.asarray(z).reshape(-1) for v in (w.real, w.imag)]
-
-
 def value_row(case: tuple, a: np.ndarray, ty: str) -> list[str]:
-    """Check O against S and X, and choose the C9 bound from the mirror."""
+    """Check O against S and X, and choose the C9 bound from the numpy mirror."""
     name, fn, dims, sel = case
     exact = [[mp.mpc(float(w.real), float(w.imag)) for w in row] for row in a]
-    o, s = (route(fn, dims, sel, exact) for route in (route_o, route_s))
-    parts = [v for row in o for w in row for v in (w.real, w.imag)]
-    other = [v for row in s for w in row for v in (w.real, w.imag)]
-    args = flat(a)
-    scale = max(1.0, max(abs(float(v)) for v in parts), math.hypot(*args))
-    assert max(abs(v - w) for v, w in zip(parts, other, strict=True)) <= mp.mpf("1e-35") * scale
-    x = flat(route_x(fn, dims, sel, a))
-    assert max(abs(float(v) - w) for v, w in zip(parts, x, strict=True)) <= 1e-6 * scale
-    ct = np.complex64 if ty == "f32" else np.complex128
-    m = flat(mirror(fn, dims, sel, a.astype(ct)))
-    eps = float(np.finfo("float32" if ty == "f32" else "float64").eps)
-    worst = max(abs(float(v - w)) for v, w in zip(parts, m, strict=True))
+    o = flat(definition(fn, dims, sel, exact, mp.fsum))
+    args = [float(v) for v in flat(a)]
+    scale = max(1.0, max(abs(float(v)) for v in o), math.hypot(*args))
+    s = flat(independent(fn, dims, sel, exact))
+    assert max(abs(v - w) for v, w in zip(o, s, strict=True)) <= mp.mpf("1e-35") * scale
+    x = [float(v) for v in flat(route_x(fn, dims, sel, a))]
+    assert max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) <= 1e-6 * scale
+    ct = np.dtype("complex64" if ty == "f32" else "complex128")
+    m = flat(definition(fn, dims, sel, a.astype(ct), lambda terms: sum(terms, ct.type(0))))
+    unit = float(np.finfo("float32" if ty == "f32" else "float64").eps) * scale
+    worst = max(abs(float(v - float(w))) for v, w in zip(o, m, strict=True))
     k = 32
-    while k < 8 * worst / (eps * scale):
+    while k < 8 * worst / unit:
         k *= 2
     return [fn, "-", name, joined([len(dims), *dims, *sel]), joined(args), "-",
-            joined([float(v) for v in parts]), repr(scale), str(k), joined(x)]
+            joined([float(v) for v in o]), repr(scale), str(k), joined(x)]
 
 
 def main() -> None:
@@ -204,12 +155,11 @@ def main() -> None:
             "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx",
         ]
         rng = np.random.default_rng(20261201)
-        for case in value_cases():
+        for case in VALUES:
             lines.append("\t".join(value_row(case, matrix(rng, math.prod(case[2])), ty)))
-        for name, fn, dims, sel, args, error in error_cases():
-            fields = [fn, "-", name, joined([len(dims), *dims, *sel]), joined(args),
-                      f"InvalidInput:{error}", "-", "1", "32", "-"]
-            lines.append("\t".join(fields))
+        for name, fn, dims, sel, args, error in ERRORS:
+            lines.append("\t".join([fn, "-", name, joined([len(dims), *dims, *sel]), joined(args),
+                                    f"InvalidInput:{error}", "-", "1", "32", "-"]))
         path = ROOT / "tests/data" / f"multipartite{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
