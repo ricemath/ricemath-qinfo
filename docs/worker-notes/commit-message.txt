@@ -1,6 +1,0 @@
-QINFO general Pauli and GAD Kraus: fix post-check findings, add data
-
-Rewrite the generator with fewer, typed functions, generate both data
-files, and fold check_unit into the callers of check_p.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
