@@ -63,9 +63,10 @@ fn check_unit<T: Float>(name: &'static str, value: T) -> Result<(), Error> {
 /// Zeros the first 16 entries of `out`, sets the listed real ones and returns 4 (operators).
 fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, Error> {
     check_room("out", out.len(), 16)?;
-    (0..16).for_each(|i| set(out, i, Complex::zero()));
-    real.iter()
-        .for_each(|&(i, x)| set(out, i, Complex::real(x)));
+    for i in 0..16 {
+        let x = real.iter().find(|e| e.0 == i).map_or(T::ZERO, |e| e.1);
+        set(out, i, Complex::real(x));
+    }
     Ok(4)
 }
 
