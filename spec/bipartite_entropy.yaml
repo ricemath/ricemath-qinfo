@@ -1,0 +1,27 @@
+name: bipartite_entropy
+module: entropy
+status: implemented
+row: CONDITIONAL-ENTROPY-AND-MUTUAL-INFO
+functions: [conditional_entropy, mutual_information]
+signatures: |
+  pub fn conditional_entropy<T: Float>(da: usize, db: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn mutual_information<T: Float>(da: usize, db: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "conditional entropy and quantum mutual information of bipartite states, in bits"
+fixture: ../data/bipartite_entropy.tsv mutual_information
+formula: "S(A|B) = S(AB) - S(B); I(A:B) = (S(A) + S(B)) - S(AB); C7 cutoff for each spectrum"
+range_note: "Check da in 1..=MAX_DIM, then db in that range with da*db <= MAX_DIM, then finite Hermitian rho with n*n entries, then work >= 3*n*n. Reject negative eigenvalues below cutoff as InvalidInput rho; nonconvergence gives NoValue. No trace normalization or clamping. Copy rho via herm_at before partial traces."
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath eighe, independently checked by eig (S); f32 inputs in both data files; argument error rows; replay_f64 and replay_f32"
+    test: tests/bipartite_entropy.rs
+  - route: X
+    what: "scipy eigvalsh in float64; bounds as common::replay; replay_f64 and replay_f32"
+    test: tests/bipartite_entropy.rs
+  - route: P
+    what: "bell_and_product: conditional -1 and mutual 2 within 64 eps, product mutual 0, workspace tail retained; precision_agrees: f32 agrees with f64"
+    test: tests/bipartite_entropy.rs
+types: [f32, f64]
