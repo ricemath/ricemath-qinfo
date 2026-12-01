@@ -16,12 +16,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit mpmath eighe, independently checked by eig (S); f32 inputs in both data files; argument error rows; replay_f64 and replay_f32"
+    what: "60-digit mpmath eighe, independently checked by eig (S); f32 inputs in both data files; argument error rows; replay_both_precisions"
     test: tests/bipartite_entropy.rs
   - route: X
-    what: "scipy eigvalsh in float64; bounds as common::replay; replay_f64 and replay_f32"
+    what: "scipy eigvalsh in float64; bounds as common::replay; replay_both_precisions"
     test: tests/bipartite_entropy.rs
   - route: P
-    what: "bell_and_product: conditional -1 and mutual 2 within 64 eps, product mutual 0, workspace tail retained; replay_f32: f32 agrees with f64"
+    what: "bell_and_product: conditional -1 and mutual 2 within 64 eps, product mutual 0, workspace tail retained; replay_both_precisions: f32 agrees with f64"
     test: tests/bipartite_entropy.rs
 types: [f32, f64]

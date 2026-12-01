@@ -45,11 +45,8 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(counts, [20, 16, 20]);
 }
 #[test]
-fn replay_f64() {
+fn replay_both_precisions() {
     replay::<f64>(include_str!("data/bipartite_entropy.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/bipartite_entropy_f32.tsv"));
 }
 
