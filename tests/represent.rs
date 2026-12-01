@@ -134,7 +134,10 @@ fn properties<T: Float>() {
     let err = ptm_from_kraus::<T>(4, &[], &mut [], &mut []);
     assert!(matches!(
         err,
-        Err(Error::InvalidInput { name: "n_qubits", .. })
+        Err(Error::InvalidInput {
+            name: "n_qubits",
+            ..
+        })
     ));
 }
 
@@ -185,7 +188,7 @@ fn pack<T: Float>(kraus: &[Complex<T>]) -> Vec<f64> {
     y.extend(common::flat(&sop));
     y.extend(ptm.iter().copied());
     y.extend(common::flat(&back));
-    y.iter().map(Float::to_f64).collect()
+    y.iter().map(|v| v.to_f64()).collect()
 }
 
 fn mixed<T: Float>() -> [Complex<T>; 4] {
