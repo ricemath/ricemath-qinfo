@@ -62,12 +62,10 @@ fn fill<T: Float>(d: usize, seed: usize) -> Vec<Complex<T>> {
     for i in 0..d {
         for j in 0..d {
             let re = T::from_usize(seed + i + 1);
-            let im = if i == j {
-                T::ZERO
-            } else if j > i {
-                -T::from_usize(j)
-            } else {
-                T::from_usize(i)
+            let im = match i.cmp(&j) {
+                core::cmp::Ordering::Equal => T::ZERO,
+                core::cmp::Ordering::Less => -T::from_usize(j),
+                core::cmp::Ordering::Greater => T::from_usize(i),
             };
             m[i * d + j] = Complex::new(re, im);
         }
@@ -219,15 +217,12 @@ fn f32_agrees_with_f64() {
         kron(da, &a64, db, &b64, &mut k64).unwrap();
         kron(da, &a32, db, &b32, &mut k32).unwrap();
         assert_f32_near(&k32, &k64);
-        let mut pa64 = common::zeros(da * da);
-        let mut pa32 = common::zeros(da * da);
-        partial_trace(da, db, Subsystem::A, &k64, &mut pa64).unwrap();
-        partial_trace(da, db, Subsystem::A, &k32, &mut pa32).unwrap();
-        assert_f32_near(&pa32, &pa64);
-        let mut pb64 = common::zeros(db * db);
-        let mut pb32 = common::zeros(db * db);
-        partial_trace(da, db, Subsystem::B, &k64, &mut pb64).unwrap();
-        partial_trace(da, db, Subsystem::B, &k32, &mut pb32).unwrap();
-        assert_f32_near(&pb32, &pb64);
+        for (keep, dimension) in [(Subsystem::A, da), (Subsystem::B, db)] {
+            let mut wide = common::zeros(dimension * dimension);
+            let mut narrow = common::zeros(dimension * dimension);
+            partial_trace(da, db, keep, &k64, &mut wide).unwrap();
+            partial_trace(da, db, keep, &k32, &mut narrow).unwrap();
+            assert_f32_near(&narrow, &wide);
+        }
     }
 }
