@@ -62,26 +62,16 @@ fn identities<T: Float>() {
     work[48] = Complex::one();
     let h = conditional_entropy(2, 2, &rho, &mut work).unwrap();
     let m = mutual_information(2, 2, &rho, &mut work).unwrap();
-    assert!(common::within(
-        (h.to_f64() + 1.0).abs(),
-        64.0 * common::eps::<T>()
-    ));
-    assert!(common::within(
-        (m.to_f64() - 2.0).abs(),
-        64.0 * common::eps::<T>()
-    ));
+    let bound = 64.0 * common::eps::<T>();
+    assert!(common::within((h.to_f64() + 1.0).abs(), bound));
+    assert!(common::within((m.to_f64() - 2.0).abs(), bound));
     assert_eq!(work[48], Complex::one());
     rho.fill(Complex::zero());
     for i in [0, 5, 10, 15] {
         rho[i] = Complex::real(T::from_f64(0.25));
     }
-    assert!(common::within(
-        mutual_information(2, 2, &rho, &mut work)
-            .unwrap()
-            .to_f64()
-            .abs(),
-        64.0 * common::eps::<T>()
-    ));
+    let m = mutual_information(2, 2, &rho, &mut work).unwrap().to_f64();
+    assert!(common::within(m.abs(), bound));
 }
 #[test]
 fn bell_and_product() {
