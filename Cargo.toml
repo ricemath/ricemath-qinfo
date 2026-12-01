@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-qinfo"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Quantum information math for f32 and f64: Hermitian eigen decomposition, density matrices, partial trace and transpose, fidelity, trace distance, entropies, negativity, concurrence, Pauli and Bloch helpers, qubit channels, Kraus, Choi, superoperator and Pauli transfer matrices, Haar random states; no_std, no allocation, bit-identical on every platform through libm."

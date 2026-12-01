@@ -1,9 +1,7 @@
 # PLAN: ricemath-qinfo
 
-Status 2026-12-01: repository seeded (shared API, the Hermitian eigen decomposition, the square root
-and the state functions with tests, oracle and fixtures of every planned function, stubs and specs,
-lint standard v1, gate). The rows below are drafted for the SkyBuild project of this repository; a row
-key is written here by its tail (the service adds the project prefix `QINFO-`). Nothing is published.
+Status 2026-12-01: 0.1.0 ready for the owner's publish. All rows below are done; nothing is
+published. Row keys use their tails (the service adds the project prefix `QINFO-`).
 Plan source: the owner's `ricemathplan` directory (domains/quantum-information.md row QUANTUM-2;
 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
@@ -106,20 +104,20 @@ units of the fixture bound, and the method used. The owner then decides on a new
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `eigen`, `state`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| KRON-AND-PARTIAL-TRACE | `composite`: 2 functions | - |
-| PARTIAL-TRANSPOSE-AND-NEGATIVITY | `ppt`: 3 functions | - |
-| ENTROPIES | `entropy`: 4 functions | - |
-| FIDELITY-TRACE-AND-BURES-DISTANCE | `distance`: 3 functions | - |
-| TWO-QUBIT-CONCURRENCE-AND-EOF | `concurrence`: 2 functions | - |
-| PAULI-AND-BLOCH | `bloch`: 3 functions | - |
-| QUBIT-CHANNELS-AND-KRAUS-ACTION | `channel`: 3 functions | - |
-| CHANNEL-REPRESENTATIONS | `represent`: 4 functions | - |
-| HAAR-RANDOM-STATES-AND-UNITARIES | `haar`: 2 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `eigen`, `state`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| KRON-AND-PARTIAL-TRACE | `composite`: 2 functions | - | done |
+| PARTIAL-TRANSPOSE-AND-NEGATIVITY | `ppt`: 3 functions | - | done |
+| ENTROPIES | `entropy`: 4 functions | - | done |
+| FIDELITY-TRACE-AND-BURES-DISTANCE | `distance`: 3 functions | - | done |
+| TWO-QUBIT-CONCURRENCE-AND-EOF | `concurrence`: 2 functions | - | done |
+| PAULI-AND-BLOCH | `bloch`: 3 functions | - | done |
+| QUBIT-CHANNELS-AND-KRAUS-ACTION | `channel`: 3 functions | - | done |
+| CHANNEL-REPRESENTATIONS | `represent`: 4 functions | - | done |
+| HAAR-RANDOM-STATES-AND-UNITARIES | `haar`: 2 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 nine rows without a dependency run in parallel without conflicts. They call only the seed functions

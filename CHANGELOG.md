@@ -1,13 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-- Repository seeded (gate, rules, licences, lint standard v1 from the first commit).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Complex`, `Error` with the input checks, and
-  the types `Subsystem`, `Pauli`, `QubitChannel` and the constant `MAX_DIM`.
-- `eigen`: the Hermitian eigenvalues and eigenvectors (cyclic complex Jacobi method) and the square root
-  of a positive semidefinite matrix; `state`: the density matrix of a ket and the purity. Unit tests and
-  the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 26 functions; fixtures for all 31 functions with an mpmath
-  oracle, an independent mpmath route and numpy and scipy values; fixture, spec and lint checks in the
-  gate.
+- Initial release prepared for the owner; publication remains disabled.
+- Shared API: sealed `Float` for f32 and f64, `Complex`, `Error`, `Subsystem`, `Pauli`,
+  `QubitChannel`, `MAX_DIM` and `VERSION`; no allocation or unsafe code, optional `std`.
+- Implemented functions, available by module and at the crate root:
+  - `bloch`: `bloch_vector`, `density_from_bloch`, `pauli_expectation`.
+  - `channel`: `qubit_channel_kraus`, `apply_kraus`, `depolarize`.
+  - `composite`: `kron`, `partial_trace`.
+  - `concurrence`: `concurrence`, `entanglement_of_formation`.
+  - `distance`: `fidelity`, `trace_distance`, `bures_distance`.
+  - `eigen`: `hermitian_eigenvalues`, `hermitian_eigen`, `psd_sqrt`.
+  - `entropy`: `shannon_entropy`, `von_neumann_entropy`, `renyi_entropy`, `relative_entropy`.
+  - `haar`: `haar_state`, `haar_unitary`.
+  - `ppt`: `partial_transpose`, `negativity`, `log_negativity`.
+  - `represent`: `choi_from_kraus`, `superoperator_from_kraus`, `ptm_from_kraus`, `kraus_from_choi`.
+  - `state`: `density_from_ket`, `purity`.
+- All transcendental math uses the only dependency, `libm`.
+- Generated fixtures for all 31 functions: mpmath at 60 digits with an independent route,
+  numpy/scipy comparisons where available, property tests, f64 and f32 replays.
+- README function ranges and measured agreement; deterministic validation report, fixture/spec
+  checks, lint standard v1, documentation and default/no_std checks in the offline gate.
+- MIT OR Apache-2.0 licences, provenance, citation metadata and owner release checklist.
