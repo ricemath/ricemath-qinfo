@@ -14,20 +14,25 @@ mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
 if spec is None or spec.loader is None:
-    raise SystemExit("cannot load oracle formulas")
+    message = "cannot load oracle formulas"
+    raise SystemExit(message)
 F = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(F)
 
 
-def references(fn: str, d: int, n: int, a: np.ndarray) -> tuple[list[float], list[float]]:
-    """Compute O by scalar definitions, S by dilation, X by numpy einsum."""
+def references(
+    fn: str, d: int, n: int, a: np.ndarray,
+    dtype: type[np.complex64] | type[np.complex128],
+) -> tuple[list[float], list[float], list[float]]:
+    """Compute O/S/X independently and mirror the prescribed finite-precision sums."""
     args = a.view(np.float64).tolist()
     z = F.cpairs(args, len(a))
     if fn != "complementary_channel":
         order = [m*d*d+i*d+j for i in range(d) for m in range(n) for j in range(d)]
         if fn == "kraus_from_stinespring":
             order = [order.index(k) for k in range(n*d*d)]
-        return [float(v) for k in order for v in (z[k].real, z[k].imag)], a[order].view(np.float64).tolist()
+        o = [float(v) for k in order for v in (z[k].real, z[k].imag)]
+        return o, a[order].view(np.float64).tolist(), o
     ks = F.kraus_list(args[:2*n*d*d], d)
     rho = F.mat(args[2*n*d*d:], d)
     o = [F.trace(ks[m]*rho*F.adj(ks[ell])) for m in range(n) for ell in range(n)]
@@ -37,7 +42,18 @@ def references(fn: str, d: int, n: int, a: np.ndarray) -> tuple[list[float], lis
     assert max(abs(x-y) for x, y in zip(o, s, strict=True)) < mp.mpf("1e-55")
     k = a[:n*d*d].reshape(n, d, d)
     x = np.einsum("mij,jk,lik->ml", k, a[n*d*d:].reshape(d, d), k.conj())
-    return [float(v) for q in o for v in (q.real, q.imag)], x.ravel().view(np.float64).tolist()
+    # Mirror the prescribed ascending sums in the selected precision.
+    k = a[:n*d*d].astype(dtype).reshape(n, d, d)
+    rho = a[n*d*d:].astype(dtype).reshape(d, d)
+    work = np.zeros_like(k)
+    out = np.zeros((n, n), dtype=dtype)
+    for i, j, h in product(range(d), repeat=3):
+        work[:, i, j] += k[:, i, h]*rho[h, j]
+    for i, j in product(range(d), repeat=2):
+        out += work[:, i, j, None]*k[:, i, j].conj()[None, :]
+    y = out.astype(np.complex128).ravel().view(np.float64).tolist()
+    return ([float(v) for q in o for v in (q.real, q.imag)],
+            x.ravel().view(np.float64).tolist(), y)
 
 
 def main() -> None:
@@ -86,21 +102,9 @@ def main() -> None:
             o, x, scale, bound = [], [], 1.0, 8
             if error == "-":
                 d, n = ints[:2]
-                o, x = references(fn, d, n, a)
+                o, x, y = references(fn, d, n, a, dtype)
                 scale = max(1, *map(abs, o), float(np.linalg.norm(a)))
                 eps = float(np.finfo("float32" if suffix else "float64").eps)
-                y = o
-                if fn == "complementary_channel":
-                    # Mirror the prescribed ascending sums in the selected precision.
-                    k = a[:n*d*d].astype(dtype).reshape(n, d, d)
-                    rho = a[n*d*d:].astype(dtype).reshape(d, d)
-                    work = np.zeros_like(k)
-                    out = np.zeros((n, n), dtype=dtype)
-                    for i, j, h in product(range(d), repeat=3):
-                        work[:, i, j] += k[:, i, h]*rho[h, j]
-                    for i, j in product(range(d), repeat=2):
-                        out += work[:, i, j, None]*k[:, i, j].conj()[None, :]
-                    y = out.astype(np.complex128).ravel().view(np.float64).tolist()
                 err = max(abs(v-w) for v, w in zip(y, o, strict=True))
                 bound = math.ceil(8*max(1, err/(eps*scale)))
             fields = [";".join(map(str, values)) or "-"
