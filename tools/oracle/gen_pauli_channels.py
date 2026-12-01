@@ -1,8 +1,4 @@
-"""Reference data of the general Pauli and generalized amplitude damping Kraus operators.
-
-Run: nice -n 10 <python> -I tools/oracle/gen_pauli_channels.py --date YYYY-MM-DD. Route O mpmath
-60 digits, S completeness and closed-form action, x numpy f64, k a numpy mirror (PLAN.md C9).
-"""
+"""Reference data of the Pauli and GAD Kraus operators (PLAN.md C9); run with --date YYYY-MM-DD."""
 
 import argparse
 import itertools
@@ -100,10 +96,9 @@ def main() -> None:
     date = parser.parse_args().date
     mp.mp.dps = 60
     for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
-        header = (f"# tools/oracle/gen_pauli_channels.py; python {platform.python_version()};"
-                  f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}; f32 inputs;"
-                  " bound: max |y - o| <= k * eps * scale (x: plus max |x - o|); k: power of two"
-                  f" >= 8 * error of the numpy {ty.__name__} mirror, at least 32")
+        header = (f"# tools/oracle/gen_pauli_channels.py; python {platform.python_version()}; mpmath"
+                  f" {mp.__version__}; numpy {np.__version__}; date {date}; f32 inputs; bound: max"
+                  f" |y-o| <= k*eps*scale; k: 2^n >= 8*error of numpy {ty.__name__} mirror, min 32")
         lines = [header, "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         lines += [row(args, error, ty) for args, error in cases()]
         (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
