@@ -297,18 +297,6 @@ pub fn partial_trace_multi<T: Float>(
     Ok(kept)
 }
 
-/// The input index of the output index `index`: output subsystem `s` is input `perm[s]`.
-fn source_index(dims: &[usize], perm: &[usize], mut index: usize) -> usize {
-    let mut source = 0;
-    for &p in perm.iter().rev() {
-        let d = dims.get(p).copied().unwrap_or(1);
-        let stride: usize = dims.iter().skip(p + 1).product();
-        source += (index % d) * stride;
-        index /= d;
-    }
-    source
-}
-
 /// The matrix `rho` with its subsystems in the order `perm`, written into `out[..n * n]`.
 ///
 /// `dims` holds the input subsystem dimensions, the first one most significant, and `n` is
@@ -348,10 +336,19 @@ pub fn permute_subsystems<T: Float>(
     }
     check_values("rho", rho, n * n)?;
     check_room("out", out.len(), n * n)?;
+    // The input index of an output index: output subsystem `s` is input `perm[s]`.
+    let source = |mut index: usize| {
+        perm.iter().rev().fold(0, |from, &p| {
+            let d = dims.get(p).copied().unwrap_or(1);
+            let digit = index % d;
+            index /= d;
+            from + digit * dims.iter().skip(p + 1).product::<usize>()
+        })
+    };
     for row in 0..n {
-        let from_row = source_index(dims, perm, row);
+        let from_row = source(row);
         for col in 0..n {
-            let from_col = source_index(dims, perm, col);
+            let from_col = source(col);
             set(out, row * n + col, get(rho, from_row * n + from_col));
         }
     }
