@@ -1,9 +1,8 @@
 //! The Kraus operators of common qubit channels, the action of a channel in Kraus form, and
 //! the depolarizing channel of any dimension.
 //!
-//! Status: planned. Row `QUBIT-CHANNELS-AND-KRAUS-ACTION` writes this module and its test file
-//! `tests/channel.rs`, and sets `status: implemented` in `spec/channel.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `QUBIT-CHANNELS-AND-KRAUS-ACTION` writes this module and its test file
+//! `tests/channel.rs`, and sets `status: implemented` in `spec/channel.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -40,3 +39,197 @@
 //! depolarize:   t = sum_i rho_ii (complex, ascending); f = t (p / d);
 //!               out_ij = rho_ij (1 - p), plus f on the diagonal
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, check_dim, check_room, check_values, invalid};
+use crate::float::Float;
+use crate::matrix::{get, set};
+use crate::types::QubitChannel;
+
+fn check_p<T: Float>(p: T) -> Result<(), Error> {
+    if !p.is_finite() || p < T::ZERO || p > T::ONE {
+        return Err(invalid("p", "must be finite and in [0, 1]"));
+    }
+    Ok(())
+}
+
+/// Writes the Kraus operators specified in the module doc, in consecutive row-major blocks.
+/// Flip channels use `sqrt(1-p) I, sqrt(p) P`; damping and depolarizing use the stated sets.
+/// `p` must be finite in `[0, 1]`; `out` must hold at least 16 entries.
+/// Returns 4 for depolarizing, 2 otherwise; only those operator blocks are written.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `p` or insufficient `out`, in that order.
+///
+/// # Example
+/// ```
+/// use ricemath_qinfo::{Complex, QubitChannel};
+/// let mut out = [Complex::<f64>::zero(); 16];
+/// let n = ricemath_qinfo::channel::qubit_channel_kraus(QubitChannel::BitFlip, 0.0, &mut out)?;
+/// assert_eq!(n, 2); // The first operator is exactly I, the second is zero.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+pub fn qubit_channel_kraus<T: Float>(
+    channel: QubitChannel,
+    p: T,
+    out: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    check_p(p)?;
+    check_room("out", out.len(), 16)?;
+    let n = if channel == QubitChannel::Depolarizing {
+        4
+    } else {
+        2
+    };
+    for i in 0..4 * n {
+        set(out, i, Complex::zero());
+    }
+    let a = (T::ONE - p).sqrt();
+    let b = p.sqrt();
+    match channel {
+        QubitChannel::BitFlip | QubitChannel::PhaseFlip | QubitChannel::BitPhaseFlip => {
+            set(out, 0, Complex::real(a));
+            set(out, 3, Complex::real(a));
+            match channel {
+                QubitChannel::PhaseFlip => {
+                    set(out, 4, Complex::real(b));
+                    set(out, 7, Complex::real(-b));
+                }
+                QubitChannel::BitPhaseFlip => {
+                    set(out, 5, Complex::new(T::ZERO, -b));
+                    set(out, 6, Complex::new(T::ZERO, b));
+                }
+                _ => {
+                    set(out, 5, Complex::real(b));
+                    set(out, 6, Complex::real(b));
+                }
+            }
+        }
+        QubitChannel::Depolarizing => {
+            let c = (T::ONE - T::from_f64(0.75) * p).sqrt();
+            let q = (T::from_f64(0.25) * p).sqrt();
+            for i in [0, 3] {
+                set(out, i, Complex::real(c));
+            }
+            for i in [5, 6, 12] {
+                set(out, i, Complex::real(q));
+            }
+            set(out, 9, Complex::new(T::ZERO, -q));
+            set(out, 10, Complex::new(T::ZERO, q));
+            set(out, 15, Complex::real(-q));
+        }
+        QubitChannel::AmplitudeDamping | QubitChannel::PhaseDamping => {
+            set(out, 0, Complex::one());
+            set(out, 3, Complex::real(a));
+            let i = if channel == QubitChannel::AmplitudeDamping {
+                5
+            } else {
+                7
+            };
+            set(out, i, Complex::real(b));
+        }
+    }
+    Ok(n)
+}
+
+/// Computes `sum K rho K^dagger` on any finite operator `rho`, using `work = K rho`.
+/// `d` is in `1..=MAX_DIM`; `kraus` contains a nonempty multiple of `d*d` finite entries.
+/// `rho` has exactly `d*d` finite entries; `out` and `work` each hold at least `d*d` entries.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature order.
+///
+/// # Example
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let mut out = [Complex::<f64>::zero(); 1];
+/// let mut work = out;
+/// ricemath_qinfo::channel::apply_kraus(1, &[Complex::one()], &[Complex::real(2.0)], &mut out, &mut work)?;
+/// assert_eq!(out[0].re.to_bits(), 2.0_f64.to_bits()); // Exact identity action.
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+pub fn apply_kraus<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_dim("d", d)?;
+    let size = d * d;
+    if kraus.is_empty() || kraus.len() % size != 0 {
+        return Err(invalid(
+            "kraus",
+            "must contain a nonempty multiple of d*d entries",
+        ));
+    }
+    check_values("kraus", kraus, kraus.len())?;
+    check_values("rho", rho, size)?;
+    check_room("out", out.len(), size)?;
+    check_room("work", work.len(), size)?;
+    for i in 0..size {
+        set(out, i, Complex::zero());
+    }
+    for m in 0..kraus.len() / size {
+        for i in 0..d {
+            for j in 0..d {
+                let mut sum = Complex::zero();
+                for k in 0..d {
+                    sum = sum + get(kraus, m * size + i * d + k) * get(rho, k * d + j);
+                }
+                set(work, i * d + j, sum);
+            }
+        }
+        for i in 0..d {
+            for j in 0..d {
+                let mut sum = Complex::zero();
+                for l in 0..d {
+                    sum = sum + get(work, i * d + l) * get(kraus, m * size + j * d + l).conj();
+                }
+                set(out, i * d + j, get(out, i * d + j) + sum);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Computes `(1-p) rho + p Tr(rho) I/d`, with the complex trace summed in ascending order.
+/// `d` is in `1..=MAX_DIM`, `p` is finite in `[0, 1]`, and `rho` has `d*d` finite entries.
+/// `out` holds at least `d*d` entries. Hermiticity is not required.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature order.
+///
+/// # Example
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let rho = [Complex::<f64>::real(2.0)];
+/// let mut out = [Complex::zero()];
+/// ricemath_qinfo::channel::depolarize(1, 1.0, &rho, &mut out)?;
+/// assert_eq!(out[0].re.to_bits(), 2.0_f64.to_bits()); // Exact for this scalar.
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+pub fn depolarize<T: Float>(
+    d: usize,
+    p: T,
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_dim("d", d)?;
+    check_p(p)?;
+    check_values("rho", rho, d * d)?;
+    check_room("out", out.len(), d * d)?;
+    let mut trace = Complex::zero();
+    for i in 0..d {
+        trace = trace + get(rho, i * d + i);
+    }
+    let f = trace.scale(p / T::from_usize(d));
+    for i in 0..d {
+        for j in 0..d {
+            let value = get(rho, i * d + j).scale(T::ONE - p);
+            set(out, i * d + j, if i == j { value + f } else { value });
+        }
+    }
+    Ok(())
+}
