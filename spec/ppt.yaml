@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: ppt
 module: ppt
-status: planned
+status: implemented
 row: PARTIAL-TRANSPOSE-AND-NEGATIVITY
 functions: [partial_transpose, negativity, log_negativity]
 signatures: |
