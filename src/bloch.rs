@@ -46,25 +46,35 @@ use crate::types::Pauli;
 /// `rho` is the row-major matrix `(I + x X + y Y + z Z) / 2`. A trace other than 1 is not
 /// normalized. The function reads the lower triangle and the real part of the diagonal.
 ///
+/// # Usage
+///
+/// Use it to get all three coordinates of one qubit state. For one Pauli string, or more than
+/// one qubit, use [`pauli_expectation`]. `rho` is a Hermitian `2 x 2` matrix: 4 finite,
+/// dimensionless entries. Positivity and unit trace are not checked.
+/// Common mistakes: for a trace other than 1 the result is not normalized; the entries are
+/// amplitudes of `|i><j|`, not Bloch angles.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"rho"` when `rho` does not have 4 finite entries, or is not
-/// Hermitian.
+/// [`Error::InvalidInput`] `"rho"` when `rho` does not have 4 entries, has an entry that is
+/// not finite, or is not Hermitian.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// // `|0><0|` has the Bloch vector `(0, 0, 1)` (exact; the bound is `1e-15`).
-/// let rho = [
-///     Complex::new(1.0_f64, 0.0),
-///     Complex::zero(),
-///     Complex::zero(),
-///     Complex::zero(),
-/// ];
-/// let [x, y, z] = ricemath_qinfo::bloch::bloch_vector(&rho).unwrap();
-/// assert!(x.abs() < 1e-15 && y.abs() < 1e-15 && (z - 1.0).abs() < 1e-15);
+/// use ricemath_qinfo::{Complex, bloch_vector};
+/// // `|+><+|` points along `+x`.
+/// let h = Complex::new(0.5_f64, 0.0);
+/// let [x, y, z] = bloch_vector(&[h; 4])?;
+/// assert!((x - 1.0).abs() < 1e-15 && y.abs() < 1e-15 && z.abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`density_from_bloch`]: the inverse, from the vector to the matrix.
+/// - [`pauli_expectation`]: one component, or a string over several qubits.
+/// - [`purity`](crate::purity): `Tr(rho^2)`, a scalar measure of mixedness.
 pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error> {
     check_hermitian("rho", 2, rho)?;
     let off = herm_at(rho, 2, 1, 0);
@@ -78,20 +88,35 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error> {
 /// `((1 + z) / 2, 0)`, `(x / 2, -(y / 2))`, `(x / 2, y / 2)`, `((1 - z) / 2, 0)`.
 /// `|r| <= 1` is not checked. Entries past the first four of `out` are left unchanged.
 ///
+/// # Usage
+///
+/// Use it to build a qubit matrix from Cartesian Bloch coordinates. For a pure state given as
+/// amplitudes, use [`density_from_ket`](crate::density_from_ket). `r` is `(x, y, z)`: three
+/// finite, dimensionless numbers; `out` has room for at least 4 entries.
+/// Common mistakes: `r` is not `(radius, theta, phi)` and holds no angles; `|r| > 1` is
+/// accepted and gives a matrix that is not a state (it has a negative eigenvalue).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r"` when an entry is NaN or infinite; `"out"` when `out` has
 /// fewer than 4 entries.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// // The Bloch vector `(0, 0, 1)` is `|0><0|` (exact; the bound is `1e-15`).
+/// use ricemath_qinfo::{Complex, density_from_bloch};
+/// // The Bloch vector `(0, 0, 1)` is `|0><0|`.
 /// let mut rho = [Complex::zero(); 4];
-/// ricemath_qinfo::bloch::density_from_bloch([0.0_f64, 0.0, 1.0], &mut rho).unwrap();
+/// density_from_bloch([0.0_f64, 0.0, 1.0], &mut rho)?;
 /// assert!((rho[0].re - 1.0).abs() < 1e-15 && rho[3].re.abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`bloch_vector`]: the inverse, from the matrix to the vector.
+/// - [`density_from_ket`](crate::density_from_ket): a matrix from a state vector.
+/// - [`pauli_expectation`]: expectation values of the matrix built here.
 pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result<(), Error> {
     if !r.iter().all(|v| v.is_finite()) {
         return Err(invalid("r", "each entry must be finite"));
@@ -116,26 +141,38 @@ pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result
 /// 1; `Z` contributes `-1` for bit 1. No matrix of size `d x d` is built. The sum runs over
 /// `k` from 0 to `d - 1` ascending, and each term uses the Hermitian entry `herm_at`.
 ///
+/// # Usage
+///
+/// Use it for the expectation of one Pauli string on 1 to 6 qubits. For all three
+/// single-qubit components at once, use [`bloch_vector`]. `paulis` has 1 to 6 entries; `rho`
+/// is a Hermitian `d x d` matrix, `d = 2^n`, with finite, dimensionless entries.
+/// Common mistakes: the first Pauli acts on the most significant qubit, not the least;
+/// positivity and unit trace of `rho` are not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"paulis"` when the string is empty or longer than 6;
-/// `"rho"` when `rho` does not have `d * d` finite entries, or is not Hermitian.
+/// `"rho"` when `rho` does not have `d * d` entries, has an entry that is not finite, or is
+/// not Hermitian.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// use ricemath_qinfo::Pauli::Z;
-/// // `<Z>` of `|0><0|` is 1 (exact; the bound is `1e-15`).
-/// let rho = [
-///     Complex::new(1.0_f64, 0.0),
-///     Complex::zero(),
-///     Complex::zero(),
-///     Complex::zero(),
-/// ];
-/// let x = ricemath_qinfo::bloch::pauli_expectation(&[Z], &rho).unwrap();
-/// assert!((x - 1.0).abs() < 1e-15);
+/// use ricemath_qinfo::{Complex, Pauli, pauli_expectation};
+/// // `|01><01|`: `Z` on the first qubit gives 1, on the second -1.
+/// let mut rho = [Complex::zero(); 16];
+/// rho[5] = Complex::real(1.0_f64);
+/// let first = pauli_expectation(&[Pauli::Z, Pauli::I], &rho)?;
+/// let second = pauli_expectation(&[Pauli::I, Pauli::Z], &rho)?;
+/// assert!((first - 1.0).abs() < 1e-15 && (second + 1.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`bloch_vector`]: the `X`, `Y` and `Z` expectations of one qubit.
+/// - [`density_from_bloch`]: builds a qubit matrix from those expectations.
+/// - [`ptm_from_kraus`](crate::ptm_from_kraus): how a channel maps Pauli components.
 pub fn pauli_expectation<T: Float>(paulis: &[Pauli], rho: &[Complex<T>]) -> Result<T, Error> {
     let n = paulis.len();
     if !(1..=6).contains(&n) {
