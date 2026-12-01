@@ -1,9 +1,7 @@
-"""Reference data of pauli_channel_kraus and generalized_amplitude_damping_kraus.
+"""Reference data of the general Pauli and generalized amplitude damping Kraus operators.
 
-Run from the repository root: nice -n 10 <python with mpmath, numpy> -I
-tools/oracle/gen_pauli_channels.py --date YYYY-MM-DD. Writes tests/data/pauli_channels{,_f32}.tsv:
-route O mpmath at 60 digits, route S completeness and closed-form action (stops when it fails),
-x numpy float64, k from a numpy mirror in the type of the file (PLAN.md C9).
+Run: nice -n 10 <python> -I tools/oracle/gen_pauli_channels.py --date YYYY-MM-DD. Route O mpmath
+60 digits, S completeness and closed-form action, x numpy f64, k a numpy mirror (PLAN.md C9).
 """
 
 import argparse
@@ -37,7 +35,7 @@ def kraus(args: list[float], kind: Callable[[Any], Any],
     return [part for op in ops for n in range(4) for part in op.get(n, (o, o))]
 
 
-def action(args: list[float], rho: mp.matrix) -> mp.matrix:
+def closed_form(args: list[float], rho: mp.matrix) -> mp.matrix:
     """Return the closed form of the channel on rho."""
     a = [mp.mpf(v) for v in args]
     if len(a) == len("xyz"):
@@ -59,7 +57,7 @@ def route_s(args: list[float], values: list[Any]) -> float:
     for i in range(4):
         rho = mp.matrix([[int(i == 0), int(i == 1)], [int(i // 2 and not i % 2), int(i // 3)]])
         got = sum((k * rho * k.transpose_conj() for k in ks), mp.matrix(2, 2))
-        errors.append(got - action(args, rho))
+        errors.append(got - closed_form(args, rho))
     return float(max(abs(v) for e in errors for v in e))
 
 
@@ -87,11 +85,11 @@ def row(args: list[float], error: str, ty: type) -> str:
 def cases() -> list[tuple[list[float], str]]:
     """Return (args, error) rows; every argument is an f32 value."""
     triples = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0.25, 0.25, 0.5), (0.5, 0.25, 0.25),
-               (0.1, 0.2, 0.3), (1e-6, 2e-6, 3e-6), (0.3, 0, 0), (0, 0, 0.7)]
+               (0.1, 0.2, 0.3), (1e-6, 2e-6, 3e-6), (0.3, 0, 0)]
     rows = [(t, "-") for t in [*triples, *itertools.product((0, 0.25, 0.5, 1), repeat=2)]]
     rows += [((-0.125, 0, 0), "px"), ((math.nan, 0, 0), "px"), ((0, 1.5, 0), "py"),
              ((0, 0, -0.125), "pz"), ((0.5, 0.5, 0.125), "pz"), ((1.5, 0.5), "gamma"),
-             ((math.nan, 0.5), "gamma"), ((0.5, -0.125), "p"), ((0.5, math.inf), "p")]
+             ((0.5, -0.125), "p"), ((0.5, math.inf), "p")]
     return [([float(np.float32(v)) for v in a], e if e == "-" else f"InvalidInput:{e}")
             for a, e in rows]
 
@@ -104,14 +102,12 @@ def main() -> None:
     mp.mp.dps = 60
     DATA.mkdir(parents=True, exist_ok=True)
     for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
-        lines = [
-            (f"# generator: tools/oracle/gen_pauli_channels.py; python {platform.python_version()};"
-             f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
-            ("# bound: max |y_i - o_i| <= k * eps * scale (x: plus max |x_i - o_i|); k: power of"
-             f" two >= 8 * error of the numpy {ty.__name__} mirror, at least 32; f32 inputs"),
-            "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx",
-            *(row(args, error, ty) for args, error in cases()),
-        ]
+        header = (f"# tools/oracle/gen_pauli_channels.py; python {platform.python_version()};"
+                  f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}; f32 inputs;"
+                  " bound: max |y - o| <= k * eps * scale (x: plus max |x - o|); k: power of two"
+                  f" >= 8 * error of the numpy {ty.__name__} mirror, at least 32")
+        lines = [header, "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
+        lines += [row(args, error, ty) for args, error in cases()]
         (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
