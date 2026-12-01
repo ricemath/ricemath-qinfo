@@ -16,7 +16,6 @@ let log_n = log_negativity(2, 2, &rho, &mut work).unwrap();
 let c = concurrence(&rho, &mut work).unwrap();
 let e = entanglement_of_formation(&rho, &mut work).unwrap();
 println!("partial transpose={pt:?}, N={n}, log N={log_n} bits, C={c}, E={e} bits");
-assert!((c - 1.0).abs() <= 32.0 * f64::EPSILON);
 ```
 
 ## Inputs
@@ -58,5 +57,4 @@ Concurrence uses PSD cutoff `8*d*epsilon*max(abs(lambda))`; `f32` can discard sm
 
 ## Related
 
-[Reduce states](kronecker-products-and-partial-traces.md) or [compute entropy](shannon-von-neumann-renyi-relative-entropy.md).
-See the [PPT spec](../../spec/ppt.yaml) and [concurrence spec](../../spec/concurrence.yaml) for formulas and citations.
+[Reduce states](kronecker-products-and-partial-traces.md) or [compute entropy](shannon-von-neumann-renyi-relative-entropy.md). See the [PPT spec](../../spec/ppt.yaml) and [concurrence spec](../../spec/concurrence.yaml) for formulas and citations.

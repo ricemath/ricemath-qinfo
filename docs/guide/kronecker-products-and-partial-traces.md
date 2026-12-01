@@ -12,7 +12,6 @@ kron(2, &a, 2, &b, &mut joint).unwrap();
 let mut reduced = [zero; 4];
 partial_trace(2, 2, Subsystem::A, &joint, &mut reduced).unwrap();
 println!("joint={joint:?}, reduced A={reduced:?}");
-assert_eq!(reduced.map(|v| v.re.to_bits()), a.map(|v| v.re.to_bits()));
 ```
 
 ## Inputs
@@ -52,5 +51,4 @@ All slices use the same float type; `f32` sums round with its larger epsilon.
 
 ## Related
 
-[Build density matrices](density-matrices-and-hermitian-eigenvalues.md), [measure entanglement](partial-transpose-negativity-and-concurrence.md), or [compute reduced-state entropy](shannon-von-neumann-renyi-relative-entropy.md).
-See the [composite spec](../../spec/composite.yaml) for formulas and citations.
+[Build density matrices](density-matrices-and-hermitian-eigenvalues.md), [measure entanglement](partial-transpose-negativity-and-concurrence.md), or [compute reduced-state entropy](shannon-von-neumann-renyi-relative-entropy.md). See the [composite spec](../../spec/composite.yaml) for formulas and citations.

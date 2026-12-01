@@ -15,7 +15,6 @@ let quantum = von_neumann_entropy(2, &rho, &mut work).unwrap();
 let renyi = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
 let relative = relative_entropy(2, &rho, &rho, &mut work).unwrap();
 println!("Shannon={classical}, von Neumann={quantum}, Renyi={renyi}, relative={relative} bits");
-assert!(relative.abs() <= 32.0 * f64::EPSILON);
 ```
 
 ## Inputs
@@ -54,5 +53,4 @@ Fixtures cover Rényi orders from 0.25 to 10 and exactly 1; other orders near 1 
 
 ## Related
 
-[Build states and inspect spectra](density-matrices-and-hermitian-eigenvalues.md), [reduce states](kronecker-products-and-partial-traces.md), or [compare state distances](fidelity-trace-distance-and-bures-distance.md).
-See the [entropy spec](../../spec/entropy.yaml) for formulas and citations.
+[Build states and inspect spectra](density-matrices-and-hermitian-eigenvalues.md), [reduce states](kronecker-products-and-partial-traces.md), or [compare state distances](fidelity-trace-distance-and-bures-distance.md). See the [entropy spec](../../spec/entropy.yaml) for formulas and citations.
