@@ -55,30 +55,40 @@ use crate::types::MAX_DIM;
 /// For a positive semidefinite `rho` it is `(Tr rho)^2` when `sigma = rho`. `work` holds at
 /// least `4 d * d` entries; its content on return is not specified.
 ///
+/// # Usage
+///
+/// Use it for the overlap of two states (1 means equal). For a metric use [`bures_distance`]
+/// or [`trace_distance`]. `d` is in `1..=MAX_DIM`; `rho`, `sigma` are Hermitian positive
+/// semidefinite `d x d` matrices; `work` has at least `4 d * d` entries.
+/// Common mistakes: this is the squared form `F`, not `sqrt(F)`; the arguments are density
+/// matrices, not kets; the traces are not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"d"` when `d` is outside `1..=MAX_DIM`; `"rho"` or `"sigma"` for a
-/// length other than `d * d`, a non-finite entry, a matrix that is not Hermitian, or a
-/// negative eigenvalue below the cutoff; `"work"` when the slice is shorter than `4 d * d`.
+/// length other than `d * d`, a non-finite entry or a matrix that is not Hermitian; `"rho"`
+/// for a negative eigenvalue below the cutoff; `"sigma"` when `sqrt(rho) sigma sqrt(rho)` has
+/// one; `"work"` when the slice is shorter than `4 d * d`.
 /// [`Error::NoValue`] when the eigen iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// // Orthogonal pure states `|0><0|` and `|1><1|`: the fidelity is 0.
-/// let rho = [
-///     Complex::new(1.0_f64, 0.0), Complex::zero(),
-///     Complex::zero(), Complex::zero(),
-/// ];
-/// let sigma = [
-///     Complex::zero(), Complex::zero(),
-///     Complex::zero(), Complex::new(1.0, 0.0),
-/// ];
-/// let mut work = [Complex::zero(); 16];
-/// let f = ricemath_qinfo::distance::fidelity(2, &rho, &sigma, &mut work).unwrap();
-/// assert!(f.abs() < 1e-15);
+/// use ricemath_qinfo::{Complex, fidelity};
+/// // `|0><0|` against the maximally mixed qubit: the fidelity is 1/2.
+/// let (z, h) = (Complex::zero(), Complex::real(0.5_f64));
+/// let rho = [Complex::real(1.0), z, z, z];
+/// let sigma = [h, z, z, h];
+/// let f = fidelity(2, &rho, &sigma, &mut [z; 16])?;
+/// assert!((f - 0.5).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`bures_distance`]: a distance made from `sqrt(F)`.
+/// - [`trace_distance`]: `(1/2) Tr|rho - sigma|`; needs less work space.
+/// - [`relative_entropy`](crate::relative_entropy): an asymmetric comparison, in bits.
 pub fn fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -96,6 +106,14 @@ pub fn fidelity<T: Float>(
 /// matrices are equal, and 1 for orthogonal pure states. `work` holds at least `2 d * d`
 /// entries; its content on return is not specified.
 ///
+/// # Usage
+///
+/// Use it for how well two states can be told apart. For an overlap use [`fidelity`]; it also
+/// needs positivity, which this function does not check. `d` is in `1..=MAX_DIM`; `rho`,
+/// `sigma` are Hermitian `d x d`; `work` has at least `2 d * d` entries.
+/// Common mistakes: the factor 1/2 is included (do not halve again); a matrix that is not a
+/// state is accepted without an error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"d"` when `d` is outside `1..=MAX_DIM`; `"rho"` or `"sigma"` for a
@@ -103,23 +121,22 @@ pub fn fidelity<T: Float>(
 /// when the slice is shorter than `2 d * d`. [`Error::NoValue`] when the eigen iteration does
 /// not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
+/// use ricemath_qinfo::{Complex, trace_distance};
 /// // Orthogonal pure states: the trace distance is 1.
-/// let rho = [
-///     Complex::new(1.0_f64, 0.0), Complex::zero(),
-///     Complex::zero(), Complex::zero(),
-/// ];
-/// let sigma = [
-///     Complex::zero(), Complex::zero(),
-///     Complex::zero(), Complex::new(1.0, 0.0),
-/// ];
-/// let mut work = [Complex::zero(); 8];
-/// let t = ricemath_qinfo::distance::trace_distance(2, &rho, &sigma, &mut work).unwrap();
+/// let (z, one) = (Complex::zero(), Complex::real(1.0_f64));
+/// let t = trace_distance(2, &[one, z, z, z], &[z, z, z, one], &mut [z; 8])?;
 /// assert!((t - 1.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`fidelity`]: overlap; for states `1 - sqrt(F) <= T <= sqrt(1 - F)`.
+/// - [`bures_distance`]: a distance based on the fidelity.
+/// - [`negativity`](crate::negativity): built on the trace norm of a partial transpose.
 pub fn trace_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -153,30 +170,38 @@ pub fn trace_distance<T: Float>(
 /// from rounding when the states are almost equal, is replaced by 0. `work` holds at least
 /// `4 d * d` entries; its content on return is not specified.
 ///
+/// # Usage
+///
+/// Use it for a distance based on the fidelity; use [`fidelity`] for the overlap itself.
+/// `d` is in `1..=MAX_DIM`; `rho`, `sigma` are Hermitian positive semidefinite `d x d`
+/// matrices; `work` has at least `4 d * d` entries. For states the value is in `[0, sqrt(2)]`.
+/// Nearly equal states are ill-conditioned (square root of a difference near 0): expect far
+/// fewer correct digits there, and consider [`trace_distance`].
+/// Common mistake: the maximum is `sqrt(2)`, not 1.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"d"` when `d` is outside `1..=MAX_DIM`; `"rho"` or `"sigma"` for a
-/// length other than `d * d`, a non-finite entry, a matrix that is not Hermitian, or a
-/// negative eigenvalue below the cutoff; `"work"` when the slice is shorter than `4 d * d`.
+/// length other than `d * d`, a non-finite entry or a matrix that is not Hermitian; `"rho"`
+/// for a negative eigenvalue below the cutoff; `"sigma"` when `sqrt(rho) sigma sqrt(rho)` has
+/// one; `"work"` when the slice is shorter than `4 d * d`.
 /// [`Error::NoValue`] when the eigen iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// // Orthogonal pure states: the Bures distance is `sqrt(2)`, within `1e-15`.
-/// let rho = [
-///     Complex::new(1.0_f64, 0.0), Complex::zero(),
-///     Complex::zero(), Complex::zero(),
-/// ];
-/// let sigma = [
-///     Complex::zero(), Complex::zero(),
-///     Complex::zero(), Complex::new(1.0, 0.0),
-/// ];
-/// let mut work = [Complex::zero(); 16];
-/// let b = ricemath_qinfo::distance::bures_distance(2, &rho, &sigma, &mut work).unwrap();
+/// use ricemath_qinfo::{Complex, bures_distance};
+/// // Orthogonal pure states: the Bures distance is `sqrt(2)`.
+/// let (z, one) = (Complex::zero(), Complex::real(1.0_f64));
+/// let b = bures_distance(2, &[one, z, z, z], &[z, z, z, one], &mut [z; 16])?;
 /// assert!((b - 2.0_f64.sqrt()).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`fidelity`]: the overlap `F` that this distance uses.
+/// - [`trace_distance`]: the other distance; better conditioned for near states.
 pub fn bures_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
