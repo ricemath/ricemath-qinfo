@@ -147,7 +147,7 @@ def run(function: str, args: list) -> dict:
         raise SystemExit(msg)
     exact = flat(ops)
     o = [float(v) for v in exact]
-    scale = max(1.0, max(abs(v) for v in o))
+    scale = max(1.0, *(abs(v) for v in o))
     x = [float(v) for v in flat(OPS[function]([np.float64(v) for v in args], np.sqrt,
                                               np.float64(1)))]
     if max(abs(a - b) for a, b in zip(x, o, strict=True)) > X_TOL * scale:
