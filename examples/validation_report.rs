@@ -8,6 +8,7 @@ use std::{
     io::{self, Write},
     path::Path,
 };
+type Values<T> = core::result::Result<Vec<T>, Error>;
 type Result<T> = core::result::Result<T, Box<dyn StdError>>;
 fn invalid() -> Error {
     Error::InvalidInput {
@@ -65,11 +66,7 @@ fn paulis(v: &str) -> core::result::Result<Vec<Pauli>, Error> {
         })
         .collect()
 }
-fn choi_of<T: Float>(
-    d: usize,
-    k: &[Complex<T>],
-    count: usize,
-) -> core::result::Result<Vec<T>, Error> {
+fn choi_of<T: Float>(d: usize, k: &[Complex<T>], count: usize) -> Values<T> {
     let mut out = zeros(d * d * d * d);
     q::choi_from_kraus(d, k.get(..count * d * d).ok_or_else(invalid)?, &mut out)?;
     let mut values = vec![T::from_usize(count)];
@@ -84,12 +81,7 @@ macro_rules! output {
         Ok(flat(&$out))
     }};
 }
-fn evaluate_0<T: Float>(
-    f: &str,
-    v: &str,
-    i: &[usize],
-    a: &[T],
-) -> core::result::Result<Vec<T>, Error> {
+fn evaluate_0<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Values<T> {
     let d = i.first().copied().unwrap_or(0);
     let db = i.get(1).copied().unwrap_or(0);
     let n = d * db;
@@ -126,18 +118,13 @@ fn evaluate_0<T: Float>(
         _ => evaluate_1(f, v, d, a),
     }
 }
-fn evaluate_1<T: Float>(
-    f: &str,
-    v: &str,
-    d: usize,
-    a: &[T],
-) -> core::result::Result<Vec<T>, Error> {
+fn evaluate_1<T: Float>(f: &str, v: &str, d: usize, a: &[T]) -> Values<T> {
     let (rho, sigma) = split(a, 2 * d * d);
     let (rho, sigma) = (cm(rho), cm(sigma));
     let mut work = zeros(4 * d * d);
     let x = match f {
-        "purity" => q::purity(d, &rho),
-        "von_neumann_entropy" => q::von_neumann_entropy(d, &rho, &mut work),
+        "purity" => q::purity(d, &cm(a)),
+        "von_neumann_entropy" => q::von_neumann_entropy(d, &cm(a), &mut work),
         "relative_entropy" => q::relative_entropy(d, &rho, &sigma, &mut work),
         "renyi_entropy" => {
             let (alpha, r) = split(a, 1);
@@ -150,12 +137,7 @@ fn evaluate_1<T: Float>(
     }?;
     Ok(vec![x])
 }
-fn evaluate_2<T: Float>(
-    f: &str,
-    v: &str,
-    d: usize,
-    a: &[T],
-) -> core::result::Result<Vec<T>, Error> {
+fn evaluate_2<T: Float>(f: &str, v: &str, d: usize, a: &[T]) -> Values<T> {
     let m = cm(a);
     match f {
         "qubit_channel_kraus" => {
@@ -183,8 +165,9 @@ fn evaluate_2<T: Float>(
             q::superoperator_from_kraus(d, &m, &mut out)
         ),
         "kraus_from_choi" => {
-            let mut out = zeros(d * d * d * d);
-            let n = q::kraus_from_choi(d, &m, &mut out, &mut zeros(2 * d * d * d * d))?;
+            let size = d * d * d * d;
+            let mut out = zeros(size);
+            let n = q::kraus_from_choi(d, &m, &mut out, &mut zeros(2 * size))?;
             choi_of(d, &out, n)
         }
         "ptm_from_kraus" => {
@@ -196,7 +179,7 @@ fn evaluate_2<T: Float>(
         _ => evaluate_3(f, d, a),
     }
 }
-fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> core::result::Result<Vec<T>, Error> {
+fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
     match f {
         "haar_state" => output!(d, out, q::haar_state(d, a, &mut out)),
         "haar_unitary" => output!(d * d, out, q::haar_unitary(d, a, &mut out)),
