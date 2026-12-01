@@ -5,3 +5,4 @@ Validate both float types, error order, physical identities, and the project gat
 Added Rust replay and property tests first; focused test fails because both APIs and their generated data are absent, as expected.
 Oracle generator now covers ten state cases per API plus argument errors; investigating an O/S agreement failure before saving data.
 Implemented both APIs and spec. Fixed exact Hermitian input generation and numpy scalar serialization; running focused replay and gate checks next.
+Focused replay passes for both float types. Tightening source size and adding a non-Hermitian error case before the final gate run.

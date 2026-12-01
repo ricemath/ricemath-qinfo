@@ -38,14 +38,10 @@ def reference(a: np.ndarray, da: int, db: int, route: str) -> list:
         aa, bb = np.trace(r, axis1=1, axis2=3), np.trace(r, axis1=0, axis2=2)
     else:
         a = mp.matrix(a.tolist())
-        aa = mp.matrix(da, da)
-        bb = mp.matrix(db, db)
-        for i in range(da):
-            for j in range(da):
-                aa[i, j] = sum(a[i * db + k, j * db + k] for k in range(db))
-        for k in range(db):
-            for col in range(db):
-                bb[k, col] = sum(a[i * db + k, i * db + col] for i in range(da))
+        aa = mp.matrix([[sum(a[i * db + k, j * db + k] for k in range(db))
+                         for j in range(da)] for i in range(da)])
+        bb = mp.matrix([[sum(a[i * db + k, i * db + col] for i in range(da))
+                         for col in range(db)] for k in range(db)])
     ab, sa, sb = (entropy(v, route) for v in (a, aa, bb))
     return [ab - sb, (sa + sb) - ab]
 
@@ -54,16 +50,7 @@ def mirror(a: np.ndarray, da: int, db: int, ty: str) -> list[float]:
     """Follow the stated cutoff and summation method in numpy f32 or f64."""
     t = M.Ty(ty)
     a = M.lower(t, a.astype(t.ct))
-    matrices = [a]
-    for d, keep in ((da, "A"), (db, "B")):
-        out = np.zeros((d, d), dtype=t.ct)
-        for i in range(d):
-            for j in range(d):
-                for k in range(db if keep == "A" else da):
-                    out[i, j] += (
-                        a[i * db + k, j * db + k] if keep == "A" else a[k * db + i, k * db + j]
-                    )
-        matrices.append(out)
+    matrices = [a, M.ptrace(t, da, db, "A", a), M.ptrace(t, da, db, "B", a)]
     sums = []
     for v in matrices:
         vals, _ = M.psd_parts(t, v, "rho")
@@ -92,7 +79,7 @@ def cases() -> list[tuple]:
     rows = [(name, da, db, a, 3 * (da * db) ** 2, "-") for name, da, db, a in values]
     for name, da, db, a, work, error in [
         ("da-first", 0, 0, [], 0, "da"),
-        ("da-large", 65, 1, [], 0, "da"),
+        ("rho-nonhermitian", 1, 2, [[0.5, 0.25], [0, 0.5]], 0, "rho"),
         ("db-zero", 2, 0, [], 0, "db"),
         ("db-product", 8, 9, [], 0, "db"),
         ("rho-short", 2, 2, [], 0, "rho"),

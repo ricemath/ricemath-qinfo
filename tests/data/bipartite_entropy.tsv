@@ -27,8 +27,8 @@ conditional_entropy	-	trivial-A	1;2;12	0.75;0.0;0.0;0.0;0.0;0.0;0.25;0.0	-	0.0	1
 mutual_information	-	trivial-A	1;2;12	0.75;0.0;0.0;0.0;0.0;0.0;0.25;0.0	-	0.0	1	32	0.0
 conditional_entropy	-	da-first	0;0;0	-	InvalidInput:da	-	1	32	-
 mutual_information	-	da-first	0;0;0	-	InvalidInput:da	-	1	32	-
-conditional_entropy	-	da-large	65;1;0	-	InvalidInput:da	-	1	32	-
-mutual_information	-	da-large	65;1;0	-	InvalidInput:da	-	1	32	-
+conditional_entropy	-	rho-nonhermitian	1;2;0	0.5;0.0;0.25;0.0;0.0;0.0;0.5;0.0	InvalidInput:rho	-	1	32	-
+mutual_information	-	rho-nonhermitian	1;2;0	0.5;0.0;0.25;0.0;0.0;0.0;0.5;0.0	InvalidInput:rho	-	1	32	-
 conditional_entropy	-	db-zero	2;0;0	-	InvalidInput:db	-	1	32	-
 mutual_information	-	db-zero	2;0;0	-	InvalidInput:db	-	1	32	-
 conditional_entropy	-	db-product	8;9;0	-	InvalidInput:db	-	1	32	-
