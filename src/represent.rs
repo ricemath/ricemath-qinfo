@@ -485,7 +485,9 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 pub fn stinespring_from_kraus<T: Float>(
-    d: usize, kraus: &[Complex<T>], out: &mut [Complex<T>],
+    d: usize,
+    kraus: &[Complex<T>],
+    out: &mut [Complex<T>],
 ) -> Result<usize, Error> {
     let n = dilation_kraus(d, kraus)?;
     check_room("out", out.len(), kraus.len())?;
@@ -514,7 +516,10 @@ pub fn stinespring_from_kraus<T: Float>(
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 pub fn kraus_from_stinespring<T: Float>(
-    d: usize, n: usize, v: &[Complex<T>], out: &mut [Complex<T>],
+    d: usize,
+    n: usize,
+    v: &[Complex<T>],
+    out: &mut [Complex<T>],
 ) -> Result<(), Error> {
     crate::error::check_dim("d", d)?;
     dilation_dims(d, n, "n")?;
@@ -547,8 +552,11 @@ pub fn kraus_from_stinespring<T: Float>(
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 pub fn complementary_channel<T: Float>(
-    d: usize, kraus: &[Complex<T>], rho: &[Complex<T>],
-    out: &mut [Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    kraus: &[Complex<T>],
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<usize, Error> {
     let n = dilation_kraus(d, kraus)?;
     check_values("rho", rho, d * d)?;

@@ -12,17 +12,17 @@ mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def flat(a):
+def flat(a: np.ndarray) -> list[float]:
     """Serialize complex arrays as real/imaginary pairs."""
     return [float(v) for z in np.asarray(a).flat for v in (z.real, z.imag)]
 
 
-def text(a):
+def text(a: list[float] | list[int]) -> str:
     """Serialize a numeric field."""
     return ";".join(map(str, a)) or "-"
 
 
-def references(fn, d, n, a):
+def references(fn: str, d: int, n: int, a: np.ndarray) -> tuple[list[float], list[float]]:
     """Compute O by scalar definitions, S by dilation, X by numpy einsum."""
     z = [mp.mpc(float(v.real), float(v.imag)) for v in a]
     if fn != "complementary_channel":
@@ -30,23 +30,23 @@ def references(fn, d, n, a):
         if fn == "kraus_from_stinespring":
             order = [order.index(k) for k in range(n*d*d)]
         return [float(v) for k in order for v in (z[k].real, z[k].imag)], flat(a[order])
-    ks = [mp.matrix(d, d, z[m*d*d:(m+1)*d*d]) for m in range(n)]
-    # Fill explicitly: mpmath's matrix constructor does not consume a flat initializer.
     ks = [mp.matrix([[z[m*d*d+i*d+j] for j in range(d)] for i in range(d)])
           for m in range(n)]
     rho = mp.matrix([[z[n*d*d+i*d+j] for j in range(d)] for i in range(d)])
-    o = [sum((ks[m]*rho*ks[l].H)[i, i] for i in range(d))
-         for m in range(n) for l in range(n)]
+    o = [sum((ks[m]*rho*ks[ell].H)[i, i] for i in range(d))
+         for m in range(n) for ell in range(n)]
     v = mp.matrix([[ks[m][i, j] for j in range(d)] for i in range(d) for m in range(n)])
     joint = v*rho*v.H
-    s = [sum(joint[i*n+m, i*n+l] for i in range(d)) for m in range(n) for l in range(n)]
+    s = [sum(joint[i*n+m, i*n+ell] for i in range(d)) for m in range(n) for ell in range(n)]
     assert max(abs(x-y) for x, y in zip(o, s, strict=True)) < mp.mpf("1e-55")
     k = a[:n*d*d].reshape(n, d, d)
     x = np.einsum("mij,jk,lik->ml", k, a[n*d*d:].reshape(d, d), k.conj())
     return [float(v) for q in o for v in (q.real, q.imag)], flat(x)
 
 
-def mirror(fn, d, n, a, dtype):
+def mirror(
+    fn: str, d: int, n: int, a: np.ndarray, dtype: type[np.complex64] | type[np.complex128],
+) -> list[float]:
     """Mirror the prescribed ascending sums in numpy f32 or f64 arithmetic."""
     if fn != "complementary_channel":
         return references(fn, d, n, a)[0]
@@ -59,14 +59,14 @@ def mirror(fn, d, n, a, dtype):
             for j in range(d):
                 for h in range(d):
                     work[m, i, j] += k[m, i, h]*rho[h, j]
-        for l in range(n):
+        for ell in range(n):
             for i in range(d):
                 for j in range(d):
-                    out[m, l] += work[m, i, j]*k[l, i, j].conj()
+                    out[m, ell] += work[m, i, j]*k[ell, i, j].conj()
     return flat(out)
 
 
-def main():
+def main() -> None:
     """Write both precisions with measured C9 bounds and identical f32 inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -79,9 +79,9 @@ def main():
     sets = [damping, depol]+[(rng.normal(size=(n, d, d))+1j*rng.normal(size=(n, d, d)))/d
                             for d, n in ((2, 3), (3, 2), (4, 4))]
     rows = []
-    for case, k in enumerate(sets):
-        n, d, _ = k.shape
-        k = k.astype(np.complex64).astype(np.complex128)
+    for case, ops in enumerate(sets):
+        n, d, _ = ops.shape
+        k = ops.astype(np.complex64).astype(np.complex128)
         r = rng.normal(size=(d, d))+1j*rng.normal(size=(d, d))
         rho = (r@r.conj().T/np.trace(r@r.conj().T)).astype(np.complex64).astype(np.complex128)
         for fn in ("stinespring_from_kraus", "kraus_from_stinespring", "complementary_channel"):
@@ -104,16 +104,17 @@ def main():
     ]:
         rows.append((fn, "error", ints, np.asarray(a, dtype=complex), "InvalidInput:"+error))
     for suffix, dtype in (("", np.complex128), ("_f32", np.complex64)):
-        lines = [f"# generator gen_stinespring.py v1; Python {platform.python_version()}; "
-                 f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}; O/S 60 digits",
-                 "# bound k eps scale; scale=max(1,max|O|,norm(args)); k=ceil(8 max(1,mirror error/(eps scale)))",
+        lines = [(f"# generator gen_stinespring.py v1; Python {platform.python_version()}; "
+                 f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}; O/S 60 digits"),
+                 ("# bound k eps scale; scale=max(1,max|O|,norm(args)); "
+                  "k=ceil(8 max(1,mirror error/(eps scale)))"),
                  "# X bound=k eps scale+max|X-O|; complex pairs; all inputs rounded to f32",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for fn, case, ints, a, error in rows:
             o, x, scale, bound = [], [], 1.0, 8
             if error == "-":
                 o, x = references(fn, *ints[:2], a)
-                scale = max(1, max(map(abs, o)), float(np.linalg.norm(a)))
+                scale = max(1, *map(abs, o), float(np.linalg.norm(a)))
                 eps = np.finfo(np.float32 if suffix else np.float64).eps
                 err = max(abs(v-w) for v, w in zip(mirror(fn, *ints[:2], a, dtype), o, strict=True))
                 bound = math.ceil(8*max(1, err/(eps*scale)))
