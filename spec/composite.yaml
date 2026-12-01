@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: composite
+module: composite
+status: planned
+row: KRON-AND-PARTIAL-TRACE
+functions: [kron, partial_trace]
+signatures: |
+  pub fn kron<T: Float>(da: usize, a: &[Complex<T>], db: usize, b: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn partial_trace<T: Float>(da: usize, db: usize, keep: Subsystem, rho: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the Kronecker product of two matrices and the partial trace of a bipartite matrix"
+fixture: values.tsv kron
+formula: "kron: out[(i db + k), (j db + l)] = a_ij b_kl; partial trace over B: out_ij = sum_k rho[(i db + k), (j db + k)]; over A: out_kl = sum_i rho[(i db + k), (i db + l)]"
+range_note: "da, db >= 1 with da db <= MAX_DIM (else InvalidInput da or db); a, b, rho finite with the right length (else InvalidInput with their name); out long enough"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: (A x I)(I x B), and the sum of (I x <j|) rho (I x |j>)), values.tsv and its _f32 twin; the error rows"
+    test: tests/composite.rs
+  - route: X
+    what: "numpy 2.5.5 kron and einsum (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/composite.rs
+  - route: P
+    what: "Tr_B(a x b) = Tr(b) a and Tr_A(a x b) = Tr(a) b; the trace of a partial trace is the trace; kron of identities is the identity; f32 agrees with f64"
+    test: tests/composite.rs
+types: [f32, f64]

@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: state
+module: state
+status: implemented
+row: seed
+functions: [density_from_ket, purity]
+signatures: |
+  pub fn density_from_ket<T: Float>(d: usize, ket: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn purity<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>
+summary: "the density matrix |psi><psi| of a ket and the purity Tr(rho^2) of a state"
+fixture: values.tsv density_from_ket
+formula: "out_ij = psi_i conj(psi_j); purity = sum_ij |rho_ij|^2 = Tr(rho^2) for a Hermitian rho"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); ket d finite entries (else InvalidInput ket); rho Hermitian with d*d finite entries (else InvalidInput rho); out at least d*d entries"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the matrix product psi psi^H; the sum of |rho_ij|^2 against Tr(rho rho)), values.tsv and its _f32 twin; the error rows"
+    test: tests/state.rs
+  - route: X
+    what: "numpy 2.5.5 outer and trace (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/state.rs
+  - route: P
+    what: "the purity of a normalized pure state is 1; the purity of I/d is 1/d; the trace of density_from_ket is |psi|^2; f32 agrees with f64"
+    test: tests/state.rs
+types: [f32, f64]

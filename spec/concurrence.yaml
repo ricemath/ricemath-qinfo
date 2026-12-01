@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: concurrence
+module: concurrence
+status: planned
+row: TWO-QUBIT-CONCURRENCE-AND-EOF
+functions: [concurrence, entanglement_of_formation]
+signatures: |
+  pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn entanglement_of_formation<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the concurrence and the entanglement of formation of a two-qubit state"
+fixture: values.tsv concurrence
+formula: "C = max(0, l1 - l2 - l3 - l4), l = sqrt of the eigenvalues of sqrt(rho) (Y x Y) conj(rho) (Y x Y) sqrt(rho), descending; E = h((1 + sqrt(1 - C^2)) / 2), h the binary entropy in bits"
+range_note: "rho Hermitian with 16 finite entries and no eigenvalue below the cutoff (else InvalidInput rho); work at least 64 entries"
+citations:
+  - source: "Wootters, W. K., Entanglement of formation of an arbitrary state of two qubits (1998; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with eighe (route S: mpmath eig of rho times rho-tilde), values.tsv and its _f32 twin; the error rows"
+    test: tests/concurrence.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.eigvals (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/concurrence.rs
+  - route: P
+    what: "C of a Bell state is 1 and of a product state is 0; Werner states: C = max(0, (3p - 1)/2); E is 1 at C = 1 and rises with C; f32 agrees with f64"
+    test: tests/concurrence.rs
+types: [f32, f64]

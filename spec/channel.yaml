@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: channel
+module: channel
+status: planned
+row: QUBIT-CHANNELS-AND-KRAUS-ACTION
+functions: [qubit_channel_kraus, apply_kraus, depolarize]
+signatures: |
+  pub fn qubit_channel_kraus<T: Float>(channel: QubitChannel, p: T, out: &mut [Complex<T>]) -> Result<usize, Error>
+  pub fn apply_kraus<T: Float>(d: usize, kraus: &[Complex<T>], rho: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn depolarize<T: Float>(d: usize, p: T, rho: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the Kraus operators of common qubit channels, the action sum K rho K^dagger of a channel, and the depolarizing channel of any dimension"
+fixture: values.tsv qubit_channel_kraus
+formula: "E(rho) = sum_m K_m rho K_m^dagger; depolarize(rho) = (1 - p) rho + p Tr(rho) I / d; the qubit channel Kraus sets of the module doc"
+range_note: "p finite in [0, 1] (else InvalidInput p); d in 1..=MAX_DIM; kraus a non-empty multiple of d*d finite entries (else InvalidInput kraus); rho d*d finite entries (else InvalidInput rho); out and work long enough"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the superoperator times vec(rho), the clock and shift twirl for the depolarizing channel, completeness and the channel formulas for the Kraus sets), values.tsv and its _f32 twin; the error rows"
+    test: tests/channel.rs
+  - route: X
+    what: "numpy 2.5.5 products (BSD-3-Clause), float64; check as in the fixture header (no route X for qubit_channel_kraus: the route S checks take its place)"
+    test: tests/channel.rs
+  - route: P
+    what: "sum K^dagger K = I for every qubit channel; a channel keeps the trace; apply_kraus of the depolarizing Kraus set equals depolarize for d = 2; p = 0 is the identity; f32 agrees with f64"
+    test: tests/channel.rs
+types: [f32, f64]

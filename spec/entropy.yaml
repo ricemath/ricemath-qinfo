@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: entropy
+module: entropy
+status: planned
+row: ENTROPIES
+functions: [shannon_entropy, von_neumann_entropy, renyi_entropy, relative_entropy]
+signatures: |
+  pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error>
+  pub fn von_neumann_entropy<T: Float>(d: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn renyi_entropy<T: Float>(d: usize, alpha: T, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn relative_entropy<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the Shannon entropy of a probability vector and the von Neumann, Renyi and relative entropies of states, in bits"
+fixture: values.tsv shannon_entropy
+formula: "H(p) = -sum p_i log2 p_i; S(rho) = -sum lambda log2 lambda; S_alpha = log2(sum lambda^alpha) / (1 - alpha); S(rho||sigma) = Tr rho (log2 rho - log2 sigma); eigenvalues at most the cutoff count as 0"
+range_note: "p not empty, finite and >= 0 (else InvalidInput p); d in 1..=MAX_DIM; alpha finite > 0 (else InvalidInput alpha); rho, sigma Hermitian with no eigenvalue below the cutoff (else InvalidInput rho or sigma); relative_entropy NoValue when rho has weight outside the support of sigma; alpha near 1 (other than 1) is not in the fixtures"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Watrous, J., The Theory of Quantum Information (book, free online; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "toqito (Python package, MIT; named by the plan as a reference; its code and documentation were not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with eighe (route S: mpmath eig; logm for the relative entropy of full-rank states; the classical formula for diagonal states), values.tsv and its _f32 twin; the error rows"
+    test: tests/entropy.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.eigvalsh and scipy 1.18.1 linalg.logm (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/entropy.rs
+  - route: P
+    what: "the entropy of a pure state is 0 and of I/d is log2 d; Renyi decreases with alpha and is the von Neumann entropy at alpha = 1; the relative entropy of a state to itself is 0 and is not negative; f32 agrees with f64"
+    test: tests/entropy.rs
+types: [f32, f64]

@@ -1,0 +1,79 @@
+//! Quantum information math for `f32` and `f64`: states, distances, entropies, entanglement
+//! measures and channels of small dense systems.
+//!
+//! The Hermitian eigen decomposition (cyclic complex Jacobi method) and the square root of a
+//! positive semidefinite matrix; density matrices of pure states and the purity; the
+//! Kronecker product, the partial trace and the partial transpose; the negativity; the
+//! Shannon, von Neumann, Renyi and relative entropies; the fidelity, the trace distance and
+//! the Bures distance; the concurrence and the entanglement of formation of two qubits; the
+//! Bloch vector and Pauli expectation values; qubit channels and the action of Kraus
+//! operators; the Choi matrix, the superoperator and the Pauli transfer matrix; Haar random
+//! states and unitaries from caller-supplied normal samples. Every function returns a value
+//! or an [`Error`]. The functions are generic over the sealed trait [`Float`].
+//!
+//! Matrices are row-major caller slices of [`Complex`] entries, `d x d` with `d` up to
+//! [`MAX_DIM`]; the functions take output and work slices from the caller. Entropies are in
+//! bits.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the modules [`eigen`] and [`state`] are written. Each other function module holds the
+//! description of the functions that a row writes; functions are called by their module
+//! path, for example `ricemath_qinfo::eigen::hermitian_eigenvalues`.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_qinfo::{Complex, hermitian_eigenvalues, purity};
+//! // The maximally mixed qubit state.
+//! let rho = [
+//!     Complex::new(0.5_f64, 0.0), Complex::zero(),
+//!     Complex::zero(), Complex::new(0.5, 0.0),
+//! ];
+//! assert!((purity(2, &rho).unwrap() - 0.5).abs() < 1e-15);
+//! let mut values = [0.0; 2];
+//! let mut work = [Complex::zero(); 4];
+//! hermitian_eigenvalues(2, &rho, &mut values, &mut work).unwrap();
+//! assert!((values[0] - 0.5).abs() < 1e-15 && (values[1] - 0.5).abs() < 1e-15);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod complex;
+mod error;
+mod float;
+mod matrix;
+mod types;
+
+pub mod bloch;
+pub mod channel;
+pub mod composite;
+pub mod concurrence;
+pub mod distance;
+pub mod eigen;
+pub mod entropy;
+pub mod haar;
+pub mod ppt;
+pub mod represent;
+pub mod state;
+
+pub use complex::Complex;
+pub use error::Error;
+pub use float::Float;
+pub use types::{MAX_DIM, Pauli, QubitChannel, Subsystem};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
+pub use state::{density_from_ket, purity};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert!(super::VERSION.contains('.'));
+    }
+}
