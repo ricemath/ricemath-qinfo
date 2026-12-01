@@ -3,8 +3,6 @@
 Compute classical Shannon entropy, quantum von Neumann entropy, Rényi entropy, and quantum relative entropy in bits with base-2 logarithms.
 Use `shannon_entropy` for probability weights; the other functions take density matrices.
 
-## Compute entropies of a maximally mixed qubit
-
 ```rust
 use ricemath_qinfo::{Complex, relative_entropy, renyi_entropy};
 use ricemath_qinfo::{shannon_entropy, von_neumann_entropy};

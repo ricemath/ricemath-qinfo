@@ -3,8 +3,6 @@
 Compute a Kronecker product (tensor product) with `kron`, or a reduced density matrix with `partial_trace`; density matrices are unitless.
 Choose the subsystem to keep when reducing a bipartite state.
 
-## Combine two qubits and keep the first
-
 ```rust
 use ricemath_qinfo::{Complex, Subsystem, kron, partial_trace};
 let zero = Complex::zero();

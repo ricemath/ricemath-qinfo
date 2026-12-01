@@ -3,8 +3,6 @@
 Compute a density matrix from a ket, its unitless purity, and its spectrum with the cyclic complex Jacobi method.
 Use `hermitian_eigen` for eigenvectors and `psd_sqrt` for a positive semidefinite (PSD) square root.
 
-## Compute a pure qubit and its spectrum
-
 ```rust
 use ricemath_qinfo::{Complex, density_from_ket, hermitian_eigen, psd_sqrt, purity};
 let ket = [Complex::real(1.0_f64), Complex::zero()]; // Unitless |0>.
