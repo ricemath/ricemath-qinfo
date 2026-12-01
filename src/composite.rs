@@ -235,30 +235,24 @@ fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize
 
 /// The partial trace of `rho` over every subsystem `s` with `keep[s] == false`.
 ///
-/// `dims` holds the subsystem dimensions, the first one most significant; `rho` is `n x n`,
-/// row-major, with `n` the product of `dims`; it need not be Hermitian. Returns the product `k`
-/// of the kept dimensions and writes the `k x k` matrix into `out[..k * k]`; the kept
-/// subsystems stay in their order. Each sum starts at 0 and adds the traced indices in
-/// ascending order. When every subsystem is kept, `rho` is copied. When none is kept, `k` is 1
-/// and the result is the trace.
+/// `rho` is `n x n`, row-major, `n` the product of `dims` (first subsystem most significant).
+/// Returns the product `k` of the kept dimensions and writes the `k x k` result into
+/// `out[..k * k]`, the kept subsystems in their order. Traced indices are added in ascending
+/// order from 0. Keeping all copies `rho`; keeping none gives the trace (`k = 1`).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"dims"` when `dims` is empty, has a 0 or has a product above
-/// `MAX_DIM`; `"keep"` when `keep` and `dims` differ in length; `"rho"` when `rho` has a length
-/// other than `n * n` or an entry that is not finite; `"out"` when `out` is shorter than
-/// `k * k`.
+/// [`Error::InvalidInput`] `"dims"` (empty, a 0, or product above `MAX_DIM`), `"keep"` (length
+/// differs from `dims`), `"rho"` (not `n * n` finite entries), `"out"` (shorter than `k * k`).
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_qinfo::{Complex, composite::partial_trace_multi};
-/// // Three qubits in the maximally mixed state; keep the first and the last.
-/// let mut rho = [Complex::<f64>::zero(); 64];
-/// rho.iter_mut().step_by(9).for_each(|z| *z = Complex::real(0.125));
-/// let mut out = [Complex::zero(); 16];
-/// let k = partial_trace_multi(&[2, 2, 2], &[true, false, true], &rho, &mut out)?;
-/// assert!(k == 4 && (out[0].re - 0.25).abs() < 1e-15);
+/// let rho = [Complex::real(0.25_f64); 16];
+/// let mut out = [Complex::zero(); 4];
+/// assert_eq!(partial_trace_multi(&[2, 2], &[true, false], &rho, &mut out)?, 2);
+/// assert!((out[1].re - 0.5).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 pub fn partial_trace_multi<T: Float>(
@@ -299,17 +293,13 @@ pub fn partial_trace_multi<T: Float>(
 
 /// The matrix `rho` with its subsystems in the order `perm`, written into `out[..n * n]`.
 ///
-/// `dims` holds the input subsystem dimensions, the first one most significant, and `n` is
-/// their product. Output subsystem `s` is input subsystem `perm[s]`, so its dimension is
-/// `dims[perm[s]]`. The result is `P rho P^T` for the permutation matrix `P`; the entries are
-/// copied exactly. `rho` need not be Hermitian.
+/// `n` is the product of `dims` (first subsystem most significant). Output subsystem `s` is
+/// input subsystem `perm[s]`. The result is `P rho P^T`; the entries are copied exactly.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"dims"` when `dims` is empty, has a 0 or has a product above
-/// `MAX_DIM`; `"perm"` when `perm` is not a permutation of `0 .. dims.len()`; `"rho"` when
-/// `rho` has a length other than `n * n` or an entry that is not finite; `"out"` when `out` is
-/// shorter than `n * n`.
+/// [`Error::InvalidInput`] `"dims"` (empty, a 0, or product above `MAX_DIM`), `"perm"` (not a
+/// permutation of `0 .. dims.len()`), `"rho"` (not `n * n` finite entries), `"out"` (too short).
 ///
 /// # Examples
 ///
