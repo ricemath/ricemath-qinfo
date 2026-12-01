@@ -123,7 +123,7 @@ def value_row(case: tuple, a: np.ndarray, ty: str) -> list[str]:
     exact = [[mp.mpc(float(w.real), float(w.imag)) for w in row] for row in a]
     o = flat(definition(fn, dims, sel, exact, mp.fsum))
     args = [float(v) for v in flat(a)]
-    scale = max(1.0, max(abs(float(v)) for v in o), math.hypot(*args))
+    scale = max(1.0, *(abs(float(v)) for v in o), math.hypot(*args))
     s = flat(independent(fn, dims, sel, exact))
     assert max(abs(v - w) for v, w in zip(o, s, strict=True)) <= mp.mpf("1e-35") * scale
     x = [float(v) for v in flat(route_x(fn, dims, sel, a))]
@@ -147,7 +147,8 @@ def main() -> None:
     for ty in ("f64", "f32"):
         lines = [
             f"# generator gen_multipartite.py version 1.0; date {date}; precision 60 digits",
-            f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}",
+            (f"# Python {platform.python_version()}; mpmath {mp.__version__};"
+             f" numpy {np.version.version}"),
             "# O=mpmath index sums; S=P rho P^T and repeated traces, within 1e-35 scale; X=numpy.",
             "# Inputs are f32; ints=m;dims;keep(0/1) or m;dims;perm. scale=max(1,max abs(o),norm).",
             "# O: max abs(y-o)<=k*eps*scale; X: max abs(y-x)<=k*eps*scale+max abs(x-o).",
@@ -155,11 +156,10 @@ def main() -> None:
             "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx",
         ]
         rng = np.random.default_rng(20261201)
-        for case in VALUES:
-            lines.append("\t".join(value_row(case, matrix(rng, math.prod(case[2])), ty)))
-        for name, fn, dims, sel, args, error in ERRORS:
-            lines.append("\t".join([fn, "-", name, joined([len(dims), *dims, *sel]), joined(args),
-                                    f"InvalidInput:{error}", "-", "1", "32", "-"]))
+        lines += ["\t".join(value_row(c, matrix(rng, math.prod(c[2])), ty)) for c in VALUES]
+        lines += ["\t".join([fn, "-", name, joined([len(dims), *dims, *sel]), joined(args),
+                             f"InvalidInput:{error}", "-", "1", "32", "-"])
+                  for name, fn, dims, sel, args, error in ERRORS]
         path = ROOT / "tests/data" / f"multipartite{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

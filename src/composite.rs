@@ -212,16 +212,13 @@ fn trace_over_a<T: Float>(da: usize, db: usize, rho: &[Complex<T>], out: &mut [C
 
 /// The product of `dims`: non-empty, each at least 1, product at most `MAX_DIM`.
 fn check_dims(dims: &[usize]) -> Result<usize, Error> {
-    let product = dims.iter().try_fold(1_usize, |n, &d| {
-        n.checked_mul(d).filter(|&p| p >= 1 && p <= MAX_DIM)
-    });
-    match product {
-        Some(n) if !dims.is_empty() => Ok(n),
-        _ => Err(invalid(
-            "dims",
-            "need subsystems of dimension >= 1 with product <= MAX_DIM",
-        )),
-    }
+    let fits = |p: &usize| (1..=MAX_DIM).contains(p);
+    let product = dims
+        .iter()
+        .try_fold(1_usize, |n, &d| n.checked_mul(d).filter(fits));
+    product
+        .filter(|_| !dims.is_empty())
+        .ok_or_else(|| invalid("dims", "need dimensions >= 1 with product <= MAX_DIM"))
 }
 
 /// The full index with kept digits from `kept` and traced digits from `traced`.
