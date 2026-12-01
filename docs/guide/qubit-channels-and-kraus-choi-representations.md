@@ -40,7 +40,6 @@ println!("output={out:?}, Choi={choi:?}, S={superoperator:?}, PTM={ptm:?}, Kraus
 
 Correct the named argument for `Error::InvalidInput { name, reason }` or propagate with `?`.
 Choi recovery rejects eigenvalues below `-c`, where `c = 8*d*d*epsilon*max(abs(lambda))`; `Error::NoValue` means eigen nonconvergence.
-
 ## Accuracy
 
 [Report](../validation-report.json): largest measured errors in `epsilon × scale` units:
