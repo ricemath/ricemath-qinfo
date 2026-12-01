@@ -1,9 +1,8 @@
 //! Representations of a channel: the Choi matrix, the superoperator and the Pauli transfer
 //! matrix from Kraus operators, and Kraus operators from a Choi matrix.
 //!
-//! Status: planned. Row `CHANNEL-REPRESENTATIONS` writes this module and its test file
-//! `tests/represent.rs`, and sets `status: implemented` in `spec/represent.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `CHANNEL-REPRESENTATIONS` writes this module and its test file
+//! `tests/represent.rs`, and sets `status: implemented` in `spec/represent.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
