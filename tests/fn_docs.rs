@@ -28,20 +28,30 @@ fn missing_sections_fail_and_complete_docs_pass() {
     assert!(message.contains(".rs:1: absent: missing # Usage, # Examples, # See also"));
     let docs = "/// # Usage\n/// Call it.\n/// # Examples\n/// ```\n/// # Errors\n/// ```\n/// # See also\n/// Related.\n";
     // Given complete headings, attributes and a const method, then the check passes.
-    assert!(check(&format!("{docs}#[must_use]\npub const fn ok() {{}}"))
-        .status
-        .success());
+    assert!(
+        check(&format!("{docs}#[must_use]\npub const fn ok() {{}}"))
+            .status
+            .success()
+    );
     // Given a multiline Result return, then a heading inside an example cannot satisfy Errors.
     let result = format!("{docs}pub fn fallible<T>()\n -> core::result::Result<T, ()> {{}}\n");
     let output = check(&result);
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8(output.stdout).unwrap().contains("missing # Errors"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("missing # Errors")
+    );
     assert!(check(&format!("/// # Errors\n{result}")).status.success());
     // Given private items and function text in comments or strings, then they are ignored.
-    assert!(check("pub(crate) fn private() {}\n// pub fn comment() {}\n\
-        /* pub fn block() {} */\nconst S: &str = r#\"pub fn string() {}\"#;\n")
+    assert!(
+        check(
+            "pub(crate) fn private() {}\n// pub fn comment() {}\n\
+        /* pub fn block() {} */\nconst S: &str = r#\"pub fn string() {}\"#;\n"
+        )
         .status
-        .success());
+        .success()
+    );
 }
 
 #[test]
@@ -52,5 +62,9 @@ fn crate_public_functions_have_required_sections() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
 }

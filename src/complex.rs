@@ -18,30 +18,95 @@ pub struct Complex<T> {
 
 impl<T: Float> Complex<T> {
     /// `re + i im`.
+    ///
+    /// # Usage
+    /// Construct a value from its real and imaginary parts.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let z = Complex::new(2.0_f64, 3.0);
+    /// assert_eq!(z.im.to_bits(), 3.0_f64.to_bits());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::real`].
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
     /// The real number `re + i 0`.
+    ///
+    /// # Usage
+    /// Embed a real scalar with a zero imaginary part.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let z = Complex::real(2.0_f64);
+    /// assert_eq!(z.im.to_bits(), 0.0_f64.to_bits());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::new`].
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
 
     /// 0.
+    ///
+    /// # Usage
+    /// Create the additive identity for the chosen float type.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let z = Complex::<f64>::zero();
+    /// assert_eq!(z.re.to_bits(), 0.0_f64.to_bits());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::one`].
     #[must_use]
     pub fn zero() -> Self {
         Self::real(T::ZERO)
     }
 
     /// 1.
+    ///
+    /// # Usage
+    /// Create the multiplicative identity for the chosen float type.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let z = Complex::<f64>::one();
+    /// assert_eq!(z.re.to_bits(), 1.0_f64.to_bits());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::zero`].
     #[must_use]
     pub fn one() -> Self {
         Self::real(T::ONE)
     }
 
     /// The complex conjugate `re - i im`.
+    ///
+    /// # Usage
+    /// Reverse the sign of the imaginary part.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let z = Complex::new(2.0_f64, 3.0).conj();
+    /// assert_eq!(z.im.to_bits(), (-3.0_f64).to_bits());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::norm_sqr`].
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -51,18 +116,57 @@ impl<T: Float> Complex<T> {
     }
 
     /// `re^2 + im^2`.
+    ///
+    /// # Usage
+    /// Compute the squared modulus without taking a square root.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let n = Complex::new(3.0_f64, 4.0).norm_sqr();
+    /// assert_eq!(n.to_bits(), 25.0_f64.to_bits());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::abs`].
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
     /// The modulus `|z|`, computed with `hypot`.
+    ///
+    /// # Usage
+    /// Compute the modulus with scaling that avoids intermediate square overflow.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let n = Complex::new(3.0_f64, 4.0).abs();
+    /// assert!((n - 5.0).abs() < 1e-14);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::norm_sqr`].
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
     /// The product with a real number: `(re s, im s)`.
+    ///
+    /// # Usage
+    /// Multiply both components by a real scalar.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// let z = Complex::new(2.0_f64, 4.0).scale(0.5);
+    /// assert_eq!(z.re.to_bits(), 1.0_f64.to_bits());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::new`].
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -72,6 +176,19 @@ impl<T: Float> Complex<T> {
     }
 
     /// True when both parts are finite.
+    ///
+    /// # Usage
+    /// Check both components before using a value as matrix input.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_qinfo::Complex;
+    /// assert!(Complex::new(2.0_f64, 3.0).is_finite());
+    /// assert!(!Complex::new(f64::INFINITY, 0.0).is_finite());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::abs`].
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
