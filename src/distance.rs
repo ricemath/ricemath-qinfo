@@ -108,9 +108,9 @@ pub fn fidelity<T: Float>(
 ///
 /// # Usage
 ///
-/// Use it for how well two states can be told apart. For an overlap use [`fidelity`]; it also
-/// needs positivity, which this function does not check. `d` is in `1..=MAX_DIM`; `rho`,
-/// `sigma` are Hermitian `d x d`; `work` has at least `2 d * d` entries.
+/// Use it for how well two states can be told apart. For an overlap use [`fidelity`]. Unlike
+/// it, this function does not check positivity. `d` is in `1..=MAX_DIM`; `rho`, `sigma` are
+/// Hermitian `d x d` matrices of finite entries; `work` has at least `2 d * d` entries.
 /// Common mistakes: the factor 1/2 is included (do not halve again); a matrix that is not a
 /// state is accepted without an error.
 ///
