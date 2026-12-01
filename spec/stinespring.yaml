@@ -1,0 +1,28 @@
+name: stinespring
+module: represent
+status: implemented
+row: STINESPRING-AND-COMPLEMENTARY-CHANNEL
+functions: [stinespring_from_kraus, kraus_from_stinespring, complementary_channel]
+signatures: |
+  pub fn stinespring_from_kraus<T: Float>(d: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) -> Result<usize, Error>
+  pub fn kraus_from_stinespring<T: Float>(d: usize, n: usize, v: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn complementary_channel<T: Float>(d: usize, kraus: &[Complex<T>], rho: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>
+summary: "System-major Stinespring dilation, inverse Kraus extraction, and environment output"
+fixture: ../data/stinespring.tsv complementary_channel
+formula: "V[(i n + m) d + j] = K_m[i d + j]; E_complement(rho)[m,l] = Tr(K_m rho K_l^dagger)"
+range_note: "d in 1..=MAX_DIM; n positive and d*n <= MAX_DIM; finite nonempty Kraus blocks of d*d entries; v exactly n*d*d finite entries; rho exactly d*d finite entries (any operator); out at least n*d*d for conversions or n*n for complement; work at least n*d*d. InvalidInput names follow argument order; only output/work prefixes are written. No isometry check."
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath trace definition; independent S partial trace of V rho V^dagger; own parser replays both generated precisions and error rows with common bounds"
+    test: tests/stinespring.rs
+  - route: X
+    what: "numpy einsum at float64; C9 bounds measured using ascending-sum numpy float32 and float64 mirrors"
+    test: tests/stinespring.rs
+  - route: P
+    what: "Kraus to V to Kraus by bits; V^dagger V=I within 16 eps for trace-preserving channels; complementary trace equals input trace; buffer tails preserved"
+    test: tests/stinespring.rs
+types: [f32, f64]

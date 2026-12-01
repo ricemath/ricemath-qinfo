@@ -454,3 +454,102 @@ pub fn kraus_from_choi<T: Float>(
     reject_negative(values, block, limit)?;
     Ok(write_ops(d, block, values, vectors, limit, out))
 }
+fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Error> {
+    crate::error::check_dim("d", d)?;
+    check_kraus(d * d, kraus)?;
+    let n = kraus.len() / (d * d);
+    crate::error::check_dim("kraus", d.saturating_mul(n))?;
+    Ok(n)
+}
+/// Writes `V[(i n + m) d + j] = K_m[i d + j]`, returning the operator count `n`.
+/// Positive `d n <= MAX_DIM`; finite nonempty Kraus blocks; `out` needs `n d^2` entries.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, `kraus`, or short `out`, in order.
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, represent::stinespring_from_kraus};
+/// let mut v = [Complex::<f64>::zero(); 1];
+/// assert_eq!(stinespring_from_kraus(1, &[Complex::one()], &mut v).unwrap(), 1);
+/// ```
+pub fn stinespring_from_kraus<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let n = dilation_kraus(d, kraus)?;
+    check_room("out", out.len(), kraus.len())?;
+    for (at, z) in kraus.iter().enumerate() {
+        let (m, ij) = (at / (d * d), at % (d * d));
+        set(out, (ij / d * n + m) * d + ij % d, *z);
+    }
+    Ok(n)
+}
+/// Extracts `n` Kraus blocks from the system-major `(d n) x d` matrix `v`.
+/// Positive `d n <= MAX_DIM`; `v` has `n d^2` finite entries; `out` needs `n d^2` entries.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, `n`, `v`, or short `out`, in order.
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, represent::kraus_from_stinespring};
+/// let mut k = [Complex::<f64>::zero(); 1];
+/// kraus_from_stinespring(1, 1, &[Complex::one()], &mut k).unwrap();
+/// ```
+pub fn kraus_from_stinespring<T: Float>(
+    d: usize,
+    n: usize,
+    v: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    crate::error::check_dim("d", d)?;
+    crate::error::check_dim("n", d.saturating_mul(n))?;
+    check_values("v", v, n * d * d)?;
+    check_room("out", out.len(), v.len())?;
+    for at in 0..v.len() {
+        let (m, ij) = (at / (d * d), at % (d * d));
+        set(out, at, get(v, (ij / d * n + m) * d + ij % d));
+    }
+    Ok(())
+}
+/// Computes `out[m n + l] = Tr(K_m rho K_l^dagger)`, returning `n`.
+/// Kraus dimensions obey [`stinespring_from_kraus`]; `rho` is any `d^2` finite entries.
+/// `out` needs `n^2` entries and `work` needs `n d^2`; tails are untouched.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid arguments, in signature order.
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, represent::complementary_channel};
+/// let mut out = [Complex::<f64>::zero(); 1];
+/// let mut work = out;
+/// assert_eq!(complementary_channel(1, &[Complex::one()], &[Complex::one()], &mut out, &mut work).unwrap(), 1);
+/// ```
+pub fn complementary_channel<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let n = dilation_kraus(d, kraus)?;
+    check_values("rho", rho, d * d)?;
+    check_room("out", out.len(), n * n)?;
+    check_room("work", work.len(), kraus.len())?;
+    for m in 0..n {
+        for i in 0..d {
+            for j in 0..d {
+                let mut sum = Complex::zero();
+                for k in 0..d {
+                    sum = sum + get(kraus, m * d * d + i * d + k) * get(rho, k * d + j);
+                }
+                set(work, m * d * d + i * d + j, sum);
+            }
+        }
+        for l in 0..n {
+            let mut sum = Complex::zero();
+            for ij in 0..d * d {
+                sum = sum + get(work, m * d * d + ij) * get(kraus, l * d * d + ij).conj();
+            }
+            set(out, m * n + l, sum);
+        }
+    }
+    Ok(n)
+}

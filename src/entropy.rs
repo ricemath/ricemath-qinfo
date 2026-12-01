@@ -220,3 +220,79 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
     }
     Ok(c)
 }
+
+/// Conditional entropy `S(AB) - S(B)`, in bits, with the C7 eigenvalue cutoff.
+/// `rho` is finite Hermitian of dimension `da * db` (trace unchecked);
+/// `work` needs `3 * (da * db)^2` complex entries.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, then `work`:
+/// positive dimensions with product <= [`MAX_DIM`], Hermitian PSD state, sufficient workspace.
+/// Negative eigenvalues below cutoff are invalid `rho`; nonconvergence is [`Error::NoValue`].
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, entropy::conditional_entropy};
+/// assert!(conditional_entropy(1, 1, &[Complex::<f64>::one()],
+///     &mut [Complex::zero(); 3]).unwrap().abs() < 1e-15);
+/// ```
+pub fn conditional_entropy<T: Float>(
+    da: usize,
+    db: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (ab, _, b) = bipartite_entropies(da, db, rho, work)?;
+    Ok(ab - b)
+}
+
+/// Quantum mutual information `(S(A) + S(B)) - S(AB)`, in bits.
+/// Dimensions, cutoff, state and workspace follow [`conditional_entropy`].
+///
+/// # Errors
+/// The same input errors and eigen nonconvergence as [`conditional_entropy`].
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, entropy::mutual_information};
+/// let m = mutual_information(1, 1, &[Complex::one()], &mut [Complex::zero(); 3]).unwrap();
+/// assert!(f64::abs(m) < 1e-15);
+/// ```
+pub fn mutual_information<T: Float>(
+    da: usize,
+    db: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (ab, a, b) = bipartite_entropies(da, db, rho, work)?;
+    Ok((a + b) - ab)
+}
+
+fn bipartite_entropies<T: Float>(
+    da: usize,
+    db: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(T, T, T), Error> {
+    check_dim("da", da)?;
+    check_dim("db", db)?;
+    let n = da * db;
+    if n > MAX_DIM {
+        return Err(invalid("db", "da * db must be at most MAX_DIM"));
+    }
+    check_hermitian("rho", n, rho)?;
+    check_room("work", work.len(), 3 * n * n)?;
+    let (copy, rest) = work.split_at_mut(n * n);
+    let (marginal, scratch) = rest.split_at_mut(n * n);
+    for i in 0..n {
+        for j in 0..n {
+            crate::matrix::set(copy, i * n + j, crate::matrix::herm_at(rho, n, i, j));
+        }
+    }
+    let ab = von_neumann_entropy(n, copy, scratch)?;
+    crate::composite::partial_trace(da, db, crate::Subsystem::B, copy, marginal)?;
+    let b = von_neumann_entropy(db, prefix_mut("work", marginal, db * db)?, scratch)?;
+    crate::composite::partial_trace(da, db, crate::Subsystem::A, copy, marginal)?;
+    let a = von_neumann_entropy(da, prefix_mut("work", marginal, da * da)?, scratch)?;
+    Ok((ab, a, b))
+}
