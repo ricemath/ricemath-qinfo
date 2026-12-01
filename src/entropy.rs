@@ -226,10 +226,9 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// `work` needs at least `3 * (da * db)^2` complex entries.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `da`, then `db` (dimensions must
-/// be positive and their product at most [`MAX_DIM`]), then `rho`, then `work`.
-/// Negative eigenvalues below the cutoff give `InvalidInput` for `rho`;
-/// a failed eigen iteration gives [`Error::NoValue`].
+/// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, then `work`.
+/// Dimensions must be positive with product at most [`MAX_DIM`]. Negative
+/// eigenvalues below the cutoff are invalid `rho`; nonconvergence is [`Error::NoValue`].
 ///
 /// # Examples
 /// ```
@@ -249,8 +248,7 @@ pub fn conditional_entropy<T: Float>(
 }
 
 /// Quantum mutual information `(S(A) + S(B)) - S(AB)`, in bits.
-/// Uses the C7 cutoff; dimensions, state and workspace follow [`conditional_entropy`].
-/// The trace is not checked and the result is not clamped.
+/// Dimensions, cutoff, state and workspace follow [`conditional_entropy`].
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, or `work`,

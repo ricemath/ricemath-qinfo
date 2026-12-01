@@ -22,6 +22,6 @@ validation:
     what: "scipy eigvalsh in float64; bounds as common::replay; replay_f64 and replay_f32"
     test: tests/bipartite_entropy.rs
   - route: P
-    what: "bell_and_product: conditional -1 and mutual 2 within 64 eps, product mutual 0, workspace tail retained; precision_agrees: f32 agrees with f64"
+    what: "bell_and_product: conditional -1 and mutual 2 within 64 eps, product mutual 0, workspace tail retained; replay_f32: f32 agrees with f64"
     test: tests/bipartite_entropy.rs
 types: [f32, f64]
