@@ -73,6 +73,10 @@ fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, 
 /// Writes the general Pauli channel as four row-major Kraus operators:
 /// `sqrt(((1 - px) - py) - pz) I, sqrt(px) X, sqrt(py) Y, sqrt(pz) Z`. Returns 4.
 ///
+/// # Usage
+/// Supply independent X, Y and Z probabilities whose sum is at most one.
+/// Reserve 16 complex entries, then pass the four output blocks to [`apply_kraus`].
+///
 /// # Errors
 /// [`Error::InvalidInput`], in order: `px`, `py`, `pz` not finite in `[0, 1]`;
 /// `((1 - px) - py) - pz` below 0 (name `pz`); `out` shorter than 16.
@@ -84,6 +88,9 @@ fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, 
 /// assert_eq!(out[5].re.to_bits(), 1.0_f64.to_bits()); // The second operator is exactly X.
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// [`qubit_channel_kraus`].
 pub fn pauli_channel_kraus<T: Float>(
     px: T,
     py: T,
@@ -109,6 +116,10 @@ pub fn pauli_channel_kraus<T: Float>(
 /// `sqrt(p) [[0, sqrt(g)], [0, 0]]`, `sqrt(1 - p) [[sqrt(1 - g), 0], [0, 1]]`,
 /// `sqrt(1 - p) [[0, 0], [sqrt(g), 0]]`. Returns 4.
 ///
+/// # Usage
+/// Choose damping `gamma` and equilibrium population `p` in `[0, 1]`.
+/// Reserve 16 complex entries and apply the four output blocks with [`apply_kraus`].
+///
 /// # Errors
 /// [`Error::InvalidInput`], in order: `gamma`, `p` not finite in `[0, 1]`; `out` shorter
 /// than 16.
@@ -120,6 +131,9 @@ pub fn pauli_channel_kraus<T: Float>(
 /// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits()); // No damping: the first one is I.
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// [`pauli_channel_kraus`].
 pub fn generalized_amplitude_damping_kraus<T: Float>(
     gamma: T,
     p: T,
