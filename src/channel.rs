@@ -58,18 +58,32 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 /// `p` must be finite in `[0, 1]`; `out` must hold at least 16 entries.
 /// Returns 4 for depolarizing, 2 otherwise; only those operator blocks are written.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `p` or insufficient `out`, in that order.
+/// # Usage
+/// Use it to get the operators of a named qubit channel, then act with [`apply_kraus`]. For
+/// depolarizing only, or a dimension other than 2, [`depolarize`] needs no operators.
+/// `p` is a dimensionless parameter in `[0, 1]` (a probability, not a percentage or a time).
+/// `out` needs at least 16 entries, also when only 2 operators are written.
+/// Common mistake: reading past the first `4 n` entries, where `n` is the returned count.
 ///
-/// # Example
+/// # Errors
+/// [`Error::InvalidInput`] `"p"` when `p` is not finite or outside `[0, 1]`; `"out"` when
+/// `out` has fewer than 16 entries.
+///
+/// # Examples
 /// ```
-/// use ricemath_qinfo::{Complex, QubitChannel};
+/// use ricemath_qinfo::{Complex, QubitChannel, qubit_channel_kraus};
 /// let mut out = [Complex::<f64>::zero(); 16];
-/// let n = ricemath_qinfo::channel::qubit_channel_kraus(QubitChannel::BitFlip, 0.0, &mut out)?;
-/// assert_eq!(n, 2); // The first operator is exactly I, the second is zero.
-/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// let n = qubit_channel_kraus(QubitChannel::BitFlip, 0.25, &mut out)?;
+/// assert_eq!(n, 2); // sqrt(0.75) I, then sqrt(0.25) X.
+/// assert!((out[0].re - 0.75_f64.sqrt()).abs() < 1e-15 && (out[5].re - 0.5).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`apply_kraus`]: applies these operators to a matrix.
+/// - [`depolarize`]: the depolarizing action directly, in any dimension.
+/// - [`choi_from_kraus`](crate::choi_from_kraus): the Choi matrix of the operators.
+/// - [`ptm_from_kraus`](crate::ptm_from_kraus): the Pauli transfer matrix.
 pub fn qubit_channel_kraus<T: Float>(
     channel: QubitChannel,
     p: T,
@@ -137,18 +151,37 @@ pub fn qubit_channel_kraus<T: Float>(
 /// `d` is in `1..=MAX_DIM`; `kraus` contains a nonempty multiple of `d*d` finite entries.
 /// `rho` has exactly `d*d` finite entries; `out` and `work` each hold at least `d*d` entries.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature order.
+/// # Usage
+/// Use it to apply any channel given as Kraus operators once. For depolarizing alone use
+/// [`depolarize`]; to reuse one channel as a matrix see [`superoperator_from_kraus`](crate::superoperator_from_kraus).
+/// `kraus` holds the `d x d` operators one after the other, each row-major; all entries are
+/// finite and dimensionless. `rho` need not be Hermitian.
+/// Common mistakes: passing the whole 16-entry buffer of [`qubit_channel_kraus`] instead of
+/// its first `4 n` entries; completeness `sum K^dagger K = I` is not checked.
 ///
-/// # Example
+/// # Errors
+/// [`Error::InvalidInput`], arguments checked in signature order: `"d"` outside
+/// `1..=MAX_DIM`; `"kraus"` empty, not a multiple of `d * d` entries, or not finite; `"rho"`
+/// not `d * d` entries or not finite; `"out"` or `"work"` shorter than `d * d`.
+///
+/// # Examples
 /// ```
-/// use ricemath_qinfo::Complex;
-/// let mut out = [Complex::<f64>::zero(); 1];
-/// let mut work = out;
-/// ricemath_qinfo::channel::apply_kraus(1, &[Complex::one()], &[Complex::real(2.0)], &mut out, &mut work)?;
-/// assert_eq!(out[0].re.to_bits(), 2.0_f64.to_bits()); // Exact identity action.
+/// use ricemath_qinfo::{Complex, QubitChannel, apply_kraus, qubit_channel_kraus};
+/// let mut kraus = [Complex::<f64>::zero(); 16];
+/// let n = qubit_channel_kraus(QubitChannel::BitFlip, 0.25, &mut kraus)?;
+/// let mut rho = [Complex::zero(); 4];
+/// rho[0] = Complex::real(1.0); // |0><0|
+/// let (mut out, mut work) = (rho, rho);
+/// apply_kraus(2, &kraus[..4 * n], &rho, &mut out, &mut work)?;
+/// assert!((out[0].re - 0.75).abs() < 1e-15 && (out[3].re - 0.25).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`qubit_channel_kraus`]: makes the operators of common qubit channels.
+/// - [`depolarize`]: the depolarizing channel without operators.
+/// - [`superoperator_from_kraus`](crate::superoperator_from_kraus): the same map as a matrix.
+/// - [`kraus_from_choi`](crate::kraus_from_choi): operators from a Choi matrix.
 pub fn apply_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -198,18 +231,33 @@ pub fn apply_kraus<T: Float>(
 /// `d` is in `1..=MAX_DIM`, `p` is finite in `[0, 1]`, and `rho` has `d*d` finite entries.
 /// `out` holds at least `d*d` entries. Hermiticity is not required.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature order.
+/// # Usage
+/// Use it for white noise on a system of any dimension up to `MAX_DIM`. For other noise use
+/// [`qubit_channel_kraus`] with [`apply_kraus`]. `p` is dimensionless in `[0, 1]`: 0 keeps
+/// `rho`, 1 gives `Tr(rho) I / d`. `rho` is a row-major `d x d` matrix of finite entries.
+/// Common mistakes: `p` is the weight of the mixed part, not a per-Pauli error probability
+/// (for a qubit each of `X`, `Y`, `Z` has probability `p / 4`); `p` is not a percentage.
 ///
-/// # Example
+/// # Errors
+/// [`Error::InvalidInput`], arguments checked in signature order: `"d"` outside
+/// `1..=MAX_DIM`; `"p"` not finite or outside `[0, 1]`; `"rho"` not `d * d` entries or not
+/// finite; `"out"` shorter than `d * d`.
+///
+/// # Examples
 /// ```
-/// use ricemath_qinfo::Complex;
-/// let rho = [Complex::<f64>::real(2.0)];
-/// let mut out = [Complex::zero()];
-/// ricemath_qinfo::channel::depolarize(1, 1.0, &rho, &mut out)?;
-/// assert_eq!(out[0].re.to_bits(), 2.0_f64.to_bits()); // Exact for this scalar.
+/// use ricemath_qinfo::{Complex, depolarize};
+/// let mut rho = [Complex::<f64>::zero(); 4];
+/// rho[0] = Complex::real(1.0); // |0><0|
+/// let mut out = rho;
+/// depolarize(2, 0.5, &rho, &mut out)?;
+/// assert!((out[0].re - 0.75).abs() < 1e-15 && (out[3].re - 0.25).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`apply_kraus`]: any channel in Kraus form; same result for the qubit depolarizing set.
+/// - [`qubit_channel_kraus`]: the Kraus operators of the qubit depolarizing channel.
+/// - [`purity`](crate::purity): measures how mixed the output is.
 pub fn depolarize<T: Float>(
     d: usize,
     p: T,

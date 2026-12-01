@@ -54,6 +54,14 @@ fn check_db(da: usize, db: usize) -> Result<(), Error> {
 /// `out[(i * db + k) * n + (j * db + l)] = a[i * da + j] * b[k * db + l]`.
 /// `a` and `b` are any complex matrices; they need not be Hermitian.
 ///
+/// # Usage
+///
+/// Use it to join two systems into one matrix; [`partial_trace`] goes the other way.
+/// `da`, `db >= 1` with `da * db <= MAX_DIM`; `a` and `b` are row-major, with finite entries;
+/// `out` holds at least `(da * db)^2` entries.
+/// Common mistakes: the order matters (`a` is the most significant factor); `da` and `db` are
+/// matrix dimensions, not qubit counts (one qubit is 2).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"da"` when `da` is outside `1..=MAX_DIM`; `"a"` when `a` has a
@@ -61,21 +69,23 @@ fn check_db(da: usize, db: usize) -> Result<(), Error> {
 /// `1..=MAX_DIM` or `da * db` is above `MAX_DIM`; `"b"` when `b` has a length other than
 /// `db * db` or an entry that is not finite; `"out"` when `out` is shorter than `n * n`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let a = [ricemath_qinfo::Complex::new(2.0_f64, 0.0)];
-/// let b = [
-///     ricemath_qinfo::Complex::new(1.0, 0.0),
-///     ricemath_qinfo::Complex::zero(),
-///     ricemath_qinfo::Complex::zero(),
-///     ricemath_qinfo::Complex::new(0.0, 1.0),
-/// ];
-/// let mut out = [ricemath_qinfo::Complex::zero(); 4];
-/// ricemath_qinfo::composite::kron(1, &a, 2, &b, &mut out).unwrap();
-/// assert!((out[0].re - 2.0).abs() < 1e-15 && (out[3].im - 2.0).abs() < 1e-15);
-/// assert!(out[1].re.abs() < 1e-15 && out[2].im.abs() < 1e-15);
+/// use ricemath_qinfo::{Complex, kron};
+/// // |0><0| x |1><1| = |01><01|, at row 1 and column 1.
+/// let (z, one) = (Complex::zero(), Complex::real(1.0_f64));
+/// let mut out = [z; 16];
+/// kron(2, &[one, z, z, z], 2, &[z, z, z, one], &mut out)?;
+/// assert!((out[5].re - 1.0).abs() < 1e-15 && out[0].re.abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`partial_trace`]: removes one factor of a product matrix again.
+/// - [`partial_transpose`](crate::partial_transpose): transposes one factor only.
+/// - [`density_from_ket`](crate::density_from_ket): builds the factor matrices.
 pub fn kron<T: Float>(
     da: usize,
     a: &[Complex<T>],
@@ -113,6 +123,14 @@ pub fn kron<T: Float>(
 /// `out[k * db + l] = sum_{i=0}^{da-1} rho[(i * db + k) * n + (i * db + l)]`.
 /// Each sum starts at 0 and adds in ascending order.
 ///
+/// # Usage
+///
+/// Use it for the reduced matrix of one part of a bipartite system. To transpose a part and
+/// keep both, use [`partial_transpose`](crate::partial_transpose). `da`, `db >= 1` with
+/// `da * db <= MAX_DIM`; `rho` has `(da * db)^2` finite entries.
+/// Common mistakes: `keep` names the part that remains, not the part traced out; swapping
+/// `da` and `db` gives a wrong result without an error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"da"` when `da` is outside `1..=MAX_DIM`; `"db"` when `db` is
@@ -120,23 +138,27 @@ pub fn kron<T: Float>(
 /// other than `n * n` or an entry that is not finite; `"out"` when `out` is shorter than
 /// `da * da` (keep `A`) or `db * db` (keep `B`).
 ///
-/// # Example
+/// # Examples
 ///
-/// Keeping subsystem `A` (the trace over `B`) of the Bell projector is `I / 2`. The entries
-/// are exact in `f64`.
+/// Keeping subsystem `A` (the trace over `B`) of the Bell projector is `I / 2`.
 ///
 /// ```
-/// use ricemath_qinfo::Subsystem;
-/// let z = ricemath_qinfo::Complex::<f64>::zero();
-/// let h = ricemath_qinfo::Complex::new(0.5_f64, 0.0);
-/// let rho = [
-///     h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h,
-/// ];
-/// let mut out = [ricemath_qinfo::Complex::zero(); 4];
-/// ricemath_qinfo::composite::partial_trace(2, 2, Subsystem::A, &rho, &mut out).unwrap();
+/// use ricemath_qinfo::{Complex, Subsystem, partial_trace};
+/// let z = Complex::<f64>::zero();
+/// let h = Complex::new(0.5_f64, 0.0);
+/// let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h];
+/// let mut out = [z; 4];
+/// partial_trace(2, 2, Subsystem::A, &rho, &mut out)?;
 /// assert!((out[0].re - 0.5).abs() < 1e-15 && (out[3].re - 0.5).abs() < 1e-15);
 /// assert!(out[1].re.abs() < 1e-15 && out[2].im.abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`kron`]: builds a bipartite matrix from two factors.
+/// - [`partial_transpose`](crate::partial_transpose): transposes one part and keeps both.
+/// - [`von_neumann_entropy`](crate::von_neumann_entropy): of the reduced state.
 pub fn partial_trace<T: Float>(
     da: usize,
     db: usize,
