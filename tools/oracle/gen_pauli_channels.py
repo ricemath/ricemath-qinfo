@@ -97,7 +97,8 @@ def main() -> None:
     date = parser.parse_args().date
     mp.mp.dps = 60
     for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
-        header = (f"# tools/oracle/gen_pauli_channels.py; version 1; python {platform.python_version()};"
+        header = ("# tools/oracle/gen_pauli_channels.py; version 1;"
+                  f" python {platform.python_version()};"
                   f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__};"
                   f" date {date}; precision 60 digits; f32 inputs;"
                   f" bound |y-o| <= k*eps*scale; k: 2^n >= 8*numpy {ty.__name__} error, min 32")
