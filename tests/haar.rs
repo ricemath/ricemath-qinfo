@@ -44,8 +44,7 @@ fn state_samples<T: Float>() -> [Vec<T>; 3] {
         reals(&[3.0, 4.0]),
         reals(&[0.5, -1.5, 2.0, 0.25]),
         reals(&[
-            1.0, -2.0, 0.5, 4.0, -3.0, 1.0, 2.0, -1.0, 0.25, -0.5, 3.0, 1.0, -4.0, 0.5, 2.0,
-            -1.0,
+            1.0, -2.0, 0.5, 4.0, -3.0, 1.0, 2.0, -1.0, 0.25, -0.5, 3.0, 1.0, -4.0, 0.5, 2.0, -1.0,
         ]),
     ]
 }
@@ -54,7 +53,7 @@ fn state_samples<T: Float>() -> [Vec<T>; 3] {
 fn grid<T: Float>(n: usize) -> Vec<T> {
     (0..n)
         .map(|k| {
-            let m = Float::from_usize((k % 7) + 1);
+            let m = T::from_usize((k % 7) + 1);
             if k % 2 == 0 { m } else { -m * T::HALF }
         })
         .collect()
@@ -181,7 +180,14 @@ fn zero_and_dependent_samples<T: Float>() {
     ));
     // Z = [[1, 2], [0, 0]]: the second column is twice the first.
     let dependent = [
-        T::ONE, T::ZERO, T::TWO, T::ZERO, T::ZERO, T::ZERO, T::ZERO, T::ZERO,
+        T::ONE,
+        T::ZERO,
+        T::TWO,
+        T::ZERO,
+        T::ZERO,
+        T::ZERO,
+        T::ZERO,
+        T::ZERO,
     ];
     assert!(matches!(
         haar_unitary(2, &dependent, &mut u),
@@ -279,11 +285,17 @@ fn checks_name_the_first_bad_argument() {
     ));
     assert!(matches!(
         haar_state(2, &[1.0, f64::NAN, 0.0, 0.0], &mut out),
-        Err(Error::InvalidInput { name: "normals", .. })
+        Err(Error::InvalidInput {
+            name: "normals",
+            ..
+        })
     ));
     assert!(matches!(
         haar_state(2, &[1.0, 0.0, 0.0], &mut []),
-        Err(Error::InvalidInput { name: "normals", .. })
+        Err(Error::InvalidInput {
+            name: "normals",
+            ..
+        })
     ));
     assert!(matches!(
         haar_state(1, &[1.0, 0.0], &mut []),
@@ -295,11 +307,17 @@ fn checks_name_the_first_bad_argument() {
     ));
     assert!(matches!(
         haar_unitary(1, &[f64::INFINITY, 0.0], &mut out),
-        Err(Error::InvalidInput { name: "normals", .. })
+        Err(Error::InvalidInput {
+            name: "normals",
+            ..
+        })
     ));
     assert!(matches!(
         haar_unitary(1, &[1.0], &mut []),
-        Err(Error::InvalidInput { name: "normals", .. })
+        Err(Error::InvalidInput {
+            name: "normals",
+            ..
+        })
     ));
     let d = ricemath_qinfo::MAX_DIM;
     let n = grid::<f32>(2 * d);
