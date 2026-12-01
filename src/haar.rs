@@ -1,12 +1,12 @@
 //! Haar random pure states and unitary matrices from caller-supplied standard normal samples.
 //!
-//! Status: planned. Row `HAAR-RANDOM-STATES-AND-UNITARIES` writes this module and its test file
-//! `tests/haar.rs`, and sets `status: implemented` in `spec/haar.yaml`. Nothing else is in this
-//! file yet. The crate has no random number generator: the caller gives independent standard
-//! normal samples, and the functions map them to the Haar measure.
+//! Status: implemented. Row `HAAR-RANDOM-STATES-AND-UNITARIES` writes this module and its test
+//! file `tests/haar.rs`, and sets `status: implemented` in `spec/haar.yaml`. The crate has no
+//! random number generator: the caller gives independent standard normal samples, and the
+//! functions map them to the Haar measure.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
+//! Functions (keep each signature exactly; the spec file holds the formula, the input rules,
+//! the citations and the routes):
 //!
 //! ```text
 //! pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error>
@@ -31,3 +31,133 @@
 //!               q_ij = (v_i.re / r, v_i.im / r)   (the modified Gram-Schmidt method with one
 //!               more pass; the diagonal of R is positive, which gives the Haar measure)
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, check_dim, check_room, invalid};
+use crate::float::Float;
+use crate::matrix::{get, get_real, set};
+use crate::types::MAX_DIM;
+
+/// Writes `psi = z / sqrt(sum_k |z_k|^2)` to `out[..d]`, summing in ascending order.
+/// Sample `k` is `normals[2k] + i normals[2k + 1]`; supply independent standard normals.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, `normals` not exactly `2 d`
+/// finite values, or `out` shorter than `d`, checked in that order.
+/// [`Error::NoValue`] for a zero sample norm.
+///
+/// # Example
+/// These samples give the second basis vector exactly.
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let mut psi = [Complex::zero(); 2];
+/// ricemath_qinfo::haar::haar_state(2, &[0.0_f64, 0.0, 4.0, 0.0], &mut psi).unwrap();
+/// assert_eq!(psi, [Complex::zero(), Complex::one()]);
+/// ```
+pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
+    check_dim("d", d)?;
+    check_normals(normals, 2 * d)?;
+    check_room("out", out.len(), d)?;
+    let mut s = T::ZERO;
+    for k in 0..d {
+        s = s + sample(normals, k).norm_sqr();
+    }
+    if s <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "the samples have norm zero",
+        });
+    }
+    let r = s.sqrt();
+    for k in 0..d {
+        let z = sample(normals, k);
+        set(out, k, Complex::new(z.re / r, z.im / r));
+    }
+    Ok(())
+}
+
+/// Writes the row-major Haar unitary `Q` of `Z = Q R` with positive diagonal `R`.
+/// `Z_ij = normals[2(i d + j)] + i normals[2(i d + j) + 1]`; supply independent
+/// standard normals. Uses two ascending modified Gram-Schmidt passes per column,
+/// then divides each part by `sqrt(sum_i |v_i|^2)` as described in the module doc.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, `normals` not exactly `2 d * d`
+/// finite values, or `out` shorter than `d * d`, checked in that order.
+/// [`Error::NoValue`] for a column with zero norm after projection (dependent columns).
+///
+/// # Example
+/// These columns give the identity exactly.
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let mut u = [Complex::zero(); 4];
+/// let samples = [1.0_f64, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+/// ricemath_qinfo::haar::haar_unitary(2, &samples, &mut u).unwrap();
+/// assert_eq!(u, [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()]);
+/// ```
+pub fn haar_unitary<T: Float>(
+    d: usize,
+    normals: &[T],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_dim("d", d)?;
+    check_normals(normals, 2 * d * d)?;
+    check_room("out", out.len(), d * d)?;
+    for k in 0..d * d {
+        set(out, k, sample(normals, k));
+    }
+    let mut column = [Complex::<T>::zero(); MAX_DIM];
+    for j in 0..d {
+        for i in 0..d {
+            set(&mut column, i, get(out, i * d + j));
+        }
+        // The second pass is the "one more pass" of the module doc.
+        for _ in 0..2 {
+            project_off(d, j, out, &mut column);
+        }
+        let mut s = T::ZERO;
+        for i in 0..d {
+            s = s + get(&column, i).norm_sqr();
+        }
+        let r = s.sqrt();
+        if r <= T::ZERO {
+            return Err(Error::NoValue {
+                reason: "a column is linearly dependent",
+            });
+        }
+        for i in 0..d {
+            let z = get(&column, i);
+            set(out, i * d + j, Complex::new(z.re / r, z.im / r));
+        }
+    }
+    Ok(())
+}
+
+/// `normals` has exactly `len` finite values.
+fn check_normals<T: Float>(normals: &[T], len: usize) -> Result<(), Error> {
+    if normals.len() != len {
+        return Err(invalid("normals", "has the wrong length"));
+    }
+    if normals.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid("normals", "each entry must be finite"))
+    }
+}
+
+/// Complex sample `k`: `normals[2k] + i normals[2k + 1]`.
+fn sample<T: Float>(normals: &[T], k: usize) -> Complex<T> {
+    Complex::new(get_real(normals, 2 * k), get_real(normals, 2 * k + 1))
+}
+
+/// One modified Gram-Schmidt pass: subtract the projections of `v` on columns `k < j`.
+fn project_off<T: Float>(d: usize, j: usize, q: &[Complex<T>], v: &mut [Complex<T>]) {
+    for k in 0..j {
+        let mut h = Complex::zero();
+        for i in 0..d {
+            h = h + get(q, i * d + k).conj() * get(v, i);
+        }
+        for i in 0..d {
+            set(v, i, get(v, i) - h * get(q, i * d + k));
+        }
+    }
+}
