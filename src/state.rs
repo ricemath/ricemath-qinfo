@@ -11,22 +11,33 @@ use crate::matrix::{get, herm_at, set};
 /// `out_ij = psi_i conj(psi_j)`. The ket is not normalized: the trace of the result is
 /// `|psi|^2`.
 ///
-/// # Errors
+/// # Usage
+/// Use to turn a pure-state ket into a density matrix; use [`density_from_bloch`](crate::density_from_bloch)
+/// for a qubit specified by its Bloch vector.
+/// `d` is in `1..=MAX_DIM`; `ket` has exactly `d` finite, dimensionless complex amplitudes.
+/// `out` needs at least `d * d` entries and receives the row-major outer product.
+/// Normalize the ket first if you need trace 1: this function does not normalize it.
+/// A zero ket produces a zero matrix, not a normalized state.
 ///
+/// # Errors
 /// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"ket"` for a length other than
 /// `d` or a NaN or infinite entry; `"out"` for a slice shorter than `d * d`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_qinfo::density_from_ket;
 /// use ricemath_qinfo::Complex;
-/// use ricemath_qinfo::state::density_from_ket;
 /// let h = 0.5_f64.sqrt();
 /// let plus = [Complex::new(h, 0.0), Complex::new(h, 0.0)];
 /// let mut rho = [Complex::zero(); 4];
 /// density_from_ket(2, &plus, &mut rho).unwrap();
-/// assert!((rho[1].re - 0.5).abs() < 1e-15);
+/// assert!((rho[1].re - 0.5).abs() < 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`purity`] checks the resulting mixing; [`haar_state`](crate::haar_state) samples a pure ket;
+/// [`density_from_bloch`](crate::density_from_bloch) constructs a qubit state.
 pub fn density_from_ket<T: Float>(
     d: usize,
     ket: &[Complex<T>],
@@ -46,25 +57,33 @@ pub fn density_from_ket<T: Float>(
 /// The purity `Tr(rho^2)` of the Hermitian `d x d` matrix `rho`, computed as
 /// `sum_ij |rho_ij|^2` (row-major order) over the Hermitian matrix of the lower triangle.
 ///
-/// For a density matrix the purity is in `[1/d, 1]`; it is 1 for a pure state. The trace of
-/// `rho` is not checked.
+/// # Usage
+/// Use for `Tr(rho^2)`, a dimensionless measure of mixing; use
+/// [`von_neumann_entropy`](crate::von_neumann_entropy) for entropy in bits.
+/// `d` is in `1..=MAX_DIM`; `rho` has exactly `d * d` finite, row-major Hermitian entries.
+/// For a normalized density matrix the result is in `[1/d, 1]`, with 1 for a pure state.
+/// Trace and positivity are not checked; an unnormalized Hermitian input need not give
+/// that range. The accepted Hermitian matrix is read from its lower triangle.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"rho"` for a length other than
 /// `d * d`, a NaN or infinite entry, or a matrix that is not Hermitian.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_qinfo::purity;
 /// use ricemath_qinfo::Complex;
-/// use ricemath_qinfo::state::purity;
 /// let mixed = [
 ///     Complex::new(0.5_f64, 0.0), Complex::zero(),
 ///     Complex::zero(), Complex::new(0.5, 0.0),
 /// ];
-/// assert!((purity(2, &mixed).unwrap() - 0.5).abs() < 1e-15);
+/// assert!((purity(2, &mixed).unwrap() - 0.5).abs() < 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`density_from_ket`] constructs a pure-state matrix;
+/// [`von_neumann_entropy`](crate::von_neumann_entropy) measures entropy in bits.
 pub fn purity<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("rho", d, rho)?;

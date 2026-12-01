@@ -86,31 +86,37 @@ fn pt_b_values<T: Float>(
 
 /// The partial transpose of the bipartite matrix `rho` (`n = da * db`) on `which`, into `out`.
 ///
-/// `|i>|k>` has index `i * db + k`. On [`Subsystem::A`],
-/// `out[(i db + k), (j db + l)] = rho[(j db + k), (i db + l)]`. On [`Subsystem::B`],
-/// `out[(i db + k), (j db + l)] = rho[(i db + l), (j db + k)]`. `rho` need not be Hermitian.
-/// `da` and `db` are in `1..=MAX_DIM` with `da * db <= MAX_DIM`. `rho` has `n * n` finite
-/// entries and `out` has at least that many.
+/// # Usage
+/// Use to inspect the partial transpose itself; use [`negativity`] for its negative spectrum.
+/// `da` and `db` are positive subsystem dimensions with `n = da * db <= MAX_DIM`.
+/// `rho` has exactly `n * n` finite, dimensionless entries in row-major order; it need not
+/// be Hermitian. `out` needs at least `n * n` complex entries.
+/// The basis index is `i * db + k`, with A most significant. Choose `which` explicitly:
+/// transposing one subsystem differs from transposing the whole matrix.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"da"` when `da` is outside `1..=MAX_DIM`; `"db"` when `db` is
 /// outside `1..=MAX_DIM` or `da * db > MAX_DIM`; `"rho"` when the length is not `n * n` or an
 /// entry is not finite; `"out"` when `out` is shorter than `n * n`.
 ///
-/// # Example
+/// # Examples
 ///
 /// The partial transpose on B of the Bell state is exact. Index 6 holds `1/2`.
 ///
 /// ```
+/// use ricemath_qinfo::partial_transpose;
 /// use ricemath_qinfo::{Complex, Subsystem};
 /// let z = Complex::<f64>::zero();
 /// let h = Complex::new(0.5_f64, 0.0);
 /// let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h];
 /// let mut out = [z; 16];
-/// ricemath_qinfo::ppt::partial_transpose(2, 2, Subsystem::B, &rho, &mut out).unwrap();
+/// partial_transpose(2, 2, Subsystem::B, &rho, &mut out).unwrap();
 /// assert_eq!(out[6].re.to_bits(), h.re.to_bits());
 /// ```
+///
+/// # See also
+/// [`negativity`] sums negative eigenvalues; [`log_negativity`] gives the logarithmic measure;
+/// [`partial_trace`](crate::partial_trace) removes a subsystem.
 pub fn partial_transpose<T: Float>(
     da: usize,
     db: usize,
@@ -136,29 +142,38 @@ pub fn partial_transpose<T: Float>(
 /// The negativity of the bipartite Hermitian matrix `rho`: `0` minus the sum of the negative
 /// eigenvalues of its partial transpose on B (ascending, no cutoff).
 ///
-/// The transpose is of the Hermitian matrix of the lower triangle of `rho`. `work` has at
-/// least `2 n * n` entries (`n = da * db`); its content on return is not specified. The Bell
-/// state has negativity `1/2`. A product state has negativity `0`.
+/// # Usage
+/// Use to measure bipartite entanglement; use [`log_negativity`] for a logarithmic measure
+/// in bits, or [`partial_transpose`] to inspect the matrix.
+/// `da` and `db` are positive with `n = da * db <= MAX_DIM`; `rho` has `n * n` finite,
+/// dimensionless, row-major Hermitian entries. `work` needs at least `2 * n * n` complex
+/// entries and is overwritten. The basis index is `i * db + k`, with A most significant.
+/// Supply a trace-1 positive semidefinite state for the entanglement interpretation:
+/// trace and positivity are not checked. Negative eigenvalues are summed without a cutoff.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] names `"da"` or `"db"` for nonpositive dimensions or a product
+/// above `MAX_DIM` (reported as `"db"`); `"rho"` for a wrong length, nonfinite entry,
+/// or non-Hermitian matrix; `"work"` for fewer than `2 * n * n` entries.
+/// [`Error::NoValue`] means the eigen iteration did not converge.
 ///
-/// [`Error::InvalidInput`] `"da"` and `"db"` as for [`partial_transpose`]; `"rho"` when the
-/// length is not `n * n`, an entry is not finite, or the matrix is not Hermitian; `"work"`
-/// when `work` is shorter than `2 n * n`.
+/// # Examples
 ///
-/// # Example
-///
-/// The negativity of the Bell state is `1/2` within `64 eps`.
+/// The negativity of the Bell state is `1/2` within `32 eps`.
 ///
 /// ```
+/// use ricemath_qinfo::negativity;
 /// use ricemath_qinfo::Complex;
 /// let z = Complex::<f64>::zero();
 /// let h = Complex::new(0.5_f64, 0.0);
 /// let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h];
 /// let mut work = [z; 32];
-/// let n = ricemath_qinfo::ppt::negativity(2, 2, &rho, &mut work).unwrap();
-/// assert!((n - 0.5).abs() <= 64.0 * f64::EPSILON);
+/// let n = negativity(2, 2, &rho, &mut work).unwrap();
+/// assert!((n - 0.5).abs() <= 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`partial_transpose`] returns the matrix; [`log_negativity`] gives the logarithmic measure.
 pub fn negativity<T: Float>(
     da: usize,
     db: usize,
@@ -178,27 +193,37 @@ pub fn negativity<T: Float>(
 
 /// The logarithmic negativity `log2(sum |lambda|)` of the bipartite Hermitian matrix `rho`.
 ///
-/// `lambda` are the eigenvalues of the partial transpose on B, summed ascending. For a state
-/// of trace 1 this is `log2(2 N + 1)`, with `N` the [`negativity`]. `work` is as for
-/// [`negativity`].
+/// # Usage
+/// Use for logarithmic negativity in bits; use [`negativity`] for the unlogged measure.
+/// `da` and `db` are positive with `n = da * db <= MAX_DIM`; `rho` has `n * n` finite,
+/// dimensionless, row-major Hermitian entries. `work` needs at least `2 * n * n` complex
+/// entries and is overwritten. The basis index is `i * db + k`, with A most significant.
+/// Trace and positivity are not checked. For trace-1 states this is `log2(2 N + 1)`;
+/// do not use that identity for unnormalized matrices. The zero matrix has no finite result.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] names `"da"` or `"db"` for nonpositive dimensions or a product
+/// above `MAX_DIM` (reported as `"db"`); `"rho"` for a wrong length, nonfinite entry,
+/// or non-Hermitian matrix; `"work"` for fewer than `2 * n * n` entries.
+/// [`Error::NoValue`] means eigen iteration did not converge or the trace norm is zero.
 ///
-/// As [`negativity`]. [`Error::NoValue`] when the sum of `|lambda|` is 0.
+/// # Examples
 ///
-/// # Example
-///
-/// The logarithmic negativity of the Bell state is `1` within `64 eps`.
+/// The logarithmic negativity of the Bell state is `1` within `32 eps`.
 ///
 /// ```
+/// use ricemath_qinfo::log_negativity;
 /// use ricemath_qinfo::Complex;
 /// let z = Complex::<f64>::zero();
 /// let h = Complex::new(0.5_f64, 0.0);
 /// let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h];
 /// let mut work = [z; 32];
-/// let e = ricemath_qinfo::ppt::log_negativity(2, 2, &rho, &mut work).unwrap();
-/// assert!((e - 1.0).abs() <= 64.0 * f64::EPSILON);
+/// let e = log_negativity(2, 2, &rho, &mut work).unwrap();
+/// assert!((e - 1.0).abs() <= 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`negativity`] gives the unlogged measure; [`partial_transpose`] returns the matrix.
 pub fn log_negativity<T: Float>(
     da: usize,
     db: usize,
