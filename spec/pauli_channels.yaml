@@ -1,4 +1,3 @@
-# Spec of public functions; checked by tools/check_specs.py.
 name: pauli_channels
 module: channel
 status: implemented
