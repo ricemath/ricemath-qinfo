@@ -158,7 +158,7 @@ fn value_properties<T: Float>() {
         (T::TWO * n + trace(6, &wide)).log2(),
         64.0
     ));
-    let zero = common::zeros(4);
+    let zero = common::zeros(16);
     assert!(matches!(
         log_negativity(2, 2, &zero, &mut work),
         Err(Error::NoValue { .. })
@@ -294,7 +294,7 @@ fn checks_name_the_first_bad_argument() {
         Err(Error::InvalidInput { name: "work", .. })
     ));
     assert!(matches!(
-        log_negativity(2, 2, &common::zeros(4), &mut work),
+        log_negativity(2, 2, &common::zeros(16), &mut work),
         Err(Error::NoValue { .. })
     ));
 }
