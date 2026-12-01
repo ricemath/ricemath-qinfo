@@ -20,15 +20,13 @@ PT, PERM = "partial_trace_multi", "permute_subsystems"
 VALUES = """T:all:22:11 T:none:22:00 T:second:22:01 P:swap:22:10 T:middle:232:010 T:ends:232:101
 P:cycle:232:201 T:middle:2222:0110 T:none:2222:0000 P:reverse:2222:3210 T:ends:324:101
 T:all:324:111 P:cycle:324:120 P:reverse:324:210 T:middle:222222:001100 P:mixed:222222:504132"""
-OK = [0.25, 0.0] * 16
+Q2, OK = [2, 2], [0.25, 0.0] * 16
 # Error rows: (case, function, dims, keep or perm, rho args, argument name).
 ERRORS = [
     ("dims-empty", PT, [], [], [], "dims"), ("dims-zero", PERM, [2, 0], [0, 0], [], "dims"),
-    ("dims-product", PT, [9, 8], [1], [], "dims"), ("keep-length", PT, [2, 2], [1], [], "keep"),
-    ("perm-repeat", PERM, [2, 2], [0, 0], [], "perm"),
-    ("rho-nan", PT, [1], [1], [float("nan"), 0.0], "rho"),
-    ("rho-short", PERM, [2, 2], [1, 0], OK[:30], "rho"),
-    ("out-short", PT, [2, 2], [1, 0], OK, "out"),
+    ("dims-product", PT, [9, 8], [1], [], "dims"), ("keep-length", PT, Q2, [1], [], "keep"),
+    ("perm-repeat", PERM, Q2, [0, 0], [], "perm"), ("out-short", PT, Q2, [1, 0], OK, "out"),
+    ("rho-nan", PT, [1], [1], [math.nan, 0.0], "rho"), ("rho-short", PERM, Q2, [1, 0], OK[:30], "rho"),
 ]
 
 
@@ -50,8 +48,8 @@ def independent(fn: str, dims: list[int], sel: list[int], a: list) -> list:
     if fn == PERM:
         p = mp.zeros(len(a), len(a))
         for g in np.ndindex(*dims):
-            row = np.ravel_multi_index([g[s] for s in sel], [dims[s] for s in sel])
-            p[int(row), int(np.ravel_multi_index(g, dims))] = 1
+            row_at = np.ravel_multi_index([g[s] for s in sel], [dims[s] for s in sel])
+            p[int(row_at), int(np.ravel_multi_index(g, dims))] = 1
         return (p * mp.matrix(a) * p.T).tolist()
     cur, left = a, dims.copy()
     for s in reversed([s for s, k in enumerate(sel) if not k]):
@@ -62,48 +60,38 @@ def independent(fn: str, dims: list[int], sel: list[int], a: list) -> list:
     return cur
 
 
-def line(fn: str, case: str, dims: list[int], sel: list[int], args: list[float],
-         *tail: str) -> str:
-    """Join one data row; `tail` holds the columns from `error` to `x`."""
-    ints = ";".join(map(repr, [len(dims), *dims, *sel]))
-    return "\t".join([fn, "-", case, ints, ";".join(map(repr, args)) or "-", *tail])
-
-
-def value_row(spec: str, rng: np.random.Generator, ty: str) -> str:
-    """Draw rho, check O against S and X (numpy), and take the C9 bound from the numpy mirror."""
-    kind, name, *digits = spec.split(":")
-    fn, (dims, sel) = PT if kind == "T" else PERM, ([int(c) for c in d] for d in digits)
-    m, n = len(dims), math.prod(dims)
-    # A general complex f32 matrix; for n = 64 a sparse one (small data file).
-    g = (rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))) / n
-    if n == 64:
-        g = np.where((rng.random((n, n)) < 0.02) | np.eye(n, dtype=bool), g, 0)
-    a = g.astype(np.complex64).astype(np.complex128)
-    r = a.reshape(dims + dims)
-    if fn == PERM:
-        x_matrix = r.transpose(sel + [m + s for s in sel]).reshape(a.shape)
-    else:
-        kept = [s for s in range(m) if sel[s]]
-        cols = [m + s if sel[s] else s for s in range(m)]
-        out = np.einsum(r, list(range(m)) + cols, kept + [m + s for s in kept])
-        x_matrix = out.reshape(math.prod(out.shape[:len(kept)]), -1)
-    exact = [[mp.mpc(w) for w in row] for row in a.tolist()]
+def references(fn: str, dims: list[int], sel: list[int], args: list[float],
+               ty: str) -> tuple[list[float], list[float], float, int]:
+    """Check O against S and X (numpy); return o, x, scale and the C9 bound k (numpy mirror)."""
+    n, rows = math.prod(dims), list(range(len(dims)))
+    a = np.array(args).view(np.complex128).reshape(n, n)
+    kept = sel if fn == PERM else [s for s in rows if sel[s]]
+    cols = [len(dims) + s if fn == PERM or sel[s] else s for s in rows]
+    out = np.einsum(a.reshape(dims + dims), rows + cols, kept + [len(dims) + s for s in kept])
+    exact = [[mp.mpc(w) for w in line] for line in a.tolist()]
     ct = np.dtype("complex64" if ty == "f32" else "complex128")
-    matrices = (a, definition(fn, dims, sel, exact, mp.fsum),
-                independent(fn, dims, sel, exact), x_matrix,
+    matrices = (definition(fn, dims, sel, exact, mp.fsum), independent(fn, dims, sel, exact),
+                out.reshape(math.prod(out.shape[:len(kept)]), -1),
                 definition(fn, dims, sel, a.astype(ct), lambda terms: sum(terms, ct.type(0))))
-    args, o, s, x, mirrored = ([v for row in z for w in row for v in (w.real, w.imag)]
-                               for z in matrices)
-    args, x = [float(v) for v in args], [float(v) for v in x]
+    o, s, x, mirrored = ([v for line in z for w in line for v in (w.real, w.imag)]
+                         for z in matrices)
     scale = max(1.0, *(abs(float(v)) for v in o), math.hypot(*args))
     assert max(abs(v - w) for v, w in zip(o, s, strict=True)) <= mp.mpf("1e-35") * scale
     assert max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) <= 1e-6 * scale
     worst = max(abs(float(v - float(w))) for v, w in zip(o, mirrored, strict=True))
-    k = 32
-    while k < 8 * worst / (float(np.finfo(ct).eps) * scale):
-        k *= 2
-    return line(fn, name, dims, sel, args, "-", ";".join(repr(float(v)) for v in o),
-                repr(scale), str(k), ";".join(map(repr, x)))
+    need = 8 * worst / (float(np.finfo(ct).eps) * scale)
+    k = 2 ** math.ceil(math.log2(max(32, need)))
+    return [float(v) for v in o], [float(v) for v in x], scale, k
+
+
+def row(case: str, fn: str, dims: list[int], sel: list[int], args: list[float],
+        error: str, ty: str) -> str:
+    """Join one data row; an error row (`error` is a name) has no reference values."""
+    o, x, scale, k = references(fn, dims, sel, args, ty) if error == "-" else ([], [], 1, 32)
+    ints, a, o_text, x_text = (";".join(map(repr, v)) or "-"
+                               for v in ([len(dims), *dims, *sel], args, o, x))
+    error = error if error == "-" else f"InvalidInput:{error}"
+    return "\t".join([fn, "-", case, ints, a, error, o_text, repr(scale), str(k), x_text])
 
 
 def main() -> None:
@@ -114,16 +102,23 @@ def main() -> None:
     for ty in ("f64", "f32"):
         rng = np.random.default_rng(20261201)
         lines = [
-            (f"# gen_multipartite.py 1.0; {date}; Python {platform.python_version()};"
-             f" mpmath {mp.__version__} (60 digits); numpy {np.version.version}"),
-            "# O=index sums; S=P rho P^T, repeated traces (1e-35 scale); X=numpy; inputs f32.",
-            ("# O: |y-o|<=k*eps*scale; X: |y-x|<=k*eps*scale+|x-o|;"
-             " k=next 2^p>=max(32,8*mirror_err/(eps*scale))."),
+            (f"# gen_multipartite.py 1.0; {date}; Python {platform.python_version()}; mpmath "
+             f"{mp.__version__} (60 digits); numpy {np.version.version}; inputs f32; O=index sums"),
+            ("# O: |y-o|<=k*eps*scale; X(numpy): |y-x|<=k*eps*scale+|x-o|;"
+             " k=2^p>=max(32,8*mirror_err/(eps*scale))"),
             "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx",
-            *(value_row(spec, rng, ty) for spec in VALUES.split()),
-            *(line(fn, name, dims, sel, args, f"InvalidInput:{error}", "-", "1", "32", "-")
-              for name, fn, dims, sel, args, error in ERRORS),
         ]
+        for spec in VALUES.split():
+            kind, case, *digits = spec.split(":")
+            dims, sel = ([int(c) for c in d] for d in digits)
+            n = math.prod(dims)
+            # A general complex f32 matrix; for n = 64 a sparse one (small data file).
+            g = (rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))) / n
+            if n == 64:
+                g = np.where((rng.random((n, n)) < 0.02) | np.eye(n, dtype=bool), g, 0)
+            args = g.astype(np.complex64).astype(np.complex128).ravel().view(np.float64).tolist()
+            lines.append(row(case, PT if kind == "T" else PERM, dims, sel, args, "-", ty))
+        lines += [row(*error, ty) for error in ERRORS]
         path = ROOT / "tests/data" / f"multipartite{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
