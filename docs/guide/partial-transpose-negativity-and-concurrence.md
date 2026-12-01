@@ -3,8 +3,6 @@
 Compute the Peres partial transpose, Vidal–Werner negativity (unitless), logarithmic negativity (bits), and Wootters two-qubit concurrence (unitless) to study entanglement.
 `entanglement_of_formation` converts two-qubit concurrence to an entanglement value in bits.
 
-## Measure a Bell state's entanglement
-
 ```rust
 use ricemath_qinfo::{Complex, Subsystem, concurrence, entanglement_of_formation};
 use ricemath_qinfo::{log_negativity, negativity, partial_transpose};

@@ -3,8 +3,6 @@
 Compute squared Uhlmann fidelity, trace distance, and Bures distance between density matrices; all three quantities are unitless.
 Use `fidelity` for overlap and `trace_distance` or `bures_distance` for distance.
 
-## Compare orthogonal pure qubit states
-
 ```rust
 use ricemath_qinfo::{Complex, bures_distance, fidelity, trace_distance};
 let z = Complex::zero();

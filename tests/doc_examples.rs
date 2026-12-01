@@ -124,7 +124,7 @@ fn package_metadata_respects_discovery_limits() {
 
 #[test]
 fn guide_pages_match_runnable_examples() {
-    // Given the first five guides, when read, then each Rust block matches its runnable test.
+    // Given each guide, when checked, then its required sections and runnable example agree.
     let source = include_str!("doc_examples.rs");
     for page in [
         "density-matrices-and-hermitian-eigenvalues",
@@ -136,36 +136,15 @@ fn guide_pages_match_runnable_examples() {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).unwrap();
         assert!(guide.lines().count() <= 70);
-        for heading in [
-            "## Inputs",
-            "## Errors",
-            "## Accuracy",
-            "## Pitfalls",
-            "## Related",
-        ] {
+        for heading in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
             assert!(guide.contains(heading), "{page}: missing {heading}");
         }
         let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
         assert_eq!(blocks.len(), 1);
-        for (index, block) in blocks.iter().enumerate() {
-            let name = page.replace('-', "_");
-            let marker = format!("fn {name}_block_{}() {{\n", index + 1);
-            let body = source
-                .split_once(&marker)
-                .unwrap()
-                .1
-                .split_once("\n}")
-                .unwrap()
-                .0;
-            let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-            let documented = block.split_once("```").unwrap().0.trim();
-            let documented = documented
-                .lines()
-                .map(str::trim)
-                .collect::<Vec<_>>()
-                .join("\n");
-            assert_eq!(documented, body, "{page}");
-        }
+        let marker = format!("fn {}_block_1() {{\n", page.replace('-', "_"));
+        let body = source.split_once(&marker).unwrap().1.split_once("\n}").unwrap().0;
+        let normalize = |s: &str| s.trim().lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        assert_eq!(normalize(blocks[0].split_once("```").unwrap().0), normalize(body), "{page}");
     }
 }
 
