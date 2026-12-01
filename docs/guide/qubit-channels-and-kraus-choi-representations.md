@@ -4,7 +4,8 @@ Apply quantum noise with Kraus operators, or convert channels to Choi matrices, 
 
 ```rust
 use ricemath_qinfo::{Complex, QubitChannel, apply_kraus, choi_from_kraus, depolarize};
-use ricemath_qinfo::{kraus_from_choi, ptm_from_kraus, qubit_channel_kraus, superoperator_from_kraus};
+use ricemath_qinfo::{kraus_from_choi, ptm_from_kraus};
+use ricemath_qinfo::{qubit_channel_kraus, superoperator_from_kraus};
 let z = Complex::zero();
 let rho = [Complex::real(1.0_f64), z, z, z]; // |0><0|.
 let mut kraus = [z; 16];
@@ -14,7 +15,8 @@ let mut work = [z; 32];
 apply_kraus(2, &kraus[..4 * n], &rho, &mut out, &mut work).unwrap();
 let mut direct = [z; 4];
 depolarize(2, 0.5, &rho, &mut direct).unwrap();
-assert!(out.iter().zip(direct).all(|(a, b)| (*a - b).abs() <= 32.0 * f64::EPSILON));
+let bound = 32.0 * f64::EPSILON;
+assert!(out.iter().zip(direct).all(|(a, b)| (*a - b).abs() <= bound));
 let mut choi = [z; 16];
 choi_from_kraus(2, &kraus[..4 * n], &mut choi).unwrap();
 let mut superoperator = [z; 16];
@@ -23,7 +25,7 @@ let mut ptm = [0.0; 16];
 ptm_from_kraus(1, &kraus[..4 * n], &mut ptm, &mut work).unwrap();
 let mut recovered = [z; 16];
 let count = kraus_from_choi(2, &choi, &mut recovered, &mut work).unwrap();
-println!("output={out:?}, Choi={choi:?}, S={superoperator:?}, PTM={ptm:?}, Kraus count={count}");
+println!("output={out:?}, PTM={ptm:?}, recovered Kraus count={count}");
 ```
 
 ## Inputs
@@ -38,8 +40,8 @@ println!("output={out:?}, Choi={choi:?}, S={superoperator:?}, PTM={ptm:?}, Kraus
 
 ## Errors
 
-Correct the named argument for `Error::InvalidInput { name, reason }` or propagate with `?`.
-Choi recovery rejects eigenvalues below `-c`, where `c = 8*d*d*epsilon*max(abs(lambda))`; `Error::NoValue` means eigen nonconvergence.
+Correct the named argument for `Error::InvalidInput { name, reason }` or propagate with `?`. Choi recovery rejects eigenvalues below `-c`, where `c = 8*d*d*epsilon*max(abs(lambda))`; `Error::NoValue` means eigen nonconvergence.
+
 ## Accuracy
 
 [Report](../validation-report.json): largest measured errors in `epsilon × scale` units:
@@ -54,8 +56,7 @@ Choi recovery rejects eigenvalues below `-c`, where `c = 8*d*d*epsilon*max(abs(l
 | `ptm_from_kraus` | 0.794 | 0.450 | 32.000 |
 | `kraus_from_choi` | 0.789 | 0.789 | 32.000 |
 
-Each fixture has its own bound `k × epsilon × scale`; scale follows [PLAN C9](../../PLAN.md#design-points).
-Measurements are not global guarantees; rounded zero does not imply exactness. Qubit Kraus fixtures use route S instead of X.
+Each fixture has its own bound `k × epsilon × scale`; scale follows [PLAN C9](../../PLAN.md#design-points). Measurements are not global guarantees; rounded zero does not imply exactness. Qubit Kraus fixtures use route S instead of X.
 
 ## Pitfalls
 
@@ -66,5 +67,4 @@ PTMs use `R_ab = Re Tr(P_a E(P_b))/d`, with base-4 I/X/Y/Z order, first qubit mo
 
 ## Related
 
-[Compute Pauli expectations](bloch-vectors-and-pauli-expectations.md) or [compare channel outputs](fidelity-trace-distance-and-bures-distance.md).
-See the [channel spec](../../spec/channel.yaml), [representation spec](../../spec/represent.yaml), or [guide index](index.md).
+[Compute Pauli expectations](bloch-vectors-and-pauli-expectations.md) or [compare channel outputs](fidelity-trace-distance-and-bures-distance.md). See the [channel spec](../../spec/channel.yaml), [representation spec](../../spec/represent.yaml), or [guide index](index.md).

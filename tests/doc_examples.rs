@@ -290,9 +290,8 @@ fn bloch_vectors_and_pauli_expectations_block_1() {
 #[test]
 fn qubit_channels_and_kraus_choi_representations_block_1() {
     use ricemath_qinfo::{Complex, QubitChannel, apply_kraus, choi_from_kraus, depolarize};
-    use ricemath_qinfo::{
-        kraus_from_choi, ptm_from_kraus, qubit_channel_kraus, superoperator_from_kraus,
-    };
+    use ricemath_qinfo::{kraus_from_choi, ptm_from_kraus};
+    use ricemath_qinfo::{qubit_channel_kraus, superoperator_from_kraus};
     let z = Complex::zero();
     let rho = [Complex::real(1.0_f64), z, z, z]; // |0><0|.
     let mut kraus = [z; 16];
@@ -302,11 +301,8 @@ fn qubit_channels_and_kraus_choi_representations_block_1() {
     apply_kraus(2, &kraus[..4 * n], &rho, &mut out, &mut work).unwrap();
     let mut direct = [z; 4];
     depolarize(2, 0.5, &rho, &mut direct).unwrap();
-    assert!(
-        out.iter()
-            .zip(direct)
-            .all(|(a, b)| (*a - b).abs() <= 32.0 * f64::EPSILON)
-    );
+    let bound = 32.0 * f64::EPSILON;
+    assert!(out.iter().zip(direct).all(|(a, b)| (*a - b).abs() <= bound));
     let mut choi = [z; 16];
     choi_from_kraus(2, &kraus[..4 * n], &mut choi).unwrap();
     let mut superoperator = [z; 16];
@@ -315,9 +311,7 @@ fn qubit_channels_and_kraus_choi_representations_block_1() {
     ptm_from_kraus(1, &kraus[..4 * n], &mut ptm, &mut work).unwrap();
     let mut recovered = [z; 16];
     let count = kraus_from_choi(2, &choi, &mut recovered, &mut work).unwrap();
-    println!(
-        "output={out:?}, Choi={choi:?}, S={superoperator:?}, PTM={ptm:?}, Kraus count={count}"
-    );
+    println!("output={out:?}, PTM={ptm:?}, recovered Kraus count={count}");
 }
 
 #[test]
