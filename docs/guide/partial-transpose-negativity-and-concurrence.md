@@ -20,7 +20,7 @@ let c = concurrence(&rho, &mut work).unwrap();
 let e = entanglement_of_formation(&rho, &mut work).unwrap();
 println!("partial transpose={pt:?}, N={n}, log N={log_n} bits, C={c}, E={e} bits");
 for (actual, expected) in [(n, 0.5), (log_n, 1.0), (c, 1.0), (e, 1.0)] {
-assert!((actual - expected).abs() <= 32.0 * f64::EPSILON);
+    assert!((actual - expected).abs() <= 32.0 * f64::EPSILON);
 }
 ```
 
@@ -54,8 +54,7 @@ Propagate these errors with `?`; the zero matrix has no finite logarithmic negat
 | `concurrence` | 3.000 | 1.000 | 32.000 |
 | `entanglement_of_formation` | 3.250 | 0.831 | 32.000 |
 
-Each fixture has its own bound `k × epsilon × scale`; these measurements are not global guarantees.
-Scale follows [PLAN C9](../../PLAN.md#design-points); rounded zero does not imply exactness.
+Each fixture has its own bound `k × epsilon × scale`; these measurements are not global guarantees. Scale follows [PLAN C9](../../PLAN.md#design-points); rounded zero does not imply exactness.
 
 ## Pitfalls
 

@@ -18,9 +18,10 @@ let quantum = von_neumann_entropy(2, &rho, &mut work).unwrap();
 let renyi = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
 let relative = relative_entropy(2, &rho, &rho, &mut work).unwrap();
 println!("Shannon={classical}, von Neumann={quantum}, Renyi={renyi}, relative={relative} bits");
-for (actual, expected) in [(classical, 1.0), (quantum, 1.0), (renyi, 1.0), (relative, 0.0)] {
-assert!((actual - expected).abs() <= 32.0 * f64::EPSILON);
+for h in [classical, quantum, renyi] {
+    assert!((h - 1.0).abs() <= 32.0 * f64::EPSILON);
 }
+assert!(relative.abs() <= 32.0 * f64::EPSILON);
 ```
 
 ## Inputs
@@ -53,8 +54,7 @@ The function returns an error rather than a floating-point infinity.
 | `renyi_entropy` | 3.095 | 1.153 | 32.000 / 32.000 |
 | `relative_entropy` | 9.000 | 6.250 | 128.000 / 64.000 |
 
-Each fixture has its own bound `k × epsilon × scale`; these measurements are not global guarantees.
-Scale follows [PLAN C9](../../PLAN.md#design-points); rounded zero does not imply exactness.
+Each fixture has its own bound `k × epsilon × scale`; these measurements are not global guarantees. Scale follows [PLAN C9](../../PLAN.md#design-points); rounded zero does not imply exactness.
 
 ## Pitfalls
 

@@ -1,4 +1,4 @@
-//! Runnable README examples and package discovery checks.
+//! Runnable README and guide examples, with package discovery checks.
 
 #[cfg(test)]
 mod common;
@@ -158,7 +158,13 @@ fn guide_pages_match_runnable_examples() {
                 .unwrap()
                 .0;
             let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-            assert_eq!(block.split_once("```").unwrap().0.trim(), body, "{page}");
+            let documented = block.split_once("```").unwrap().0.trim();
+            let documented = documented
+                .lines()
+                .map(str::trim)
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_eq!(documented, body, "{page}");
         }
     }
 }
@@ -178,10 +184,8 @@ fn density_matrices_and_hermitian_eigenvalues_block_1() {
     psd_sqrt(2, &rho, &mut root, &mut work).unwrap();
     println!("rho={rho:?}, purity={p}, eigenvalues={values:?}, sqrt={root:?}");
     assert_eq!(p.to_bits(), 1.0_f64.to_bits());
-    assert_eq!(
-        values.map(f64::to_bits),
-        [0.0_f64.to_bits(), 1.0_f64.to_bits()]
-    );
+    let expected = [0.0_f64.to_bits(), 1.0_f64.to_bits()];
+    assert_eq!(values.map(f64::to_bits), expected);
 }
 
 #[test]
@@ -252,12 +256,8 @@ fn shannon_von_neumann_renyi_relative_entropy_block_1() {
     let renyi = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
     let relative = relative_entropy(2, &rho, &rho, &mut work).unwrap();
     println!("Shannon={classical}, von Neumann={quantum}, Renyi={renyi}, relative={relative} bits");
-    for (actual, expected) in [
-        (classical, 1.0),
-        (quantum, 1.0),
-        (renyi, 1.0),
-        (relative, 0.0),
-    ] {
-        assert!((actual - expected).abs() <= 32.0 * f64::EPSILON);
+    for h in [classical, quantum, renyi] {
+        assert!((h - 1.0).abs() <= 32.0 * f64::EPSILON);
     }
+    assert!(relative.abs() <= 32.0 * f64::EPSILON);
 }

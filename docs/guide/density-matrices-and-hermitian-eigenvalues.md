@@ -19,7 +19,8 @@ let mut root = [Complex::zero(); 4];
 psd_sqrt(2, &rho, &mut root, &mut work).unwrap();
 println!("rho={rho:?}, purity={p}, eigenvalues={values:?}, sqrt={root:?}");
 assert_eq!(p.to_bits(), 1.0_f64.to_bits());
-assert_eq!(values.map(f64::to_bits), [0.0_f64.to_bits(), 1.0_f64.to_bits()]);
+let expected = [0.0_f64.to_bits(), 1.0_f64.to_bits()];
+assert_eq!(values.map(f64::to_bits), expected);
 ```
 
 ## Inputs
@@ -54,8 +55,7 @@ The examples unwrap known valid inputs; applications can propagate errors with `
 | `hermitian_eigen` | 1.101 | 0.849 | 32.000 |
 | `psd_sqrt` | 3.000 | 2.626 | 32.000 |
 
-Each fixture has its own bound `k × epsilon × scale`; these measurements are not global guarantees.
-Scale follows [PLAN C9](../../PLAN.md#design-points); rounded zero does not imply exactness.
+Each fixture has its own bound `k × epsilon × scale`; these measurements are not global guarantees. Scale follows [PLAN C9](../../PLAN.md#design-points); rounded zero does not imply exactness.
 
 ## Pitfalls
 
@@ -67,5 +67,4 @@ This cutoff is larger for `f32`; small positive eigenvalues can disappear. Value
 
 ## Related
 
-[Reduce composite states](kronecker-products-and-partial-traces.md), [compute entropy](shannon-von-neumann-renyi-relative-entropy.md), or [compare states](fidelity-trace-distance-and-bures-distance.md).
-See the [state spec](../../spec/state.yaml) and [eigen spec](../../spec/eigen.yaml) for formulas and citations.
+[Reduce composite states](kronecker-products-and-partial-traces.md), [compute entropy](shannon-von-neumann-renyi-relative-entropy.md), or [compare states](fidelity-trace-distance-and-bures-distance.md). See the [state spec](../../spec/state.yaml) and [eigen spec](../../spec/eigen.yaml) for formulas and citations.
