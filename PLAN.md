@@ -104,7 +104,7 @@ units of the fixture bound, and the method used. The owner then decides on a new
 
 ## Rows
 
-| Row (key tail) | Content | Depends on  Status |
+| Row (key tail) | Content | Depends on | Status |
 |---|---|---|---|
 | seed | Shared API, `eigen`, `state`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
 | KRON-AND-PARTIAL-TRACE | `composite`: 2 functions | - | done |

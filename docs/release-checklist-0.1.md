@@ -18,7 +18,9 @@ The steps below are for the owner, after review; they were not run by this row.
    Check the final clean release tree again with `cargo package --list --offline`.
 3. Remove the publication guard: edit `Cargo.toml` to remove `publish = false`, then run
    `git diff -- Cargo.toml`.
-   Expected: the reviewed diff removes that guard and retains package version `0.1.0`.
+   Also remove the dry-run-only `publish = false` assertion from the `version_is_set` test in
+   `src/lib.rs` and review it with `git diff -- src/lib.rs`.
+   Expected: the reviewed diffs remove the guard and its assertion, retaining version `0.1.0`.
    This is an owner action; the prepared tree keeps the guard.
 4. Verify the final owner tree: `nice -n 10 tools/gate.sh`.
    Expected: exit 0, last line `GATE GREEN`; inspect any skipped optional checks.
