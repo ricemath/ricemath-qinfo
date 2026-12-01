@@ -6,11 +6,13 @@ import math
 import pathlib
 import platform
 from collections.abc import Callable
+from importlib import import_module, metadata
 from typing import Any
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+# Oracle packages are loaded by the dedicated oracle interpreter at generation time.
+mp = import_module("mpmath")
 
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 NAMES = {3: "pauli_channel_kraus", 2: "generalized_amplitude_damping_kraus"}
@@ -31,30 +33,28 @@ def kraus(args: list[float], kind: Callable[[Any], Any],
     return [part for op in ops for n in range(4) for part in op.get(n, (o, o))]
 
 
-def closed_form(args: list[float], rho: mp.matrix) -> mp.matrix:
-    """Return the closed form of the channel on rho (the identity for the identity)."""
-    a = [mp.mpf(v) for v in args]
-    if len(a) == len("xyz"):
-        paulis = ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
-        out = rho * (1 - sum(a))
-        for prob, m in zip(a, map(mp.matrix, paulis), strict=True):
-            out += m * rho * m * prob
-        return out
-    g, p, s = a[0], a[1], mp.sqrt(1 - a[0])
-    return mp.matrix([[(1 - g * (1 - p)) * rho[0, 0] + g * p * rho[1, 1], s * rho[0, 1]],
-                      [s * rho[1, 0], (1 - g * p) * rho[1, 1] + g * (1 - p) * rho[0, 0]]])
-
-
 def route_s(args: list[float], values: list[Any]) -> float:
     """Return the largest error of completeness and of the action on the four matrix units."""
     zs = [mp.mpc(*values[i:i + 2]) for i in range(0, len(values), 2)]
     ks = [mp.matrix([zs[m:m + 2], zs[m + 2:m + 4]]) for m in range(0, 16, 4)]
     errors = [sum((k.transpose_conj() * k for k in ks), mp.matrix(2, 2)) - mp.eye(2)]
+    a = [mp.mpf(v) for v in args]
     for cell in itertools.product(range(2), repeat=2):
         rho = mp.matrix(2, 2)
         rho[cell] = 1
         got = sum((k * rho * k.transpose_conj() for k in ks), mp.matrix(2, 2))
-        errors.append(got - closed_form(args, rho))
+        if len(a) == len("xyz"):
+            paulis = ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
+            expected = rho * (1 - sum(a))
+            for prob, m in zip(a, map(mp.matrix, paulis), strict=True):
+                expected += m * rho * m * prob
+        else:
+            g, p, s = a[0], a[1], mp.sqrt(1 - a[0])
+            expected = mp.matrix([
+                [(1 - g * (1 - p)) * rho[0, 0] + g * p * rho[1, 1], s * rho[0, 1]],
+                [s * rho[1, 0], (1 - g * p) * rho[1, 1] + g * (1 - p) * rho[0, 0]],
+            ])
+        errors.append(got - expected)
     return float(max(abs(v) for e in errors for v in e))
 
 
@@ -78,34 +78,30 @@ def row(args: list[float], error: str, ty: type) -> str:
     return "\t".join([*head, ";".join(map(repr, o)), repr(scale), str(k), ";".join(map(repr, x))])
 
 
-def cases() -> list[tuple[list[float], str]]:
-    """Return (args, error) rows; every argument is an f32 value."""
-    triples = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0.25, 0.25, 0.5), (0.5, 0.25, 0.25),
-               (0.1, 0.2, 0.3), (1e-6, 2e-6, 3e-6), (0.3, 0, 0)]
-    rows = [(t, "-") for t in [*triples, *itertools.product((0, 0.25, 0.5, 1), repeat=2)]]
-    rows += [((-0.125, 0, 0), "px"), ((math.nan, 0, 0), "px"), ((0, 1.5, 0), "py"),
-             ((0, 0, -0.125), "pz"), ((0.5, 0.5, 0.125), "pz"), ((1.5, 0.5), "gamma"),
-             ((0.5, -0.125), "p"), ((0.5, math.inf), "p")]
-    return [([float(np.float32(v)) for v in a], e if e == "-" else f"InvalidInput:{e}")
-            for a, e in rows]
-
-
 def main() -> None:
     """Write both files."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
+    triples = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0.25, 0.25, 0.5), (0.5, 0.25, 0.25),
+               (0.1, 0.2, 0.3), (1e-6, 2e-6, 3e-6), (0.3, 0, 0)]
+    rows = [(t, "-") for t in (*triples, *itertools.product((0, 0.25, 0.5, 1), repeat=2))]
+    rows += [((-0.125, 0, 0), "px"), ((math.nan, 0, 0), "px"), ((0, 1.5, 0), "py"),
+             ((0, 0, -0.125), "pz"), ((0.5, 0.5, 0.125), "pz"), ((1.5, 0.5), "gamma"),
+             ((0.5, -0.125), "p"), ((0.5, math.inf), "p")]
+    rows = [([float(np.float32(v)) for v in a], e if e == "-" else f"InvalidInput:{e}")
+            for a, e in rows]
     for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
         header = ("# tools/oracle/gen_pauli_channels.py; version 1;"
                   f" python {platform.python_version()};"
-                  f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__};"
+                  f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {metadata.version("scipy")};"
                   f" date {date}; precision 60 digits; f32 inputs;"
                   f" bound |y-o| <= k*eps*scale; k: 2^n >= 8*numpy {ty.__name__} error, min 32")
         lines = [header, "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
-        lines += [row(args, error, ty) for args, error in cases()]
+        lines += [row(args, error, ty) for args, error in rows]
         (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
