@@ -136,7 +136,13 @@ fn guide_pages_match_runnable_examples() {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).unwrap();
         assert!(guide.lines().count() <= 70);
-        for heading in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+        for heading in [
+            "## Inputs",
+            "## Errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(guide.contains(heading), "{page}: missing {heading}");
         }
         let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
@@ -144,9 +150,114 @@ fn guide_pages_match_runnable_examples() {
         for (index, block) in blocks.iter().enumerate() {
             let name = page.replace('-', "_");
             let marker = format!("fn {name}_block_{}() {{\n", index + 1);
-            let body = source.split_once(&marker).unwrap().1.split_once("\n}").unwrap().0;
+            let body = source
+                .split_once(&marker)
+                .unwrap()
+                .1
+                .split_once("\n}")
+                .unwrap()
+                .0;
             let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
             assert_eq!(block.split_once("```").unwrap().0.trim(), body, "{page}");
         }
+    }
+}
+
+#[test]
+fn density_matrices_and_hermitian_eigenvalues_block_1() {
+    use ricemath_qinfo::{Complex, density_from_ket, hermitian_eigen, psd_sqrt, purity};
+    let ket = [Complex::real(1.0_f64), Complex::zero()]; // Unitless |0>.
+    let mut rho = [Complex::zero(); 4];
+    density_from_ket(2, &ket, &mut rho).unwrap();
+    let p = purity(2, &rho).unwrap();
+    let mut values = [0.0; 2];
+    let mut vectors = [Complex::zero(); 4];
+    let mut work = [Complex::zero(); 8];
+    hermitian_eigen(2, &rho, &mut values, &mut vectors, &mut work).unwrap();
+    let mut root = [Complex::zero(); 4];
+    psd_sqrt(2, &rho, &mut root, &mut work).unwrap();
+    println!("rho={rho:?}, purity={p}, eigenvalues={values:?}, sqrt={root:?}");
+    assert_eq!(p.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(
+        values.map(f64::to_bits),
+        [0.0_f64.to_bits(), 1.0_f64.to_bits()]
+    );
+}
+
+#[test]
+fn fidelity_trace_distance_and_bures_distance_block_1() {
+    use ricemath_qinfo::{Complex, bures_distance, fidelity, trace_distance};
+    let z = Complex::zero();
+    let one = Complex::real(1.0_f64);
+    let rho = [one, z, z, z]; // Unitless |0><0|.
+    let sigma = [z, z, z, one]; // Unitless |1><1|.
+    let mut work = [z; 16];
+    let f = fidelity(2, &rho, &sigma, &mut work).unwrap();
+    let t = trace_distance(2, &rho, &sigma, &mut work).unwrap();
+    let b = bures_distance(2, &rho, &sigma, &mut work).unwrap();
+    println!("squared Uhlmann fidelity={f}, trace distance={t}, Bures distance={b}");
+    assert!(f.abs() <= f64::EPSILON);
+    assert!((t - 1.0).abs() <= f64::EPSILON);
+    assert!((b * b - 2.0).abs() <= 32.0 * f64::EPSILON);
+}
+
+#[test]
+fn kronecker_products_and_partial_traces_block_1() {
+    use ricemath_qinfo::{Complex, Subsystem, kron, partial_trace};
+    let zero = Complex::zero();
+    let a = [Complex::real(1.0_f64), zero, zero, zero]; // Unitless |0><0|.
+    let b = [Complex::real(0.5), zero, zero, Complex::real(0.5)]; // I/2.
+    let mut joint = [zero; 16];
+    kron(2, &a, 2, &b, &mut joint).unwrap();
+    let mut reduced = [zero; 4];
+    partial_trace(2, 2, Subsystem::A, &joint, &mut reduced).unwrap();
+    println!("joint={joint:?}, reduced A={reduced:?}");
+    for (actual, expected) in reduced.iter().zip(a) {
+        assert_eq!(actual.re.to_bits(), expected.re.to_bits());
+        assert!(actual.im.abs() <= f64::EPSILON);
+    }
+}
+
+#[test]
+fn partial_transpose_negativity_and_concurrence_block_1() {
+    use ricemath_qinfo::{Complex, Subsystem, concurrence, entanglement_of_formation};
+    use ricemath_qinfo::{log_negativity, negativity, partial_transpose};
+    let z = Complex::zero();
+    let h = Complex::real(0.5_f64);
+    let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h]; // Unitless Bell state.
+    let mut pt = [z; 16];
+    partial_transpose(2, 2, Subsystem::B, &rho, &mut pt).unwrap();
+    let mut work = [z; 64];
+    let n = negativity(2, 2, &rho, &mut work).unwrap();
+    let log_n = log_negativity(2, 2, &rho, &mut work).unwrap();
+    let c = concurrence(&rho, &mut work).unwrap();
+    let e = entanglement_of_formation(&rho, &mut work).unwrap();
+    println!("partial transpose={pt:?}, N={n}, log N={log_n} bits, C={c}, E={e} bits");
+    for (actual, expected) in [(n, 0.5), (log_n, 1.0), (c, 1.0), (e, 1.0)] {
+        assert!((actual - expected).abs() <= 32.0 * f64::EPSILON);
+    }
+}
+
+#[test]
+fn shannon_von_neumann_renyi_relative_entropy_block_1() {
+    use ricemath_qinfo::{Complex, relative_entropy, renyi_entropy};
+    use ricemath_qinfo::{shannon_entropy, von_neumann_entropy};
+    let weights = [0.5_f64, 0.5]; // Unitless probabilities.
+    let z = Complex::zero();
+    let h = Complex::real(0.5);
+    let rho = [h, z, z, h]; // Unitless I/2, row-major.
+    let mut work = [z; 12];
+    let classical = shannon_entropy(&weights).unwrap();
+    let quantum = von_neumann_entropy(2, &rho, &mut work).unwrap();
+    let renyi = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
+    let relative = relative_entropy(2, &rho, &rho, &mut work).unwrap();
+    println!("Shannon={classical}, von Neumann={quantum}, Renyi={renyi}, relative={relative} bits");
+    for (actual, expected) in [
+        (classical, 1.0),
+        (quantum, 1.0),
+        (renyi, 1.0),
+        (relative, 0.0),
+    ] {
+        assert!((actual - expected).abs() <= 32.0 * f64::EPSILON);
     }
 }
