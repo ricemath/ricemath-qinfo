@@ -112,8 +112,8 @@ def main() -> None:
     for ty in ("f64", "f32"):
         lines = [
             f"# generator gen_bipartite_entropy.py version 1.0; date {date}; precision 60 digits",
-            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}",
+            (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+             f"numpy {np.__version__}; scipy {scipy.__version__}"),
             "# O=eighe; S=eig agrees within 1e-35 scale; X=scipy eigvalsh float64.",
             "# Inputs are f32; ints=da;db;work_len. scale=max(1,abs(o),norm(args)).",
             "# O: abs(y-o)<=k*eps*scale; X: abs(y-x)<=k*eps*scale+abs(x-o).",
@@ -142,7 +142,7 @@ def main() -> None:
                     k = 32
                     while k < 8 * abs(m[j] - float(o[j])) / (eps * scale):
                         k *= 2
-                    result = [repr(float(o[j])), repr(scale), str(k), repr(x[j])]
+                    result = [repr(float(o[j])), repr(scale), str(k), repr(float(x[j]))]
                 lines.append(
                     "\t".join(
                         [
