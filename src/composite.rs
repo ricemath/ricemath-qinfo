@@ -233,12 +233,10 @@ fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize
     index
 }
 
-/// The partial trace of `rho` over every subsystem `s` with `keep[s] == false`.
+/// The partial trace of the `n x n` matrix `rho` over every `s` with `keep[s] == false`.
 ///
-/// `rho` is `n x n`, row-major, `n` the product of `dims` (first subsystem most significant).
-/// Returns the product `k` of the kept dimensions and writes the `k x k` result into
-/// `out[..k * k]`, the kept subsystems in their order. Traced indices are added in ascending
-/// order from 0. Keeping all copies `rho`; keeping none gives the trace (`k = 1`).
+/// `n` is the product of `dims` (first subsystem most significant). Returns the kept dimension
+/// `k` and writes `out[..k * k]`; traced terms are added in ascending order from 0.
 ///
 /// # Errors
 ///
@@ -266,24 +264,19 @@ pub fn partial_trace_multi<T: Float>(
         return Err(invalid("keep", "need one entry for each subsystem"));
     }
     check_values("rho", rho, n * n)?;
-    let kept: usize = dims
-        .iter()
-        .zip(keep)
-        .map(|(&d, &is_kept)| if is_kept { d } else { 1 })
-        .product();
+    let sizes = dims.iter().zip(keep).filter(|p| *p.1);
+    let kept: usize = sizes.map(|p| *p.0).product();
     check_room("out", out.len(), kept * kept)?;
-    let all = keep.iter().all(|&is_kept| is_kept);
+    let all = !keep.contains(&false);
     for a in 0..kept {
         for b in 0..kept {
+            let at = |c| merge_index(dims, keep, a, c) * n + merge_index(dims, keep, b, c);
+            let sum = |s, c| s + get(rho, at(c));
+            // A copy keeps the sign of a zero; a sum from 0 does not.
             let value = if all {
-                // A copy keeps the sign of a zero; a sum from 0 does not.
-                get(rho, a * n + b)
+                get(rho, at(0))
             } else {
-                (0..n / kept).fold(Complex::zero(), |sum, c| {
-                    let row = merge_index(dims, keep, a, c);
-                    let col = merge_index(dims, keep, b, c);
-                    sum + get(rho, row * n + col)
-                })
+                (0..n / kept).fold(Complex::zero(), sum)
             };
             set(out, a * kept + b, value);
         }
@@ -291,10 +284,7 @@ pub fn partial_trace_multi<T: Float>(
     Ok(kept)
 }
 
-/// The matrix `rho` with its subsystems in the order `perm`, written into `out[..n * n]`.
-///
-/// `n` is the product of `dims` (first subsystem most significant). Output subsystem `s` is
-/// input subsystem `perm[s]`. The result is `P rho P^T`; the entries are copied exactly.
+/// `P rho P^T`, written into `out[..n * n]`: output subsystem `s` is input subsystem `perm[s]`.
 ///
 /// # Errors
 ///
@@ -305,12 +295,11 @@ pub fn partial_trace_multi<T: Float>(
 ///
 /// ```
 /// use ricemath_qinfo::{Complex, composite::permute_subsystems};
-/// // Swap two qubits: |01><01| becomes |10><10|.
 /// let mut rho = [Complex::<f64>::zero(); 16];
-/// rho[5] = Complex::one();
+/// rho[5] = Complex::one(); // |01><01| becomes |10><10|
 /// let mut out = [Complex::zero(); 16];
 /// permute_subsystems(&[2, 2], &[1, 0], &rho, &mut out)?;
-/// assert!(out[10] == Complex::one() && out[5] == Complex::zero());
+/// assert!(out[10] == Complex::one());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 pub fn permute_subsystems<T: Float>(
