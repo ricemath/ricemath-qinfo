@@ -1,9 +1,11 @@
 """Generate Stinespring references independently of the Rust implementation."""
 import argparse
-import importlib.util
+import importlib
 import math
 import pathlib
 import platform
+import runpy
+from types import SimpleNamespace
 from itertools import product
 
 import numpy as np
@@ -11,12 +13,7 @@ import numpy as np
 # Oracle dependencies are loaded at runtime in the dedicated oracle environment.
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
-if spec is None or spec.loader is None:
-    message = "cannot load oracle formulas"
-    raise SystemExit(message)
-F = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(F)
+F = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
 
 
 def references(
@@ -43,8 +40,7 @@ def references(
     # Mirror the prescribed ascending sums in the selected precision.
     k = a[:n*d*d].astype(dtype).reshape(n, d, d)
     rho = a[n*d*d:].astype(dtype).reshape(d, d)
-    work = np.zeros_like(k)
-    out = np.zeros((n, n), dtype=dtype)
+    work, out = np.zeros_like(k), np.zeros((n, n), dtype=dtype)
     for i, j, h in product(range(d), repeat=3):
         work[:, i, j] += k[:, i, h]*rho[h, j]
     for i, j in product(range(d), repeat=2):
