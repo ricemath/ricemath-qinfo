@@ -5,8 +5,8 @@ import math
 import pathlib
 import platform
 import runpy
-from types import SimpleNamespace
 from itertools import product
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -96,9 +96,9 @@ def main() -> None:
             if error == "-":
                 o, x, y = references(fn, *ints[:2], a, dtype)
                 scale = max(1, *map(abs, o), float(np.linalg.norm(a)))
-                eps = float(np.finfo("float32" if suffix else "float64").eps)
-                err = max(abs(v-w) for v, w in zip(y, o, strict=True))
-                bound = math.ceil(8*max(1, err/(eps*scale)))
+                eps = np.finfo("float32" if suffix else "float64").eps
+                bound = math.ceil(8*max(1, max(abs(v-w) for v, w in zip(y, o, strict=True))/
+                                      (eps*scale)))
             fields = [";".join(map(str, values)) or "-"
                       for values in (ints, a.view(np.float64).tolist(), o, x)]
             lines.append("\t".join([fn, "-", case, fields[0], fields[1], error,
