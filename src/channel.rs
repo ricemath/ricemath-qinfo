@@ -13,22 +13,8 @@
 //! pub fn depolarize<T: Float>(d: usize, p: T, rho: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
 //! ```
 //!
-//! Also here, with their own spec `spec/pauli_channels.yaml` and test `tests/pauli_channels.rs`:
-//!
-//! ```text
-//! pub fn pauli_channel_kraus<T: Float>(px: T, py: T, pz: T, out: &mut [Complex<T>]) -> Result<usize, Error>
-//! pub fn generalized_amplitude_damping_kraus<T: Float>(gamma: T, p: T, out: &mut [Complex<T>]) -> Result<usize, Error>
-//! ```
-//!
-//! Both write 4 operators of dimension 2 and return 4. Each argument is finite in `[0, 1]`
-//! (`"px"`, `"py"`, `"pz"`, `"gamma"`, `"p"`); `((1 - px) - py) - pz` below 0 is `"pz"`; then
-//! `out` holds at least 16 entries (`"out"`). With `g = gamma`:
-//!
-//! ```text
-//! Pauli: sqrt(((1 - px) - py) - pz) I, sqrt(px) X, sqrt(py) Y, sqrt(pz) Z
-//! GAD:   sqrt(p) [[1, 0], [0, sqrt(1 - g)]], sqrt(p) [[0, sqrt(g)], [0, 0]],
-//!        sqrt(1 - p) [[sqrt(1 - g), 0], [0, 1]], sqrt(1 - p) [[0, 0], [sqrt(g), 0]]
-//! ```
+//! Also here: `pauli_channel_kraus` and `generalized_amplitude_damping_kraus` (4 operators,
+//! return 4; spec `spec/pauli_channels.yaml`, test `tests/pauli_channels.rs`).
 //!
 //! Layout: a set of `n` Kraus operators of dimension `d` is one slice of `n d^2` entries,
 //! operator `m` at `m d^2 ..`, each row-major. `qubit_channel_kraus` writes 2 operators (4 for
@@ -70,20 +56,32 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
     Ok(())
 }
 
-/// Writes the four Kraus operators of the general Pauli channel
-/// `(1 - px - py - pz) rho + px X rho X + py Y rho Y + pz Z rho Z` as row-major blocks:
+fn check_unit<T: Float>(name: &'static str, value: T) -> Result<(), Error> {
+    check_p(value).map_err(|_| invalid(name, "must be finite and in [0, 1]"))
+}
+
+/// Zeros the first 16 entries of `out`, sets the listed ones and returns 4 (operators).
+fn four<T: Float>(out: &mut [Complex<T>], set_to: &[(usize, Complex<T>)]) -> Result<usize, Error> {
+    check_room("out", out.len(), 16)?;
+    for i in 0..16 {
+        set(out, i, Complex::zero());
+    }
+    for &(i, value) in set_to {
+        set(out, i, value);
+    }
+    Ok(4)
+}
+
+/// Writes the general Pauli channel as four row-major Kraus operators:
 /// `sqrt(((1 - px) - py) - pz) I, sqrt(px) X, sqrt(py) Y, sqrt(pz) Z`. Returns 4.
-/// Only the first 16 entries of `out` are written.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`], checked in this order: `px`, `py`, `pz` not finite in
-/// `[0, 1]`; `((1 - px) - py) - pz` (in the type `T`) below 0, with the name `pz`; fewer than
-/// 16 entries in `out`.
+/// [`Error::InvalidInput`], in order: `px`, `py`, `pz` not finite in `[0, 1]`;
+/// `((1 - px) - py) - pz` below 0 (name `pz`); `out` shorter than 16.
 ///
 /// # Examples
 /// ```
-/// use ricemath_qinfo::Complex;
-/// let mut out = [Complex::<f64>::zero(); 16];
+/// let mut out = [ricemath_qinfo::Complex::<f64>::zero(); 16];
 /// let n = ricemath_qinfo::channel::pauli_channel_kraus(1.0, 0.0, 0.0, &mut out)?;
 /// assert_eq!(n, 4); // The second operator is exactly X.
 /// assert_eq!(out[5].re.to_bits(), 1.0_f64.to_bits());
@@ -96,45 +94,34 @@ pub fn pauli_channel_kraus<T: Float>(
     out: &mut [Complex<T>],
 ) -> Result<usize, Error> {
     for (name, value) in [("px", px), ("py", py), ("pz", pz)] {
-        check_p(value).map_err(|_| invalid(name, "must be finite and in [0, 1]"))?;
+        check_unit(name, value)?;
     }
     let rest = ((T::ONE - px) - py) - pz;
     if rest < T::ZERO {
         return Err(invalid("pz", "px + py + pz must not be above 1"));
     }
-    check_room("out", out.len(), 16)?;
-    for i in 0..16 {
-        set(out, i, Complex::zero());
-    }
-    let a = rest.sqrt();
-    let b = px.sqrt();
-    let c = py.sqrt();
-    let d = pz.sqrt();
-    set(out, 0, Complex::real(a));
-    set(out, 3, Complex::real(a));
-    set(out, 5, Complex::real(b));
-    set(out, 6, Complex::real(b));
-    set(out, 9, Complex::new(T::ZERO, -c));
-    set(out, 10, Complex::new(T::ZERO, c));
-    set(out, 12, Complex::real(d));
-    set(out, 15, Complex::real(-d));
+    let (a, b, c, d) = (rest.sqrt(), px.sqrt(), py.sqrt(), pz.sqrt());
+    let [a, b, d, minus_d] = [a, b, d, -d].map(Complex::real);
+    let (minus_ic, ic) = (Complex::new(T::ZERO, -c), Complex::new(T::ZERO, c));
+    let real = [(0, a), (3, a), (5, b), (6, b), (12, d), (15, minus_d)];
+    four(out, &real)?;
+    set(out, 9, minus_ic);
+    set(out, 10, ic);
     Ok(4)
 }
 
-/// Writes the four Kraus operators of generalized amplitude damping with damping `gamma`
-/// toward the fixed point `diag(p, 1 - p)`, as row-major blocks (`g = gamma`):
-/// `sqrt(p) [[1, 0], [0, sqrt(1 - g)]]`, `sqrt(p) [[0, sqrt(g)], [0, 0]]`,
-/// `sqrt(1 - p) [[sqrt(1 - g), 0], [0, 1]]`, `sqrt(1 - p) [[0, 0], [sqrt(g), 0]]`.
-/// Returns 4. Only the first 16 entries of `out` are written.
+/// Writes generalized amplitude damping (damping `gamma`, fixed point `diag(p, 1 - p)`) as
+/// four row-major Kraus operators, `g = gamma`: `sqrt(p) [[1, 0], [0, sqrt(1 - g)]]`,
+/// `sqrt(p) [[0, sqrt(g)], [0, 0]]`, `sqrt(1 - p) [[sqrt(1 - g), 0], [0, 1]]`,
+/// `sqrt(1 - p) [[0, 0], [sqrt(g), 0]]`. Returns 4.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`], checked in this order: `gamma`, `p` not finite in
-/// `[0, 1]`; fewer than 16 entries in `out`.
+/// [`Error::InvalidInput`], in order: `gamma`, `p` not finite in `[0, 1]`; `out` shorter
+/// than 16.
 ///
 /// # Examples
 /// ```
-/// use ricemath_qinfo::Complex;
-/// let mut out = [Complex::<f64>::zero(); 16];
+/// let mut out = [ricemath_qinfo::Complex::<f64>::zero(); 16];
 /// let n = ricemath_qinfo::channel::generalized_amplitude_damping_kraus(0.0, 1.0, &mut out)?;
 /// assert_eq!(n, 4); // No damping: the first operator is exactly I.
 /// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
@@ -145,23 +132,12 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
     p: T,
     out: &mut [Complex<T>],
 ) -> Result<usize, Error> {
-    check_p(gamma).map_err(|_| invalid("gamma", "must be finite and in [0, 1]"))?;
+    check_unit("gamma", gamma)?;
     check_p(p)?;
-    check_room("out", out.len(), 16)?;
-    for i in 0..16 {
-        set(out, i, Complex::zero());
-    }
-    let u = p.sqrt();
-    let v = (T::ONE - p).sqrt();
-    let s = (T::ONE - gamma).sqrt();
-    let t = gamma.sqrt();
-    set(out, 0, Complex::real(u));
-    set(out, 3, Complex::real(u * s));
-    set(out, 5, Complex::real(u * t));
-    set(out, 8, Complex::real(v * s));
-    set(out, 11, Complex::real(v));
-    set(out, 14, Complex::real(v * t));
-    Ok(4)
+    let (u, v) = (p.sqrt(), (T::ONE - p).sqrt());
+    let (s, t) = ((T::ONE - gamma).sqrt(), gamma.sqrt());
+    let entries = [(0, u), (3, u * s), (5, u * t), (8, v * s), (11, v), (14, v * t)];
+    four(out, &entries.map(|(i, x)| (i, Complex::real(x))))
 }
 
 /// Writes the Kraus operators specified in the module doc, in consecutive row-major blocks.
