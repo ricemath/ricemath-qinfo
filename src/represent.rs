@@ -322,20 +322,32 @@ fn one_column<T: Float>(
 
 /// Choi matrix `J[(i d + k) D + (j d + l)] = sum_m K_m[k][i] conj(K_m[l][j])` with `D = d^2`.
 ///
-/// `d` is at least 1 and `d * d <= MAX_DIM`. `kraus` is a nonempty multiple of `d * d` finite
-/// entries. `out` has at least `D * D` entries and is replaced, starting from 0.
+/// # Usage
+/// Use to study a channel through its Choi matrix; use [`superoperator_from_kraus`] to
+/// apply it to column-stacked matrices. `d >= 1` and `d * d <= MAX_DIM`.
+/// `kraus` is a nonempty sequence of finite, dimensionless, row-major `d * d` blocks;
+/// `out` needs at least `d^4` complex entries and is overwritten.
+/// The Choi convention is `sum_ij |i><j| x E(|i><j|)`, with no division by `d`.
+/// Do not normalize its trace to 1 for conversion back; trace preservation is not checked.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for `d`, then `kraus`, then `out`.
+/// [`Error::InvalidInput`] names `"d"` when `d < 1` or `d * d > MAX_DIM`; `"kraus"`
+/// for an empty slice, incomplete block, or nonfinite entry; `"out"` for fewer than
+/// `d^4` entries.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_qinfo::choi_from_kraus;
 /// use ricemath_qinfo::Complex;
 /// let mut out = [Complex::<f64>::zero()];
-/// ricemath_qinfo::represent::choi_from_kraus(1, &[Complex::one()], &mut out)?;
+/// choi_from_kraus(1, &[Complex::one()], &mut out)?;
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// [`kraus_from_choi`] converts back; [`superoperator_from_kraus`] uses column stacking;
+/// [`ptm_from_kraus`] uses a Pauli basis.
 pub fn choi_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -348,20 +360,32 @@ pub fn choi_from_kraus<T: Float>(
 
 /// Superoperator `S[(j d + i) D + (l d + k)] = sum_m conj(K_m[j][l]) K_m[i][k]` (`D = d^2`).
 ///
-/// Column stacking: `vec(X)[j d + i] = X[i][j]`, so `vec(E(X)) = S vec(X)`. The input rules
-/// are the same as [`choi_from_kraus`]: `out` has at least `D * D` entries and is replaced.
+/// # Usage
+/// Use to represent `vec(E(X)) = S vec(X)`; use [`choi_from_kraus`] for a Choi matrix.
+/// `d >= 1` and `d * d <= MAX_DIM`; `kraus` is a nonempty sequence of finite,
+/// dimensionless, row-major `d * d` blocks. `out` needs at least `d^4` complex entries
+/// and is overwritten. Trace preservation is not checked.
+/// Although matrices are stored row-major, vectorization stacks columns:
+/// `vec(X)[j * d + i] = X[i][j]`. Do not flatten rows when applying `S`.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for `d`, then `kraus`, then `out`.
+/// [`Error::InvalidInput`] names `"d"` when `d < 1` or `d * d > MAX_DIM`; `"kraus"`
+/// for an empty slice, incomplete block, or nonfinite entry; `"out"` for fewer than
+/// `d^4` entries.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_qinfo::superoperator_from_kraus;
 /// use ricemath_qinfo::Complex;
 /// let mut out = [Complex::<f64>::zero()];
-/// ricemath_qinfo::represent::superoperator_from_kraus(1, &[Complex::one()], &mut out)?;
+/// superoperator_from_kraus(1, &[Complex::one()], &mut out)?;
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// [`choi_from_kraus`] builds the Choi matrix; [`ptm_from_kraus`] uses a Pauli basis;
+/// [`apply_kraus`](crate::apply_kraus) applies the channel directly.
 pub fn superoperator_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -374,23 +398,34 @@ pub fn superoperator_from_kraus<T: Float>(
 
 /// Pauli transfer matrix `R[a][b] = (1/d) re Tr(P_a E(P_b))` for `n` qubits, `d = 2^n`.
 ///
-/// Base-4 digits of `a` and `b`, first qubit most significant: 0, 1, 2, 3 are I, X, Y, Z.
-/// `n_qubits` is in `1..=3`. `kraus` is a nonempty multiple of `d * d` finite entries.
-/// `out` has at least `d^4` real entries. `work` has at least `3 d * d` entries.
+/// # Usage
+/// Use for a real channel matrix in the Pauli basis; use [`superoperator_from_kraus`]
+/// for a general dimension. `n_qubits` is in `1..=3`, with `d = 2^n_qubits`.
+/// `kraus` is a nonempty sequence of finite, dimensionless, row-major `d * d` blocks.
+/// `out` needs at least `d^4` real entries; `work` needs `3 * d * d` complex entries;
+/// both are overwritten. Base-4 Pauli digits are I, X, Y, Z, first qubit most significant.
+/// Do not change that ordering or omit the `1/d` normalization in interpreting the matrix.
+/// Trace preservation is not checked.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for `n_qubits`, then `kraus`, then `out`, then `work`.
+/// [`Error::InvalidInput`] names `"n_qubits"` outside `1..=3`; `"kraus"` for an empty
+/// slice, incomplete `d * d` block, or nonfinite entry; `"out"` for fewer than `d^4`
+/// real entries; `"work"` for fewer than `3 * d * d` complex entries.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_qinfo::ptm_from_kraus;
 /// use ricemath_qinfo::Complex;
 /// let kraus = [Complex::<f64>::one(), Complex::zero(), Complex::zero(), Complex::one()];
 /// let mut out = [0.0; 16];
 /// let mut work = [Complex::zero(); 12];
-/// ricemath_qinfo::represent::ptm_from_kraus(1, &kraus, &mut out, &mut work)?;
+/// ptm_from_kraus(1, &kraus, &mut out, &mut work)?;
 /// assert_eq!(out[0].to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// [`superoperator_from_kraus`] uses column stacking; [`choi_from_kraus`] builds the Choi matrix.
 pub fn ptm_from_kraus<T: Float>(
     n_qubits: usize,
     kraus: &[Complex<T>],
@@ -413,27 +448,37 @@ pub fn ptm_from_kraus<T: Float>(
 
 /// Kraus operators from the eigen decomposition of a Choi matrix of dimension `D = d^2`.
 ///
-/// Eigenvalues below `-c` (`c` the cutoff of [`crate::eigen`]) are rejected. Each
-/// `lambda_k > c`, from the largest downward, writes operator `n` as
-/// `K_n[r][i] = sqrt(lambda_k) V[i d + r][k]`. Returns how many operators were written.
-/// `choi` is Hermitian with `D * D` entries. `out` has at least `D * D` entries and `work`
-/// at least `2 D * D` entries.
+/// # Usage
+/// Use to recover Kraus operators from a Choi matrix; use [`choi_from_kraus`] to convert back.
+/// `d >= 1` and `D = d * d <= MAX_DIM`; `choi` has exactly `D * D` finite,
+/// dimensionless, row-major Hermitian entries in the unnormalized Choi convention.
+/// Eigenvalues at most `c = 8 D eps max |lambda|` are discarded; values below `-c` fail.
+/// `out` needs `D * D` complex entries and `work` needs `2 * D * D`; work is overwritten.
+/// The returned count selects the valid `d * d` output blocks, largest eigenvalue first.
+/// Do not assume unique Kraus operators or use the unused output tail; trace preservation
+/// is not checked. A zero Choi matrix returns zero operators.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for `d`, then `choi` (not Hermitian, or not completely positive),
-/// then `out`, then `work`. [`Error::NoValue`] when the eigen solver does not converge.
+/// [`Error::InvalidInput`] names `"d"` when `d < 1` or `d * d > MAX_DIM`; `"choi"` for a
+/// wrong length, nonfinite entry, non-Hermitian matrix, or eigenvalue below `-c`;
+/// `"out"` for fewer than `D * D` entries; `"work"` for fewer than `2 * D * D` entries.
+/// [`Error::NoValue`] means the eigen iteration did not converge.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_qinfo::kraus_from_choi;
 /// use ricemath_qinfo::Complex;
 /// let choi = [Complex::<f64>::one()];
 /// let mut out = [Complex::zero()];
 /// let mut work = [Complex::zero(); 2];
-/// let n = ricemath_qinfo::represent::kraus_from_choi(1, &choi, &mut out, &mut work)?;
+/// let n = kraus_from_choi(1, &choi, &mut out, &mut work)?;
 /// assert_eq!(n, 1);
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+/// [`choi_from_kraus`] converts back; [`apply_kraus`](crate::apply_kraus) applies the recovered blocks.
 pub fn kraus_from_choi<T: Float>(
     d: usize,
     choi: &[Complex<T>],

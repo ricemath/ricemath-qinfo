@@ -39,21 +39,33 @@ use crate::matrix::{get, get_real, set};
 use crate::types::MAX_DIM;
 
 /// Writes `psi = z / sqrt(sum_k |z_k|^2)` to `out[..d]`, summing in ascending order.
-/// Sample `k` is `normals[2k] + i normals[2k + 1]`; supply independent standard normals.
+///
+/// # Usage
+/// Use to sample a pure state; use [`haar_unitary`] when you need an orthonormal basis.
+/// `d` is in `1..=MAX_DIM`; `normals` contains exactly `2 * d` finite, dimensionless
+/// samples, alternating real and imaginary parts. `out` needs at least `d` complex entries.
+/// Supply independent standard normal samples (mean 0, variance 1) for Haar randomness;
+/// the crate does not generate randomness. Uniform samples do not give the Haar measure.
+/// All-zero samples cannot be normalized.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, `normals` not exactly `2 d`
 /// finite values, or `out` shorter than `d`, checked in that order.
 /// [`Error::NoValue`] for a zero sample norm.
 ///
-/// # Example
+/// # Examples
 /// These samples give the second basis vector exactly.
 /// ```
+/// use ricemath_qinfo::haar_state;
 /// use ricemath_qinfo::Complex;
 /// let mut psi = [Complex::zero(); 2];
-/// ricemath_qinfo::haar::haar_state(2, &[0.0_f64, 0.0, 4.0, 0.0], &mut psi).unwrap();
+/// haar_state(2, &[0.0_f64, 0.0, 4.0, 0.0], &mut psi).unwrap();
 /// assert_eq!(psi, [Complex::zero(), Complex::one()]);
 /// ```
+///
+/// # See also
+/// [`haar_unitary`] samples a full basis; [`density_from_ket`](crate::density_from_ket)
+/// forms a density matrix from the output ket.
 pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_normals(normals, 2 * d)?;
@@ -76,24 +88,33 @@ pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> 
 }
 
 /// Writes the row-major Haar unitary `Q` of `Z = Q R` with positive diagonal `R`.
-/// `Z_ij = normals[2(i d + j)] + i normals[2(i d + j) + 1]`; supply independent
-/// standard normals. Uses two ascending modified Gram-Schmidt passes per column,
-/// then divides each part by `sqrt(sum_i |v_i|^2)` as described in the module doc.
+///
+/// # Usage
+/// Use to sample a unitary; use [`haar_state`] when you only need one pure state.
+/// `d` is in `1..=MAX_DIM`; `normals` contains exactly `2 * d * d` finite, dimensionless
+/// samples, alternating real and imaginary parts in row-major order. `out` needs `d * d`
+/// complex entries. Supply independent standard normals (mean 0, variance 1) for Haar
+/// randomness; the crate has no random generator. Do not supply uniform samples or
+/// linearly dependent columns; dependent columns cannot form a unitary basis.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, `normals` not exactly `2 d * d`
 /// finite values, or `out` shorter than `d * d`, checked in that order.
 /// [`Error::NoValue`] for a column with zero norm after projection (dependent columns).
 ///
-/// # Example
+/// # Examples
 /// These columns give the identity exactly.
 /// ```
+/// use ricemath_qinfo::haar_unitary;
 /// use ricemath_qinfo::Complex;
 /// let mut u = [Complex::zero(); 4];
 /// let samples = [1.0_f64, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
-/// ricemath_qinfo::haar::haar_unitary(2, &samples, &mut u).unwrap();
+/// haar_unitary(2, &samples, &mut u).unwrap();
 /// assert_eq!(u, [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()]);
 /// ```
+///
+/// # See also
+/// [`haar_state`] samples a single pure state.
 pub fn haar_unitary<T: Float>(
     d: usize,
     normals: &[T],
