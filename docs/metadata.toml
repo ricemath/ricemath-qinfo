@@ -1,0 +1,20 @@
+description = "Quantum information math in Rust for f32 and f64: density matrices, partial trace and transpose, entropy in bits, Uhlmann fidelity, Wootters concurrence, Kraus and Choi channels, and Haar random states. Complex Jacobi eigen solver, no_std support, and caller-owned storage."
+topics = ["quantum-information", "quantum-computing", "density-matrix", "partial-trace", "partial-transpose", "quantum-entropy", "quantum-fidelity", "entanglement", "concurrence", "negativity", "bloch-sphere", "pauli-matrices", "kraus-operators", "choi-matrix", "haar-measure", "jacobi-method", "rust", "no-std", "linear-algebra", "quantum-channels"]
+search_phrases = [
+  "rust quantum information math",
+  "density matrix from state vector rust",
+  "hermitian eigenvalues complex Jacobi rust",
+  "partial trace bipartite density matrix",
+  "partial transpose Peres criterion",
+  "quantum negativity logarithmic negativity",
+  "von Neumann entropy in bits rust",
+  "Renyi entropy density matrix",
+  "quantum relative entropy support",
+  "Uhlmann fidelity trace distance Bures distance",
+  "Wootters concurrence entanglement of formation",
+  "Bloch vector Pauli expectation value",
+  "qubit amplitude damping Kraus operators",
+  "Kraus Choi superoperator Pauli transfer matrix",
+  "Haar random state unitary normal samples",
+  "no_std quantum computing rust",
+]
