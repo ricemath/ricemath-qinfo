@@ -209,3 +209,148 @@ fn trace_over_a<T: Float>(da: usize, db: usize, rho: &[Complex<T>], out: &mut [C
         }
     }
 }
+
+/// The product of `dims`: non-empty, each at least 1, product at most `MAX_DIM`.
+fn check_dims(dims: &[usize]) -> Result<usize, Error> {
+    // An empty list starts at 0; a 0 after a saturated product still gives 0.
+    let first = usize::from(!dims.is_empty());
+    let n = dims.iter().fold(first, |n, &d| n.saturating_mul(d));
+    check_dim("dims", n)?;
+    Ok(n)
+}
+
+/// The full index with kept digits from `kept` and traced digits from `traced`.
+fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize) -> usize {
+    let (mut index, mut stride) = (0, 1);
+    for (&d, &is_kept) in dims.iter().zip(keep).rev() {
+        let part = if is_kept { &mut kept } else { &mut traced };
+        index += (*part % d) * stride;
+        *part /= d;
+        stride *= d;
+    }
+    index
+}
+
+/// The partial trace of the `n x n` matrix `rho` over every `s` with `keep[s] == false`.
+///
+/// `n` is the product of `dims` (first subsystem most significant). Returns the kept dimension
+/// `k` and writes `out[..k * k]`; traced terms are added in ascending order from 0.
+///
+/// # Usage
+///
+/// Use it for the reduced matrix of any set of subsystems of a multipartite system. `dims` has
+/// at least one entry, each at least 1, with a product of at most `MAX_DIM`; `keep` has one flag
+/// for each entry of `dims`. Common mistakes: `keep` names the parts that remain, not the parts
+/// traced out; the first subsystem is the most significant.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"dims"` (empty, a 0, or product above `MAX_DIM`), `"keep"` (length
+/// differs from `dims`), `"rho"` (not `n * n` finite entries), `"out"` (shorter than `k * k`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qinfo::{Complex, composite::partial_trace_multi};
+/// let rho = [Complex::real(0.25_f64); 16];
+/// let mut out = [Complex::zero(); 4];
+/// assert_eq!(partial_trace_multi(&[2, 2], &[true, false], &rho, &mut out)?, 2);
+/// assert!((out[1].re - 0.5).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`partial_trace`]: the same for two parts.
+/// - [`permute_subsystems`]: reorders the subsystems.
+pub fn partial_trace_multi<T: Float>(
+    dims: &[usize],
+    keep: &[bool],
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let n = check_dims(dims)?;
+    if keep.len() != dims.len() {
+        return Err(invalid("keep", "need one entry for each subsystem"));
+    }
+    check_values("rho", rho, n * n)?;
+    let sizes = dims.iter().zip(keep).filter(|p| *p.1);
+    let kept: usize = sizes.map(|p| *p.0).product();
+    check_room("out", out.len(), kept * kept)?;
+    let all = !keep.contains(&false);
+    for a in 0..kept {
+        for b in 0..kept {
+            let at = |c| merge_index(dims, keep, a, c) * n + merge_index(dims, keep, b, c);
+            // With all kept, copy: a copy keeps the sign of a zero, a sum from 0 does not.
+            let first = get(rho, at(0));
+            let mut sum = if all { first } else { Complex::zero() + first };
+            for c in 1..n / kept {
+                sum = sum + get(rho, at(c));
+            }
+            set(out, a * kept + b, sum);
+        }
+    }
+    Ok(kept)
+}
+
+/// `P rho P^T`, written into `out[..n * n]`: output subsystem `s` is input subsystem `perm[s]`.
+///
+/// # Usage
+///
+/// Use it to reorder the subsystems of a multipartite matrix, for example before a partial trace.
+/// `dims` has at least one entry, each at least 1, with a product of at most `MAX_DIM`. Common
+/// mistakes: `perm[s]` names the input subsystem for output `s`, which is the inverse of the
+/// other reading; `dims` is in input order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"dims"` (empty, a 0, or product above `MAX_DIM`), `"perm"` (not a
+/// permutation of `0 .. dims.len()`), `"rho"` (not `n * n` finite entries), `"out"` (too short).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qinfo::{Complex, composite::permute_subsystems};
+/// let mut rho = [Complex::<f64>::zero(); 16];
+/// rho[5] = Complex::one(); // |01><01| becomes |10><10|
+/// let mut out = [Complex::zero(); 16];
+/// permute_subsystems(&[2, 2], &[1, 0], &rho, &mut out)?;
+/// assert!(out[10] == Complex::one());
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`partial_trace_multi`]: traces out chosen subsystems.
+/// - [`kron`]: builds a product matrix.
+pub fn permute_subsystems<T: Float>(
+    dims: &[usize],
+    perm: &[usize],
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let n = check_dims(dims)?;
+    // With the right length, a list that holds every subsystem is a permutation.
+    if perm.len() != dims.len() || !(0..dims.len()).all(|s| perm.contains(&s)) {
+        return Err(invalid("perm", "need a permutation of the subsystems"));
+    }
+    check_values("rho", rho, n * n)?;
+    check_room("out", out.len(), n * n)?;
+    // The input index of an output index: output subsystem `s` is input `perm[s]`.
+    let source = |mut index: usize| {
+        perm.iter().rev().fold(0, |from, &p| {
+            let d = dims.get(p).copied().unwrap_or(1);
+            let digit = index % d;
+            index /= d;
+            from + digit * dims.iter().skip(p + 1).product::<usize>()
+        })
+    };
+    for row in 0..n {
+        let from_row = source(row);
+        for col in 0..n {
+            let from_col = source(col);
+            set(out, row * n + col, get(rho, from_row * n + from_col));
+        }
+    }
+    Ok(())
+}
