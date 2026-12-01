@@ -45,21 +45,39 @@ use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
 /// `work` has at least 64 entries; its contents on return are unspecified.
 /// Eigenvalues at most the cutoff in the module method count as zero.
 ///
+/// # Usage
+///
+/// Use it to quantify the entanglement of two qubits, pure or mixed. For other dimensions use
+/// [`negativity`](crate::negativity); for a value in bits use [`entanglement_of_formation`].
+/// `rho` is a `4 x 4` state in the basis `|00>, |01>, |10>, |11>`; the result is
+/// dimensionless, in `[0, 1]` for a state of trace 1.
+/// Common mistakes: passing a ket instead of its density matrix; the trace is not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"rho"` for a wrong length, nonfinite entry, non-Hermitian
 /// matrix, or eigenvalue below the negative cutoff; `"work"` for fewer than 64 entries.
 /// [`Error::NoValue`] if an eigen decomposition does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::{Complex, concurrence::concurrence};
+/// use ricemath_qinfo::{Complex, concurrence};
+/// // The Bell state (|00> + |11>) / sqrt(2) is maximally entangled.
 /// let mut rho = [Complex::zero(); 16];
-/// rho[0] = Complex::real(1.0_f64); // The product state |00> has zero concurrence.
-/// let c = concurrence(&rho, &mut [Complex::zero(); 64]).unwrap();
-/// assert!(c.abs() <= f64::EPSILON);
+/// for i in [0, 3, 12, 15] {
+///     rho[i] = Complex::real(0.5_f64);
+/// }
+/// let c = concurrence(&rho, &mut [Complex::zero(); 64])?;
+/// assert!((c - 1.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`entanglement_of_formation`]: the same entanglement, in bits.
+/// - [`negativity`](crate::negativity): from the partial transpose, any bipartite dimensions.
+/// - [`log_negativity`](crate::log_negativity): the logarithmic form of the negativity.
 pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error> {
     check_hermitian("rho", 4, rho)?;
     check_room("work", work.len(), 64)?;
@@ -121,20 +139,39 @@ fn spin_flip<T: Float>(rho: &[Complex<T>], i: usize, j: usize) -> Complex<T> {
 /// entropy probability is computed as `C*C / (2*(1+r))` to avoid cancellation.
 /// Zero probability terms contribute zero.
 ///
+/// # Usage
+///
+/// Use it for the entanglement of two qubits in bits (ebits); for the Wootters number itself
+/// use [`concurrence`]. `rho` is a `4 x 4` state in the basis `|00>, |01>, |10>, |11>`;
+/// `work` has at least 64 entries. The result is in `[0, 1]` for a state of trace 1.
+/// Common mistakes: it is not the von Neumann entropy of `rho` itself; the trace of `rho` is
+/// not checked.
+///
 /// # Errors
 ///
-/// As [`concurrence`]: [`Error::InvalidInput`] names `"rho"` or `"work"`, and
-/// [`Error::NoValue`] reports failure of an eigen decomposition to converge.
+/// [`Error::InvalidInput`] `"rho"` for a wrong length, nonfinite entry, non-Hermitian
+/// matrix, or eigenvalue below the negative cutoff; `"work"` for fewer than 64 entries.
+/// [`Error::NoValue`] if an eigen decomposition does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::{Complex, concurrence::entanglement_of_formation};
+/// use ricemath_qinfo::{Complex, entanglement_of_formation};
+/// // A Bell state holds one ebit.
 /// let mut rho = [Complex::zero(); 16];
-/// rho[0] = Complex::real(1.0_f64);
-/// let e = entanglement_of_formation(&rho, &mut [Complex::zero(); 64]).unwrap();
-/// assert!(e.abs() <= f64::EPSILON); // A product state has zero entanglement.
+/// for i in [0, 3, 12, 15] {
+///     rho[i] = Complex::real(0.5_f64);
+/// }
+/// let e = entanglement_of_formation(&rho, &mut [Complex::zero(); 64])?;
+/// assert!((e - 1.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`concurrence`]: the quantity this is computed from.
+/// - [`von_neumann_entropy`](crate::von_neumann_entropy): of a reduced state of a pure state.
+/// - [`log_negativity`](crate::log_negativity): another measure, any bipartite dimensions.
 pub fn entanglement_of_formation<T: Float>(
     rho: &[Complex<T>],
     work: &mut [Complex<T>],
