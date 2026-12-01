@@ -46,7 +46,14 @@ fn dims(da: usize, db: usize) -> Result<usize, Error> {
 }
 
 /// Source row and column `(i db + k, j db + l)` of the partial transpose on `which`.
-fn source_at(which: Subsystem, db: usize, i: usize, k: usize, j: usize, l: usize) -> (usize, usize) {
+fn source_at(
+    which: Subsystem,
+    db: usize,
+    i: usize,
+    k: usize,
+    j: usize,
+    l: usize,
+) -> (usize, usize) {
     match which {
         Subsystem::A => (j * db + k, i * db + l),
         Subsystem::B => (i * db + l, j * db + k),
@@ -67,7 +74,11 @@ fn write_entries<T: Float>(
             for j in 0..da {
                 for l in 0..db {
                     let (row, col) = source_at(which, db, i, k, j, l);
-                    set(out, (i * db + k) * n + (j * db + l), get(rho, row * n + col));
+                    set(
+                        out,
+                        (i * db + k) * n + (j * db + l),
+                        get(rho, row * n + col),
+                    );
                 }
             }
         }
