@@ -1,88 +1,152 @@
 # ricemath-qinfo
 
-Quantum information math in Rust for `f32` and `f64`, for small dense systems: the Hermitian eigen
-decomposition and the square root of a positive semidefinite matrix; density matrices and the purity;
-the Kronecker product, the partial trace and the partial transpose; the negativity; the Shannon, von
-Neumann, Renyi and relative entropies; the fidelity, the trace distance and the Bures distance; the
-concurrence and the entanglement of formation of two qubits; Bloch vectors and Pauli expectation
-values; common qubit channels and the action of Kraus operators; the Choi matrix, the superoperator
-and the Pauli transfer matrix; Haar random states and unitaries. `no_std`, no allocation (caller
-slices), no unsafe code, complex numbers inside the crate, results bit-identical on every platform (all
-math through `libm`).
+Quantum information math in Rust for engineers and scientists: density matrices, entropy in bits,
+Uhlmann fidelity, Wootters concurrence, Kraus channels, and Haar sampling with a complex Jacobi eigen solver.
 
-## Status: 0.1.0 ready for the owner's publish
+## What you can compute
 
-All 31 functions are implemented and re-exported at the crate root. Nothing is published;
-`publish = false` remains set. See the [release checklist](docs/release-checklist-0.1.md).
+Guide paths below are reserved for the next documentation rows; these pages are not present yet.
 
-Validation uses an mpmath oracle at 60 digits and an independent mpmath calculation, numpy and scipy
-in float64 where available, and property tests. See the measured agreement below.
+- [Compute density matrices, purity, and Hermitian eigenvalues](docs/guide/density-matrices-and-hermitian-eigenvalues.md).
+- [Compute Kronecker products and partial traces](docs/guide/kronecker-products-and-partial-traces.md).
+- [Compute partial transposes, negativity, and concurrence](docs/guide/partial-transpose-negativity-and-concurrence.md).
+- [Compute Shannon, von Neumann, Rényi, and relative entropy](docs/guide/shannon-von-neumann-renyi-relative-entropy.md).
+- [Compare states with fidelity, trace distance, and Bures distance](docs/guide/fidelity-trace-distance-and-bures-distance.md).
+- [Convert Bloch vectors and compute Pauli expectations](docs/guide/bloch-vectors-and-pauli-expectations.md).
+- [Apply qubit channels and convert Kraus, Choi, and Pauli representations](docs/guide/qubit-channels-and-kraus-choi-representations.md).
+- [Sample Haar random states and unitaries](docs/guide/haar-random-states-and-unitaries.md).
 
-```rust
-use ricemath_qinfo::{Complex, hermitian_eigenvalues, purity};
+## Install and compute a density matrix
 
-// The maximally mixed qubit state.
-let rho = [
-    Complex::new(0.5_f64, 0.0), Complex::zero(),
-    Complex::zero(), Complex::new(0.5, 0.0),
-];
-let p = purity(2, &rho).unwrap(); // 0.5
-let mut values = [0.0; 2];
-let mut work = [Complex::zero(); 4];
-hermitian_eigenvalues(2, &rho, &mut values, &mut work).unwrap(); // [0.5, 0.5]
+Version 0.1.0 is ready for the owner's publish; it is not published and `publish = false` remains set.
+After publication, add this dependency to your Cargo manifest:
+
+```toml
+[dependencies]
+ricemath-qinfo = "0.1.0"
 ```
 
-Matrices are row-major slices of `Complex<T>`, `d x d` with `d` up to `MAX_DIM = 64`; the caller gives
-output and work slices. Entropies are in bits.
+Compute a pure qubit's density matrix and purity with caller-owned storage:
 
-## Functions
+```rust
+use ricemath_qinfo::{Complex, density_from_ket, purity};
+let ket = [Complex::real(1.0_f64), Complex::zero()];
+let mut rho = [Complex::zero(); 4];
+density_from_ket(2, &ket, &mut rho).unwrap();
+let p = purity(2, &rho).unwrap();
+assert_eq!(p.to_bits(), 1.0_f64.to_bits());
+let mut mixed = [Complex::zero(); 4];
+ricemath_qinfo::depolarize(2, 1.0, &rho, &mut mixed).unwrap();
+let mixed_purity = purity(2, &mixed).unwrap();
+assert_eq!(mixed_purity.to_bits(), 0.5_f64.to_bits());
+```
 
-Values below come from [`docs/validation-report.json`](docs/validation-report.json). Error and
-bound columns are in units of `epsilon × scale`: error is the largest measured absolute component
-error divided by that unit; bound is the largest fixture coefficient `k`. Each fixture is checked
-against its own bound, which can be smaller than the listed maximum. Values are rounded to three
-decimal places; `0.000` need not mean exact agreement. `epsilon` is `2^-52` for f64 and `2^-23` for f32;
-`scale` and the per-row bounds are defined in the fixture headers and `PLAN.md` (C9).
+## Function index
 
-Ranges summarize `range_note` in [`spec/`](spec/); all output and work slices must be long enough.
-PSD means positive semidefinite, using the eigenvalue cutoff in `PLAN.md` (C7).
-These are fixture measurements, not a bound over every input in the stated range. Route X is absent
-for `qubit_channel_kraus` (independent route S checks it) and two singular `relative_entropy` cases.
+All 31 free functions below are re-exported by [src/lib.rs](src/lib.rs).
+Matrix outputs are written to caller slices; scalar outputs and operator counts are returned.
+All functions return `Result<_, Error>`. Matrices are row-major `Complex<T>` slices.
+Dimensions and counts are unitless. Quantum states, kets, Bloch vectors, Pauli operators,
+Kraus operators, normal samples, `p`, and `alpha` are unitless; arbitrary operator matrices
+can carry application-defined units as indicated below.
 
-| Function | What it gives | Stated range | f64 error | f64 bound | f32 error | f32 bound |
+The last four columns preserve measurements from [the validation report](docs/validation-report.json).
+Error is the largest measured component error in units of `epsilon × scale`; bound is the
+largest fixture coefficient `k`. Each row is tested against its own bound, which may be smaller.
+Rounded `0.000` does not imply exact agreement. See [PLAN.md, C9](PLAN.md#design-points) for scale.
+
+| Function | Output and units | Main inputs and note | f64 error | f64 bound | f32 error | f32 bound |
 |---|---|---|---:|---:|---:|---:|
-| `apply_kraus` | Sum of K rho K† | 1 ≤ d ≤ 64; nonempty finite Kraus blocks; finite rho | 0.810 | 32.000 | 0.711 | 32.000 |
-| `bloch_vector` | Qubit Bloch vector | 4 finite Hermitian entries | 0.000 | 32.000 | 0.000 | 32.000 |
-| `bures_distance` | Bures distance | 1 ≤ d ≤ 64; finite Hermitian PSD inputs within cutoff | 498203.962 | 4194304.000 | 7.771 | 64.000 |
-| `choi_from_kraus` | Choi matrix | d ≥ 1; d² ≤ 64; nonempty finite Kraus blocks | 0.333 | 32.000 | 0.541 | 32.000 |
-| `concurrence` | Two-qubit concurrence | 16 finite Hermitian entries; PSD within cutoff | 3.000 | 32.000 | 1.000 | 32.000 |
-| `density_from_bloch` | Qubit matrix from a Bloch vector | 3 finite real components | 0.000 | 32.000 | 0.250 | 32.000 |
-| `density_from_ket` | Outer product of a ket | 1 ≤ d ≤ 64; d finite complex entries | 0.000 | 32.000 | 0.346 | 32.000 |
-| `depolarize` | Depolarizing channel action | 1 ≤ d ≤ 64; finite 0 ≤ p ≤ 1; finite rho | 0.132 | 32.000 | 0.154 | 32.000 |
-| `entanglement_of_formation` | Two-qubit entanglement of formation in bits | 16 finite Hermitian entries; PSD within cutoff | 3.250 | 32.000 | 0.831 | 32.000 |
-| `fidelity` | Squared quantum fidelity | 1 ≤ d ≤ 64; finite Hermitian PSD inputs within cutoff | 8.500 | 64.000 | 4.119 | 32.000 |
-| `haar_state` | Haar random pure state | 1 ≤ d ≤ 64; 2d finite normal samples; nonzero vector | 0.500 | 32.000 | 0.324 | 32.000 |
-| `haar_unitary` | Haar random unitary | 1 ≤ d ≤ 64; 2d² finite normal samples; independent columns | 1.000 | 32.000 | 0.818 | 32.000 |
-| `hermitian_eigen` | Eigenvalues and orthonormal eigenvectors | 1 ≤ d ≤ 64; finite Hermitian matrix | 1.101 | 32.000 | 0.849 | 32.000 |
-| `hermitian_eigenvalues` | Ascending Hermitian eigenvalues | 1 ≤ d ≤ 64; finite Hermitian matrix | 1.509 | 32.000 | 1.981 | 32.000 |
-| `kraus_from_choi` | Kraus operators and count | d ≥ 1; d² ≤ 64; finite Hermitian PSD Choi matrix | 0.789 | 32.000 | 0.789 | 32.000 |
-| `kron` | Kronecker product | da, db ≥ 1; da × db ≤ 64; finite matrices | 0.000 | 32.000 | 0.252 | 32.000 |
-| `log_negativity` | Logarithmic negativity | da, db ≥ 1; da × db ≤ 64; finite Hermitian matrix; nonzero trace norm | 1.443 | 32.000 | 0.223 | 32.000 |
-| `negativity` | Negativity | da, db ≥ 1; da × db ≤ 64; finite Hermitian matrix; nonzero trace norm | 0.500 | 32.000 | 0.551 | 32.000 |
-| `partial_trace` | Trace over one subsystem | da, db ≥ 1; da × db ≤ 64; finite bipartite matrix | 0.000 | 32.000 | 0.250 | 32.000 |
-| `partial_transpose` | Transpose of one subsystem | da, db ≥ 1; da × db ≤ 64; finite bipartite matrix | 0.000 | 32.000 | 0.000 | 32.000 |
-| `pauli_expectation` | Expectation of a Pauli string | 1 to 6 Paulis; finite Hermitian matrix of matching dimension | 0.000 | 32.000 | 0.125 | 32.000 |
-| `psd_sqrt` | Positive semidefinite square root | 1 ≤ d ≤ 64; Hermitian PSD within cutoff | 3.000 | 32.000 | 2.626 | 32.000 |
-| `ptm_from_kraus` | Pauli transfer matrix | 1 to 3 qubits; nonempty finite Kraus blocks | 0.794 | 32.000 | 0.450 | 32.000 |
-| `purity` | Tr(rho²) | 1 ≤ d ≤ 64; finite Hermitian matrix | 0.250 | 32.000 | 0.276 | 32.000 |
-| `qubit_channel_kraus` | Kraus operators of six qubit channels | Finite 0 ≤ p ≤ 1; qubit dimension 2 | 0.000 | 32.000 | 0.354 | 32.000 |
-| `relative_entropy` | Quantum relative entropy in bits | 1 ≤ d ≤ 64; finite Hermitian PSD inputs; rho supported in sigma | 9.000 | 128.000 | 6.250 | 64.000 |
-| `renyi_entropy` | Renyi entropy in bits | 1 ≤ d ≤ 64; finite Hermitian PSD; finite alpha > 0; alpha near 1 except 1 unmeasured | 3.095 | 32.000 | 1.153 | 32.000 |
-| `shannon_entropy` | Shannon entropy in bits | Nonempty finite nonnegative weights | 0.000 | 32.000 | 0.098 | 32.000 |
-| `superoperator_from_kraus` | Column-vectorization superoperator | d ≥ 1; d² ≤ 64; nonempty finite Kraus blocks | 0.000 | 32.000 | 0.469 | 32.000 |
-| `trace_distance` | Half the trace norm of rho − sigma | 1 ≤ d ≤ 64; finite Hermitian inputs | 0.427 | 32.000 | 0.293 | 32.000 |
-| `von_neumann_entropy` | von Neumann entropy in bits | 1 ≤ d ≤ 64; finite Hermitian PSD within cutoff | 0.869 | 32.000 | 0.537 | 32.000 |
+| `apply_kraus` | Channel output matrix (unitless) | d, Kraus blocks, rho; sums K rho K† | 0.810 | 32.000 | 0.711 | 32.000 |
+| `bloch_vector` | Bloch vector [x, y, z] (unitless) | Qubit rho; Pauli coordinates, no normalization | 0.000 | 32.000 | 0.000 | 32.000 |
+| `bures_distance` | Bures distance (unitless) | d, rho, sigma; sqrt(Tr rho + Tr sigma − 2 sqrt(F)) | 498203.962 | 4194304.000 | 7.771 | 64.000 |
+| `choi_from_kraus` | Choi matrix (unitless) | d, Kraus blocks; input factor first, d² ≤ 64 | 0.333 | 32.000 | 0.541 | 32.000 |
+| `concurrence` | Concurrence (unitless) | Two-qubit rho; Wootters formula | 3.000 | 32.000 | 1.000 | 32.000 |
+| `density_from_bloch` | Qubit density matrix (unitless) | [x, y, z]; (I + xX + yY + zZ)/2, radius unchecked | 0.000 | 32.000 | 0.250 | 32.000 |
+| `density_from_ket` | Density matrix (unitless) | d, ket; outer product, no normalization | 0.000 | 32.000 | 0.346 | 32.000 |
+| `depolarize` | Channel output matrix (unitless) | d, p, rho; (1 − p)rho + p Tr(rho)I/d | 0.132 | 32.000 | 0.154 | 32.000 |
+| `entanglement_of_formation` | Entanglement of formation (bits) | Two-qubit rho; binary entropy from concurrence | 3.250 | 32.000 | 0.831 | 32.000 |
+| `fidelity` | Squared Uhlmann fidelity (unitless) | d, rho, sigma; (Tr sqrt(sqrt(rho) sigma sqrt(rho)))² | 8.500 | 64.000 | 4.119 | 32.000 |
+| `haar_state` | Normalized ket (unitless) | d, 2d standard normal samples; no internal RNG | 0.500 | 32.000 | 0.324 | 32.000 |
+| `haar_unitary` | Unitary matrix (unitless) | d, 2d² standard normal samples; two-pass modified Gram-Schmidt | 1.000 | 32.000 | 0.818 | 32.000 |
+| `hermitian_eigen` | Eigenvalues and eigenvectors (input units; unitless) | d, Hermitian a; ascending values, eigenvectors in columns | 1.101 | 32.000 | 0.849 | 32.000 |
+| `hermitian_eigenvalues` | Eigenvalues (same units as a) | d, Hermitian a; cyclic complex Jacobi, ascending values | 1.509 | 32.000 | 1.981 | 32.000 |
+| `kraus_from_choi` | Kraus blocks and operator count (unitless) | d, PSD Choi matrix; d² ≤ 64, eigenvalues above cutoff | 0.789 | 32.000 | 0.789 | 32.000 |
+| `kron` | Kronecker product (product of input units) | da, a, db, b; da × db ≤ 64 | 0.000 | 32.000 | 0.252 | 32.000 |
+| `log_negativity` | Logarithmic negativity (bits) | da, db, Hermitian rho; log2 of partial-transpose trace norm | 1.443 | 32.000 | 0.223 | 32.000 |
+| `negativity` | Negativity (unitless) | da, db, Hermitian rho; sum of negative partial-transpose eigenvalue magnitudes | 0.500 | 32.000 | 0.551 | 32.000 |
+| `partial_trace` | Reduced matrix (same units as rho) | da, db, Subsystem, rho; trace out A or B | 0.000 | 32.000 | 0.250 | 32.000 |
+| `partial_transpose` | Partial transpose (same units as rho) | da, db, Subsystem, rho; transpose A or B, Peres criterion | 0.000 | 32.000 | 0.000 | 32.000 |
+| `pauli_expectation` | Pauli expectation value (unitless) | Pauli string, rho; 1 to 6 qubits, first qubit most significant | 0.000 | 32.000 | 0.125 | 32.000 |
+| `psd_sqrt` | PSD square root (square root of input units) | d, Hermitian PSD a; spectral square root with cutoff | 3.000 | 32.000 | 2.626 | 32.000 |
+| `ptm_from_kraus` | Pauli transfer matrix (unitless) | n_qubits, Kraus blocks; 1 to 3 qubits, I/X/Y/Z base-4 order | 0.794 | 32.000 | 0.450 | 32.000 |
+| `purity` | Purity Tr(rho²) (unitless) | d, Hermitian rho; trace not checked | 0.250 | 32.000 | 0.276 | 32.000 |
+| `qubit_channel_kraus` | Kraus blocks and operator count (unitless) | QubitChannel, p; flip, damping, or depolarizing channel | 0.000 | 32.000 | 0.354 | 32.000 |
+| `relative_entropy` | Quantum relative entropy (bits) | d, rho, sigma; NoValue outside sigma support | 9.000 | 128.000 | 6.250 | 64.000 |
+| `renyi_entropy` | Rényi entropy (bits) | d, alpha, rho; alpha > 0, alpha = 1 uses von Neumann entropy | 3.095 | 32.000 | 1.153 | 32.000 |
+| `shannon_entropy` | Shannon entropy (bits) | Nonnegative weights p; sum not checked, zero terms omitted | 0.000 | 32.000 | 0.098 | 32.000 |
+| `superoperator_from_kraus` | Superoperator (unitless) | d, Kraus blocks; column-stacking vec convention, d² ≤ 64 | 0.000 | 32.000 | 0.469 | 32.000 |
+| `trace_distance` | Trace distance (unitless) | d, Hermitian rho, sigma; half the trace norm of rho − sigma | 0.427 | 32.000 | 0.293 | 32.000 |
+| `von_neumann_entropy` | von Neumann entropy (bits) | d, Hermitian PSD rho; spectral −sum lambda log2(lambda) | 0.869 | 32.000 | 0.537 | 32.000 |
 
-## Licence
+## Errors and input rules
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+`Error` is a non-exhaustive enum implementing `Display` and `core::error::Error`:
+
+- `InvalidInput { name, reason }`: invalid dimensions, wrong input lengths, short output/work
+  slices, non-finite entries, non-Hermitian inputs where required, negative eigenvalues below
+  the PSD cutoff, or parameters outside their ranges. `name` identifies the argument.
+- `NoValue { reason }`: Jacobi nonconvergence, relative entropy outside the second state's
+  support, zero trace norm for logarithmic negativity, zero Haar sample norm, or dependent
+  Haar unitary sample columns.
+
+For general matrix routines, `1 ≤ d ≤ MAX_DIM = 64`; bipartite routines require `da × db ≤ 64`.
+Choi/superoperator conversions require `d² ≤ 64`. Pauli expectations accept 1 to 6 qubits;
+Pauli transfer matrices accept 1 to 3 qubits. Input matrices have exactly `d²` entries.
+Output and work slices need at least the lengths in each function's rustdoc; unused tails stay unchanged.
+Kraus slices contain a nonempty sequence of row-major `d²` blocks.
+Channel probabilities require finite `0 ≤ p ≤ 1`; Rényi order requires finite `alpha > 0`.
+The library does not check unit trace, ket normalization, weight sums, Bloch radius, or Kraus completeness.
+Callers must ensure physical states and trace-preserving channels where their application requires them.
+
+Hermitian checks allow component differences up to `64 epsilon m`, where `m` is the largest
+absolute real or imaginary input part. Computation then reads the lower triangle and real diagonal.
+PSD spectral calculations use cutoff `c = 8 d epsilon max(abs(lambda))`: eigenvalues within
+`[-c, c]` count as zero; values below `-c` are invalid. Negativity uses no eigenvalue cutoff.
+See [the specs](spec/) for argument rules and [PLAN.md](PLAN.md) for conventions.
+
+Functions are generic over sealed `Float`, implemented only for `f32` and `f64`.
+Choose a type with an input suffix such as `1.0_f32` or `1.0_f64`; all slices in a call use that type.
+The default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
+The crate allocates nothing, uses no unsafe code, and takes output/work slices from callers.
+Transcendental math goes through `libm`.
+
+## Accuracy and validation
+
+The [report](docs/validation-report.json) covers 31 functions: 505 fixture rows per precision, including 94 error rows and 373 route X comparisons.
+Route O uses mpmath definitions at 60 digits; route S independently checks those values during generation.
+Route X uses numpy/scipy float64 where available; route P tests identities and round trips in Rust.
+Route X is absent for qubit-channel Kraus values and two singular relative-entropy cases; route S checks them.
+Measurements describe fixtures, not a global accuracy guarantee; near-equal-state Bures distance has larger bounds.
+Rényi orders near 1, other than exactly 1, are not measured; see [PLAN.md](PLAN.md#sources-and-validation-routes).
+
+## Citations and licence
+
+The [specs](spec/) record these mathematical citations with `read: none` and `locator: missing`:
+
+- Nielsen and Chuang, *Quantum Computation and Quantum Information*: state and quantum-information definitions.
+- Watrous, *The Theory of Quantum Information*: entropies and channel representations.
+- Golub and Van Loan, *Matrix Computations*: Jacobi eigen decomposition.
+- Peres (1996), *Separability criterion for density matrices*: partial transpose.
+- Vidal and Werner (2002), *Computable measure of entanglement*: negativity.
+- Uhlmann (1976), *The transition probability in the state space of a \*-algebra*: fidelity.
+- Wootters (1998), *Entanglement of formation of an arbitrary state of two qubits*: concurrence.
+- Mezzadri (2007), *How to generate random matrices from the classical compact groups*: Haar sampling.
+
+Specs also cite mpmath 1.4.1 (BSD-3-Clause) with `read: none`, located at the generator's routes O/S
+(documentation only). numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) supply route X values.
+Their packages were called for values; their source was not read. toqito (MIT) is named as a reference
+with `read: none`, `locator: missing`; it was not installed, read, or called.
+No source text was read for the formulas. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
+
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
