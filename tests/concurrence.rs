@@ -47,9 +47,15 @@ fn properties<T: Float>() {
     let mut product = [Complex::zero(); 16];
     product[0] = Complex::one();
     for (rho, expected) in [(bell, T::ONE), (werner(T::ONE), T::ONE), (product, T::ZERO)] {
-        assert!(common::close(concurrence(&rho, &mut work).unwrap(), expected, 64.0));
         assert!(common::close(
-            entanglement_of_formation(&rho, &mut work).unwrap(), expected, 64.0
+            concurrence(&rho, &mut work).unwrap(),
+            expected,
+            64.0
+        ));
+        assert!(common::close(
+            entanglement_of_formation(&rho, &mut work).unwrap(),
+            expected,
+            64.0
         ));
     }
     let mut previous = T::ZERO;
@@ -57,7 +63,11 @@ fn properties<T: Float>() {
         let p = T::from_f64(p);
         let rho = werner(p);
         let expected = ((T::from_usize(3) * p - T::ONE) * T::HALF).max(T::ZERO);
-        assert!(common::close(concurrence(&rho, &mut work).unwrap(), expected, 64.0));
+        assert!(common::close(
+            concurrence(&rho, &mut work).unwrap(),
+            expected,
+            64.0
+        ));
         let e = entanglement_of_formation(&rho, &mut work).unwrap();
         assert!(e >= previous);
         if p > T::HALF {
@@ -67,7 +77,11 @@ fn properties<T: Float>() {
     }
     // The separability threshold is also checked independently of the replay.
     let edge = werner(T::ONE / T::from_usize(3));
-    assert!(common::close(concurrence(&edge, &mut work).unwrap(), T::ZERO, 64.0));
+    assert!(common::close(
+        concurrence(&edge, &mut work).unwrap(),
+        T::ZERO,
+        64.0
+    ));
 }
 
 #[test]
@@ -98,17 +112,25 @@ fn precision_agreement() {
 fn input_errors_and_order() {
     let rho = werner::<f64>(0.5);
     for f in [concurrence::<f64>, entanglement_of_formation::<f64>] {
-        assert!(matches!(f(&rho, &mut common::zeros(63)),
-            Err(Error::InvalidInput { name: "work", .. })));
-        assert!(matches!(f(&rho[..15], &mut []),
-            Err(Error::InvalidInput { name: "rho", .. })));
+        assert!(matches!(
+            f(&rho, &mut common::zeros(63)),
+            Err(Error::InvalidInput { name: "work", .. })
+        ));
+        assert!(matches!(
+            f(&rho[..15], &mut []),
+            Err(Error::InvalidInput { name: "rho", .. })
+        ));
         let mut invalid = rho;
         invalid[0].re = f64::NAN;
-        assert!(matches!(f(&invalid, &mut []),
-            Err(Error::InvalidInput { name: "rho", .. })));
+        assert!(matches!(
+            f(&invalid, &mut []),
+            Err(Error::InvalidInput { name: "rho", .. })
+        ));
         invalid = rho;
         invalid[0].re = -1.0;
-        assert!(matches!(f(&invalid, &mut common::zeros(64)),
-            Err(Error::InvalidInput { name: "rho", .. })));
+        assert!(matches!(
+            f(&invalid, &mut common::zeros(64)),
+            Err(Error::InvalidInput { name: "rho", .. })
+        ));
     }
 }
