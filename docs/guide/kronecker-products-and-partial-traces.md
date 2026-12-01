@@ -16,8 +16,8 @@ let mut reduced = [zero; 4];
 partial_trace(2, 2, Subsystem::A, &joint, &mut reduced).unwrap();
 println!("joint={joint:?}, reduced A={reduced:?}");
 for (actual, expected) in reduced.iter().zip(a) {
-assert_eq!(actual.re.to_bits(), expected.re.to_bits());
-assert!(actual.im.abs() <= f64::EPSILON);
+    assert_eq!(actual.re.to_bits(), expected.re.to_bits());
+    assert!(actual.im.abs() <= f64::EPSILON);
 }
 ```
 
