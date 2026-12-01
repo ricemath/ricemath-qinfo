@@ -6,3 +6,5 @@ Added Rust replay and property tests first; focused test fails because both APIs
 Oracle generator now covers ten state cases per API plus argument errors; investigating an O/S agreement failure before saving data.
 Implemented both APIs and spec. Fixed exact Hermitian input generation and numpy scalar serialization; running focused replay and gate checks next.
 Focused replay passes for both float types. Tightening source size and adding a non-Hermitian error case before the final gate run.
+First complete gate ended GATE GREEN. Reduced duplicated test and marginal logic to respect the row size; rerunning final focused tests and gate after those edits.
+Final focused tests pass in 0.01 s; strict ruff passes. Final gate is running; verifying protected paths against the original checkout.

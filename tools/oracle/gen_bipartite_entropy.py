@@ -51,14 +51,7 @@ def mirror(a: np.ndarray, da: int, db: int, ty: str) -> list[float]:
     t = M.Ty(ty)
     a = M.lower(t, a.astype(t.ct))
     matrices = [a, M.ptrace(t, da, db, "A", a), M.ptrace(t, da, db, "B", a)]
-    sums = []
-    for v in matrices:
-        vals, _ = M.psd_parts(t, v, "rho")
-        s = t.real(0)
-        for x in vals:
-            if x > 0:
-                s = t.real(s - x * t.real(np.log2(x)))
-        sums.append(s)
+    sums = [M.entropy_of(t, M.psd_parts(t, v, "rho")[0]) for v in matrices]
     ab, sa, sb = sums
     return [float(ab - sb), float((sa + sb) - ab)]
 

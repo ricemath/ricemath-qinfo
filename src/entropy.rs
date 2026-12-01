@@ -243,7 +243,7 @@ pub fn conditional_entropy<T: Float>(
     rho: &[Complex<T>],
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
-    let (ab, _, b) = bipartite_entropies(da, db, rho, work, false)?;
+    let (ab, _, b) = bipartite_entropies(da, db, rho, work)?;
     Ok(ab - b)
 }
 
@@ -268,7 +268,7 @@ pub fn mutual_information<T: Float>(
     rho: &[Complex<T>],
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
-    let (ab, a, b) = bipartite_entropies(da, db, rho, work, true)?;
+    let (ab, a, b) = bipartite_entropies(da, db, rho, work)?;
     Ok((a + b) - ab)
 }
 
@@ -277,7 +277,6 @@ fn bipartite_entropies<T: Float>(
     db: usize,
     rho: &[Complex<T>],
     work: &mut [Complex<T>],
-    need_a: bool,
 ) -> Result<(T, T, T), Error> {
     check_dim("da", da)?;
     check_dim("db", db)?;
@@ -297,10 +296,7 @@ fn bipartite_entropies<T: Float>(
     let ab = von_neumann_entropy(n, copy, scratch)?;
     crate::composite::partial_trace(da, db, crate::Subsystem::B, copy, marginal)?;
     let b = von_neumann_entropy(db, prefix_mut("work", marginal, db * db)?, scratch)?;
-    let mut a = T::ZERO;
-    if need_a {
-        crate::composite::partial_trace(da, db, crate::Subsystem::A, copy, marginal)?;
-        a = von_neumann_entropy(da, prefix_mut("work", marginal, da * da)?, scratch)?;
-    }
+    crate::composite::partial_trace(da, db, crate::Subsystem::A, copy, marginal)?;
+    let a = von_neumann_entropy(da, prefix_mut("work", marginal, da * da)?, scratch)?;
     Ok((ab, a, b))
 }
