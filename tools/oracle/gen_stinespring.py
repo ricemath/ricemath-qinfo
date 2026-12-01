@@ -86,8 +86,8 @@ def main() -> None:
         lines = [(f"# generator gen_stinespring.py v1; Python {platform.python_version()}; "
                  f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}; O/S 60 digits"),
                  ("# bound k eps scale; scale=max(1,max|O|,norm(args)); "
-                  "k=ceil(8 max(1,mirror error/(eps scale)))"),
-                 "# X bound=k eps scale+max|X-O|; complex pairs; all inputs rounded to f32",
+                  "k=ceil(8 max(1,mirror error/(eps scale))); "
+                  "X bound=k eps scale+max|X-O|; complex pairs; inputs rounded to f32"),
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for fn, case, ints, a, error in rows:
             o, x, scale, bound = [], [], 1.0, 8
