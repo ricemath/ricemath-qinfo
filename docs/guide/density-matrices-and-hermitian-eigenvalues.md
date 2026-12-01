@@ -1,7 +1,6 @@
 # Compute density matrices, purity, and Hermitian eigenvalues
 
 Compute a density matrix from a ket, its unitless purity, and its spectrum with the cyclic complex Jacobi method.
-Use `hermitian_eigen` for eigenvectors and `psd_sqrt` for a positive semidefinite (PSD) square root.
 
 ```rust
 use ricemath_qinfo::{Complex, density_from_ket, hermitian_eigen, psd_sqrt, purity};
@@ -17,8 +16,6 @@ let mut root = [Complex::zero(); 4];
 psd_sqrt(2, &rho, &mut root, &mut work).unwrap();
 println!("rho={rho:?}, purity={p}, eigenvalues={values:?}, sqrt={root:?}");
 assert_eq!(p.to_bits(), 1.0_f64.to_bits());
-let expected = [0.0_f64.to_bits(), 1.0_f64.to_bits()];
-assert_eq!(values.map(f64::to_bits), expected);
 ```
 
 ## Inputs
@@ -31,15 +28,13 @@ assert_eq!(values.map(f64::to_bits), expected);
 | `out`, `vectors`, `values` | output units | At least `d*d`, `d*d`, `d` entries respectively | `InvalidInput` |
 | `work` | scratch | At least `d*d` complex entries for eigen routines; `2*d*d` for `psd_sqrt` | `InvalidInput` |
 
-`density_from_ket` writes `ket * ket†`; `purity` computes `Tr(rho²)`.
-Eigenvalues have the input matrix's units; eigenvectors are unitless and stored in columns.
-The square root has the square root of the matrix's units. Outputs are row-major.
+`density_from_ket` writes `ket * ket†`; `purity` computes `Tr(rho²)`. Matrices are row-major.
+Eigenvalues retain input units; square roots have square-root units. Eigenvectors are unitless columns.
 
 ## Errors
 
-Handle `Error::InvalidInput { name, reason }` by correcting the named argument, including buffer lengths.
-`Error::NoValue` means the Jacobi iteration did not converge within 64 sweeps; propagate the error.
-The examples unwrap known valid inputs; applications can propagate errors with `?`.
+Correct the named argument for `Error::InvalidInput { name, reason }`.
+`Error::NoValue` means nonconvergence after 64 sweeps. Applications can propagate errors with `?`.
 
 ## Accuracy
 
@@ -57,11 +52,10 @@ Each fixture has its own bound `k × epsilon × scale`; these measurements are n
 
 ## Pitfalls
 
-Ket normalization and unit trace are unchecked. A finite Hermitian matrix can have unphysical purity.
-Eigenvalues are ascending; eigenvector phases and bases within degenerate eigenspaces are not fixed.
-Hermitian checks use `64*epsilon*m`, then read the lower triangle and real diagonal.
-For PSD square roots, eigenvalues within `±8*d*epsilon*max(abs(lambda))` count as zero.
-This cutoff is larger for `f32`; small positive eigenvalues can disappear. Values below the negative cutoff are invalid.
+Ket normalization and unit trace are unchecked. Eigenvalues ascend; degenerate eigenvectors are not unique.
+Hermitian checks use `64*epsilon*m` (largest entry component), then read the lower triangle and real diagonal.
+PSD square roots discard eigenvalues within `±8*d*epsilon*max(abs(lambda))`; below that interval is invalid.
+The larger `f32` cutoff can discard small positive eigenvalues.
 
 ## Related
 

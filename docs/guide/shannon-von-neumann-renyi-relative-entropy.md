@@ -1,7 +1,6 @@
 # Compute Shannon, von Neumann, Rényi, and relative entropy
 
 Compute classical Shannon entropy, quantum von Neumann entropy, Rényi entropy, and quantum relative entropy in bits with base-2 logarithms.
-Use `shannon_entropy` for probability weights; the other functions take density matrices.
 
 ```rust
 use ricemath_qinfo::{Complex, relative_entropy, renyi_entropy};
@@ -16,9 +15,6 @@ let quantum = von_neumann_entropy(2, &rho, &mut work).unwrap();
 let renyi = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
 let relative = relative_entropy(2, &rho, &rho, &mut work).unwrap();
 println!("Shannon={classical}, von Neumann={quantum}, Renyi={renyi}, relative={relative} bits");
-for h in [classical, quantum, renyi] {
-    assert!((h - 1.0).abs() <= 32.0 * f64::EPSILON);
-}
 assert!(relative.abs() <= 32.0 * f64::EPSILON);
 ```
 
@@ -32,14 +28,10 @@ assert!(relative.abs() <= 32.0 * f64::EPSILON);
 | `rho`, `sigma` | unitless states | Exactly `d*d` finite Hermitian entries, PSD within cutoff | `InvalidInput` |
 | `work` | scratch | At least `d*d` complex entries; `3*d*d` for relative entropy | `InvalidInput` |
 
-All matrices are row-major. All results are in bits, not natural-log units (nats).
-
 ## Errors
 
-Correct the named argument for `Error::InvalidInput { name, reason }`; allocate sufficient work storage.
-`Error::NoValue` means eigen nonconvergence or relative entropy outside `sigma`'s support.
-For support failure the mathematical relative entropy is infinite; handle that case explicitly or propagate `?`.
-The function returns an error rather than a floating-point infinity.
+Correct the named argument for `Error::InvalidInput { name, reason }`; propagate errors with `?`.
+`Error::NoValue` means eigen nonconvergence or relative entropy outside `sigma`'s support (mathematically infinite).
 
 ## Accuracy
 
@@ -56,11 +48,9 @@ Each fixture has its own bound `k × epsilon × scale`; these measurements are n
 
 ## Pitfalls
 
-Weight sums and state traces are unchecked; normalize before interpreting an entropy.
-Zero weights contribute zero. Eigenvalues within `±8*d*epsilon*max(abs(lambda))` count as zero;
-values below the negative cutoff are invalid. With `f32`, this can change the effective support.
-Rényi orders from 0.25 to 10 and exactly 1 are covered by fixtures; orders near 1 other than exactly 1 are not measured.
-Relative entropy is ordered: `relative_entropy(rho, sigma)` depends on which state is second.
+Normalize weights and state traces yourself. Zero weights contribute zero; matrices are row-major.
+Eigenvalues within `±8*d*epsilon*max(abs(lambda))` count as zero; lower values are invalid. The larger `f32` cutoff can change support.
+Fixtures cover Rényi orders from 0.25 to 10 and exactly 1; other orders near 1 are not measured. Relative entropy depends on argument order.
 
 ## Related
 

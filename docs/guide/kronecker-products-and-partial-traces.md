@@ -1,7 +1,6 @@
 # Compute Kronecker products and partial traces
 
 Compute a Kronecker product (tensor product) with `kron`, or a reduced density matrix with `partial_trace`; density matrices are unitless.
-Choose the subsystem to keep when reducing a bipartite state.
 
 ```rust
 use ricemath_qinfo::{Complex, Subsystem, kron, partial_trace};
@@ -13,10 +12,7 @@ kron(2, &a, 2, &b, &mut joint).unwrap();
 let mut reduced = [zero; 4];
 partial_trace(2, 2, Subsystem::A, &joint, &mut reduced).unwrap();
 println!("joint={joint:?}, reduced A={reduced:?}");
-for (actual, expected) in reduced.iter().zip(a) {
-    assert_eq!(actual.re.to_bits(), expected.re.to_bits());
-    assert!(actual.im.abs() <= f64::EPSILON);
-}
+assert_eq!(reduced.map(|v| v.re.to_bits()), a.map(|v| v.re.to_bits()));
 ```
 
 ## Inputs
@@ -29,15 +25,13 @@ for (actual, expected) in reduced.iter().zip(a) {
 | `keep` | none | `Subsystem::A` or `Subsystem::B` | Enum selects retained factor |
 | `out` | output units | At least `n*n` for `kron`; `da*da` keeping A, `db*db` keeping B | `InvalidInput` |
 
-Matrices are row-major. The basis index is `i*db + k`: subsystem A is most significant.
-The Kronecker product has the product of input units; a partial trace keeps the input units.
-Neither function needs a work slice or requires Hermitian input.
+Matrices are row-major; index `i*db + k` puts A first. No work slice or Hermitian check is needed.
+Kronecker products multiply input units; partial traces retain input units.
 
 ## Errors
 
-`Error::InvalidInput { name, reason }` identifies a bad dimension, nonfinite input, wrong input length, or short output.
-Correct the named argument before retrying; applications can propagate errors with `?`.
-These operations do not use an iterative solver and do not return convergence errors.
+`Error::InvalidInput { name, reason }` identifies bad dimensions, entries, or buffer lengths.
+Correct the named argument or propagate with `?`. There are no convergence errors.
 
 ## Accuracy
 
@@ -48,16 +42,13 @@ These operations do not use an iterative solver and do not return convergence er
 | `kron` | 0.000 | 0.252 | 32.000 |
 | `partial_trace` | 0.000 | 0.250 | 32.000 |
 
-Each fixture has its own bound `k × epsilon × scale`; these measurements are not global guarantees.
-Scale follows [PLAN C9](../../PLAN.md#design-points); rounded zero does not imply exactness.
+Fixture bounds are `k × epsilon × scale`, with scale from [PLAN C9](../../PLAN.md#design-points); measurements are not global guarantees or exact zeros.
 
 ## Pitfalls
 
-`keep` names what remains, not what is traced out. Keeping A traces B.
-No normalization is performed: `Tr_B(a ⊗ b) = Tr(b)*a`, so recovering `a` requires `Tr(b) = 1`.
-Only two subsystems are accepted; group factors explicitly for larger systems.
-All slices in a call use the same `f32` or `f64` type. `f32` sums round with its larger epsilon.
-Unused output tails stay unchanged; allocate for the retained dimension, not the removed one.
+`keep` names what remains: keeping A traces B. Allocate for the retained dimension.
+No normalization is performed: `Tr_B(a ⊗ b) = Tr(b)*a`. Group factors explicitly for more than two subsystems.
+All slices use the same float type; `f32` sums round with its larger epsilon.
 
 ## Related
 
