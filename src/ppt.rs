@@ -35,7 +35,6 @@ use crate::float::Float;
 use crate::matrix::{get, herm_at, prefix_mut, set};
 use crate::types::{MAX_DIM, Subsystem};
 
-/// `n = da * db` when both dimensions are in `1..=MAX_DIM` and `n` is at most `MAX_DIM`.
 fn dims(da: usize, db: usize) -> Result<usize, Error> {
     check_dim("da", da)?;
     check_dim("db", db)?;
@@ -45,61 +44,19 @@ fn dims(da: usize, db: usize) -> Result<usize, Error> {
     }
 }
 
-/// Source row and column `(i db + k, j db + l)` of the partial transpose on `which`.
-fn source_at(
-    which: Subsystem,
-    db: usize,
-    i: usize,
-    k: usize,
-    j: usize,
-    l: usize,
-) -> (usize, usize) {
-    match which {
-        Subsystem::A => (j * db + k, i * db + l),
-        Subsystem::B => (i * db + l, j * db + k),
-    }
-}
-
-/// Writes the partial transpose of `rho` into `out` (every entry, not only the triangle).
-fn write_entries<T: Float>(
+fn scatter<T: Float>(
     da: usize,
     db: usize,
     n: usize,
-    which: Subsystem,
-    rho: &[Complex<T>],
     out: &mut [Complex<T>],
+    mut at: impl FnMut(usize, usize, usize, usize) -> Complex<T>,
 ) {
     for i in 0..da {
         for k in 0..db {
+            let row = i * db + k;
             for j in 0..da {
                 for l in 0..db {
-                    let (row, col) = source_at(which, db, i, k, j, l);
-                    set(
-                        out,
-                        (i * db + k) * n + (j * db + l),
-                        get(rho, row * n + col),
-                    );
-                }
-            }
-        }
-    }
-}
-
-/// Writes the transpose on B of the Hermitian matrix of the lower triangle of `rho`.
-fn write_herm_pt_b<T: Float>(
-    da: usize,
-    db: usize,
-    n: usize,
-    rho: &[Complex<T>],
-    out: &mut [Complex<T>],
-) {
-    for i in 0..da {
-        for k in 0..db {
-            for j in 0..da {
-                for l in 0..db {
-                    // herm_at, so the partial transpose is that of an exactly Hermitian matrix.
-                    let v = herm_at(rho, n, i * db + l, j * db + k);
-                    set(out, (i * db + k) * n + (j * db + l), v);
+                    set(out, row * n + (j * db + l), at(i, k, j, l));
                 }
             }
         }
@@ -107,7 +64,7 @@ fn write_herm_pt_b<T: Float>(
 }
 
 /// Eigenvalues (ascending) of the partial transpose on B. `values` is a `[T; MAX_DIM]`.
-fn eigenvalues_of_pt_b<T: Float>(
+fn pt_b_values<T: Float>(
     da: usize,
     db: usize,
     rho: &[Complex<T>],
@@ -119,61 +76,40 @@ fn eigenvalues_of_pt_b<T: Float>(
     check_room("work", work.len(), n * n * 2)?;
     let values = prefix_mut("n", values, n)?;
     let (pt, eigen_work) = work.split_at_mut(n * n);
-    write_herm_pt_b(da, db, n, rho, pt);
-    // The partial transpose of a Hermitian matrix is Hermitian, so only its lower triangle is read.
+    // Hermitian view, so the partial transpose is that of an exactly Hermitian matrix.
+    scatter(da, db, n, pt, |i, k, j, l| {
+        herm_at(rho, n, i * db + l, j * db + k)
+    });
     eigen_lower(n, pt, values, None, eigen_work)?;
     Ok(n)
 }
 
-/// `0 - sum` of the negative eigenvalues, ascending, with no cutoff.
-fn negative_mass<T: Float>(values: &[T], n: usize) -> T {
-    let mut sum = T::ZERO;
-    for lambda in values.iter().take(n) {
-        if *lambda < T::ZERO {
-            sum = sum + *lambda;
-        }
-    }
-    T::ZERO - sum
-}
-
-/// Sum of `|lambda|`, ascending.
-fn absolute_mass<T: Float>(values: &[T], n: usize) -> T {
-    let mut sum = T::ZERO;
-    for lambda in values.iter().take(n) {
-        sum = sum + lambda.abs();
-    }
-    sum
-}
-
-/// The partial transpose of the bipartite matrix `rho` (`n = da * db`) on subsystem `which`,
-/// written into `out[..n * n]`.
+/// The partial transpose of the bipartite matrix `rho` (`n = da * db`) on `which`, into `out`.
 ///
-/// The basis state `|i>|k>` has the index `i * db + k`.
-///
-/// - [`Subsystem::A`]: `out[(i db + k), (j db + l)] = rho[(j db + k), (i db + l)]`
-/// - [`Subsystem::B`]: `out[(i db + k), (j db + l)] = rho[(i db + l), (j db + k)]`
-///
-/// `rho` need not be Hermitian. `da` and `db` are at least 1, and `da * db` is at most
-/// `MAX_DIM`.
+/// `|i>|k>` has index `i * db + k`. On [`Subsystem::A`],
+/// `out[(i db + k), (j db + l)] = rho[(j db + k), (i db + l)]`. On [`Subsystem::B`],
+/// `out[(i db + k), (j db + l)] = rho[(i db + l), (j db + k)]`. `rho` need not be Hermitian.
+/// `da` and `db` are in `1..=MAX_DIM` with `da * db <= MAX_DIM`. `rho` has `n * n` finite
+/// entries and `out` has at least that many.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"da"` when `da` is outside `1..=MAX_DIM`; `"db"` when `db` is
-/// outside `1..=MAX_DIM` or `da * db` is above `MAX_DIM`; `"rho"` when `rho` does not have
-/// `n * n` finite entries; `"out"` when `out` is shorter than `n * n`.
+/// outside `1..=MAX_DIM` or `da * db > MAX_DIM`; `"rho"` when the length is not `n * n` or an
+/// entry is not finite; `"out"` when `out` is shorter than `n * n`.
 ///
 /// # Example
 ///
-/// The partial transpose on B of the Bell state has `1/2` at index 6. The copy is exact.
+/// The partial transpose on B of the Bell state is exact. Index 6 holds `1/2`.
 ///
 /// ```
 /// use ricemath_qinfo::{Complex, Subsystem};
-/// let z = Complex::zero();
+/// let z = Complex::<f64>::zero();
 /// let h = Complex::new(0.5_f64, 0.0);
 /// let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h];
-/// let mut out = [Complex::zero(); 16];
+/// let mut out = [z; 16];
 /// ricemath_qinfo::ppt::partial_transpose(2, 2, Subsystem::B, &rho, &mut out).unwrap();
-/// assert_eq!(out[6].re.to_bits(), 0.5_f64.to_bits());
+/// assert_eq!(out[6].re.to_bits(), h.re.to_bits());
 /// ```
 pub fn partial_transpose<T: Float>(
     da: usize,
@@ -185,23 +121,30 @@ pub fn partial_transpose<T: Float>(
     let n = dims(da, db)?;
     check_values("rho", rho, n * n)?;
     check_room("out", out.len(), n * n)?;
-    write_entries(da, db, n, which, rho, out);
+    scatter(da, db, n, out, |i, k, j, l| {
+        get(
+            rho,
+            match which {
+                Subsystem::A => (j * db + k) * n + (i * db + l),
+                Subsystem::B => (i * db + l) * n + (j * db + k),
+            },
+        )
+    });
     Ok(())
 }
 
 /// The negativity of the bipartite Hermitian matrix `rho`: `0` minus the sum of the negative
 /// eigenvalues of its partial transpose on B (ascending, no cutoff).
 ///
-/// The partial transpose is that of the Hermitian matrix of the lower triangle of `rho`.
-/// `work` holds at least `2 n * n` entries (`n = da * db`); its content on return is not
-/// specified. For a state, `N = 0` when the state is positive under partial transposition.
-/// The negativity of the Bell state is `1/2`, and of a product state is `0`.
+/// The transpose is of the Hermitian matrix of the lower triangle of `rho`. `work` has at
+/// least `2 n * n` entries (`n = da * db`); its content on return is not specified. The Bell
+/// state has negativity `1/2`. A product state has negativity `0`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"da"` when `da` is outside `1..=MAX_DIM`; `"db"` when `db` is
-/// outside `1..=MAX_DIM` or `da * db` is above `MAX_DIM`; `"rho"` when `rho` does not have
-/// `n * n` finite entries or is not Hermitian; `"work"` when `work` is shorter than `2 n * n`.
+/// [`Error::InvalidInput`] `"da"` and `"db"` as for [`partial_transpose`]; `"rho"` when the
+/// length is not `n * n`, an entry is not finite, or the matrix is not Hermitian; `"work"`
+/// when `work` is shorter than `2 n * n`.
 ///
 /// # Example
 ///
@@ -209,10 +152,10 @@ pub fn partial_transpose<T: Float>(
 ///
 /// ```
 /// use ricemath_qinfo::Complex;
-/// let z = Complex::zero();
+/// let z = Complex::<f64>::zero();
 /// let h = Complex::new(0.5_f64, 0.0);
 /// let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h];
-/// let mut work = [Complex::zero(); 32];
+/// let mut work = [z; 32];
 /// let n = ricemath_qinfo::ppt::negativity(2, 2, &rho, &mut work).unwrap();
 /// assert!((n - 0.5).abs() <= 64.0 * f64::EPSILON);
 /// ```
@@ -223,15 +166,21 @@ pub fn negativity<T: Float>(
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     let mut buf = [T::ZERO; MAX_DIM];
-    let n = eigenvalues_of_pt_b(da, db, rho, work, &mut buf)?;
-    Ok(negative_mass(&buf, n))
+    let n = pt_b_values(da, db, rho, work, &mut buf)?;
+    let mut sum = T::ZERO;
+    for lambda in buf.iter().take(n) {
+        if *lambda < T::ZERO {
+            sum = sum + *lambda;
+        }
+    }
+    Ok(T::ZERO - sum)
 }
 
-/// The logarithmic negativity `log2(sum |lambda|)` of the bipartite Hermitian matrix `rho`,
-/// with `lambda` the eigenvalues of its partial transpose on B (ascending).
+/// The logarithmic negativity `log2(sum |lambda|)` of the bipartite Hermitian matrix `rho`.
 ///
-/// The partial transpose and `work` are as for [`negativity`]. For a state of trace 1 this is
-/// `log2(2 N + 1)`. A trace norm of 0 (the sum of `|lambda|` is 0) has no logarithm.
+/// `lambda` are the eigenvalues of the partial transpose on B, summed ascending. For a state
+/// of trace 1 this is `log2(2 N + 1)`, with `N` the [`negativity`]. `work` is as for
+/// [`negativity`].
 ///
 /// # Errors
 ///
@@ -243,10 +192,10 @@ pub fn negativity<T: Float>(
 ///
 /// ```
 /// use ricemath_qinfo::Complex;
-/// let z = Complex::zero();
+/// let z = Complex::<f64>::zero();
 /// let h = Complex::new(0.5_f64, 0.0);
 /// let rho = [h, z, z, h, z, z, z, z, z, z, z, z, h, z, z, h];
-/// let mut work = [Complex::zero(); 32];
+/// let mut work = [z; 32];
 /// let e = ricemath_qinfo::ppt::log_negativity(2, 2, &rho, &mut work).unwrap();
 /// assert!((e - 1.0).abs() <= 64.0 * f64::EPSILON);
 /// ```
@@ -257,8 +206,11 @@ pub fn log_negativity<T: Float>(
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     let mut buf = [T::ZERO; MAX_DIM];
-    let n = eigenvalues_of_pt_b(da, db, rho, work, &mut buf)?;
-    let sum = absolute_mass(&buf, n);
+    let n = pt_b_values(da, db, rho, work, &mut buf)?;
+    let mut sum = T::ZERO;
+    for lambda in buf.iter().take(n) {
+        sum = sum + lambda.abs();
+    }
     if sum <= T::ZERO {
         Err(Error::NoValue {
             reason: "the trace norm is 0",
