@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bloch
 module: bloch
-status: planned
+status: implemented
 row: PAULI-AND-BLOCH
 functions: [bloch_vector, density_from_bloch, pauli_expectation]
 signatures: |
