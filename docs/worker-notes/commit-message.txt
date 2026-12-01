@@ -1,6 +1,0 @@
-QINFO general Pauli and GAD Kraus: cut the row to the line budget
-
-Compact the two functions, test, generator and spec, and regenerate the
-data (33 rows per file) so the row adds 399 lines.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
