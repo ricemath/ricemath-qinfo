@@ -201,14 +201,8 @@ fn mixed<T: Float>() -> [Complex<T>; 4] {
 fn f32_agrees_with_f64() {
     let wide = pack::<f64>(&mixed::<f64>());
     let narrow = pack::<f32>(&mixed::<f32>());
-    for (a, b) in narrow.iter().zip(&wide) {
-        assert!(common::close(T32(*a), T32(*b), 256.0), "{a} vs {b}");
+    for (got, want) in narrow.iter().zip(&wide) {
+        let bound = 256.0 * common::eps::<f32>() * want.abs().max(1.0);
+        assert!(common::within((got - want).abs(), bound), "{got} vs {want}");
     }
-}
-
-/// `close` is generic; this newtype picks `f32` so the bound uses f32 epsilon.
-struct T32(f64);
-
-impl Float for T32 {
-    // Never constructed as a float trait user: only `close` reads epsilon and `to_f64`.
 }
