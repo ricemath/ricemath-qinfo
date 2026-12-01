@@ -226,15 +226,14 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// `work` needs at least `3 * (da * db)^2` complex entries.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, then `work`.
-/// Dimensions must be positive with product at most [`MAX_DIM`]. Negative
-/// eigenvalues below the cutoff are invalid `rho`; nonconvergence is [`Error::NoValue`].
+/// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, then `work`:
+/// positive dimensions with product <= [`MAX_DIM`], Hermitian PSD state, sufficient workspace.
+/// Negative eigenvalues below cutoff are invalid `rho`; nonconvergence is [`Error::NoValue`].
 ///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, entropy::conditional_entropy};
-/// let h = conditional_entropy(1, 1, &[Complex::one()],
-///     &mut [Complex::zero(); 3]).unwrap();
+/// let h = conditional_entropy(1, 1, &[Complex::one()], &mut [Complex::zero(); 3]).unwrap();
 /// assert!(f64::abs(h) < 1e-15);
 /// ```
 pub fn conditional_entropy<T: Float>(
@@ -251,15 +250,13 @@ pub fn conditional_entropy<T: Float>(
 /// Dimensions, cutoff, state and workspace follow [`conditional_entropy`].
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, or `work`,
-/// in that order, or negative eigenvalues below the cutoff (`rho`).
-/// A failed eigen iteration gives [`Error::NoValue`].
+/// As [`conditional_entropy`]: [`Error::InvalidInput`] for `da`, `db`, `rho`, then `work`;
+/// [`Error::NoValue`] if the eigen iteration fails.
 ///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, entropy::mutual_information};
-/// let m = mutual_information(1, 1, &[Complex::one()],
-///     &mut [Complex::zero(); 3]).unwrap();
+/// let m = mutual_information(1, 1, &[Complex::one()], &mut [Complex::zero(); 3]).unwrap();
 /// assert!(f64::abs(m) < 1e-15);
 /// ```
 pub fn mutual_information<T: Float>(
