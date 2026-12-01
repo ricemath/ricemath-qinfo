@@ -16,16 +16,18 @@ scipy = importlib.import_module("scipy")
 eigvalsh = importlib.import_module("scipy.linalg").eigvalsh
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("mirror", ROOT / "tools/oracle/mirror.py")
-assert SPEC is not None
-assert SPEC.loader is not None
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
-SPEC = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
-assert SPEC is not None
-assert SPEC.loader is not None
-F = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(F)
+
+
+def load(name: str):
+    """Load an adjacent oracle helper even when Python runs with -I."""
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"tools/oracle/{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+M, F = load("mirror"), load("formulas")
 
 
 def reference(a: np.ndarray, da: int, db: int, route: str) -> list:
@@ -34,19 +36,17 @@ def reference(a: np.ndarray, da: int, db: int, route: str) -> list:
         r = a.reshape(da, db, da, db)
         aa, bb = np.trace(r, axis1=1, axis2=3), np.trace(r, axis1=0, axis2=2)
     else:
-        a = mp.matrix(a.tolist())
-        aa = mp.matrix([[sum(a[i * db + k, j * db + k] for k in range(db))
-                         for j in range(da)] for i in range(da)])
-        bb = mp.matrix([[sum(a[i * db + k, i * db + col] for i in range(da))
-                         for col in range(db)] for k in range(db)])
+        args = [float(v) for z in a.flat for v in (z.real, z.imag)]
+        trace = F.o_ptrace if route == "O" else F.s_ptrace
+        aa, bb = (F.mat(trace(v, [da, db], args), d) for v, d in (("A", da), ("B", db)))
+        a = F.mat(args, da * db)
     entropies = []
     for matrix in (a, aa, bb):
         if route == "X":
             entropies.append(-sum(v * math.log2(v) for v in eigvalsh(matrix) if v > 1e-50))
         else:
-            values = (mp.eighe(matrix, eigvals_only=True) if route == "O"
-                      else mp.eig(matrix, left=False, right=False))
-            entropies.append(F.ent([mp.re(v) for v in values if mp.re(v) > mp.mpf("1e-50")]))
+            values = F.eigh(matrix)[0] if route == "O" else F.eig_general(matrix)
+            entropies.append(F.ent(F.psd(values)))
     ab, sa, sb = entropies
     return [ab - sb, (sa + sb) - ab]
 
@@ -113,11 +113,7 @@ def main() -> None:
             o, x, m = [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]
             if error == "-":
                 o, s, x = (reference(a, da, db, route) for route in ("O", "S", "X"))
-                assert max(abs(v - w) for v, w in zip(o, s, strict=True)) < mp.mpf("1e-35"), (
-                    name,
-                    o,
-                    s,
-                )
+                assert max(abs(v - w) for v, w in zip(o, s, strict=True)) < mp.mpf("1e-35"), name
                 m = mirror(a, da, db, ty)
             for j, fn in enumerate(("conditional_entropy", "mutual_information")):
                 result = ["-", "1", "32", "-"]
@@ -129,19 +125,9 @@ def main() -> None:
                     while k < 8 * abs(m[j] - float(o[j])) / (eps * scale):
                         k *= 2
                     result = [repr(float(o[j])), repr(scale), str(k), repr(float(x[j]))]
-                lines.append(
-                    "\t".join(
-                        [
-                            fn,
-                            "-",
-                            name,
-                            f"{da};{db};{work}",
-                            ";".join(map(repr, args)) or "-",
-                            error,
-                            *result,
-                        ]
-                    )
-                )
+                fields = [fn, "-", name, f"{da};{db};{work}",
+                          ";".join(map(repr, args)) or "-", error, *result]
+                lines.append("\t".join(fields))
         path = ROOT / "tests/data" / f"bipartite_entropy{'_f32' if ty == 'f32' else ''}.tsv"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
