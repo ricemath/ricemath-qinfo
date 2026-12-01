@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: composite
 module: composite
-status: planned
+status: implemented
 row: KRON-AND-PARTIAL-TRACE
 functions: [kron, partial_trace]
 signatures: |
