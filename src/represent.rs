@@ -455,17 +455,11 @@ pub fn kraus_from_choi<T: Float>(
     Ok(write_ops(d, block, values, vectors, limit, out))
 }
 
-fn dilation_dims(d: usize, n: usize, name: &'static str) -> Result<(), Error> {
-    if n == 0 || n > MAX_DIM / d {
-        return Err(invalid(name, "must be nonzero with d * n <= MAX_DIM"));
-    }
-    Ok(())
-}
 fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Error> {
     crate::error::check_dim("d", d)?;
     check_kraus(d * d, kraus)?;
     let n = kraus.len() / (d * d);
-    dilation_dims(d, n, "kraus")?;
+    crate::error::check_dim("kraus", d.saturating_mul(n))?;
     Ok(n)
 }
 /// Writes `V[(i n + m) d + j] = K_m[i d + j]`, returning the operator count `n`.
@@ -508,7 +502,7 @@ pub fn kraus_from_stinespring<T: Float>(
     out: &mut [Complex<T>],
 ) -> Result<(), Error> {
     crate::error::check_dim("d", d)?;
-    dilation_dims(d, n, "n")?;
+    crate::error::check_dim("n", d.saturating_mul(n))?;
     check_values("v", v, n * d * d)?;
     check_room("out", out.len(), v.len())?;
     for at in 0..v.len() {
