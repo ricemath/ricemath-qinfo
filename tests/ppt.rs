@@ -141,15 +141,22 @@ fn value_properties<T: Float>() {
     for rho in [bell, product_00::<T>(), scaled_product::<T>()] {
         let n = negativity(2, 2, &rho, &mut work).unwrap();
         let logn = log_negativity(2, 2, &rho, &mut work).unwrap();
-        let from_n = (T::TWO * n + trace(2, &rho)).log2();
-        assert!(common::close(logn, from_n, 64.0), "log2(2 N + Tr) {logn} vs {from_n}");
+        let from_n = (T::TWO * n + trace(4, &rho)).log2();
+        assert!(
+            common::close(logn, from_n, 64.0),
+            "log2(2 N + Tr) {logn} vs {from_n}"
+        );
     }
     let wide = classical_2x3::<T>();
     let mut work6 = common::zeros(2 * 36);
     let n = negativity(2, 3, &wide, &mut work6).unwrap();
     let logn = log_negativity(2, 3, &wide, &mut work6).unwrap();
     assert!(common::close(n, T::ZERO, 64.0));
-    assert!(common::close(logn, (T::TWO * n + trace(6, &wide)).log2(), 64.0));
+    assert!(common::close(
+        logn,
+        (T::TWO * n + trace(6, &wide)).log2(),
+        64.0
+    ));
     let zero = common::zeros(4);
     assert!(matches!(
         log_negativity(2, 2, &zero, &mut work),
