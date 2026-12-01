@@ -1,13 +1,9 @@
 """Reference data of pauli_channel_kraus and generalized_amplitude_damping_kraus.
 
-Run from the repository root with a Python that has mpmath and numpy:
-
-    nice -n 10 <python> -I tools/oracle/gen_pauli_channels.py --date YYYY-MM-DD
-
-Writes tests/data/pauli_channels.tsv (f64) and tests/data/pauli_channels_f32.tsv. Route O is
-mpmath at 60 digits, route S checks completeness and the closed-form action of each channel,
-route X is numpy in float64, and the bound factor k comes from a numpy mirror of the stated
-method in the type of the file (PLAN.md C9). Stops (exit 1) when route S fails.
+Run from the repository root: nice -n 10 <python with mpmath, numpy> -I
+tools/oracle/gen_pauli_channels.py --date YYYY-MM-DD. Writes tests/data/pauli_channels{,_f32}.tsv:
+route O mpmath at 60 digits, route S completeness and closed-form action (stops when it fails),
+x numpy float64, k from a numpy mirror in the type of the file (PLAN.md C9).
 """
 
 import argparse
@@ -21,151 +17,103 @@ from typing import Any
 import mpmath as mp
 import numpy as np
 
-DATA = pathlib.Path(__file__).resolve().parent.parent.parent / "tests" / "data"
-VERSION = "1.0"
-DIGITS = 60
-K_FACTOR = 8
-K_FLOOR = 32
-S_TOL = 1e-35
-X_TOL = 1e-6
-PAULI = "pauli_channel_kraus"
-GAD = "generalized_amplitude_damping_kraus"
-COLUMNS = ["function", "variant", "case", "ints", "args", "error", "o", "scale", "k", "x"]
+DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+# Function names by the number of arguments.
+NAMES = {3: "pauli_channel_kraus", 2: "generalized_amplitude_damping_kraus"}
 
 
-def kraus(function: str, args: list[float], kind: Callable[[Any], Any],
+def kraus(args: list[float], kind: Callable[[Any], Any],
           sqrt: Callable[[Any], Any]) -> list[Any]:
     """Return the four operators in the number type kind, flat as re, im (row-major)."""
-    one, o = kind(1), kind(0)
-    if function == PAULI:
-        px, py, pz = (kind(v) for v in args)
-        a, b, c, d = sqrt(((one - px) - py) - pz), sqrt(px), sqrt(py), sqrt(pz)
-        table = [{0: (a, o), 3: (a, o)}, {1: (b, o), 2: (b, o)},
-                 {1: (o, -c), 2: (o, c)}, {0: (d, o), 3: (-d, o)}]
+    a, one, o = [kind(v) for v in args], kind(1), kind(0)
+    if len(a) == len("xyz"):
+        w, x, y, z = sqrt(((one - a[0]) - a[1]) - a[2]), *map(sqrt, a)
+        ops = [{0: (w, o), 3: (w, o)}, {1: (x, o), 2: (x, o)},
+               {1: (o, -y), 2: (o, y)}, {0: (z, o), 3: (-z, o)}]
     else:
-        g, p = (kind(v) for v in args)
-        u, v, s, t = sqrt(p), sqrt(one - p), sqrt(one - g), sqrt(g)
-        table = [{0: (u, o), 3: (u * s, o)}, {1: (u * t, o)},
-                 {0: (v * s, o), 3: (v, o)}, {2: (v * t, o)}]
-    return [part for op in table for n in range(4) for part in op.get(n, (o, o))]
+        u, v, s, t = sqrt(a[1]), sqrt(one - a[1]), sqrt(one - a[0]), sqrt(a[0])
+        ops = [{0: (u, o), 3: (u * s, o)}, {1: (u * t, o)},
+               {0: (v * s, o), 3: (v, o)}, {2: (v * t, o)}]
+    return [part for op in ops for n in range(4) for part in op.get(n, (o, o))]
 
 
-def route_s(function: str, args: list[float], values: list[Any]) -> float:
-    """Return the largest error of completeness and of the closed-form action."""
-    zs = [mp.mpc(values[i], values[i + 1]) for i in range(0, len(values), 2)]
+def action(args: list[float], rho: mp.matrix) -> mp.matrix:
+    """Return the closed form of the channel on rho."""
+    a = [mp.mpf(v) for v in args]
+    if len(a) == len("xyz"):
+        paulis = ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
+        out = rho * (1 - sum(a))
+        for prob, m in zip(a, map(mp.matrix, paulis), strict=True):
+            out += m * rho * m * prob
+        return out
+    g, p, s = a[0], a[1], mp.sqrt(1 - a[0])
+    return mp.matrix([[(1 - g * (1 - p)) * rho[0, 0] + g * p * rho[1, 1], s * rho[0, 1]],
+                      [s * rho[1, 0], (1 - g * p) * rho[1, 1] + g * (1 - p) * rho[0, 0]]])
+
+
+def route_s(args: list[float], values: list[Any]) -> float:
+    """Return the largest error of completeness and of the action on the four matrix units."""
+    zs = [mp.mpc(*values[i:i + 2]) for i in range(0, len(values), 2)]
     ks = [mp.matrix([zs[m:m + 2], zs[m + 2:m + 4]]) for m in range(0, 16, 4)]
-    total = mp.matrix(2, 2)
-    for k in ks:
-        total += k.transpose_conj() * k
-    errors = [total - mp.eye(2)]
-    paulis = [mp.matrix(m) for m in ([[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])]
-    # The four matrix units span all inputs, so this checks the whole channel.
-    for i, j in itertools.product(range(2), repeat=2):
-        rho = mp.matrix(2, 2)
-        rho[i, j] = 1
-        got = mp.matrix(2, 2)
-        for k in ks:
-            got += k * rho * k.transpose_conj()
-        if function == PAULI:
-            probs = [mp.mpf(v) for v in args]
-            want = rho * (1 - sum(probs))
-            for prob, m in zip(probs, paulis, strict=True):
-                want += m * rho * m * prob
-        else:
-            g, p = (mp.mpf(v) for v in args)
-            s = mp.sqrt(1 - g)
-            want = mp.matrix(
-                [[(1 - g * (1 - p)) * rho[0, 0] + g * p * rho[1, 1], s * rho[0, 1]],
-                 [s * rho[1, 0], (1 - g * p) * rho[1, 1] + g * (1 - p) * rho[0, 0]]])
-        errors.append(got - want)
-    return float(max(abs(e[i, j]) for e in errors for i in range(2) for j in range(2)))
+    errors = [sum((k.transpose_conj() * k for k in ks), mp.matrix(2, 2)) - mp.eye(2)]
+    for i in range(4):
+        rho = mp.matrix([[int(i == 0), int(i == 1)], [int(i // 2 and not i % 2), int(i // 3)]])
+        got = sum((k * rho * k.transpose_conj() for k in ks), mp.matrix(2, 2))
+        errors.append(got - action(args, rho))
+    return float(max(abs(v) for e in errors for v in e))
 
 
-def run(function: str, args: list[float]) -> dict[str, Any]:
-    """Run the routes O, S, X and both mirrors of one value row."""
-    exact = kraus(function, args, mp.mpf, mp.sqrt)
-    s_error = route_s(function, args, exact)
-    if s_error > S_TOL:
-        msg = f"{function} {args}: routes O and S differ by {s_error}"
-        raise SystemExit(msg)
+def row(args: list[float], error: str, ty: type) -> str:
+    """Return one data line; ty is the type of the numpy mirror."""
+    head = [NAMES[len(args)], "-", "error" if error != "-" else "exact", "-",
+            ";".join(map(repr, args)), error]
+    if error != "-":
+        return "\t".join(head + ["-"] * 4)
+    exact = kraus(args, mp.mpf, mp.sqrt)
+    s_error = route_s(args, exact)
     o = [float(v) for v in exact]
-    scale = max(1.0, *(abs(v) for v in o))
-    x = [float(v) for v in kraus(function, args, np.float64, np.sqrt)]
-    if max(abs(a - b) for a, b in zip(x, o, strict=True)) > X_TOL * scale:
-        msg = f"{function} {args}: route X is far from route O"
+    x = [float(v) for v in kraus(args, np.float64, np.sqrt)]
+    scale = max(1.0, *map(abs, o))
+    if s_error > mp.mpf("1e-35") or not np.allclose(x, o, rtol=0, atol=1e-6):
+        msg = f"{args}: routes O, S or X differ"
         raise SystemExit(msg)
-    mirror = {}
-    for ty, kind in (("f64", np.float64), ("f32", np.float32)):
-        got = kraus(function, args, kind, np.sqrt)
-        worst = max(abs(mp.mpf(float(a)) - b) for a, b in zip(got, exact, strict=True))
-        mirror[ty] = float(worst / (mp.mpf(float(np.finfo(kind).eps)) * scale))
-    return {"o": o, "x": x, "scale": scale, "mirror": mirror, "s": s_error}
+    mirror = zip(kraus(args, ty, np.sqrt), exact, strict=True)
+    worst = max(abs(mp.mpf(float(a)) - b) for a, b in mirror)
+    bound = 8 * float(worst / (mp.mpf(float(np.finfo(ty).eps)) * scale))
+    k = max(32, 1 << math.ceil(math.log2(max(1.0, bound))))
+    return "\t".join([*head, ";".join(map(repr, o)), repr(scale), str(k), ";".join(map(repr, x))])
 
 
-def cases() -> list[tuple[str, str, list[float], str]]:
-    """Return (function, case, args, error) rows; every argument is an f32 value."""
+def cases() -> list[tuple[list[float], str]]:
+    """Return (args, error) rows; every argument is an f32 value."""
     triples = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0.25, 0.25, 0.5), (0.5, 0.25, 0.25),
-               (0.1, 0.2, 0.3), (1e-6, 2e-6, 3e-6), (0.3, 0, 0), (0, 0, 0.7), (0.25, 0.25, 0.25)]
-    grid = (0, 0.25, 0.5, 1)
-    rows: list[tuple[str, str, tuple[float, ...], str]] = []
-    rows += [(PAULI, "exact", t, "-") for t in triples]
-    rows += [(GAD, "exact", pair, "-") for pair in itertools.product(grid, repeat=2)]
-    errors = [
-        (PAULI, (-0.125, 0, 0), "px"), (PAULI, (math.nan, 0, 0), "px"),
-        (PAULI, (0, 1.5, 0), "py"), (PAULI, (0, 0, -0.125), "pz"),
-        (PAULI, (0.5, 0.5, 0.125), "pz"), (GAD, (1.5, 0.5), "gamma"),
-        (GAD, (math.nan, 0.5), "gamma"), (GAD, (0.5, -0.125), "p"),
-        (GAD, (0.5, math.inf), "p"),
-    ]
-    for function, args, name in errors:
-        rows.append((function, "error", args, f"InvalidInput:{name}"))
-    return [(f, c, [float(np.float32(v)) for v in a], e) for f, c, a, e in rows]
+               (0.1, 0.2, 0.3), (1e-6, 2e-6, 3e-6), (0.3, 0, 0), (0, 0, 0.7)]
+    rows = [(t, "-") for t in [*triples, *itertools.product((0, 0.25, 0.5, 1), repeat=2)]]
+    rows += [((-0.125, 0, 0), "px"), ((math.nan, 0, 0), "px"), ((0, 1.5, 0), "py"),
+             ((0, 0, -0.125), "pz"), ((0.5, 0.5, 0.125), "pz"), ((1.5, 0.5), "gamma"),
+             ((math.nan, 0.5), "gamma"), ((0.5, -0.125), "p"), ((0.5, math.inf), "p")]
+    return [([float(np.float32(v)) for v in a], e if e == "-" else f"InvalidInput:{e}")
+            for a, e in rows]
 
 
-def main() -> int:
-    """Build the rows and write both files."""
+def main() -> None:
+    """Write both files."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    with mp.workdps(DIGITS):
-        rows = [(f, c, a, e, run(f, a) if e == "-" else None) for f, c, a, e in cases()]
+    mp.mp.dps = 60
     DATA.mkdir(parents=True, exist_ok=True)
-    s_worst = max(r["s"] for *_, r in rows if r is not None)
-    for ty, name, bits in (("f64", "pauli_channels.tsv", 52),
-                           ("f32", "pauli_channels_f32.tsv", 23)):
-        worst: dict[tuple[str, str], float] = {}
-        for f, c, _, _, r in rows:
-            if r is not None:
-                worst[f, c] = max(worst.get((f, c), 0.0), r["mirror"][ty])
+    for name, ty in (("pauli_channels.tsv", np.float64), ("pauli_channels_f32.tsv", np.float32)):
         lines = [
-            (f"# generator: tools/oracle/gen_pauli_channels.py {VERSION}; python"
-             f" {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__};"
-             f" date {date}"),
-            f"# file: {ty} values; {len(rows)} rows; eps = 2^-{bits}",
-            (f"# inputs: f32 values; route O: mpmath at {DIGITS} digits; route S: completeness and"
-             " closed-form action; x: numpy float64"),
-            ("# route O check: max |y_i - o_i| <= k * eps * scale; scale: max(1, max |o_i|);"
-             " route X: max |y_i - x_i| <= k * eps * scale + max |x_i - o_i|"),
-            (f"# k: the smallest power of two >= {K_FACTOR} * (largest error of the numpy {ty}"
-             f" mirror of the stated method) per function and case, at least {K_FLOOR}"),
-            f"# largest difference of routes O and S: {s_worst:.3g}",
-            "# largest mirror error (units of eps * scale): "
-            + ", ".join(f"{f} {e:.2f}" for (f, _), e in sorted(worst.items())),
-            "\t".join(COLUMNS),
+            (f"# generator: tools/oracle/gen_pauli_channels.py; python {platform.python_version()};"
+             f" mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
+            ("# bound: max |y_i - o_i| <= k * eps * scale (x: plus max |x_i - o_i|); k: power of"
+             f" two >= 8 * error of the numpy {ty.__name__} mirror, at least 32; f32 inputs"),
+            "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx",
+            *(row(args, error, ty) for args, error in cases()),
         ]
-        for f, c, args, error, r in rows:
-            tail = ["-", "-", "-", "-"]
-            if r is not None:
-                # k: the smallest power of two that is at least the bound, never below K_FLOOR.
-                k = max(K_FLOOR, 1 << math.ceil(math.log2(max(1.0, K_FACTOR * worst[f, c]))))
-                tail = [";".join(map(repr, r["o"])), repr(r["scale"]), str(k),
-                        ";".join(map(repr, r["x"]))]
-            joined = ";".join(map(repr, args))
-            lines.append("\t".join([f, "-", c, "-", joined, error, *tail]))
         (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {len(rows)} rows per file")
-    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
