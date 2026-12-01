@@ -26,7 +26,8 @@ ERRORS = [
     ("dims-empty", PT, [], [], [], "dims"), ("dims-zero", PERM, [2, 0], [0, 0], [], "dims"),
     ("dims-product", PT, [9, 8], [1], [], "dims"), ("keep-length", PT, Q2, [1], [], "keep"),
     ("perm-repeat", PERM, Q2, [0, 0], [], "perm"), ("out-short", PT, Q2, [1, 0], OK, "out"),
-    ("rho-nan", PT, [1], [1], [math.nan, 0.0], "rho"), ("rho-short", PERM, Q2, [1, 0], OK[:30], "rho"),
+    ("rho-nan", PT, [1], [1], [math.nan, 0.0], "rho"),
+    ("rho-short", PERM, Q2, [1, 0], OK[:30], "rho"),
 ]
 
 
@@ -84,9 +85,9 @@ def references(fn: str, dims: list[int], sel: list[int], args: list[float],
     return [float(v) for v in o], [float(v) for v in x], scale, k
 
 
-def row(case: str, fn: str, dims: list[int], sel: list[int], args: list[float],
-        error: str, ty: str) -> str:
-    """Join one data row; an error row (`error` is a name) has no reference values."""
+def row(spec: tuple, args: list[float], error: str, ty: str) -> str:
+    """Join one data row; spec = (case, function, dims, sel); an error row has no references."""
+    case, fn, dims, sel = spec
     o, x, scale, k = references(fn, dims, sel, args, ty) if error == "-" else ([], [], 1, 32)
     ints, a, o_text, x_text = (";".join(map(repr, v)) or "-"
                                for v in ([len(dims), *dims, *sel], args, o, x))
@@ -117,8 +118,8 @@ def main() -> None:
             if n == 64:
                 g = np.where((rng.random((n, n)) < 0.02) | np.eye(n, dtype=bool), g, 0)
             args = g.astype(np.complex64).astype(np.complex128).ravel().view(np.float64).tolist()
-            lines.append(row(case, PT if kind == "T" else PERM, dims, sel, args, "-", ty))
-        lines += [row(*error, ty) for error in ERRORS]
+            lines.append(row((case, PT if kind == "T" else PERM, dims, sel), args, "-", ty))
+        lines += [row(error[:4], *error[4:], ty) for error in ERRORS]
         path = ROOT / "tests/data" / f"multipartite{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
