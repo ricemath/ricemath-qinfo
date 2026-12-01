@@ -97,7 +97,69 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(test)]
 mod tests {
     #[test]
-    fn version_is_set() {
+    fn version_is_set() -> Result<(), &'static str> {
+        // Given release inputs, when built, then metadata and the README agree with the report.
         assert_eq!(super::VERSION, "0.1.0");
+        assert!(include_str!("../Cargo.toml").contains("publish = false"));
+        assert!(
+            include_str!("../Cargo.lock")
+                .contains("name = \"ricemath-qinfo\"\nversion = \"0.1.0\"")
+        );
+        assert!(include_str!("../CITATION.cff").contains("version: 0.1.0"));
+        let readme = include_str!("../README.md");
+        let report = include_str!("../docs/validation-report.json");
+        let mut count = 0;
+        for line in report.lines().filter(|line| line.starts_with("  \"")) {
+            let (name, values) = line.trim().split_once("\": ").ok_or("report name")?;
+            let name = name.trim_start_matches('"');
+            let row = readme
+                .lines()
+                .find(|row| {
+                    row.split('|')
+                        .nth(1)
+                        .map(|cell| cell.trim().trim_matches('`'))
+                        == Some(name)
+                })
+                .ok_or("missing README function")?;
+            let mut cells = row.split('|').skip(4).map(str::trim);
+            let (narrow, wide) = values.split_once("\"f64\": ").ok_or("report precision")?;
+            for precision in [wide, narrow] {
+                for key in ["\"worst\": ", "\"k\": "] {
+                    let expected = precision
+                        .split_once(key)
+                        .and_then(|(_, rest)| rest.split(',').next())
+                        .ok_or("report measurement")?;
+                    assert_eq!(cells.next(), Some(expected));
+                }
+            }
+            count += 1;
+        }
+        assert_eq!(count, 31);
+        assert_eq!(
+            readme
+                .lines()
+                .filter(|line| line.starts_with("| `"))
+                .count(),
+            31
+        );
+        // Given the checklist, when reviewed, then owner commands and dry-run results are recorded.
+        let checklist = include_str!("../docs/release-checklist-0.1.md");
+        for required in [
+            "Licence and provenance check",
+            "cargo package --list --allow-dirty --offline",
+            "remove `publish = false`",
+            "cargo publish --dry-run",
+            "git tag -a v0.1.0",
+            "git push",
+            "Last stdout line: `tools/oracle/mirror.py`",
+            "Last stdout line: `GATE GREEN`",
+            "missing required files: 0",
+        ] {
+            assert!(
+                checklist.contains(required),
+                "missing checklist item: {required}"
+            );
+        }
+        Ok(())
     }
 }

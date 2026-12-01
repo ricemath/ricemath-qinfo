@@ -67,5 +67,9 @@ on the target being installed. Route X is absent in 38 successful fixture rows p
 
 - `nice -n 10 cargo test --offline --locked -j 2 --lib version_is_set` initially failed as intended:
   the existing package version was `0.0.0`, while the release test requires `0.1.0`.
-- `cargo package --list --allow-dirty --offline`: verification pending.
+- `cargo package --list --allow-dirty --offline`: exit 0.
+  Last stdout line: `tools/oracle/mirror.py`.
+  Package review: both fixture TSV files, MANIFEST, all test helpers, specifications, the validation
+  example and report are included; missing required files: 0. All current `docs/` files are included.
+  `Cargo.toml.orig` and `.cargo_vcs_info.json` are Cargo-generated package entries.
 - `nice -n 10 tools/gate.sh`: verification pending.
