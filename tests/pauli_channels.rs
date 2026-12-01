@@ -165,8 +165,16 @@ fn input_order_and_room() {
         ("pauli_channel_kraus", [0.5, 2.0, 2.0], "py"),
         ("pauli_channel_kraus", [1.0, 0.5, 0.0], "pz"),
         ("pauli_channel_kraus", [0.0, 0.0, 0.0], "out"),
-        ("generalized_amplitude_damping_kraus", [2.0, 2.0, 0.0], "gamma"),
-        ("generalized_amplitude_damping_kraus", [0.0, 0.0, 0.0], "out"),
+        (
+            "generalized_amplitude_damping_kraus",
+            [2.0, 2.0, 0.0],
+            "gamma",
+        ),
+        (
+            "generalized_amplitude_damping_kraus",
+            [0.0, 0.0, 0.0],
+            "out",
+        ),
     ] {
         let got = call(function, &args, &mut short);
         assert!(
