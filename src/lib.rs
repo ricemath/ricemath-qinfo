@@ -84,11 +84,11 @@ pub use channel::{apply_kraus, depolarize, qubit_channel_kraus};
 pub use composite::{kron, partial_trace};
 pub use concurrence::{concurrence, entanglement_of_formation};
 pub use distance::{bures_distance, fidelity, trace_distance};
+pub use eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
 pub use entropy::{relative_entropy, renyi_entropy, shannon_entropy, von_neumann_entropy};
 pub use haar::{haar_state, haar_unitary};
 pub use ppt::{log_negativity, negativity, partial_transpose};
 pub use represent::{choi_from_kraus, kraus_from_choi, ptm_from_kraus, superoperator_from_kraus};
-pub use eigen::{hermitian_eigen, hermitian_eigenvalues, psd_sqrt};
 pub use state::{density_from_ket, purity};
 
 /// The crate version, from `Cargo.toml`.
