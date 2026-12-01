@@ -1,8 +1,7 @@
 //! The concurrence and the entanglement of formation of a two-qubit state (Wootters).
 //!
-//! Status: planned. Row `TWO-QUBIT-CONCURRENCE-AND-EOF` writes this module and its test file
-//! `tests/concurrence.rs`, and sets `status: implemented` in `spec/concurrence.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `TWO-QUBIT-CONCURRENCE-AND-EOF` writes this module and its test file
+//! `tests/concurrence.rs`, and sets `status: implemented` in `spec/concurrence.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -31,3 +30,128 @@
 //!   x = (1 + r) * 1/2,  y = (C C) / ((1 + r) 2)   (y = 1 - x without cancellation),
 //!   E = (0 - x log2 x) - y log2 y   (a term with a value of 0 is left out)
 //! ```
+
+use crate::complex::Complex;
+use crate::eigen::{cutoff, eigen_lower, psd_sqrt};
+use crate::error::{Error, check_hermitian, check_room};
+use crate::float::Float;
+use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
+
+/// Wootters concurrence `max(0, l1 - l2 - l3 - l4)`, where `l` are the descending
+/// square roots of the eigenvalues of `sqrt(rho) rho_tilde sqrt(rho)`.
+///
+/// `rho` is a row-major Hermitian positive semidefinite two-qubit state with 16 finite
+/// entries. Only its lower triangle and real diagonal are used after validation.
+/// `work` has at least 64 entries; its contents on return are unspecified.
+/// Eigenvalues at most the cutoff in the module method count as zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"rho"` for a wrong length, nonfinite entry, non-Hermitian
+/// matrix, or eigenvalue below the negative cutoff; `"work"` for fewer than 64 entries.
+/// [`Error::NoValue`] if an eigen decomposition does not converge.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_qinfo::{Complex, concurrence::concurrence};
+/// let mut rho = [Complex::zero(); 16];
+/// rho[0] = Complex::real(1.0_f64); // The product state |00> has zero concurrence.
+/// let c = concurrence(&rho, &mut [Complex::zero(); 64]).unwrap();
+/// assert!(c.abs() <= f64::EPSILON);
+/// ```
+pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error> {
+    check_hermitian("rho", 4, rho)?;
+    check_room("work", work.len(), 64)?;
+    let work = prefix_mut("work", work, 64)?;
+    let (s, rest) = work.split_at_mut(16);
+    psd_sqrt(4, rho, s, prefix_mut("work", rest, 32)?).map_err(|e| match e {
+        Error::InvalidInput { name: "a", reason } => Error::InvalidInput {
+            name: "rho",
+            reason,
+        },
+        other => other,
+    })?;
+    let (product, rest) = rest.split_at_mut(16);
+    let (m, scratch) = rest.split_at_mut(16);
+    for i in 0..4 {
+        for j in 0..4 {
+            let mut sum = Complex::zero();
+            for k in 0..4 {
+                sum = sum + get(s, i * 4 + k) * spin_flip(rho, k, j);
+            }
+            set(product, i * 4 + j, sum);
+        }
+    }
+    for i in 0..4 {
+        for j in 0..4 {
+            let mut sum = Complex::zero();
+            for k in 0..4 {
+                sum = sum + get(product, i * 4 + k) * get(s, k * 4 + j);
+            }
+            set(m, i * 4 + j, sum);
+        }
+    }
+    let mut values = [T::ZERO; 4];
+    eigen_lower(4, m, &mut values, None, scratch)?;
+    let top = values.iter().fold(T::ZERO, |m, v| m.max(v.abs()));
+    let c = cutoff(4, top);
+    for v in &mut values {
+        *v = if *v > c { v.sqrt() } else { T::ZERO };
+    }
+    // eigen_lower sorts ascending; taking square roots and applying the cutoff preserves it.
+    Ok(
+        (((get_real(&values, 3) - get_real(&values, 2)) - get_real(&values, 1))
+            - get_real(&values, 0))
+        .max(T::ZERO),
+    )
+}
+
+/// Entry of `(Y x Y) conj(rho) (Y x Y)` from the Hermitian view of rho.
+fn spin_flip<T: Float>(rho: &[Complex<T>], i: usize, j: usize) -> Complex<T> {
+    let si = if i == 0 || i == 3 { -T::ONE } else { T::ONE };
+    let sj = if j == 0 || j == 3 { -T::ONE } else { T::ONE };
+    herm_at(rho, 4, 3 - i, 3 - j).conj().scale(si * sj)
+}
+
+/// Entanglement of formation in bits, `h((1 + sqrt((1-C)(1+C))) / 2)`,
+/// where `C` is [`concurrence`] and `h` is binary entropy.
+///
+/// Input rules and workspace requirements are those of [`concurrence`]. The small
+/// entropy probability is computed as `C*C / (2*(1+r))` to avoid cancellation.
+/// Zero probability terms contribute zero.
+///
+/// # Errors
+///
+/// As [`concurrence`]: [`Error::InvalidInput`] names `"rho"` or `"work"`, and
+/// [`Error::NoValue`] reports failure of an eigen decomposition to converge.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_qinfo::{Complex, concurrence::entanglement_of_formation};
+/// let mut rho = [Complex::zero(); 16];
+/// rho[0] = Complex::real(1.0_f64);
+/// let e = entanglement_of_formation(&rho, &mut [Complex::zero(); 64]).unwrap();
+/// assert!(e.abs() <= f64::EPSILON); // A product state has zero entanglement.
+/// ```
+pub fn entanglement_of_formation<T: Float>(
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let c = concurrence(rho, work)?;
+    if c <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let r = ((T::ONE - c) * (T::ONE + c)).sqrt();
+    let x = (T::ONE + r) * T::HALF;
+    let y = (c * c) / ((T::ONE + r) * T::TWO);
+    let mut e = T::ZERO;
+    if x > T::ZERO {
+        e = e - x * x.log2();
+    }
+    if y > T::ZERO {
+        e = e - y * y.log2();
+    }
+    Ok(e)
+}

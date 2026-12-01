@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: concurrence
 module: concurrence
-status: planned
+status: implemented
 row: TWO-QUBIT-CONCURRENCE-AND-EOF
 functions: [concurrence, entanglement_of_formation]
 signatures: |
