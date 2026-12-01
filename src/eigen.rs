@@ -37,26 +37,40 @@ const MAX_SWEEPS: usize = 64;
 /// entries; its content on return is not specified. The error of each eigenvalue is a small
 /// multiple of `eps` times the norm of `a`.
 ///
+/// # Usage
+///
+/// Use it when only the spectrum is needed; for eigenvectors use [`hermitian_eigen`].
+/// `d` is in `1..=MAX_DIM`; `a` is a Hermitian `d x d` matrix of finite entries; `values`
+/// holds at least `d` numbers (same unit as `a`) and `work` at least `d * d` entries.
+/// Common mistakes: the order is ascending, so the largest value is `values[d - 1]`; a
+/// matrix that is not Hermitian is rejected, not symmetrized.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"a"` for a length other than
 /// `d * d`, a NaN or infinite entry, or a matrix that is not Hermitian; `"values"` or `"work"`
 /// for a slice that is too short. [`Error::NoValue`] when the iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// use ricemath_qinfo::eigen::hermitian_eigenvalues;
+/// use ricemath_qinfo::{Complex, hermitian_eigenvalues};
 /// let a = [
 ///     Complex::new(2.0_f64, 0.0), Complex::new(0.0, -1.0),
 ///     Complex::new(0.0, 1.0), Complex::new(2.0, 0.0),
 /// ];
 /// let mut values = [0.0; 2];
 /// let mut work = [Complex::zero(); 4];
-/// hermitian_eigenvalues(2, &a, &mut values, &mut work).unwrap();
+/// hermitian_eigenvalues(2, &a, &mut values, &mut work)?;
 /// assert!((values[0] - 1.0).abs() < 1e-15 && (values[1] - 3.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`hermitian_eigen`]: the same values with eigenvectors.
+/// - [`psd_sqrt`]: the square root of a positive semidefinite matrix.
+/// - [`von_neumann_entropy`](crate::von_neumann_entropy): an entropy of a state's spectrum.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -77,26 +91,42 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// the stated method). Arguments and accuracy as [`hermitian_eigenvalues`]; `vectors` holds at
 /// least `d * d` entries.
 ///
+/// # Usage
+///
+/// Use it when eigenvectors are needed; else [`hermitian_eigenvalues`] needs one slice less.
+/// `d` is in `1..=MAX_DIM`; `a` is Hermitian `d x d` with finite entries; `values` holds at
+/// least `d` numbers, `vectors` and `work` at least `d * d` entries each.
+/// Common mistakes: eigenvectors are the columns of `vectors`, not the rows; do not compare
+/// them entry by entry, since the phase (and the basis of a degenerate value) is not fixed.
+///
 /// # Errors
 ///
-/// As [`hermitian_eigenvalues`], and [`Error::InvalidInput`] `"vectors"` for a slice that is
-/// too short.
+/// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"a"` for a length other than
+/// `d * d`, a NaN or infinite entry, or a matrix that is not Hermitian; `"values"`,
+/// `"vectors"` or `"work"` for a slice that is too short. [`Error::NoValue`] when the
+/// iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// use ricemath_qinfo::eigen::hermitian_eigen;
+/// use ricemath_qinfo::{Complex, hermitian_eigen};
 /// let a = [
 ///     Complex::new(1.0_f64, 0.0), Complex::new(1.0, 0.0),
 ///     Complex::new(1.0, 0.0), Complex::new(1.0, 0.0),
 /// ];
 /// let (mut values, mut vectors, mut work) = ([0.0; 2], [Complex::zero(); 4], [Complex::zero(); 4]);
-/// hermitian_eigen(2, &a, &mut values, &mut vectors, &mut work).unwrap();
+/// hermitian_eigen(2, &a, &mut values, &mut vectors, &mut work)?;
 /// // The eigenvector of the eigenvalue 2 is (1, 1) / sqrt(2), up to a phase.
 /// assert!((values[1] - 2.0).abs() < 1e-15);
 /// assert!((vectors[1].abs() - vectors[3].abs()).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`hermitian_eigenvalues`]: the values only.
+/// - [`psd_sqrt`]: uses this decomposition for a matrix square root.
+/// - [`kraus_from_choi`](crate::kraus_from_choi): Kraus operators of a Choi matrix.
 pub fn hermitian_eigen<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -120,25 +150,40 @@ pub fn hermitian_eigen<T: Float>(
 /// `lambda_k > c` and `mu_k = 0` else, where `c` is the cutoff `8 d eps max |lambda|` (design
 /// point C7). `work` holds at least `2 d * d` entries.
 ///
+/// # Usage
+///
+/// Use it for the matrix square root of a positive semidefinite matrix such as a state; for
+/// the spectrum itself use [`hermitian_eigen`]. `d` is in `1..=MAX_DIM`; `a` is Hermitian
+/// `d x d` with finite entries; `out` holds `d * d` entries, `work` at least `2 d * d`.
+/// Eigenvalues of modulus at most the cutoff `c` count as 0.
+/// Common mistakes: this is not the entry-wise square root; `work` needs twice `d * d`.
+///
 /// # Errors
 ///
-/// As [`hermitian_eigenvalues`]; [`Error::InvalidInput`] `"a"` also for an eigenvalue below
-/// `-c` (the matrix is not positive semidefinite); `"out"` or `"work"` for a slice that is too
-/// short.
+/// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"a"` for a length other than
+/// `d * d`, a NaN or infinite entry, a matrix that is not Hermitian, or an eigenvalue below
+/// `-c` (not positive semidefinite); `"out"` or `"work"` for a slice that is too short.
+/// [`Error::NoValue`] when the iteration does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qinfo::Complex;
-/// use ricemath_qinfo::eigen::psd_sqrt;
+/// use ricemath_qinfo::{Complex, psd_sqrt};
 /// let a = [
 ///     Complex::new(4.0_f64, 0.0), Complex::zero(),
 ///     Complex::zero(), Complex::new(9.0, 0.0),
 /// ];
 /// let (mut out, mut work) = ([Complex::zero(); 4], [Complex::zero(); 8]);
-/// psd_sqrt(2, &a, &mut out, &mut work).unwrap();
+/// psd_sqrt(2, &a, &mut out, &mut work)?;
 /// assert!((out[0].re - 2.0).abs() < 1e-15 && (out[3].re - 3.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`hermitian_eigen`]: the decomposition behind the square root.
+/// - [`hermitian_eigenvalues`]: the values only, to check positivity yourself.
+/// - [`fidelity`](crate::fidelity): uses the square root of a state.
 pub fn psd_sqrt<T: Float>(
     d: usize,
     a: &[Complex<T>],
