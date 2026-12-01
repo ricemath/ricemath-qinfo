@@ -104,8 +104,7 @@ fn pow4(exp: usize) -> usize {
 fn pauli_factor<T: Float>(digit: usize, row_bit: usize, col_bit: usize) -> Complex<T> {
     let diff = row_bit != col_bit;
     match (digit, diff, row_bit) {
-        (0, false, _) | (3, false, 0) => Complex::one(),
-        (1, true, _) => Complex::one(),
+        (0, false, _) | (1, true, _) | (3, false, 0) => Complex::one(),
         (2, true, 0) => Complex::new(T::ZERO, -T::ONE),
         (2, true, _) => Complex::new(T::ZERO, T::ONE),
         (3, false, _) => Complex::real(-T::ONE),
