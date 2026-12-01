@@ -88,7 +88,8 @@ fn diag2(a: f64, b: f64) -> [Complex<f64>; 4] {
 fn distances(d: usize, rho: &[Complex<f64>], sigma: &[Complex<f64>]) -> (f64, f64, f64) {
     let mut work = vec![z(); 4 * d * d];
     let f = fidelity(d, rho, sigma, &mut work).unwrap();
-    let t = trace_distance(d, rho, sigma, &mut work[..2 * d * d]).unwrap();
+    let half = 2 * d * d;
+    let t = trace_distance(d, rho, sigma, &mut work[..half]).unwrap();
     let b = bures_distance(d, rho, sigma, &mut work).unwrap();
     (f, t, b)
 }
@@ -100,13 +101,12 @@ fn trace_of(d: usize, rho: &[Complex<f64>]) -> f64 {
 /// Route P: `F(rho, rho)` is `(Tr rho)^2` and `T(rho, rho)` is 0.
 #[test]
 fn fidelity_of_a_matrix_with_itself() {
-    let qubit = diag2(0.7, 0.3);
+    let pure = ket0();
+    let qubit = diag2(0.75, 0.25);
     let scaled = diag2(2.0, 2.0);
-    let cases: [&[Complex<f64>]; 3] = [&ket0(), &qubit, &scaled];
-    let dims = [2_usize, 2, 2];
-    for (d, rho) in dims.into_iter().zip(cases) {
-        let (f, t, _) = distances(d, rho, rho);
-        let tr = trace_of(d, rho);
+    for rho in [&pure[..], &qubit[..], &scaled[..]] {
+        let (f, t, _) = distances(2, rho, rho);
+        let tr = trace_of(2, rho);
         assert!(common::close(f, tr * tr, 64.0), "F={f} tr={tr}");
         assert!(common::close(t, 0.0, 0.0), "T={t}");
     }
@@ -116,22 +116,22 @@ fn fidelity_of_a_matrix_with_itself() {
 #[test]
 fn distances_are_symmetric() {
     let rho = [
-        real(0.6),
-        Complex::new(0.1, -0.2),
-        Complex::new(0.1, 0.2),
-        real(0.4),
+        real(0.625),
+        Complex::new(0.125, -0.25),
+        Complex::new(0.125, 0.25),
+        real(0.375),
     ];
     let sigma = [
-        real(0.3),
-        Complex::new(-0.1, 0.05),
-        Complex::new(-0.1, -0.05),
-        real(0.7),
+        real(0.25),
+        Complex::new(-0.125, 0.0625),
+        Complex::new(-0.125, -0.0625),
+        real(0.75),
     ];
-    let (f_ab, t_ab, b_ab) = distances(2, &rho, &sigma);
-    let (f_ba, t_ba, b_ba) = distances(2, &sigma, &rho);
-    assert!(common::close(f_ab, f_ba, 64.0));
-    assert!(common::close(t_ab, t_ba, 64.0));
-    assert!(common::close(b_ab, b_ba, 64.0));
+    let ab = distances(2, &rho, &sigma);
+    let ba = distances(2, &sigma, &rho);
+    assert!(common::close(ab.0, ba.0, 64.0));
+    assert!(common::close(ab.1, ba.1, 64.0));
+    assert!(common::close(ab.2, ba.2, 64.0));
 }
 
 /// Route P: orthogonal pure states have fidelity 0 and trace distance 1.
@@ -140,7 +140,7 @@ fn orthogonal_pure_states() {
     let (f, t, b) = distances(2, &ket0(), &ket1());
     assert!(common::close(f, 0.0, 0.0));
     assert!(common::close(t, 1.0, 0.0));
-    assert!(common::close(b, f64::sqrt(2.0), 4.0));
+    assert!(common::close(b, <f64 as Float>::sqrt(2.0), 4.0));
     let singlet = {
         let mut rho = [z(); 16];
         rho[5] = real(0.5);
@@ -157,23 +157,26 @@ fn orthogonal_pure_states() {
 /// Route P: `1 - sqrt(F) <= T <= sqrt(1 - F)`, plus `64 eps`, for four pairs.
 #[test]
 fn trace_distance_bounds_fidelity() {
+    let a = ket0();
+    let b = ket1();
+    let c = mixed_qubit();
+    let d0 = ket_plus();
+    let e = bell();
     let mut mixed4 = [z(); 16];
     for i in 0..4 {
         mixed4[i * 4 + i] = real(0.25);
     }
-    let pairs: [(&[Complex<f64>], &[Complex<f64>], usize); 4] = [
-        (&ket0(), &ket1(), 2),
-        (&ket0(), &mixed_qubit(), 2),
-        (&ket_plus(), &ket0(), 2),
-        (&bell(), &mixed4, 4),
-    ];
     let slack = 64.0 * common::eps::<f64>();
-    for (rho, sigma, d) in pairs {
+    let mut check = |rho: &[Complex<f64>], sigma: &[Complex<f64>], d: usize| {
         let (f, t, _) = distances(d, rho, sigma);
         let lower = 1.0 - f.sqrt();
         let upper = (1.0 - f).sqrt();
         assert!(t + slack >= lower && t <= upper + slack, "F={f} T={t}");
-    }
+    };
+    check(&a, &b, 2);
+    check(&a, &c, 2);
+    check(&d0, &a, 2);
+    check(&e, &mixed4, 4);
 }
 
 /// Route P: a negative eigenvalue of `rho` is `InvalidInput` named `rho`, not `a`.
@@ -201,10 +204,10 @@ fn negative_eigenvalue_names_rho() {
 #[test]
 fn f32_agrees_with_f64() {
     let rho = [
-        real(0.6),
-        Complex::new(0.1, -0.2),
-        Complex::new(0.1, 0.2),
-        real(0.4),
+        real(0.625),
+        Complex::new(0.125, -0.25),
+        Complex::new(0.125, 0.25),
+        real(0.375),
     ];
     let sigma = ket_plus();
     let (f, t, b) = distances(2, &rho, &sigma);
