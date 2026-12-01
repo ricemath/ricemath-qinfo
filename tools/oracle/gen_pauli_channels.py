@@ -107,7 +107,8 @@ def cases() -> list[tuple[str, str, list[float], str]]:
     triples = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0.25, 0.25, 0.5), (0.5, 0.25, 0.25),
                (0.1, 0.2, 0.3), (1e-6, 2e-6, 3e-6), (0.3, 0, 0), (0, 0, 0.7), (0.25, 0.25, 0.25)]
     grid = (0, 0.25, 0.5, 1)
-    rows = [(PAULI, "exact", t, "-") for t in triples]
+    rows: list[tuple[str, str, tuple[float, ...], str]] = []
+    rows += [(PAULI, "exact", t, "-") for t in triples]
     rows += [(GAD, "exact", pair, "-") for pair in itertools.product(grid, repeat=2)]
     errors = [
         (PAULI, (-0.125, 0, 0), "px"), (PAULI, (math.nan, 0, 0), "px"),
