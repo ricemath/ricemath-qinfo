@@ -1,9 +1,8 @@
 //! Representations of a channel: the Choi matrix, the superoperator and the Pauli transfer
 //! matrix from Kraus operators, and Kraus operators from a Choi matrix.
 //!
-//! Status: planned. Row `CHANNEL-REPRESENTATIONS` writes this module and its test file
-//! `tests/represent.rs`, and sets `status: implemented` in `spec/represent.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `CHANNEL-REPRESENTATIONS` writes this module and its test file
+//! `tests/represent.rs`, and sets `status: implemented` in `spec/represent.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -45,3 +44,413 @@
 //!   for k = D - 1 down to 0 with lambda_k > c: operator number n gets
 //!   K_n[r][i] = sqrt(lambda_k) V[(i d + r)][k]; return the number of operators
 //! ```
+
+use crate::complex::Complex;
+use crate::eigen::{cutoff, eigen_lower};
+use crate::error::{Error, check_hermitian, check_room, check_values, invalid};
+use crate::float::Float;
+use crate::matrix::{get, get_real, prefix_mut, set, set_real};
+use crate::types::MAX_DIM;
+
+fn block_len(d: usize) -> Result<usize, Error> {
+    let block = d.saturating_mul(d);
+    if d >= 1 && block <= MAX_DIM {
+        Ok(block)
+    } else {
+        Err(invalid(
+            "d",
+            "must be at least 1 and d * d must be at most MAX_DIM",
+        ))
+    }
+}
+
+fn check_kraus<T: Float>(block: usize, kraus: &[Complex<T>]) -> Result<(), Error> {
+    if kraus.is_empty() || kraus.len() % block != 0 {
+        return Err(invalid(
+            "kraus",
+            "must contain a nonempty multiple of d*d entries",
+        ));
+    }
+    check_values("kraus", kraus, kraus.len())
+}
+
+fn zero<T: Float>(a: &mut [Complex<T>], n: usize) {
+    for i in 0..n {
+        set(a, i, Complex::zero());
+    }
+}
+
+fn prepare<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let block = block_len(d)?;
+    check_kraus(block, kraus)?;
+    let wide = block * block;
+    check_room("out", out.len(), wide)?;
+    zero(out, wide);
+    Ok(block)
+}
+
+fn pow4(exp: usize) -> usize {
+    let mut p = 1usize;
+    for _ in 0..exp {
+        p *= 4;
+    }
+    p
+}
+
+fn pauli_factor<T: Float>(digit: usize, row_bit: usize, col_bit: usize) -> Complex<T> {
+    let diff = row_bit != col_bit;
+    match (digit, diff, row_bit) {
+        (0, false, _) | (1, true, _) | (3, false, 0) => Complex::one(),
+        (2, true, 0) => Complex::new(T::ZERO, -T::ONE),
+        (2, true, _) => Complex::new(T::ZERO, T::ONE),
+        (3, false, _) => Complex::real(-T::ONE),
+        _ => Complex::zero(),
+    }
+}
+
+fn pauli_product<T: Float>(n: usize, index: usize, row: usize, col: usize) -> Complex<T> {
+    let mut z = Complex::<T>::one();
+    for q in 0..n {
+        let shift = n - 1 - q;
+        let digit = (index / pow4(shift)) % 4;
+        let row_bit = (row >> shift) & 1;
+        let col_bit = (col >> shift) & 1;
+        z = z * pauli_factor(digit, row_bit, col_bit);
+    }
+    z
+}
+
+fn write_pauli<T: Float>(n: usize, index: usize, d: usize, out: &mut [Complex<T>]) {
+    for row in 0..d {
+        for col in 0..d {
+            set(out, row * d + col, pauli_product(n, index, row, col));
+        }
+    }
+}
+
+fn phase<T: Float>(digit: usize, bit: usize) -> Complex<T> {
+    match (digit, bit) {
+        (2, 0) => Complex::new(T::ZERO, T::ONE),
+        (2, _) => Complex::new(T::ZERO, -T::ONE),
+        (3, 1) => Complex::real(-T::ONE),
+        _ => Complex::one(),
+    }
+}
+
+fn pauli_image<T: Float>(n: usize, index: usize, k: usize) -> (Complex<T>, usize) {
+    let mut phi = Complex::<T>::one();
+    let mut pi = k;
+    for q in 0..n {
+        let shift = n - 1 - q;
+        let digit = (index / pow4(shift)) % 4;
+        if digit == 1 || digit == 2 {
+            pi ^= 1_usize << shift;
+        }
+        phi = phi * phase(digit, (k >> shift) & 1);
+    }
+    (phi, pi)
+}
+
+fn pauli_trace<T: Float>(n: usize, index: usize, d: usize, image: &[Complex<T>]) -> T {
+    let mut sum = Complex::<T>::zero();
+    for k in 0..d {
+        let (phi, pi) = pauli_image(n, index, k);
+        sum = sum + phi * get(image, k * d + pi);
+    }
+    sum.re / T::from_usize(d)
+}
+
+fn mul_into<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    base: usize,
+    left: &[Complex<T>],
+    prod: &mut [Complex<T>],
+) {
+    for i in 0..d {
+        for j in 0..d {
+            let mut sum = Complex::<T>::zero();
+            for k in 0..d {
+                sum = sum + get(kraus, base + i * d + k) * get(left, k * d + j);
+            }
+            set(prod, i * d + j, sum);
+        }
+    }
+}
+
+fn accum_conj<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    base: usize,
+    prod: &[Complex<T>],
+    image: &mut [Complex<T>],
+) {
+    for i in 0..d {
+        for j in 0..d {
+            let mut sum = Complex::<T>::zero();
+            for l in 0..d {
+                sum = sum + get(prod, i * d + l) * get(kraus, base + j * d + l).conj();
+            }
+            set(image, i * d + j, get(image, i * d + j) + sum);
+        }
+    }
+}
+
+fn apply_ops<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    left: &[Complex<T>],
+    prod: &mut [Complex<T>],
+    image: &mut [Complex<T>],
+) {
+    let block = d * d;
+    for m in 0..kraus.len() / block {
+        mul_into(d, kraus, m * block, left, prod);
+        accum_conj(d, kraus, m * block, prod, image);
+    }
+}
+
+fn add_choi<T: Float>(d: usize, block: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) {
+    for m in 0..kraus.len() / block {
+        for i in 0..d {
+            for k in 0..d {
+                for j in 0..d {
+                    for l in 0..d {
+                        let at = (i * d + k) * block + (j * d + l);
+                        let term = get(kraus, m * block + k * d + i)
+                            * get(kraus, m * block + l * d + j).conj();
+                        set(out, at, get(out, at) + term);
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn add_super<T: Float>(d: usize, block: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) {
+    for m in 0..kraus.len() / block {
+        for j in 0..d {
+            for i in 0..d {
+                for l in 0..d {
+                    for k in 0..d {
+                        let at = (j * d + i) * block + (l * d + k);
+                        let term = get(kraus, m * block + j * d + l).conj()
+                            * get(kraus, m * block + i * d + k);
+                        set(out, at, get(out, at) + term);
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn max_abs<T: Float>(values: &[T], n: usize) -> T {
+    let mut top = T::ZERO;
+    for i in 0..n {
+        top = top.max(get_real(values, i).abs());
+    }
+    top
+}
+
+fn reject_negative<T: Float>(values: &[T], n: usize, limit: T) -> Result<(), Error> {
+    for i in 0..n {
+        if get_real(values, i) < -limit {
+            return Err(invalid("choi", "is not completely positive"));
+        }
+    }
+    Ok(())
+}
+
+fn write_one<T: Float>(
+    d: usize,
+    block: usize,
+    column: usize,
+    scale: T,
+    vectors: &[Complex<T>],
+    n: usize,
+    out: &mut [Complex<T>],
+) {
+    for i in 0..d {
+        for r in 0..d {
+            let v = get(vectors, (i * d + r) * block + column);
+            set(out, n * d * d + r * d + i, v.scale(scale));
+        }
+    }
+}
+
+fn write_ops<T: Float>(
+    d: usize,
+    block: usize,
+    values: &[T],
+    vectors: &[Complex<T>],
+    limit: T,
+    out: &mut [Complex<T>],
+) -> usize {
+    let mut n = 0usize;
+    for column in (0..block).rev() {
+        let lambda = get_real(values, column);
+        if lambda > limit {
+            write_one(d, block, column, lambda.sqrt(), vectors, n, out);
+            n += 1;
+        }
+    }
+    n
+}
+
+fn one_column<T: Float>(
+    n: usize,
+    b: usize,
+    d: usize,
+    kraus: &[Complex<T>],
+    out: &mut [T],
+    work: &mut [Complex<T>],
+) {
+    let block = d * d;
+    let (pauli, rest) = work.split_at_mut(block);
+    let (prod, image) = rest.split_at_mut(block);
+    write_pauli(n, b, d, pauli);
+    zero(image, block);
+    apply_ops(d, kraus, pauli, prod, image);
+    for a in 0..block {
+        set_real(out, a * block + b, pauli_trace(n, a, d, image));
+    }
+}
+
+/// Choi matrix `J[(i d + k) D + (j d + l)] = sum_m K_m[k][i] conj(K_m[l][j])` with `D = d^2`.
+///
+/// `d` is at least 1 and `d * d <= MAX_DIM`. `kraus` is a nonempty multiple of `d * d` finite
+/// entries. `out` has at least `D * D` entries and is replaced, starting from 0.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `d`, then `kraus`, then `out`.
+///
+/// # Example
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let mut out = [Complex::<f64>::zero()];
+/// ricemath_qinfo::represent::choi_from_kraus(1, &[Complex::one()], &mut out)?;
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+pub fn choi_from_kraus<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let block = prepare(d, kraus, out)?;
+    add_choi(d, block, kraus, out);
+    Ok(())
+}
+
+/// Superoperator `S[(j d + i) D + (l d + k)] = sum_m conj(K_m[j][l]) K_m[i][k]` (`D = d^2`).
+///
+/// Column stacking: `vec(X)[j d + i] = X[i][j]`, so `vec(E(X)) = S vec(X)`. The input rules
+/// are the same as [`choi_from_kraus`]: `out` has at least `D * D` entries and is replaced.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `d`, then `kraus`, then `out`.
+///
+/// # Example
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let mut out = [Complex::<f64>::zero()];
+/// ricemath_qinfo::represent::superoperator_from_kraus(1, &[Complex::one()], &mut out)?;
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+pub fn superoperator_from_kraus<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let block = prepare(d, kraus, out)?;
+    add_super(d, block, kraus, out);
+    Ok(())
+}
+
+/// Pauli transfer matrix `R[a][b] = (1/d) re Tr(P_a E(P_b))` for `n` qubits, `d = 2^n`.
+///
+/// Base-4 digits of `a` and `b`, first qubit most significant: 0, 1, 2, 3 are I, X, Y, Z.
+/// `n_qubits` is in `1..=3`. `kraus` is a nonempty multiple of `d * d` finite entries.
+/// `out` has at least `d^4` real entries. `work` has at least `3 d * d` entries.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `n_qubits`, then `kraus`, then `out`, then `work`.
+///
+/// # Example
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let kraus = [Complex::<f64>::one(), Complex::zero(), Complex::zero(), Complex::one()];
+/// let mut out = [0.0; 16];
+/// let mut work = [Complex::zero(); 12];
+/// ricemath_qinfo::represent::ptm_from_kraus(1, &kraus, &mut out, &mut work)?;
+/// assert_eq!(out[0].to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+pub fn ptm_from_kraus<T: Float>(
+    n_qubits: usize,
+    kraus: &[Complex<T>],
+    out: &mut [T],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    if !(1..=3).contains(&n_qubits) {
+        return Err(invalid("n_qubits", "must be in 1 ..= 3"));
+    }
+    let d = 1_usize << n_qubits;
+    let block = d * d;
+    check_kraus(block, kraus)?;
+    check_room("out", out.len(), block * block)?;
+    check_room("work", work.len(), 3 * block)?;
+    for b in 0..block {
+        one_column(n_qubits, b, d, kraus, out, work);
+    }
+    Ok(())
+}
+
+/// Kraus operators from the eigen decomposition of a Choi matrix of dimension `D = d^2`.
+///
+/// Eigenvalues below `-c` (`c` the cutoff of [`crate::eigen`]) are rejected. Each
+/// `lambda_k > c`, from the largest downward, writes operator `n` as
+/// `K_n[r][i] = sqrt(lambda_k) V[i d + r][k]`. Returns how many operators were written.
+/// `choi` is Hermitian with `D * D` entries. `out` has at least `D * D` entries and `work`
+/// at least `2 D * D` entries.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `d`, then `choi` (not Hermitian, or not completely positive),
+/// then `out`, then `work`. [`Error::NoValue`] when the eigen solver does not converge.
+///
+/// # Example
+/// ```
+/// use ricemath_qinfo::Complex;
+/// let choi = [Complex::<f64>::one()];
+/// let mut out = [Complex::zero()];
+/// let mut work = [Complex::zero(); 2];
+/// let n = ricemath_qinfo::represent::kraus_from_choi(1, &choi, &mut out, &mut work)?;
+/// assert_eq!(n, 1);
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+pub fn kraus_from_choi<T: Float>(
+    d: usize,
+    choi: &[Complex<T>],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let block = block_len(d)?;
+    let wide = block * block;
+    check_hermitian("choi", block, choi)?;
+    check_room("out", out.len(), wide)?;
+    check_room("work", work.len(), 2 * wide)?;
+    let mut buf = [T::ZERO; MAX_DIM];
+    let values = prefix_mut("d", &mut buf, block)?;
+    let (copy, rest) = work.split_at_mut(wide);
+    let vectors = prefix_mut("work", rest, wide)?;
+    eigen_lower(block, choi, values, Some(&mut *vectors), copy)?;
+    let limit = cutoff(block, max_abs(values, block));
+    reject_negative(values, block, limit)?;
+    Ok(write_ops(d, block, values, vectors, limit, out))
+}
