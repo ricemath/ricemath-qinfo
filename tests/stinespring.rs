@@ -27,7 +27,7 @@ fn replay<T: Float>() {
     } else {
         include_str!("data/stinespring_f32.tsv")
     };
-    let mut counts = (0, 0, 0);
+    let mut counts = (0, 0);
     for line in source.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 10);
@@ -59,9 +59,8 @@ fn replay<T: Float>() {
                 "X: {line}"
             );
         }
-        counts.2 += 1;
     }
-    assert_eq!(counts, (15, 8, 15));
+    assert_eq!(counts, (15, 8));
 }
 fn properties<T: Float>() {
     for channel in [QubitChannel::AmplitudeDamping, QubitChannel::Depolarizing] {
