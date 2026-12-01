@@ -107,7 +107,9 @@ pub fn haar_unitary<T: Float>(
     }
     let mut column = [Complex::<T>::zero(); MAX_DIM];
     for j in 0..d {
-        copy_column(d, j, out, &mut column);
+        for i in 0..d {
+            set(&mut column, i, get(out, i * d + j));
+        }
         // The second pass is the "one more pass" of the module doc.
         for _ in 0..2 {
             project_off(d, j, out, &mut column);
@@ -145,13 +147,6 @@ fn check_normals<T: Float>(normals: &[T], len: usize) -> Result<(), Error> {
 /// Complex sample `k`: `normals[2k] + i normals[2k + 1]`.
 fn sample<T: Float>(normals: &[T], k: usize) -> Complex<T> {
     Complex::new(get_real(normals, 2 * k), get_real(normals, 2 * k + 1))
-}
-
-/// Copies column `j` of the row-major matrix into `v[..d]`.
-fn copy_column<T: Float>(d: usize, j: usize, m: &[Complex<T>], v: &mut [Complex<T>]) {
-    for i in 0..d {
-        set(v, i, get(m, i * d + j));
-    }
 }
 
 /// One modified Gram-Schmidt pass: subtract the projections of `v` on columns `k < j`.

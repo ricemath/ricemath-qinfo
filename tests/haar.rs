@@ -25,12 +25,8 @@ fn replay_all<T: Float>() -> [(usize, usize); 2] {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_both_types() {
     assert_eq!(replay_all::<f64>(), [(7, 3), (8, 3)]);
-}
-
-#[test]
-fn replay_f32() {
     assert_eq!(replay_all::<f32>(), [(7, 3), (8, 3)]);
 }
 
@@ -38,15 +34,9 @@ fn reals<T: Float>(v: &[f64]) -> Vec<T> {
     v.iter().copied().map(T::from_f64).collect()
 }
 
-/// Three sample sets: dimensions 1, 2 and 8. Every value is exact in `f32` and `f64`.
+/// Three exact sample sets, in dimensions 1, 2 and 8.
 fn state_samples<T: Float>() -> [Vec<T>; 3] {
-    [
-        reals(&[3.0, 4.0]),
-        reals(&[0.5, -1.5, 2.0, 0.25]),
-        reals(&[
-            1.0, -2.0, 0.5, 4.0, -3.0, 1.0, 2.0, -1.0, 0.25, -0.5, 3.0, 1.0, -4.0, 0.5, 2.0, -1.0,
-        ]),
-    ]
+    [2, 4, 16].map(grid::<T>)
 }
 
 /// Deterministic samples, none of them zero (exact in `f32` and `f64`).
@@ -71,10 +61,6 @@ fn unitary_samples<T: Float>(d: usize) -> Vec<T> {
 
 fn modulus<T: Float>(z: &[Complex<T>]) -> f64 {
     z.iter().map(|c| c.norm_sqr().to_f64()).sum::<f64>().sqrt()
-}
-
-fn same_bits<T: Float>(a: T, b: T) -> bool {
-    a.to_f64().to_bits() == b.to_f64().to_bits()
 }
 
 /// Route P (a): `|psi| = 1` within `16 eps` for three sample sets.
@@ -106,7 +92,7 @@ fn column_product<T: Float>(u: &[Complex<T>], d: usize, c: usize, r: usize) -> C
 
 /// Route P (b): `U^dagger U = I` within `64 d eps` for `d` = 2, 3, 8.
 fn unitary_is_orthonormal<T: Float>() {
-    for d in [2_usize, 3, 8] {
+    for d in [1_usize, 2, 3, 8] {
         let n = unitary_samples::<T>(d);
         let mut u = common::zeros(d * d);
         haar_unitary(d, &n, &mut u).unwrap();
@@ -117,8 +103,8 @@ fn unitary_is_orthonormal<T: Float>() {
         let mut psi = common::zeros(d);
         haar_state(d, &first, &mut psi).unwrap();
         for i in 0..d {
-            assert!(same_bits(u[i * d].re, psi[i].re));
-            assert!(same_bits(u[i * d].im, psi[i].im));
+            assert_eq!(u[i * d].re.to_f64().to_bits(), psi[i].re.to_f64().to_bits());
+            assert_eq!(u[i * d].im.to_f64().to_bits(), psi[i].im.to_f64().to_bits());
         }
         let tol = 64.0 * <f64 as Float>::from_usize(d) * common::eps::<T>();
         for c in 0..d {
@@ -211,7 +197,7 @@ fn f32_agrees_with_f64() {
         haar_state(d, &narrow, &mut y32).unwrap();
         agree(&y32, &y64);
     }
-    for d in [2_usize, 3, 8] {
+    for d in [1_usize, 2, 3, 8] {
         let n64 = unitary_samples::<f64>(d);
         let n32 = unitary_samples::<f32>(d);
         let mut y64 = common::zeros(d * d);
