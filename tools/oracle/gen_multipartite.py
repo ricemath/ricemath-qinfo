@@ -42,19 +42,14 @@ ERRORS = [
 def definition(fn: str, dims: list[int], sel: list[int], a: list | np.ndarray,
                total: Callable[[list], Any]) -> list:
     """Apply the definition to the rows `a`; `total` adds the traced terms (ascending)."""
+    index = np.arange(math.prod(dims)).reshape(dims)
     if fn == PERM:
-        src = [int(np.ravel_multi_index([g[sel.index(s)] for s in range(len(dims))], dims))
-               for g in np.ndindex(*(dims[p] for p in sel))]
+        src = index.transpose(sel).ravel()
         return [[a[i][j] for j in src] for i in src]
-    kept, traced = ([d for d, k in zip(dims, sel, strict=True) if k == w] for w in (1, 0))
     # full[u][c]: the full index of the kept digits u and the traced digits c.
-    full = []
-    for u in np.ndindex(*kept):
-        full.append([])
-        for c in np.ndindex(*traced):
-            iu, ic = iter(u), iter(c)
-            digits = [next(iu) if k else next(ic) for k in sel]
-            full[-1].append(int(np.ravel_multi_index(digits, dims)))
+    axes = sorted(range(len(dims)), key=lambda s: not sel[s])
+    kept = math.prod(d for d, k in zip(dims, sel, strict=True) if k)
+    full = index.transpose(axes).reshape(kept, -1)
     return [[total([a[i][j] for i, j in zip(u, v, strict=True)]) for v in full] for u in full]
 
 
@@ -76,7 +71,14 @@ def independent(fn: str, dims: list[int], sel: list[int], a: list) -> list:
     return cur
 
 
-def value_row(case: tuple, a: np.ndarray, ty: str) -> list[str]:
+def line(fn: str, case: str, dims: list[int], sel: list[int], args: list[float],
+         tail: list[str]) -> str:
+    """Join one data row; `tail` holds the columns from `error` to `x`."""
+    ints = ";".join(map(repr, [len(dims), *dims, *sel]))
+    return "\t".join([fn, "-", case, ints, ";".join(map(repr, args)) or "-", *tail])
+
+
+def value_row(case: tuple, a: np.ndarray, ty: str) -> str:
     """Check O against S and X (numpy), and choose the C9 bound from the numpy mirror."""
     name, fn, dims, sel = case
     m, r = len(dims), a.reshape(dims + dims)
@@ -103,8 +105,8 @@ def value_row(case: tuple, a: np.ndarray, ty: str) -> list[str]:
     k = 32
     while k < 8 * worst / (float(np.finfo(ct).eps) * scale):
         k *= 2
-    return [fn, "-", name, ";".join(map(repr, [m, *dims, *sel])), ";".join(map(repr, args)), "-",
-            ";".join(repr(float(v)) for v in o), repr(scale), str(k), ";".join(map(repr, x))]
+    tail = ["-", ";".join(repr(float(v)) for v in o), repr(scale), str(k), ";".join(map(repr, x))]
+    return line(fn, name, dims, sel, args, tail)
 
 
 def main() -> None:
@@ -114,13 +116,11 @@ def main() -> None:
     date = parser.parse_args().date
     for ty in ("f64", "f32"):
         lines = [
-            f"# generator gen_multipartite.py version 1.0; date {date}; precision 60 digits",
-            (f"# Python {platform.python_version()}; mpmath {mp.__version__};"
-             f" numpy {np.version.version}"),
-            "# O=mpmath index sums; S=P rho P^T and repeated traces, within 1e-35 scale; X=numpy.",
-            "# Inputs are f32; ints=m;dims;keep(0/1) or m;dims;perm. scale=max(1,max abs(o),norm).",
-            "# O: max abs(y-o)<=k*eps*scale; X: max abs(y-x)<=k*eps*scale+max abs(x-o).",
-            "# k is the next power of two >= max(32,8*mirror_error/(eps*scale)).",
+            (f"# gen_multipartite.py 1.0; {date}; Python {platform.python_version()};"
+             f" mpmath {mp.__version__} (60 digits); numpy {np.version.version}"),
+            "# O=index sums; S=P rho P^T, repeated traces (1e-35 scale); X=numpy; inputs f32.",
+            ("# O: |y-o|<=k*eps*scale; X: |y-x|<=k*eps*scale+|x-o|;"
+             " k=next 2^p>=max(32,8*mirror_err/(eps*scale))."),
             "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx",
         ]
         rng = np.random.default_rng(20261201)
@@ -130,11 +130,8 @@ def main() -> None:
             g = (rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))) / n
             if n == 64:
                 g = np.where((rng.random((n, n)) < 0.02) | np.eye(n, dtype=bool), g, 0)
-            a = g.astype(np.complex64).astype(np.complex128)
-            lines.append("\t".join(value_row(case, a, ty)))
-        lines += ["\t".join([fn, "-", name, ";".join(map(repr, [len(dims), *dims, *sel])),
-                             ";".join(map(repr, args)) or "-",
-                             f"InvalidInput:{error}", "-", "1", "32", "-"])
+            lines.append(value_row(case, g.astype(np.complex64).astype(np.complex128), ty))
+        lines += [line(fn, name, dims, sel, args, [f"InvalidInput:{error}", "-", "1", "32", "-"])
                   for name, fn, dims, sel, args, error in ERRORS]
         path = ROOT / "tests/data" / f"multipartite{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
