@@ -1,8 +1,0 @@
-QINFO general Pauli and GAD Kraus operators (partial: no reference data)
-
-Adds pauli_channel_kraus, generalized_amplitude_damping_kraus, their test,
-spec and generator. The generator was not run (permission refused), so
-tests/data/ is missing, tests/pauli_channels.rs does not compile and the
-gate is not green. See NEEDS_OWNER.json.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
