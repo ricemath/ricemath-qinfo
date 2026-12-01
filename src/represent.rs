@@ -487,12 +487,9 @@ pub fn stinespring_from_kraus<T: Float>(
 ) -> Result<usize, Error> {
     let n = dilation_kraus(d, kraus)?;
     check_room("out", out.len(), kraus.len())?;
-    for i in 0..d {
-        for m in 0..n {
-            for j in 0..d {
-                set(out, (i * n + m) * d + j, get(kraus, m * d * d + i * d + j));
-            }
-        }
+    for (at, z) in kraus.iter().enumerate() {
+        let (m, ij) = (at / (d * d), at % (d * d));
+        set(out, (ij / d * n + m) * d + ij % d, *z);
     }
     Ok(n)
 }
@@ -518,12 +515,9 @@ pub fn kraus_from_stinespring<T: Float>(
     dilation_dims(d, n, "n")?;
     check_values("v", v, n * d * d)?;
     check_room("out", out.len(), v.len())?;
-    for m in 0..n {
-        for i in 0..d {
-            for j in 0..d {
-                set(out, m * d * d + i * d + j, get(v, (i * n + m) * d + j));
-            }
-        }
+    for at in 0..v.len() {
+        let (m, ij) = (at / (d * d), at % (d * d));
+        set(out, at, get(v, (ij / d * n + m) * d + ij % d));
     }
     Ok(())
 }

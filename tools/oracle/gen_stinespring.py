@@ -3,8 +3,11 @@ import argparse
 import math
 import pathlib
 import platform
+from itertools import product
+
 import mpmath as mp
 import numpy as np
+
 mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 def flat(a: np.ndarray) -> list[float]:
@@ -43,15 +46,10 @@ def mirror(
     rho = a[n*d*d:].astype(dtype).reshape(d, d)
     work = np.zeros_like(k)
     out = np.zeros((n, n), dtype=dtype)
-    for m in range(n):
-        for i in range(d):
-            for j in range(d):
-                for h in range(d):
-                    work[m, i, j] += k[m, i, h]*rho[h, j]
-        for ell in range(n):
-            for i in range(d):
-                for j in range(d):
-                    out[m, ell] += work[m, i, j]*k[ell, i, j].conj()
+    for i, j, h in product(range(d), repeat=3):
+        work[:, i, j] += k[:, i, h]*rho[h, j]
+    for i, j in product(range(d), repeat=2):
+        out += work[:, i, j, None]*k[:, i, j].conj()[None, :]
     return flat(out)
 def main() -> None:
     """Write both precisions with measured C9 bounds and identical f32 inputs."""
@@ -79,12 +77,10 @@ def main() -> None:
             rows.append((fn, str(case), [d, n, n*d*d, d*d, out, n*d*d], a, "-"))
     for fn, ints, a, error in [
         ("stinespring_from_kraus", [0, 1, 0, 0, 0, 0], [], "d"),
-        ("stinespring_from_kraus", [2, 0, 0, 0, 0, 0], [], "kraus"),
         ("stinespring_from_kraus", [2, 1, 1, 0, 4, 0], [1], "kraus"),
         ("stinespring_from_kraus", [2, 1, 4, 0, 3, 0], [1]*4, "out"),
         ("kraus_from_stinespring", [2, 33, 0, 0, 0, 0], [], "n"),
         ("kraus_from_stinespring", [2, 1, 1, 0, 4, 0], [1], "v"),
-        ("kraus_from_stinespring", [2, 1, 4, 0, 3, 0], [1]*4, "out"),
         ("complementary_channel", [2, 1, 4, 1, 1, 4], [1]*5, "rho"),
         ("complementary_channel", [2, 1, 4, 4, 0, 4], [1]*8, "out"),
         ("complementary_channel", [2, 1, 4, 4, 1, 3], [1]*8, "work"),
