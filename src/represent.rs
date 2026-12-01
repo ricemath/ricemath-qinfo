@@ -461,7 +461,6 @@ fn dilation_dims(d: usize, n: usize, name: &'static str) -> Result<(), Error> {
     }
     Ok(())
 }
-
 fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Error> {
     crate::error::check_dim("d", d)?;
     check_kraus(d * d, kraus)?;
@@ -469,14 +468,11 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
     dilation_dims(d, n, "kraus")?;
     Ok(n)
 }
-
 /// Writes `V[(i n + m) d + j] = K_m[i d + j]`, returning the operator count `n`.
 /// `d` and `n` are positive, `d n <= MAX_DIM`; Kraus blocks are finite and nonempty.
 /// `out` needs `n d^2` entries; its remaining entries are untouched.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `d`, `kraus`, or short `out`, in order.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::stinespring_from_kraus};
@@ -500,14 +496,11 @@ pub fn stinespring_from_kraus<T: Float>(
     }
     Ok(n)
 }
-
 /// Extracts `n` Kraus blocks from the system-major `(d n) x d` matrix `v`.
 /// `d` and `n` are positive, `d n <= MAX_DIM`; `v` has exactly `n d^2` finite entries.
 /// `out` needs `n d^2` entries. No isometry or trace-preservation check is made.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `d`, `n`, `v`, or short `out`, in order.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::kraus_from_stinespring};
@@ -534,15 +527,12 @@ pub fn kraus_from_stinespring<T: Float>(
     }
     Ok(())
 }
-
 /// Computes `out[m n + l] = Tr(K_m rho K_l^dagger)`, returning `n`.
 /// Uses `work_m = K_m rho`, with ascending inner sums, then ascending `(i,j)` sums.
 /// Kraus dimensions obey [`stinespring_from_kraus`]; `rho` is any `d^2` finite entries.
 /// `out` needs `n^2` entries and `work` needs `n d^2`; tails are untouched.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid arguments, in signature order.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::complementary_channel};

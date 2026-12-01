@@ -1,27 +1,18 @@
 """Generate Stinespring references independently of the Rust implementation."""
-
 import argparse
 import math
 import pathlib
 import platform
-
 import mpmath as mp
 import numpy as np
-
 mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-
-
 def flat(a: np.ndarray) -> list[float]:
     """Serialize complex arrays as real/imaginary pairs."""
     return [float(v) for z in np.asarray(a).flat for v in (z.real, z.imag)]
-
-
 def text(a: list[float] | list[int]) -> str:
     """Serialize a numeric field."""
     return ";".join(map(str, a)) or "-"
-
-
 def references(fn: str, d: int, n: int, a: np.ndarray) -> tuple[list[float], list[float]]:
     """Compute O by scalar definitions, S by dilation, X by numpy einsum."""
     z = [mp.mpc(float(v.real), float(v.imag)) for v in a]
@@ -42,8 +33,6 @@ def references(fn: str, d: int, n: int, a: np.ndarray) -> tuple[list[float], lis
     k = a[:n*d*d].reshape(n, d, d)
     x = np.einsum("mij,jk,lik->ml", k, a[n*d*d:].reshape(d, d), k.conj())
     return [float(v) for q in o for v in (q.real, q.imag)], flat(x)
-
-
 def mirror(
     fn: str, d: int, n: int, a: np.ndarray, dtype: type[np.complex64] | type[np.complex128],
 ) -> list[float]:
@@ -64,8 +53,6 @@ def mirror(
                 for j in range(d):
                     out[m, ell] += work[m, i, j]*k[ell, i, j].conj()
     return flat(out)
-
-
 def main() -> None:
     """Write both precisions with measured C9 bounds and identical f32 inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -123,7 +110,5 @@ def main() -> None:
         path = ROOT/"tests"/"data"/f"stinespring{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     main()
