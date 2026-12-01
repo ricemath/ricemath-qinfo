@@ -222,8 +222,8 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 }
 
 /// Conditional entropy `S(AB) - S(B)`, in bits, with the C7 eigenvalue cutoff.
-/// `rho` is a finite Hermitian `(da * db)` square matrix; its trace is not checked.
-/// `work` needs at least `3 * (da * db)^2` complex entries.
+/// `rho` is finite Hermitian of dimension `da * db` (trace unchecked);
+/// `work` needs `3 * (da * db)^2` complex entries.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, then `work`:
@@ -233,8 +233,8 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, entropy::conditional_entropy};
-/// let h = conditional_entropy(1, 1, &[Complex::one()], &mut [Complex::zero(); 3]).unwrap();
-/// assert!(f64::abs(h) < 1e-15);
+/// assert!(conditional_entropy(1, 1, &[Complex::<f64>::one()],
+///     &mut [Complex::zero(); 3]).unwrap().abs() < 1e-15);
 /// ```
 pub fn conditional_entropy<T: Float>(
     da: usize,
@@ -250,8 +250,7 @@ pub fn conditional_entropy<T: Float>(
 /// Dimensions, cutoff, state and workspace follow [`conditional_entropy`].
 ///
 /// # Errors
-/// As [`conditional_entropy`]: [`Error::InvalidInput`] for `da`, `db`, `rho`, then `work`;
-/// [`Error::NoValue`] if the eigen iteration fails.
+/// The same input errors and eigen nonconvergence as [`conditional_entropy`].
 ///
 /// # Examples
 /// ```

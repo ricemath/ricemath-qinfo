@@ -117,7 +117,6 @@ def main() -> None:
                           ";".join(map(repr, args)) or "-", error, *result]
                 lines.append("\t".join(fields))
         path = ROOT / "tests/data" / f"bipartite_entropy{'_f32' if ty == 'f32' else ''}.tsv"
-        path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
