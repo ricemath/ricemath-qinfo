@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: distance
 module: distance
-status: planned
+status: implemented
 row: FIDELITY-TRACE-AND-BURES-DISTANCE
 functions: [fidelity, trace_distance, bures_distance]
 signatures: |
