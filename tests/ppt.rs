@@ -172,9 +172,9 @@ fn value_properties<T: Float>() {
 #[test]
 fn route_p_f64() {
     transpose_properties(2, 2, &bell::<f64>());
-    transpose_properties(2, 2, &filled(2, 2));
-    transpose_properties(2, 3, &filled(2, 3));
-    transpose_properties(3, 2, &filled(3, 2));
+    transpose_properties(2, 2, &filled::<f64>(2, 2));
+    transpose_properties(2, 3, &filled::<f64>(2, 3));
+    transpose_properties(3, 2, &filled::<f64>(3, 2));
     transpose_properties(1, 1, &[Complex::real(1.0_f64)]);
     let n = ricemath_qinfo::MAX_DIM;
     let mut eye = common::zeros(n * n);
@@ -198,8 +198,8 @@ fn route_p_f64() {
 #[test]
 fn route_p_f32() {
     transpose_properties(2, 2, &bell::<f32>());
-    transpose_properties(2, 3, &filled(2, 3));
-    transpose_properties(1, 4, &filled(1, 4));
+    transpose_properties(2, 3, &filled::<f32>(2, 3));
+    transpose_properties(1, 4, &filled::<f32>(1, 4));
     value_properties::<f32>();
 }
 
