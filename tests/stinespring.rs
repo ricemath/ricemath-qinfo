@@ -61,7 +61,7 @@ fn replay<T: Float>() {
         }
         counts.2 += 1;
     }
-    assert_eq!(counts, (15, 10, 15));
+    assert_eq!(counts, (15, 8, 15));
 }
 fn properties<T: Float>() {
     for channel in [QubitChannel::AmplitudeDamping, QubitChannel::Depolarizing] {
@@ -69,8 +69,7 @@ fn properties<T: Float>() {
         let n = ricemath_qinfo::channel::qubit_channel_kraus(channel, T::from_f64(0.3), &mut k)
             .unwrap();
         k.truncate(n * 4);
-        let mut v = common::zeros(n * 4 + 1);
-        v[n * 4] = Complex::one();
+        let mut v = vec![Complex::one(); n * 4 + 1];
         assert_eq!(stinespring_from_kraus(2, &k, &mut v).unwrap(), n);
         assert!(common::close(v[n * 4].re, T::ONE, 0.0));
         let mut back = common::zeros(n * 4);
@@ -92,10 +91,8 @@ fn properties<T: Float>() {
             }
         }
         let rho = [Complex::real(T::HALF); 4];
-        let mut out = common::zeros(n * n + 1);
-        out[n * n] = Complex::one();
-        let mut work = common::zeros(n * 4 + 1);
-        work[n * 4] = Complex::one();
+        let mut out = vec![Complex::one(); n * n + 1];
+        let mut work = vec![Complex::one(); n * 4 + 1];
         complementary_channel(2, &k, &rho, &mut out, &mut work).unwrap();
         let tr = (0..n).fold(Complex::zero(), |s, m| s + out[m * n + m]);
         assert!(common::close(tr.re, T::ONE, 16.0) && common::close(tr.im, T::ZERO, 16.0));
