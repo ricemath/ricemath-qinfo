@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: haar
+module: haar
+status: planned
+row: HAAR-RANDOM-STATES-AND-UNITARIES
+functions: [haar_state, haar_unitary]
+signatures: |
+  pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn haar_unitary<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "Haar random pure states and unitary matrices from caller-supplied standard normal samples"
+fixture: values.tsv haar_state
+formula: "psi = z / |z|; U = Q of Z = Q R with a positive diagonal of R (modified Gram-Schmidt with one more pass)"
+range_note: "d in 1..=MAX_DIM; normals 2d or 2d^2 finite values (else InvalidInput normals); NoValue for a zero vector or a dependent column; out long enough"
+citations:
+  - source: "Mezzadri, F., How to generate random matrices from the classical compact groups (2007; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route O: mpmath qr with the phases of the diagonal of R; route S: classical Gram-Schmidt), values.tsv and its _f32 twin; the error rows"
+    test: tests/haar.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.norm and linalg.qr with the phases of the diagonal of R (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/haar.rs
+  - route: P
+    what: "|psi| = 1; U^dagger U = I; the first column of U is haar_state of the first column of normals; f32 agrees with f64"
+    test: tests/haar.rs
+types: [f32, f64]

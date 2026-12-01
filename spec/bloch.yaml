@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bloch
+module: bloch
+status: planned
+row: PAULI-AND-BLOCH
+functions: [bloch_vector, density_from_bloch, pauli_expectation]
+signatures: |
+  pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error>
+  pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn pauli_expectation<T: Float>(paulis: &[Pauli], rho: &[Complex<T>]) -> Result<T, Error>
+summary: "the Bloch vector of a qubit state and back, and the expectation value Tr(P rho) of a Pauli string"
+fixture: values.tsv bloch_vector
+formula: "rho = (I + x X + y Y + z Z) / 2; (x, y, z) = (2 re rho_10, 2 im rho_10, rho_00 - rho_11); Tr(P rho) = sum_k phi_k rho[k, pi(k)]"
+range_note: "rho Hermitian with the right number of finite entries (else InvalidInput rho); r finite (else InvalidInput r); paulis 1 to 6 entries (else InvalidInput paulis); out at least 4 entries"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: Tr(sigma_k rho) for the Bloch vector, the written-out entries, the monomial sum for the Pauli string), values.tsv and its _f32 twin; the error rows"
+    test: tests/bloch.rs
+  - route: X
+    what: "numpy 2.5.5 kron and trace (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/bloch.rs
+  - route: P
+    what: "bloch_vector of density_from_bloch(r) is r; pauli_expectation of a single X, Y, Z is the Bloch vector; the expectation of I...I is the trace; f32 agrees with f64"
+    test: tests/bloch.rs
+types: [f32, f64]

@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: represent
+module: represent
+status: planned
+row: CHANNEL-REPRESENTATIONS
+functions: [choi_from_kraus, superoperator_from_kraus, ptm_from_kraus, kraus_from_choi]
+signatures: |
+  pub fn choi_from_kraus<T: Float>(d: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn superoperator_from_kraus<T: Float>(d: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn ptm_from_kraus<T: Float>(n_qubits: usize, kraus: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn kraus_from_choi<T: Float>(d: usize, choi: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>
+summary: "the Choi matrix, the superoperator and the Pauli transfer matrix of a channel from Kraus operators, and Kraus operators from a Choi matrix"
+fixture: values.tsv choi_from_kraus
+formula: "J = sum_ij |i><j| x E(|i><j|); S = sum_m conj(K_m) x K_m (column stacking); R_ab = (1/d) re Tr(P_a E(P_b)); K from the eigen decomposition of J"
+range_note: "d >= 1 with d^2 <= MAX_DIM (else InvalidInput d); n_qubits in 1..=3 (else InvalidInput n_qubits); kraus a non-empty multiple of d*d finite entries (else InvalidInput kraus); choi Hermitian and positive semidefinite (else InvalidInput choi); out and work long enough"
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (book, free online; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "toqito (Python package, MIT; named by the plan as a reference; its code and documentation were not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the sum of |i><j| x E(|i><j|), the columns vec(E(|k><l|)), the superoperator in the Pauli basis, the rank by singular values), values.tsv and its _f32 twin; the error rows"
+    test: tests/represent.rs
+  - route: X
+    what: "numpy 2.5.5 outer, kron and linalg.eigvalsh (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/represent.rs
+  - route: P
+    what: "the Choi matrix rebuilt from kraus_from_choi is the input; the trace of the Choi matrix of a trace-preserving channel is d; the PTM of a unitary channel is orthogonal and R_00 = 1; f32 agrees with f64"
+    test: tests/represent.rs
+types: [f32, f64]

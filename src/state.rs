@@ -1,0 +1,112 @@
+//! Density matrices of pure states, and the purity of a state.
+//!
+//! Status: implemented in the seed (spec `spec/state.yaml`).
+
+use crate::complex::Complex;
+use crate::error::{Error, check_dim, check_hermitian, check_room, check_values};
+use crate::float::Float;
+use crate::matrix::{get, herm_at, set};
+
+/// The density matrix `|psi><psi|` of the ket `psi` (`d` entries), in `out[..d * d]`:
+/// `out_ij = psi_i conj(psi_j)`. The ket is not normalized: the trace of the result is
+/// `|psi|^2`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"ket"` for a length other than
+/// `d` or a NaN or infinite entry; `"out"` for a slice shorter than `d * d`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_qinfo::Complex;
+/// use ricemath_qinfo::state::density_from_ket;
+/// let h = 0.5_f64.sqrt();
+/// let plus = [Complex::new(h, 0.0), Complex::new(h, 0.0)];
+/// let mut rho = [Complex::zero(); 4];
+/// density_from_ket(2, &plus, &mut rho).unwrap();
+/// assert!((rho[1].re - 0.5).abs() < 1e-15);
+/// ```
+pub fn density_from_ket<T: Float>(
+    d: usize,
+    ket: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_dim("d", d)?;
+    check_values("ket", ket, d)?;
+    check_room("out", out.len(), d * d)?;
+    for i in 0..d {
+        for j in 0..d {
+            set(out, i * d + j, get(ket, i) * get(ket, j).conj());
+        }
+    }
+    Ok(())
+}
+
+/// The purity `Tr(rho^2)` of the Hermitian `d x d` matrix `rho`, computed as
+/// `sum_ij |rho_ij|^2` (row-major order) over the Hermitian matrix of the lower triangle.
+///
+/// For a density matrix the purity is in `[1/d, 1]`; it is 1 for a pure state. The trace of
+/// `rho` is not checked.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"rho"` for a length other than
+/// `d * d`, a NaN or infinite entry, or a matrix that is not Hermitian.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_qinfo::Complex;
+/// use ricemath_qinfo::state::purity;
+/// let mixed = [
+///     Complex::new(0.5_f64, 0.0), Complex::zero(),
+///     Complex::zero(), Complex::new(0.5, 0.0),
+/// ];
+/// assert!((purity(2, &mixed).unwrap() - 0.5).abs() < 1e-15);
+/// ```
+pub fn purity<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
+    check_dim("d", d)?;
+    check_hermitian("rho", d, rho)?;
+    let mut s = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            s = s + herm_at(rho, d, i, j).norm_sqr();
+        }
+    }
+    Ok(s)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{density_from_ket, purity};
+    use crate::complex::Complex;
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn pure_state_has_purity_one() {
+        let ket = [Complex::new(0.6_f64, 0.0), Complex::new(0.0, 0.8)];
+        let mut rho = [Complex::zero(); 4];
+        density_from_ket(2, &ket, &mut rho).unwrap();
+        assert!(Float::abs(purity(2, &rho).unwrap() - 1.0) < 1e-15);
+        assert!((rho[1] - Complex::new(0.0, -0.48)).abs() < 1e-15);
+    }
+
+    #[test]
+    fn input_checks() {
+        let mut out = [Complex::<f32>::zero(); 3];
+        assert!(matches!(
+            density_from_ket(2, &[Complex::one(), Complex::zero()], &mut out),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
+        assert!(matches!(
+            density_from_ket(0, &[], &mut out),
+            Err(Error::InvalidInput { name: "d", .. })
+        ));
+        assert!(matches!(
+            purity(1, &[Complex::new(1.0_f32, 0.5)]),
+            Err(Error::InvalidInput { name: "rho", .. })
+        ));
+    }
+}

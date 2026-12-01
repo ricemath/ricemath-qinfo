@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: distance
+module: distance
+status: planned
+row: FIDELITY-TRACE-AND-BURES-DISTANCE
+functions: [fidelity, trace_distance, bures_distance]
+signatures: |
+  pub fn fidelity<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn trace_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn bures_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the fidelity, the trace distance and the Bures distance of two states"
+fixture: values.tsv fidelity
+formula: "F = (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2; T = (1/2) Tr|rho - sigma|; B = sqrt(Tr rho + Tr sigma - 2 sqrt(F))"
+range_note: "d in 1..=MAX_DIM; rho, sigma Hermitian with d*d finite entries (else InvalidInput rho or sigma); fidelity and bures_distance: InvalidInput rho or sigma for a negative eigenvalue below the cutoff; work long enough"
+citations:
+  - source: "Uhlmann, A., The transition probability in the state space of a *-algebra (1976; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with eighe (route S: mpmath eig of rho sigma for the fidelity, singular values for the trace distance), values.tsv and its _f32 twin; the error rows"
+    test: tests/distance.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.sqrtm and numpy 2.5.5 linalg.eigvalsh (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/distance.rs
+  - route: P
+    what: "F(rho, rho) = 1 and T(rho, rho) = 0 for a state; symmetry in rho and sigma; F of orthogonal pure states is 0 and T is 1; 1 - sqrt(F) <= T <= sqrt(1 - F); f32 agrees with f64"
+    test: tests/distance.rs
+types: [f32, f64]

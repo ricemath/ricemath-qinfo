@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ppt
+module: ppt
+status: planned
+row: PARTIAL-TRANSPOSE-AND-NEGATIVITY
+functions: [partial_transpose, negativity, log_negativity]
+signatures: |
+  pub fn partial_transpose<T: Float>(da: usize, db: usize, which: Subsystem, rho: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn negativity<T: Float>(da: usize, db: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn log_negativity<T: Float>(da: usize, db: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the partial transpose of a bipartite matrix, the negativity and the logarithmic negativity"
+fixture: values.tsv partial_transpose
+formula: "T_A: out[(i db + k), (j db + l)] = rho[(j db + k), (i db + l)]; T_B: out[(i db + k), (j db + l)] = rho[(i db + l), (j db + k)]; N = -sum of the negative eigenvalues of rho^T_B; E_N = log2(sum |lambda|)"
+range_note: "da, db >= 1 with da db <= MAX_DIM (else InvalidInput da or db); rho finite with (da db)^2 entries, Hermitian for the negativities (else InvalidInput rho); NoValue for a trace norm of 0"
+citations:
+  - source: "Peres, A., Separability criterion for density matrices (1996; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Vidal, G. and Werner, R. F., Computable measure of entanglement (2002; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the sum of (E_ij x I) rho (E_ij x I) for the transpose, singular values for the trace norm), values.tsv and its _f32 twin; the error rows"
+    test: tests/ppt.rs
+  - route: X
+    what: "numpy 2.5.5 transpose of the axes and linalg.eigvalsh (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/ppt.rs
+  - route: P
+    what: "transposing twice gives rho; T_A rho is the transpose of T_B rho; the negativity of a product state is 0 and of a Bell state 1/2; log_negativity = log2(2 N + Tr rho); f32 agrees with f64"
+    test: tests/ppt.rs
+types: [f32, f64]

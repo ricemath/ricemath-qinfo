@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: eigen
+module: eigen
+status: implemented
+row: seed
+functions: [hermitian_eigenvalues, hermitian_eigen, psd_sqrt]
+signatures: |
+  pub fn hermitian_eigenvalues<T: Float>(d: usize, a: &[Complex<T>], values: &mut [T], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn hermitian_eigen<T: Float>(d: usize, a: &[Complex<T>], values: &mut [T], vectors: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn psd_sqrt<T: Float>(d: usize, a: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "eigenvalues and eigenvectors of a Hermitian matrix (cyclic complex Jacobi method) and the square root of a positive semidefinite matrix"
+fixture: values.tsv hermitian_eigenvalues
+formula: "A = V diag(lambda) V^dagger, lambda ascending; sqrt(A) = V diag(sqrt(lambda_k) for lambda_k > c, else 0) V^dagger, c = 8 d eps max |lambda|"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); a Hermitian with d*d finite entries (else InvalidInput a); psd_sqrt: an eigenvalue below -c gives InvalidInput a; NoValue when 64 sweeps do not converge; values, vectors, out, work long enough (else InvalidInput with their name)"
+citations:
+  - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (the Jacobi method; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath eighe at 60 digits (route S: mpmath eig, the general routine; for psd_sqrt the defining property R R = A with R Hermitian and PSD), values.tsv and its _f32 twin; the error rows"
+    test: tests/eigen.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.eigvalsh, scipy 1.18.1 linalg.sqrtm (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/eigen.rs
+  - route: P
+    what: "A v = lambda v and V^dagger V = I for every fixture input of hermitian_eigen; the sum of the eigenvalues is the trace; sqrt(A) sqrt(A) = A; f32 agrees with f64"
+    test: tests/eigen.rs
+types: [f32, f64]

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-qinfo"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Quantum information math for f32 and f64: Hermitian eigen decomposition, density matrices, partial trace and transpose, entropies, fidelity and trace distance, concurrence and negativity, Pauli and Bloch helpers, qubit channels and channel representations, Haar random states."
