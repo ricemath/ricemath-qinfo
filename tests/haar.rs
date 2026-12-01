@@ -83,11 +83,10 @@ fn state_has_unit_norm<T: Float>() {
         let d = samples.len() / 2;
         let mut psi = common::zeros(d);
         haar_state(d, &samples, &mut psi).unwrap();
-        let err = (modulus(&psi) - 1.0).abs();
-        assert!(
-            common::within(err, 16.0 * common::eps::<T>()),
-            "d={d} |psi|-1 = {err:e}"
-        );
+        assert!(common::within(
+            (modulus(&psi) - 1.0).abs(),
+            16.0 * common::eps::<T>()
+        ));
     }
 }
 
@@ -126,13 +125,8 @@ fn unitary_is_orthonormal<T: Float>() {
             for r in 0..d {
                 let ip = column_product(&u, d, c, r);
                 let want = if c == r { 1.0 } else { 0.0 };
-                assert!(
-                    common::within((ip.re.to_f64() - want).abs(), tol)
-                        && common::within(ip.im.to_f64().abs(), tol),
-                    "d={d} ({c},{r}) = {} + {}i",
-                    ip.re.to_f64(),
-                    ip.im.to_f64()
-                );
+                assert!(common::within((ip.re.to_f64() - want).abs(), tol));
+                assert!(common::within(ip.im.to_f64().abs(), tol));
             }
         }
     }
@@ -186,11 +180,7 @@ fn phase_rule<T: Float>() {
             }
             assert!(rjj.re > T::ZERO, "d={d} R_{j}{j} = {}", rjj.re.to_f64());
             let scale = rjj.re.to_f64().abs().max(1.0);
-            assert!(
-                common::within(rjj.im.to_f64().abs(), tol * scale),
-                "d={d} im R_{j}{j} = {}",
-                rjj.im.to_f64()
-            );
+            assert!(common::within(rjj.im.to_f64().abs(), tol * scale));
         }
     }
 }
