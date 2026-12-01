@@ -281,6 +281,10 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// `rho` is finite Hermitian of dimension `da * db` (trace unchecked);
 /// `work` needs `3 * (da * db)^2` complex entries.
 ///
+/// # Usage
+/// Use a bipartite state in the `A tensor B` basis with dimensions `da` and `db`.
+/// Supply workspace for three full matrices; the result can be negative for entangled states.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `da`, `db`, `rho`, then `work`:
 /// positive dimensions with product <= [`MAX_DIM`], Hermitian PSD state, sufficient workspace.
@@ -292,6 +296,9 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// assert!(conditional_entropy(1, 1, &[Complex::<f64>::one()],
 ///     &mut [Complex::zero(); 3]).unwrap().abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`mutual_information`].
 pub fn conditional_entropy<T: Float>(
     da: usize,
     db: usize,
@@ -305,6 +312,10 @@ pub fn conditional_entropy<T: Float>(
 /// Quantum mutual information `(S(A) + S(B)) - S(AB)`, in bits.
 /// Dimensions, cutoff, state and workspace follow [`conditional_entropy`].
 ///
+/// # Usage
+/// Measure total correlations between subsystems of a bipartite state.
+/// Supply the same state layout and workspace as [`conditional_entropy`].
+///
 /// # Errors
 /// The same input errors and eigen nonconvergence as [`conditional_entropy`].
 ///
@@ -314,6 +325,9 @@ pub fn conditional_entropy<T: Float>(
 /// let m = mutual_information(1, 1, &[Complex::one()], &mut [Complex::zero(); 3]).unwrap();
 /// assert!(f64::abs(m) < 1e-15);
 /// ```
+///
+/// # See also
+/// [`von_neumann_entropy`].
 pub fn mutual_information<T: Float>(
     da: usize,
     db: usize,

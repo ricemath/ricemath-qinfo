@@ -521,6 +521,10 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 }
 /// Writes `V[(i n + m) d + j] = K_m[i d + j]`, returning the operator count `n`.
 /// Positive `d n <= MAX_DIM`; finite nonempty Kraus blocks; `out` needs `n d^2` entries.
+/// # Usage
+/// Pack consecutive Kraus blocks into a system-major dilation matrix.
+/// Reserve one output entry per Kraus entry; trace preservation is not checked.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `d`, `kraus`, or short `out`, in order.
 /// # Examples
@@ -529,6 +533,9 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 /// let mut v = [Complex::<f64>::zero(); 1];
 /// assert_eq!(stinespring_from_kraus(1, &[Complex::one()], &mut v).unwrap(), 1);
 /// ```
+///
+/// # See also
+/// [`kraus_from_stinespring`].
 pub fn stinespring_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -544,6 +551,10 @@ pub fn stinespring_from_kraus<T: Float>(
 }
 /// Extracts `n` Kraus blocks from the system-major `(d n) x d` matrix `v`.
 /// Positive `d n <= MAX_DIM`; `v` has `n d^2` finite entries; `out` needs `n d^2` entries.
+/// # Usage
+/// Recover Kraus blocks from a system-major dilation with environment dimension `n`.
+/// Reserve `n * d * d` output entries; the isometry condition is not checked.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `d`, `n`, `v`, or short `out`, in order.
 /// # Examples
@@ -552,6 +563,9 @@ pub fn stinespring_from_kraus<T: Float>(
 /// let mut k = [Complex::<f64>::zero(); 1];
 /// kraus_from_stinespring(1, 1, &[Complex::one()], &mut k).unwrap();
 /// ```
+///
+/// # See also
+/// [`stinespring_from_kraus`].
 pub fn kraus_from_stinespring<T: Float>(
     d: usize,
     n: usize,
@@ -571,6 +585,10 @@ pub fn kraus_from_stinespring<T: Float>(
 /// Computes `out[m n + l] = Tr(K_m rho K_l^dagger)`, returning `n`.
 /// Kraus dimensions obey [`stinespring_from_kraus`]; `rho` is any `d^2` finite entries.
 /// `out` needs `n^2` entries and `work` needs `n d^2`; tails are untouched.
+/// # Usage
+/// Compute the environment output for the supplied Kraus representation.
+/// Reserve `n * n` output and `n * d * d` workspace entries for `n` operators.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid arguments, in signature order.
 /// # Examples
@@ -580,6 +598,9 @@ pub fn kraus_from_stinespring<T: Float>(
 /// let mut work = out;
 /// assert_eq!(complementary_channel(1, &[Complex::one()], &[Complex::one()], &mut out, &mut work).unwrap(), 1);
 /// ```
+///
+/// # See also
+/// [`stinespring_from_kraus`].
 pub fn complementary_channel<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
