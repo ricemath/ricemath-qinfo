@@ -49,16 +49,25 @@ use crate::matrix::{get, prefix_mut};
 use crate::types::MAX_DIM;
 
 /// Shannon entropy `-sum p_i log2(p_i)` in index order, omitting zero entries.
-/// The vector must be nonempty, finite and nonnegative; its sum is not checked.
+///
+/// # Usage
+/// Use for classical probabilities; use [`von_neumann_entropy`] for a density matrix.
+/// `p` must be nonempty, finite and nonnegative; entries are dimensionless probabilities.
+/// The result is in bits, not nats. For an entropy of a distribution, supply a sum of 1:
+/// normalization is not checked, and zero entries contribute zero.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] named `"p"` for an invalid vector.
+/// [`Error::InvalidInput`] named `"p"` for an empty vector, a nonfinite entry, or a negative entry.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let h = ricemath_qinfo::entropy::shannon_entropy(&[0.5_f64, 0.5]).unwrap();
+/// use ricemath_qinfo::shannon_entropy;
+/// let h = shannon_entropy(&[0.5_f64, 0.5]).unwrap();
 /// assert_eq!(h.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`von_neumann_entropy`] computes quantum entropy; [`renyi_entropy`] varies its order.
 pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
     if p.is_empty() || p.iter().any(|x| !x.is_finite() || *x < T::ZERO) {
         return Err(invalid("p", "must be nonempty, finite and nonnegative"));
@@ -67,21 +76,32 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
 }
 
 /// Von Neumann entropy `-sum lambda log2(lambda)`, in bits, after the eigenvalue cutoff.
-/// `rho` must be a finite Hermitian `d x d` matrix with `1 <= d <= MAX_DIM` and
-/// no eigenvalue below the negative cutoff. Its trace is not checked.
-/// `work` needs at least `d * d` entries; its contents are overwritten.
+///
+/// # Usage
+/// Use for the entropy in bits of a quantum state; use [`renyi_entropy`] to vary the order.
+/// `d` is in `1..=MAX_DIM`; `rho` is a row-major, finite Hermitian matrix of `d * d`
+/// dimensionless entries. Supply a normalized state: its trace is not checked.
+/// Eigenvalues at most `c = 8 d eps max |lambda|` count as zero; those below `-c` fail.
+/// `work` needs at least `d * d` complex entries and is overwritten.
+/// Do not interpret the result as nats or expect eigenvalues within the cutoff to survive.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] names `"d"`, `"rho"` or `"work"` for invalid inputs.
-/// [`Error::NoValue`] means the eigen iteration did not converge.
+/// [`Error::InvalidInput`] names `"d"` for an out-of-range dimension; `"rho"` for a wrong
+/// length, nonfinite entry, non-Hermitian matrix, or eigenvalue below `-c`; `"work"` for
+/// a short slice. [`Error::NoValue`] means the eigen iteration did not converge.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_qinfo::von_neumann_entropy;
 /// use ricemath_qinfo::Complex;
-/// let h = ricemath_qinfo::entropy::von_neumann_entropy(
+/// let h = von_neumann_entropy(
 ///     1, &[Complex::real(1.0_f64)], &mut [Complex::zero()]).unwrap();
-/// assert!(h.abs() < 1e-15);
+/// assert!(h.abs() < 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`shannon_entropy`] takes probabilities; [`renyi_entropy`] varies the order;
+/// [`relative_entropy`] compares two states.
 pub fn von_neumann_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -98,20 +118,33 @@ pub fn von_neumann_entropy<T: Float>(
 }
 
 /// Renyi entropy `log2(sum lambda^alpha) / (1 - alpha)` in bits, using the cutoff.
-/// At `alpha = 1` this calls [`von_neumann_entropy`]. `alpha` must be finite and
-/// positive; `d`, `rho` and `work` obey that function's rules (trace is not checked).
+///
+/// # Usage
+/// Use for entropy in bits at a dimensionless order `alpha`; use [`von_neumann_entropy`]
+/// for order 1. `alpha` must be finite and positive; zero and negative orders are rejected.
+/// `d` is in `1..=MAX_DIM`; `rho` has `d * d` finite, row-major Hermitian entries.
+/// Eigenvalues at most `c = 8 d eps max |lambda|` count as zero; those below `-c` fail.
+/// Supply a trace-1 state: normalization is not checked. `work` needs at least `d * d`
+/// complex entries and is overwritten. Only exactly `alpha = 1` uses the von Neumann path.
 ///
 /// # Errors
-/// As [`von_neumann_entropy`], plus [`Error::InvalidInput`] named `"alpha"` when
-/// the order is not finite and positive. Inputs are checked in argument order.
+/// [`Error::InvalidInput`] names `"d"` for an out-of-range dimension; `"alpha"` for a
+/// nonfinite or nonpositive order; `"rho"` for a wrong length, nonfinite entry,
+/// non-Hermitian matrix, or eigenvalue below `-c`; `"work"` for a short slice.
+/// [`Error::NoValue`] means the eigen iteration did not converge.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_qinfo::renyi_entropy;
 /// use ricemath_qinfo::Complex;
-/// let h = ricemath_qinfo::entropy::renyi_entropy(
+/// let h = renyi_entropy(
 ///     1, 2.0, &[Complex::real(1.0_f64)], &mut [Complex::zero()]).unwrap();
-/// assert!(h.abs() < 1e-15);
+/// assert!(h.abs() < 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`von_neumann_entropy`] is the order-1 case; [`purity`](crate::purity) gives
+/// `Tr(rho^2)`, used at order 2.
 pub fn renyi_entropy<T: Float>(
     d: usize,
     alpha: T,
@@ -141,23 +174,36 @@ pub fn renyi_entropy<T: Float>(
 }
 
 /// Relative entropy `Tr rho (log2 rho - log2 sigma)`, using eigenvector overlaps.
-/// `rho` and `sigma` must be finite Hermitian `d x d` matrices, `1 <= d <= MAX_DIM`,
-/// with no eigenvalue below their negative cutoff. Traces are not checked.
-/// `work` needs `3 * d * d` entries and is overwritten.
+///
+/// # Usage
+/// Use for the directed relative entropy of `rho` with respect to `sigma`, in bits;
+/// use [`von_neumann_entropy`] for the entropy of one state.
+/// `d` is in `1..=MAX_DIM`; both inputs have `d * d` finite, row-major Hermitian entries.
+/// Supply trace-1 states: traces are not checked. Each spectrum uses its own cutoff
+/// `c = 8 d eps max |lambda|`; eigenvalues at most `c` count as zero, below `-c` fail.
+/// `work` needs at least `3 * d * d` complex entries and is overwritten.
+/// Argument order matters; weight outside the support of `sigma` can make the result infinite.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] names `"d"`, `"rho"`, `"sigma"` or `"work"` for invalid
-/// inputs. [`Error::NoValue`] means eigen iteration failed or `rho` has weight
-/// above `8 d eps max(lambda)` outside the cutoff support of `sigma`.
+/// [`Error::InvalidInput`] names `"d"` for an out-of-range dimension; `"rho"` or `"sigma"`
+/// for a wrong length, nonfinite entry, non-Hermitian matrix, or eigenvalue below its
+/// negative cutoff; `"work"` for a short slice. [`Error::NoValue`] means eigen iteration
+/// failed or `rho` has weight above `8 d eps max |lambda_rho|` outside the cutoff
+/// support of `sigma` (infinite relative entropy).
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_qinfo::relative_entropy;
 /// use ricemath_qinfo::Complex;
 /// let rho = [Complex::real(1.0_f64)];
-/// let h = ricemath_qinfo::entropy::relative_entropy(
+/// let h = relative_entropy(
 ///     1, &rho, &rho, &mut [Complex::zero(); 3]).unwrap();
-/// assert!(h.abs() < 1e-15);
+/// assert!(h.abs() < 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`von_neumann_entropy`] measures one state; [`trace_distance`](crate::trace_distance)
+/// is a symmetric distance between states.
 pub fn relative_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
