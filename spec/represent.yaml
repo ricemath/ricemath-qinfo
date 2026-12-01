@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: represent
 module: represent
-status: planned
+status: implemented
 row: CHANNEL-REPRESENTATIONS
 functions: [choi_from_kraus, superoperator_from_kraus, ptm_from_kraus, kraus_from_choi]
 signatures: |
