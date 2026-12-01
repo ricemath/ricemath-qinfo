@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: entropy
 module: entropy
-status: planned
+status: implemented
 row: ENTROPIES
 functions: [shannon_entropy, von_neumann_entropy, renyi_entropy, relative_entropy]
 signatures: |
