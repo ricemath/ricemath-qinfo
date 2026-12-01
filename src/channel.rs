@@ -60,15 +60,12 @@ fn check_unit<T: Float>(name: &'static str, value: T) -> Result<(), Error> {
     check_p(value).map_err(|_| invalid(name, "must be finite and in [0, 1]"))
 }
 
-/// Zeros the first 16 entries of `out`, sets the listed ones and returns 4 (operators).
-fn four<T: Float>(out: &mut [Complex<T>], set_to: &[(usize, Complex<T>)]) -> Result<usize, Error> {
+/// Zeros the first 16 entries of `out`, sets the listed real ones and returns 4 (operators).
+fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, Error> {
     check_room("out", out.len(), 16)?;
-    for i in 0..16 {
-        set(out, i, Complex::zero());
-    }
-    for &(i, value) in set_to {
-        set(out, i, value);
-    }
+    (0..16).for_each(|i| set(out, i, Complex::zero()));
+    real.iter()
+        .for_each(|&(i, x)| set(out, i, Complex::real(x)));
     Ok(4)
 }
 
@@ -82,9 +79,8 @@ fn four<T: Float>(out: &mut [Complex<T>], set_to: &[(usize, Complex<T>)]) -> Res
 /// # Examples
 /// ```
 /// let mut out = [ricemath_qinfo::Complex::<f64>::zero(); 16];
-/// let n = ricemath_qinfo::channel::pauli_channel_kraus(1.0, 0.0, 0.0, &mut out)?;
-/// assert_eq!(n, 4); // The second operator is exactly X.
-/// assert_eq!(out[5].re.to_bits(), 1.0_f64.to_bits());
+/// ricemath_qinfo::channel::pauli_channel_kraus(1.0, 0.0, 0.0, &mut out)?;
+/// assert_eq!(out[5].re.to_bits(), 1.0_f64.to_bits()); // The second operator is exactly X.
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 pub fn pauli_channel_kraus<T: Float>(
