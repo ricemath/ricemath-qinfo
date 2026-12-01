@@ -1,7 +1,6 @@
 # Compute partial transposes, negativity, and concurrence
 
 Compute the Peres partial transpose, Vidal–Werner negativity (unitless), logarithmic negativity (bits), and Wootters two-qubit concurrence (unitless) to study entanglement.
-`entanglement_of_formation` converts two-qubit concurrence to an entanglement value in bits.
 
 ```rust
 use ricemath_qinfo::{Complex, Subsystem, concurrence, entanglement_of_formation};
@@ -17,9 +16,7 @@ let log_n = log_negativity(2, 2, &rho, &mut work).unwrap();
 let c = concurrence(&rho, &mut work).unwrap();
 let e = entanglement_of_formation(&rho, &mut work).unwrap();
 println!("partial transpose={pt:?}, N={n}, log N={log_n} bits, C={c}, E={e} bits");
-for (actual, expected) in [(n, 0.5), (log_n, 1.0), (c, 1.0), (e, 1.0)] {
-    assert!((actual - expected).abs() <= 32.0 * f64::EPSILON);
-}
+assert!((c - 1.0).abs() <= 32.0 * f64::EPSILON);
 ```
 
 ## Inputs
@@ -36,9 +33,8 @@ Matrices are row-major; basis index `i*db + k` puts A first. Partial transpose a
 
 ## Errors
 
-Correct the named argument for `Error::InvalidInput { name, reason }`, including short buffers.
-`Error::NoValue` means eigen nonconvergence, or zero partial-transpose trace norm for logarithmic negativity.
-Propagate these errors with `?`; the zero matrix has no finite logarithmic negativity here.
+Correct the named argument for `Error::InvalidInput { name, reason }`.
+Propagate `Error::NoValue` with `?`: eigen nonconvergence, or zero trace norm for logarithmic negativity.
 
 ## Accuracy
 
@@ -56,11 +52,9 @@ Each fixture has its own bound `k × epsilon × scale`; these measurements are n
 
 ## Pitfalls
 
-Concurrence and formation accept only two qubits; negativities accept general bipartite dimensions.
-Trace and positivity are unchecked for negativities. Supply a physical state before interpreting entanglement.
-Negativity sums all negative eigenvalues without a cutoff, so rounding can matter near separability.
-Concurrence uses the PSD cutoff `8*d*epsilon*max(abs(lambda))`; `f32` can discard smaller eigenvalues.
-Logarithmic negativity is `log2` of the partial-transpose trace norm; it is measured in bits, unlike negativity.
+Concurrence/formation require two qubits. Negativities accept bipartite dimensions without checking trace or positivity.
+Negativity sums all negative eigenvalues without a cutoff; rounding matters near separability. Logarithmic negativity uses `log2` of the trace norm.
+Concurrence uses PSD cutoff `8*d*epsilon*max(abs(lambda))`; `f32` can discard smaller eigenvalues.
 
 ## Related
 
