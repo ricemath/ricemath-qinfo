@@ -18,7 +18,8 @@ for name in ("mirror", "formulas"):
     spec = importlib.util.spec_from_file_location(
         f"distance_{name}", pathlib.Path(__file__).with_name(f"{name}.py"))
     if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load oracle module {name}")
+        message = f"Cannot load oracle module {name}"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     MODULES[name] = module
