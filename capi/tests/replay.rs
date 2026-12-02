@@ -53,29 +53,46 @@ mod common {
         }
     }
     impl Bits for usize {
-        fn bits(&self) -> Vec<u64> { vec![u64::try_from(*self).unwrap()] }
+        fn bits(&self) -> Vec<u64> {
+            vec![u64::try_from(*self).unwrap()]
+        }
     }
     impl<T: Bits, const N: usize> Bits for [T; N] {
-        fn bits(&self) -> Vec<u64> { self.iter().flat_map(Bits::bits).collect() }
+        fn bits(&self) -> Vec<u64> {
+            self.iter().flat_map(Bits::bits).collect()
+        }
     }
     pub(super) fn paulis(v: &str) -> (Vec<Pauli>, Vec<i32>) {
-        if v == "-" { return (Vec::new(), Vec::new()); }
-        v.chars().map(|p| match p {
-            'I' => (Pauli::I, c::RM_QINFO_PAULI_I),
-            'X' => (Pauli::X, c::RM_QINFO_PAULI_X),
-            'Y' => (Pauli::Y, c::RM_QINFO_PAULI_Y),
-            'Z' => (Pauli::Z, c::RM_QINFO_PAULI_Z),
-            _ => panic!("bad Pauli"),
-        }).unzip()
+        if v == "-" {
+            return (Vec::new(), Vec::new());
+        }
+        v.chars()
+            .map(|p| match p {
+                'I' => (Pauli::I, c::RM_QINFO_PAULI_I),
+                'X' => (Pauli::X, c::RM_QINFO_PAULI_X),
+                'Y' => (Pauli::Y, c::RM_QINFO_PAULI_Y),
+                'Z' => (Pauli::Z, c::RM_QINFO_PAULI_Z),
+                _ => panic!("bad Pauli"),
+            })
+            .unzip()
     }
     pub(super) fn channel(v: &str) -> (QubitChannel, i32) {
         match v {
             "BitFlip" => (QubitChannel::BitFlip, c::RM_QINFO_CHANNEL_BIT_FLIP),
             "PhaseFlip" => (QubitChannel::PhaseFlip, c::RM_QINFO_CHANNEL_PHASE_FLIP),
-            "BitPhaseFlip" => (QubitChannel::BitPhaseFlip, c::RM_QINFO_CHANNEL_BIT_PHASE_FLIP),
+            "BitPhaseFlip" => (
+                QubitChannel::BitPhaseFlip,
+                c::RM_QINFO_CHANNEL_BIT_PHASE_FLIP,
+            ),
             "Depolarizing" => (QubitChannel::Depolarizing, c::RM_QINFO_CHANNEL_DEPOLARIZING),
-            "AmplitudeDamping" => (QubitChannel::AmplitudeDamping, c::RM_QINFO_CHANNEL_AMPLITUDE_DAMPING),
-            "PhaseDamping" => (QubitChannel::PhaseDamping, c::RM_QINFO_CHANNEL_PHASE_DAMPING),
+            "AmplitudeDamping" => (
+                QubitChannel::AmplitudeDamping,
+                c::RM_QINFO_CHANNEL_AMPLITUDE_DAMPING,
+            ),
+            "PhaseDamping" => (
+                QubitChannel::PhaseDamping,
+                c::RM_QINFO_CHANNEL_PHASE_DAMPING,
+            ),
             _ => panic!("bad channel"),
         }
     }

@@ -8,19 +8,44 @@ mod common {
 
     pub(super) fn junk() -> RmQinfoErrorDetail {
         RmQinfoErrorDetail {
-            code: 90, set: 90, expected: 90, found: 90, index: 90,
-            expected_value: 90.0, found_value: 90.0, field: [90; 32], reason: [90; 128],
+            code: 90,
+            set: 90,
+            expected: 90,
+            found: 90,
+            index: 90,
+            expected_value: 90.0,
+            found_value: 90.0,
+            field: [90; 32],
+            reason: [90; 128],
         }
     }
 
     // Serialize fields individually: padding bytes are not part of the detail contract.
     pub(super) fn detail_bits(d: &RmQinfoErrorDetail) -> Vec<u64> {
-        let mut bits = vec![u64::from(u32::from_ne_bytes(d.code.to_ne_bytes())),
-            u64::from(d.set), d.expected, d.found, d.index,
-            d.expected_value.to_bits(), d.found_value.to_bits()];
-        bits.extend(d.field.iter().chain(&d.reason).map(|v| u64::from(v.to_ne_bytes()[0])));
+        let mut bits = vec![
+            u64::from(u32::from_ne_bytes(d.code.to_ne_bytes())),
+            u64::from(d.set),
+            d.expected,
+            d.found,
+            d.index,
+            d.expected_value.to_bits(),
+            d.found_value.to_bits(),
+        ];
+        bits.extend(
+            d.field
+                .iter()
+                .chain(&d.reason)
+                .map(|v| u64::from(v.to_ne_bytes()[0])),
+        );
         bits
     }
+}
+
+macro_rules! call {
+    ($detail:ident, $f:ident, $($args:expr),*) => {{
+        // SAFETY: pointers refer to live, aligned, disjoint buffers with their actual lengths.
+        unsafe { c::$f($($args),*, &raw mut $detail) }
+    }};
 }
 
 #[rustfmt::skip]
@@ -87,19 +112,13 @@ macro_rules! threads {
                     }).collect()
                 };
                 let mut detail = common::junk();
-                macro_rules! call {
-                    ($f:ident, $($args:expr),*) => {{
-                        // SAFETY: pointers refer to live, aligned, disjoint buffers with their actual lengths.
-                        unsafe { c::$f($($args),*, &raw mut detail) }
-                    }};
-                }
                 let code = match r.function {
-                    "fidelity" => call!($fidelity, d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
-                    "renyi_entropy" => call!($renyi, d, r.args[0], b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
-                    "relative_entropy" => call!($relative, d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
-                    "pauli_expectation" => call!($pauli, paulis.as_ptr(), paulis.len(), a.as_ptr(), a.len(), &raw mut result),
-                    "kraus_from_choi" => call!($kraus, d, a.as_ptr(), a.len(), out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), &raw mut count),
-                    "haar_state" => call!($haar, d, r.args.as_ptr(), r.args.len(), out.as_mut_ptr(), out.len()),
+                    "fidelity" => call!(detail, $fidelity, d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
+                    "renyi_entropy" => call!(detail, $renyi, d, r.args[0], b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
+                    "relative_entropy" => call!(detail, $relative, d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
+                    "pauli_expectation" => call!(detail, $pauli, paulis.as_ptr(), paulis.len(), a.as_ptr(), a.len(), &raw mut result),
+                    "kraus_from_choi" => call!(detail, $kraus, d, a.as_ptr(), a.len(), out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), &raw mut count),
+                    "haar_state" => call!(detail, $haar, d, r.args.as_ptr(), r.args.len(), out.as_mut_ptr(), out.len()),
                     _ => unreachable!(),
                 };
                 let mut bits = vec![u64::from(result.to_bits()), u64::try_from(count).unwrap()];
@@ -138,9 +157,25 @@ macro_rules! threads {
         }
     };
 }
-threads!(f64s, f64, include_str!("../../tests/fixtures/values.tsv"),
-    rm_qinfo_fidelity, rm_qinfo_renyi_entropy, rm_qinfo_relative_entropy,
-    rm_qinfo_pauli_expectation, rm_qinfo_kraus_from_choi, rm_qinfo_haar_state);
-threads!(f32s, f32, include_str!("../../tests/fixtures/values_f32.tsv"),
-    rm_qinfo_fidelity_f32, rm_qinfo_renyi_entropy_f32, rm_qinfo_relative_entropy_f32,
-    rm_qinfo_pauli_expectation_f32, rm_qinfo_kraus_from_choi_f32, rm_qinfo_haar_state_f32);
+threads!(
+    f64s,
+    f64,
+    include_str!("../../tests/fixtures/values.tsv"),
+    rm_qinfo_fidelity,
+    rm_qinfo_renyi_entropy,
+    rm_qinfo_relative_entropy,
+    rm_qinfo_pauli_expectation,
+    rm_qinfo_kraus_from_choi,
+    rm_qinfo_haar_state
+);
+threads!(
+    f32s,
+    f32,
+    include_str!("../../tests/fixtures/values_f32.tsv"),
+    rm_qinfo_fidelity_f32,
+    rm_qinfo_renyi_entropy_f32,
+    rm_qinfo_relative_entropy_f32,
+    rm_qinfo_pauli_expectation_f32,
+    rm_qinfo_kraus_from_choi_f32,
+    rm_qinfo_haar_state_f32
+);
