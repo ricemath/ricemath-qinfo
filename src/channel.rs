@@ -392,7 +392,7 @@ pub fn depolarize<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, channel::process_fidelity};
-/// let identity = [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()];
+/// let identity = [Complex::<f64>::one(), Complex::zero(), Complex::zero(), Complex::one()];
 /// assert!((process_fidelity(2, &identity, &identity)? - 1.0_f64).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
@@ -441,7 +441,7 @@ pub fn process_fidelity<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, channel::average_gate_fidelity};
-/// let x = [Complex::zero(), Complex::one(), Complex::one(), Complex::zero()];
+/// let x = [Complex::<f64>::zero(), Complex::one(), Complex::one(), Complex::zero()];
 /// assert!((average_gate_fidelity(2, &x, &x)? - 1.0_f64).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
