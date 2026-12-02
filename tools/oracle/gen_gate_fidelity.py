@@ -4,6 +4,7 @@ import argparse
 import math
 import pathlib
 import platform
+from collections.abc import Iterator
 from importlib import import_module, metadata
 
 import numpy as np
@@ -12,9 +13,10 @@ mp = import_module("mpmath")
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 SEED = 20261201
 NAMES = ("process_fidelity", "average_gate_fidelity")
+Case = tuple[str, int, np.ndarray, np.ndarray, str]
 
 
-def cases():
+def cases() -> Iterator[Case]:
     """Yield all six named qubit sets, Pauli/GAD sets, seeded mixtures, and invalid inputs."""
     eye, x, y, z = map(np.array, ([[1, 0], [0, 1]], [[0, 1], [1, 0]],
                                  [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]))
@@ -52,7 +54,7 @@ def cases():
         yield label, d, np.array(ks), np.array(target), f"InvalidInput:{error}"
 
 
-def mirror(ks, target, ty, d):
+def mirror(ks: np.ndarray, target: np.ndarray, ty: type, d: int) -> list[np.floating]:
     """Mirror the ordered real/imaginary operations in the requested float type."""
     total = ty(0)
     for k in ks.reshape(-1, d * d):
@@ -65,7 +67,7 @@ def mirror(ks, target, ty, d):
     return [pro, (ty(d) * pro + ty(1)) / ty(d + 1)]
 
 
-def rows(case, ty):
+def rows(case: Case, ty: type) -> Iterator[str]:
     """Compute route O by matrix multiplication and route X by numpy contractions."""
     label, d, ks, target, error = case
     ks, target = [v.astype(np.complex64).astype(np.complex128) for v in (ks, target)]
@@ -91,10 +93,10 @@ def rows(case, ty):
         k = max(16, 2 ** math.ceil(math.log2(max(1, 8 * ratio))))
         if abs(x[index] - float(o[index])) > 1e-6 * scale:
             raise ValueError(label)
-        yield "\t".join(head + [str(float(o[index])), str(scale), str(k), repr(x[index])])
+        yield "\t".join([*head, str(float(o[index])), str(scale), str(k), repr(x[index])])
 
 
-def main():
+def main() -> None:
     """Write references and per-row tolerance factors for both scalar types."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)

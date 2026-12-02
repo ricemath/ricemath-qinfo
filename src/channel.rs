@@ -381,6 +381,10 @@ pub fn depolarize<T: Float>(
 /// `target` is a row-major `d*d` matrix; its unitarity and Kraus completeness are not checked.
 /// The channel interpretation assumes a trace-preserving channel and a unitary target.
 ///
+/// # Usage
+/// Compare a trace-preserving channel with a gate using its Kraus operators and target matrix.
+/// The result is dimensionless; pass only complete operator blocks.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for `"d"` outside `1..=MAX_DIM`, `"kraus"` empty, incomplete
 /// or nonfinite, or `"target"` with a wrong length or nonfinite entries, in that order.
@@ -426,6 +430,10 @@ pub fn process_fidelity<T: Float>(
 /// Computes average gate fidelity `(d * process_fidelity + 1) / (d + 1)`.
 /// The target is row-major; unitarity and Kraus completeness are not checked.
 /// The channel interpretation assumes a trace-preserving channel and a unitary target.
+///
+/// # Usage
+/// Use this dimensionless average over pure inputs to assess a channel against a target gate.
+/// Supply the same operator blocks and target matrix as for [`process_fidelity`].
 ///
 /// # Errors
 /// The same input errors, in the same order, as [`process_fidelity`].
