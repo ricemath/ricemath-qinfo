@@ -5,7 +5,7 @@ use core::ffi::{CStr, c_char};
 use ricemath_qinfo::{Complex, Float};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
-/// Function numbers in C header order, including calls reserved for the next part.
+/// Function numbers in C header order, covering all C functions.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"hermitian_eigenvalues", c"hermitian_eigen", c"psd_sqrt",
@@ -20,7 +20,7 @@ pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"ptm_from_kraus", c"kraus_from_choi", c"haar_state",
     c"haar_unitary",
 ];
-/// Malformed call, or a function not bound by this module.
+/// Malformed numbered call.
 pub const RM_QINFO_WASM_BAD_CALL: i32 = 100;
 
 #[rustfmt::skip]
@@ -54,11 +54,11 @@ fn bad(detail: &mut RmQinfoErrorDetail, reason: &str) -> i32 {
 pub fn call<T: Float>(function: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
     out.clear();
     if function > 30 { return bad(detail, "unknown function"); }
-    if function > 13 { return bad(detail, "not bound yet"); }
-    let count = match function { 10 => 0, 5 | 8 | 9 => 2, 6 | 7 => 3, _ => 1 };
+    let count = match function { 10 | 17..=20 => 0, 21 => ints.len(), 5 | 8 | 9 => 2, 6 | 7 => 3, _ => 1 };
     if ints.len() != count { return bad(detail, "wrong integer count"); }
-    let dims = if matches!(function, 5..=9) { 2 } else { count };
+    let dims = match function { 5..=9 => 2, 21 | 22 => 0, _ => count };
     if ints.iter().take(dims).any(|d| *d < 0) { return bad(detail, "negative dimension"); }
+    if (function == 20 && args.len() < 3) || (matches!(function, 22 | 24) && args.is_empty()) { return bad(detail, "missing real argument"); }
     if T::MANTISSA_DIGITS == 24 { dispatch32(function, ints, args, out, detail) }
     else { dispatch64(function, ints, args, out, detail) }
 }
@@ -72,25 +72,28 @@ fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
 // Each instantiation calls the corresponding concrete C exports, with identical layouts.
 #[rustfmt::skip]
 macro_rules! dispatch {
-    ($name:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident, $kr:ident, $tr:ident, $pt:ident, $ne:ident, $ln:ident, $sh:ident, $vn:ident, $re:ident, $rl:ident) => {
+    ($name:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident, $kr:ident, $tr:ident, $pt:ident, $ne:ident, $ln:ident, $sh:ident, $vn:ident, $re:ident, $rl:ident, $fi:ident, $td:ident, $bu:ident, $co:ident, $ef:ident, $bv:ident, $df:ident, $pe:ident, $qc:ident, $ak:ident, $de:ident, $ch:ident, $su:ident, $pm:ident, $kc:ident, $hs:ident, $hu:ident) => {
         fn $name(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
             let d = usize::try_from(ints.first().copied().unwrap_or(0)).unwrap_or(0);
             let db = usize::try_from(ints.get(1).copied().unwrap_or(0)).unwrap_or(0);
             let sub = ints.get(2).copied().unwrap_or(0);
-            let valid = d <= c::RM_QINFO_MAX_DIM && (!matches!(f, 5..=9) || db <= c::RM_QINFO_MAX_DIM);
-            let n = if valid { d * d } else { 0 };
+            let dimension = if f == 27 { u32::try_from(d).ok().and_then(|shift| 1_usize.checked_shl(shift)).unwrap_or(usize::MAX) } else { d };
+            let valid = matches!(f, 10 | 17..=22) || (dimension <= c::RM_QINFO_MAX_DIM && (!matches!(f, 5..=9) || db <= c::RM_QINFO_MAX_DIM));
+            let n = if valid && !matches!(f, 10 | 17..=22) { dimension * dimension } else { 0 };
             let total = if valid { n * db * db } else { 0 };
-            let split = match f { 5 | 13 => d.saturating_mul(d).saturating_mul(2), 12 => 1, _ => args.len() };
+            let input_size = d.saturating_mul(d).saturating_mul(2);
+            let split = match f { 5 | 13..=16 => input_size, 12 | 24 => 1, 23 => args.len().saturating_sub(input_size), _ => args.len() };
             let (left, right) = args.split_at(split.min(args.len()));
-            let a = cm::<$t>(if f == 12 { right } else { left }); let b = cm::<$t>(right);
+            let a = cm::<$t>(if matches!(f, 12 | 24) { right } else { left }); let b = cm::<$t>(right);
             let real: Vec<$t> = args.iter().map(|v| <$t>::from_f64(*v)).collect();
             let output_len = if !valid { 0 } else { match f {
-                1..=3 => n, 5 | 7 => total, 6 => if sub == 0 { n } else { db * db }, _ => 0 } };
-            let work_len = match f { 0 | 1 | 11 | 12 => n, 2 => 2 * n, 8 | 9 => 2 * total, 13 => 3 * n, _ => 0 };
+                1..=3 | 23 | 24 | 30 => n, 5 | 7 => total, 6 => if sub == 0 { n } else { db * db },
+                20 => 4, 22 => 16, 25 | 26 | 28 => n * n, 29 => d, _ => 0 } };
+            let work_len = match f { 0 | 1 | 11 | 12 | 23 => n, 2 | 15 => 2 * n, 8 | 9 => 2 * total, 13 | 27 => 3 * n, 14 | 16 => 4 * n, 17 | 18 => 64, 28 => 2 * n * n, _ => 0 };
             let mut matrix = vec![Complex::<$t>::zero(); output_len];
             let mut work = vec![Complex::<$t>::zero(); work_len];
-            let mut values = vec![<$t>::ZERO; if valid && f <= 1 { d } else { 0 }];
-            let mut value = <$t>::ZERO;
+            let mut values = vec![<$t>::ZERO; if valid { match f { 0 | 1 => d, 19 => 3, 27 => n * n, _ => 0 } } else { 0 }];
+            let mut value = <$t>::ZERO; let mut count = 0_usize;
             // SAFETY: vectors own aligned valid buffers of the stated lengths, and every mutable
             // buffer and detail is disjoint. Inputs remain alive throughout the C call.
             let code = unsafe { match f {
@@ -108,21 +111,42 @@ macro_rules! dispatch {
                 11 => c::$vn(d, a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
                 12 => c::$re(d, real.first().copied().unwrap_or(0.0), a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
                 13 => c::$rl(d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
+                14 => c::$fi(d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
+                15 => c::$td(d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
+                16 => c::$bu(d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
+                17 => c::$co(a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
+                18 => c::$ef(a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &raw mut value, detail),
+                19 => c::$bv(a.as_ptr(), a.len(), values.as_mut_ptr(), detail),
+                20 => c::$df(real.as_ptr(), matrix.as_mut_ptr(), matrix.len(), detail),
+                21 => c::$pe(ints.as_ptr(), ints.len(), a.as_ptr(), a.len(), &raw mut value, detail),
+                22 => c::$qc(ints.first().copied().unwrap_or(0), real.first().copied().unwrap_or(0.0), matrix.as_mut_ptr(), matrix.len(), &raw mut count, detail),
+                23 => c::$ak(d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), matrix.as_mut_ptr(), matrix.len(), work.as_mut_ptr(), work.len(), detail),
+                24 => c::$de(d, real.first().copied().unwrap_or(0.0), a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                25 => c::$ch(d, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                26 => c::$su(d, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                27 => c::$pm(d, a.as_ptr(), a.len(), values.as_mut_ptr(), values.len(), work.as_mut_ptr(), work.len(), detail),
+                28 => c::$kc(d, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), work.as_mut_ptr(), work.len(), &raw mut count, detail),
+                29 => c::$hs(d, real.as_ptr(), real.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                30 => c::$hu(d, real.as_ptr(), real.len(), matrix.as_mut_ptr(), matrix.len(), detail),
                 _ => return bad(detail, "unknown function"),
             } };
             if code == 0 {
                 out.extend(values.iter().map(|x| x.to_f64()));
+                if matches!(f, 22 | 28) {
+                    out.push(f64::from(u32::try_from(count).unwrap_or(0)));
+                    matrix.truncate(count * if f == 22 { 4 } else { n });
+                }
                 out.extend(matrix.iter().flat_map(|z| [z.re.to_f64(), z.im.to_f64()]));
-                if matches!(f, 4 | 8..=13) { out.push(value.to_f64()); }
+                if matches!(f, 4 | 8..=18 | 21) { out.push(value.to_f64()); }
             }
             code
         }
     };
 }
 #[rustfmt::skip]
-dispatch!(dispatch64, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigen, rm_qinfo_psd_sqrt, rm_qinfo_density_from_ket, rm_qinfo_purity, rm_qinfo_kron, rm_qinfo_partial_trace, rm_qinfo_partial_transpose, rm_qinfo_negativity, rm_qinfo_log_negativity, rm_qinfo_shannon_entropy, rm_qinfo_von_neumann_entropy, rm_qinfo_renyi_entropy, rm_qinfo_relative_entropy);
+dispatch!(dispatch64, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigen, rm_qinfo_psd_sqrt, rm_qinfo_density_from_ket, rm_qinfo_purity, rm_qinfo_kron, rm_qinfo_partial_trace, rm_qinfo_partial_transpose, rm_qinfo_negativity, rm_qinfo_log_negativity, rm_qinfo_shannon_entropy, rm_qinfo_von_neumann_entropy, rm_qinfo_renyi_entropy, rm_qinfo_relative_entropy, rm_qinfo_fidelity, rm_qinfo_trace_distance, rm_qinfo_bures_distance, rm_qinfo_concurrence, rm_qinfo_entanglement_of_formation, rm_qinfo_bloch_vector, rm_qinfo_density_from_bloch, rm_qinfo_pauli_expectation, rm_qinfo_qubit_channel_kraus, rm_qinfo_apply_kraus, rm_qinfo_depolarize, rm_qinfo_choi_from_kraus, rm_qinfo_superoperator_from_kraus, rm_qinfo_ptm_from_kraus, rm_qinfo_kraus_from_choi, rm_qinfo_haar_state, rm_qinfo_haar_unitary);
 #[rustfmt::skip]
-dispatch!(dispatch32, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32, rm_qinfo_kron_f32, rm_qinfo_partial_trace_f32, rm_qinfo_partial_transpose_f32, rm_qinfo_negativity_f32, rm_qinfo_log_negativity_f32, rm_qinfo_shannon_entropy_f32, rm_qinfo_von_neumann_entropy_f32, rm_qinfo_renyi_entropy_f32, rm_qinfo_relative_entropy_f32);
+dispatch!(dispatch32, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32, rm_qinfo_kron_f32, rm_qinfo_partial_trace_f32, rm_qinfo_partial_transpose_f32, rm_qinfo_negativity_f32, rm_qinfo_log_negativity_f32, rm_qinfo_shannon_entropy_f32, rm_qinfo_von_neumann_entropy_f32, rm_qinfo_renyi_entropy_f32, rm_qinfo_relative_entropy_f32, rm_qinfo_fidelity_f32, rm_qinfo_trace_distance_f32, rm_qinfo_bures_distance_f32, rm_qinfo_concurrence_f32, rm_qinfo_entanglement_of_formation_f32, rm_qinfo_bloch_vector_f32, rm_qinfo_density_from_bloch_f32, rm_qinfo_pauli_expectation_f32, rm_qinfo_qubit_channel_kraus_f32, rm_qinfo_apply_kraus_f32, rm_qinfo_depolarize_f32, rm_qinfo_choi_from_kraus_f32, rm_qinfo_superoperator_from_kraus_f32, rm_qinfo_ptm_from_kraus_f32, rm_qinfo_kraus_from_choi_f32, rm_qinfo_haar_state_f32, rm_qinfo_haar_unitary_f32);
 
 struct State {
     ints: Vec<i32>,
@@ -173,7 +197,7 @@ exports! {
     rm_qinfo_wasm_result_ptr() -> u32, "Address of the last result list.", STATE.with(|s| addr(s.borrow().out.as_ptr()));
     rm_qinfo_wasm_result_len() -> u32, "Length of the last result list in f64 values.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_qinfo_wasm_detail_ptr() -> u32, "Address of the last call's 208-byte C error detail.", STATE.with(|s| addr(core::ptr::from_ref(&s.borrow().detail)));
-    rm_qinfo_wasm_function_count() -> u32, "Count of named functions, including reserved calls.", 31;
+    rm_qinfo_wasm_function_count() -> u32, "Count of bound functions.", 31;
     rm_qinfo_wasm_function_name(function: u32) -> u32, "Address of a static NUL-terminated function name, or zero.",
         usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| addr(s.as_ptr()));
     rm_qinfo_wasm_kind_name(code: i32) -> u32, "Address of the static NUL-terminated error kind name.", addr(kind_name(code));
@@ -217,6 +241,102 @@ mod tests {
             assert_eq!(bits(&out), bits(&expected), "function {f}");
         }
     }
+    // Given valid inputs, every new call returns the C layout and the core result bits.
+    fn remaining<T: Float>() {
+        let mut rho = vec![Complex::zero(); 4];
+        q::density_from_bloch([T::from_f64(0.2), T::from_f64(-0.3), T::from_f64(0.4)], &mut rho).unwrap();
+        let mut werner = vec![Complex::zero(); 16];
+        for (i, z) in werner.iter_mut().enumerate() {
+            *z = Complex::real(T::from_f64(if matches!(i, 0 | 15) { 0.7 * 0.5 + 0.075 } else if matches!(i, 3 | 12) { 0.7 * 0.5 } else if matches!(i, 5 | 10) { 0.075 } else { 0.0 }));
+        }
+        let mut kraus = vec![Complex::zero(); 16];
+        q::qubit_channel_kraus(q::QubitChannel::Depolarizing, T::from_f64(0.3), &mut kraus).unwrap();
+        let mut choi = vec![Complex::zero(); 16]; q::choi_from_kraus(2, &kraus, &mut choi).unwrap();
+        let normals = vec![1.0, 2.0, -3.0, 4.0, 5.0, -6.0, 7.0, 8.0];
+        let nr: Vec<_> = normals.iter().copied().map(T::from_f64).collect();
+        let mut out = Vec::new(); let mut detail = zero_detail();
+        for f in 14..31 {
+            let (ints, args, len) = match f {
+                14..=16 => (vec![2], [flat(&rho), flat(&rho)].concat(), 1),
+                17 | 18 => (vec![], flat(&werner), 1), 19 => (vec![], flat(&rho), 3),
+                20 => (vec![], vec![0.2, -0.3, 0.4, 99.0], 8), 21 => (vec![2], flat(&rho), 1),
+                22 => (vec![3], vec![0.3], 33),
+                23 => (vec![2], [flat(&kraus), flat(&rho)].concat(), 8),
+                24 => (vec![2], [vec![0.3], flat(&rho)].concat(), 8),
+                25 | 26 => (vec![2], flat(&kraus), 32), 27 => (vec![1], flat(&kraus), 16),
+                28 => (vec![2], flat(&choi), 33), 29 => (vec![2], normals[..4].to_vec(), 4),
+                _ => (vec![2], normals.clone(), 8),
+            };
+            out.push(99.0); detail.code = 77;
+            assert_eq!(call::<T>(f, &ints, &args, &mut out, &mut detail), 0, "function {f}");
+            assert_eq!(out.len(), len, "function {f}"); assert_eq!(detail, zero_detail());
+            let mut work = vec![Complex::zero(); 64]; let mut matrix = vec![Complex::zero(); 16];
+            let expected = match f {
+                14 => vec![q::fidelity(2, &rho, &rho, &mut work[..16]).unwrap().to_f64()],
+                15 => vec![q::trace_distance(2, &rho, &rho, &mut work[..8]).unwrap().to_f64()],
+                16 => vec![q::bures_distance(2, &rho, &rho, &mut work[..16]).unwrap().to_f64()],
+                17 => { let x = q::concurrence(&werner, &mut work).unwrap().to_f64(); assert!((x - 0.55).abs() < 1e-5); vec![x] },
+                18 => vec![q::entanglement_of_formation(&werner, &mut work).unwrap().to_f64()],
+                19 => q::bloch_vector(&rho).unwrap().map(T::to_f64).to_vec(),
+                20 => { q::density_from_bloch([T::from_f64(0.2), T::from_f64(-0.3), T::from_f64(0.4)], &mut matrix[..4]).unwrap(); flat(&matrix[..4]) },
+                21 => vec![q::pauli_expectation(&[q::Pauli::Y], &rho).unwrap().to_f64()],
+                22 => [vec![4.0], flat(&kraus)].concat(),
+                23 => { q::apply_kraus(2, &kraus, &rho, &mut matrix[..4], &mut work[..4]).unwrap(); flat(&matrix[..4]) },
+                24 => { q::depolarize(2, T::from_f64(0.3), &rho, &mut matrix[..4]).unwrap(); flat(&matrix[..4]) },
+                25 => flat(&choi),
+                26 => { q::superoperator_from_kraus(2, &kraus, &mut matrix).unwrap(); flat(&matrix) },
+                27 => { let mut r = vec![T::ZERO; 16]; q::ptm_from_kraus(1, &kraus, &mut r, &mut work[..12]).unwrap(); r.iter().map(|x| x.to_f64()).collect() },
+                28 => { let count = q::kraus_from_choi(2, &choi, &mut matrix, &mut work[..32]).unwrap(); assert_eq!(count, 4); [vec![4.0], flat(&matrix[..count * 4])].concat() },
+                29 => { q::haar_state(2, &nr[..4], &mut matrix[..2]).unwrap(); flat(&matrix[..2]) },
+                _ => { q::haar_unitary(2, &nr, &mut matrix[..4]).unwrap(); flat(&matrix[..4]) },
+            };
+            assert_eq!(bits(&out), bits(&expected), "function {f}");
+        }
+    }
+    #[test] fn remaining_f64() { remaining::<f64>(); }
+    #[test] fn remaining_f32() { remaining::<f32>(); }
+    fn remaining_errors<T: Float>() {
+        let mut out = vec![42.0]; let mut d = zero_detail();
+        for code in [9, -1] {
+            assert_eq!(call::<T>(22, &[code], &[0.3], &mut out, &mut d), 257);
+            assert_eq!(text(&d.field), "channel"); assert_eq!(out.len(), 0);
+        }
+        for (f, ints, args) in [(22, vec![3], vec![]), (24, vec![2], vec![]), (20, vec![], vec![0.0, 0.0])] {
+            out.push(42.0); assert_eq!(call::<T>(f, &ints, &args, &mut out, &mut d), 100); assert_eq!(out.len(), 0);
+        }
+        for f in [14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30] {
+            for dim in [65, i32::MAX] {
+                assert_eq!(call::<T>(f, &[dim], &[0.3], &mut out, &mut d), 257, "function {f}"); assert_eq!(out.len(), 0);
+            }
+        }
+        for codes in [vec![], vec![-1], vec![0; 7]] {
+            assert_eq!(call::<T>(21, &codes, &[], &mut out, &mut d), 257); assert_eq!(out.len(), 0);
+        }
+    }
+    // Given fewer operators, counted results omit unused output capacity in both precisions.
+    fn counted<T: Float>() {
+        let mut out = Vec::new(); let mut d = zero_detail();
+        let mut k = vec![Complex::zero(); 16];
+        let count = q::qubit_channel_kraus(q::QubitChannel::BitFlip, T::from_f64(0.3), &mut k).unwrap();
+        assert_eq!(count, 2);
+        assert_eq!(call::<T>(22, &[0], &[0.3], &mut out, &mut d), 0);
+        assert_eq!(bits(&out), bits(&[vec![2.0], flat(&k[..8])].concat()));
+        let identity = [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()];
+        let mut choi = vec![Complex::zero(); 16]; q::choi_from_kraus(2, &identity, &mut choi).unwrap();
+        let mut work = vec![Complex::zero(); 32];
+        assert_eq!(q::kraus_from_choi(2, &choi, &mut k, &mut work).unwrap(), 1);
+        assert_eq!(call::<T>(28, &[2], &flat(&choi), &mut out, &mut d), 0);
+        assert_eq!(bits(&out), bits(&[vec![1.0], flat(&k[..4])].concat()));
+        assert_eq!(call::<T>(27, &[7], &[], &mut out, &mut d), 257);
+        assert_eq!(out.len(), 0);
+        for (f, args) in [(14, vec![1.0]), (23, vec![1.0]), (24, vec![0.3, 1.0])] {
+            assert_ne!(call::<T>(f, &[2], &args, &mut out, &mut d), 0); assert_eq!(out.len(), 0);
+        }
+    }
+    #[test] fn counted_f64() { counted::<f64>(); }
+    #[test] fn counted_f32() { counted::<f32>(); }
+    #[test] fn remaining_errors_f64() { remaining_errors::<f64>(); }
+    #[test] fn remaining_errors_f32() { remaining_errors::<f32>(); }
     #[test] fn valid_f64() { valid::<f64>(); }
     #[test] fn valid_f32() { valid::<f32>(); }
     #[test] fn errors() {
@@ -226,14 +346,14 @@ mod tests {
         // SAFETY: all pointers refer to live disjoint values; the empty input has length zero.
         unsafe { c::rm_qinfo_purity(0, [].as_ptr(), 0, &raw mut value, &raw mut direct); }
         assert_eq!(d, direct); assert_eq!(text(&d.field), "d"); assert_eq!(out.len(), 0);
-        for (f, ints, reason) in [(31, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension"), (14, vec![], "not bound yet")] {
+        for (f, ints, reason) in [(31, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension")] {
             out.push(1.0); assert_eq!(call::<f64>(f, &ints, &[], &mut out, &mut d), 100);
             assert_eq!(out.len(), 0); assert_eq!(text(&d.reason), reason);
             let mut expected = zero_detail(); expected.code = 100;
             for (o, b) in expected.reason.iter_mut().zip(reason.bytes()) { *o = c_char::from_ne_bytes([b]); }
             assert_eq!(d, expected);
         }
-        for f in 14..31 { assert_eq!(call::<f32>(f, &[], &[], &mut out, &mut d), 100); assert_eq!(text(&d.reason), "not bound yet"); }
+        assert_eq!(call::<f32>(14, &[1], &[1.0, 0.0, 1.0, 0.0], &mut out, &mut d), 0);
         assert_eq!(call::<f64>(4, &[65], &[], &mut out, &mut d), 257);
         assert_eq!(call::<f64>(6, &[i32::MAX, i32::MAX, 0], &[], &mut out, &mut d), 257);
     }
