@@ -206,4 +206,12 @@ and shared libraries and compares each output with the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+partial_trace: 0.5 0 0 0.5
+von_neumann_entropy (bits): 1
+concurrence: 0.55
+negativity: 0.275
+fidelity: 1
+depolarizing Kraus count: 4
+concurrence_f32: 0.55
+purity error: code=257 kind=1 name=invalid_input position=0 field=d reason=must be in 1 ..= MAX_DIM
 ```
