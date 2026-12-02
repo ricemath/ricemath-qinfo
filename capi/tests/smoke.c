@@ -24,8 +24,7 @@ static void smoke##suffix(void) { \
     static const T normals[8] = {(T)0.3,(T)-1.2,(T)0.5,(T)0.8,(T)0.7,(T)-0.2,(T)0.9,(T)0.4}; \
     static const T r[3] = {0,0,1}, probabilities[2] = {0.5,0.5}; \
     static const int32_t paulis[2] = {RM_QINFO_PAULI_Z,RM_QINFO_PAULI_Z}; \
-    C out[16] = {{0,0}}; C work[64] = {{0,0}}; C vectors[4] = {{0,0}}; \
-    C reduced[4] = {{0,0}}; C kraus[16] = {{0,0}}; C choi[16] = {{0,0}}; C overlap[4] = {{1,0}}; \
+    C out[16] = {{0,0}}, work[64] = {{0,0}}, vectors[4] = {{0,0}}, reduced[4] = {{0,0}}; C kraus[16] = {{0,0}}; C choi[16] = {{0,0}}; C overlap[4] = {{1,0}}; \
     T result = 0; T values[2] = {0,0}; T bloch[3] = {0,0,0}; T ptm[16] = {0}; \
     size_t count = 0; \
     CHECK(sizeof(C) == 2 * sizeof(T)); CHECK(offsetof(C, im) == sizeof(T)); \
@@ -68,8 +67,7 @@ static void smoke##suffix(void) { \
     CALL(haar_state, 2, normals, 4, out, 2); finite##suffix(out, 2); \
     CALL(haar_unitary, 2, normals, 8, out, 4); finite##suffix(out, 4); \
     result = (T)7.5; CHECK(F(purity)(0, pure, 4, &result, NULL) == 257); CHECK(result == (T)7.5); \
-    CHECK(F(purity)(2, pure, 4, NULL, NULL) == 1027); \
-    CHECK(F(partial_trace)(2, 2, 2, bell, 16, out, 4, NULL) == 769); \
+    CHECK(F(purity)(2, pure, 4, NULL, NULL) == 1027); CHECK(F(partial_trace)(2, 2, 2, bell, 16, out, 4, NULL) == 769); \
     CHECK(F(apply_kraus)(2, kraus, 16, overlap, 4, overlap, 4, work, 4, NULL) == 1537); \
     CHECK(F(log_negativity)(2, 2, zero, 16, work, 32, &result, NULL) == 2); CHECK(result == (T)7.5); \
 }
@@ -87,8 +85,7 @@ int main(void) {
     CHECK(rm_qinfo_error_kind(257) == 1); CHECK(strcmp(rm_qinfo_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_qinfo_error_kind_name(2), "no_value") == 0);
     for (int32_t i = 0; i < 6; ++i) { CHECK(strcmp(rm_qinfo_error_kind_name(i), names[(size_t)i]) == 0); }
-    CHECK(strcmp(rm_qinfo_error_kind_name(99), "unknown") == 0);
-    CHECK(rm_qinfo_version()[0] != '\0');
+    CHECK(strcmp(rm_qinfo_error_kind_name(99), "unknown") == 0); CHECK(rm_qinfo_version()[0] != '\0');
     (void)printf("%zu checks\n", checks);
     return failed;
 }
