@@ -3,7 +3,6 @@
 mod common;
 use ricemath_qinfo::bloch::{density_from_gell_mann, gell_mann_vector};
 use ricemath_qinfo::{Complex, Error, Float, bloch_vector, density_from_bloch, purity};
-
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 2];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -58,7 +57,6 @@ fn replay_both_precisions() {
     replay::<f64>(include_str!("data/gell_mann.tsv"));
     replay::<f32>(include_str!("data/gell_mann_f32.tsv"));
 }
-
 fn identities<T: Float>() {
     for d in [2, 3, 4, 8, 64] {
         let r: Vec<T> = (0..d * d - 1)
