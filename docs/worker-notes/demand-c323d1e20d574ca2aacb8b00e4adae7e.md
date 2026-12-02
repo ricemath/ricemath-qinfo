@@ -3,3 +3,4 @@ Will preserve existing checks and limit smoke.c additions to 40 lines.
 Will try the requested temporary generator/header mutation, restore it, and run the declared gate.
 Only smoke.c and this required worker record will remain changed; the launcher handles commits.
 Added 32 smoke.c lines without changing existing checks; both precision suites now cover the requested detail errors and success clearing, with unconditional layout and flag checks in main. Focused release build is running.
+Focused C99 smoke passed: 486 checks (49 new). Temporarily changed generator code field to int64_t and regenerated header: smoke exited 1 and caught size/offset/detail mismatches. Generator and header restored byte-for-byte; header --check and restored smoke passed. No difference from Rust mapping found.
