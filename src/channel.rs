@@ -403,7 +403,10 @@ pub fn process_fidelity<T: Float>(
     check_dim("d", d)?;
     let size = d * d;
     if kraus.is_empty() || kraus.len() % size != 0 {
-        return Err(invalid("kraus", "must contain a nonempty multiple of d*d entries"));
+        return Err(invalid(
+            "kraus",
+            "must contain a nonempty multiple of d*d entries",
+        ));
     }
     check_values("kraus", kraus, kraus.len())?;
     check_values("target", target, size)?;
