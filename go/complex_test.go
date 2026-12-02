@@ -67,6 +67,9 @@ func TestComplexFloatHelpers(t *testing.T) {
 	if exponent(-6.0) != 3 || exponent(float32(0.75)) != 0 || exponent(0.0) != 0 || scalePow2(float32(3), -2) != 0.75 || !math.IsInf(float64(scalePow2(float32(1), 200)), 1) {
 		t.Fatal("binary scaling")
 	}
+}
+
+func TestComplexFloatFlagsAndConversions(t *testing.T) {
 	nan, negzero := math.NaN(), math.Copysign(0, -1)
 	if fmin(nan, 2.0) != 2 || fmax(nan, 2.0) != 2 || !isNaN(fmin(2.0, nan)) || !isNaN(fmax(2.0, nan)) || !math.Signbit(fmin(0.0, negzero)) || !math.Signbit(fmax(0.0, negzero)) || math.Signbit(abs(negzero)) {
 		t.Fatal("NaN or signed zero")
@@ -88,7 +91,7 @@ func TestComplexInputChecks(t *testing.T) {
 		name, reason string
 	}{
 		{checkDim("d", 0), "d", "must be in 1 ..= MAX_DIM"},
-		{checkDim("d", 65), "d", "must be in 1 ..= MAX_DIM"},
+		{checkDim("db", 65), "db", "must be in 1 ..= MAX_DIM"},
 		{checkDim("d", -1), "d", "must be in 1 ..= MAX_DIM"},
 		{checkValues("ket", []Complex[float64]{NewComplex(math.NaN(), 0.0)}, 2), "ket", "has the wrong length"},
 		{checkValues("ket", []Complex[float64]{NewComplex(math.NaN(), 0.0)}, 1), "ket", "each entry must be finite"},
