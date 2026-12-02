@@ -1,5 +1,4 @@
 """Generate Choi conversion and defect references without calling Rust."""
-
 import argparse
 import importlib
 import math
@@ -7,15 +6,11 @@ import pathlib
 import platform
 from collections.abc import Iterator
 from importlib import metadata
-
 import numpy as np
-
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FUNCTIONS = ("superoperator_from_choi", "choi_from_superoperator",
              "trace_preserving_defect", "unital_defect")
-
-
 def cases() -> Iterator[tuple[str, int, np.ndarray]]:
     """Include identity, qubit, GAD, random TP and non-TP channels."""
     rng = np.random.default_rng(20261201)
@@ -33,13 +28,9 @@ def cases() -> Iterator[tuple[str, int, np.ndarray]]:
                                         math.sqrt(0.75) * a[:, ::-1, ::-1]))
         yield "bit-flip", 2, np.array([math.sqrt(1 - p) * np.eye(2),
                                       math.sqrt(p) * np.array([[0, 1], [1, 0]])])
-
-
 def flat(a: np.ndarray) -> list[float]:
     """Flatten complex entries to real and imaginary pairs."""
     return [float(v) for z in a.flat for v in (z.real, z.imag)]
-
-
 def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]:
     """Use high precision definitions and an ascending float partial-trace mirror."""
     b = d * d
@@ -68,8 +59,6 @@ def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]
             total = ct(total - ct(int(i == j)))
             mirrored.append(float(np.hypot(total.real, total.imag)))
     return [max(vals)], [], [max(mirrored)]
-
-
 def main() -> None:
     """Write reproducible references for both precisions, including argument errors."""
     parser = argparse.ArgumentParser()
@@ -123,8 +112,6 @@ def main() -> None:
                                         *["-"]*4]))
         (ROOT / f"tests/data/choi_superop{suffix}.tsv").write_text(
             "\n".join(lines) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     with mp.workdps(60):
         main()

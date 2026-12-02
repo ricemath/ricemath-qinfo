@@ -6,7 +6,6 @@ use ricemath_qinfo::represent::{
     trace_preserving_defect, unital_defect,
 };
 use ricemath_qinfo::{Complex, Error, Float};
-
 fn bits<T: Float>(z: &Complex<T>) -> (u64, u64) {
     (z.re.to_f64().to_bits(), z.im.to_f64().to_bits())
 }
@@ -60,7 +59,6 @@ fn replay<T: Float>(text: &str) {
     }
     assert!(counts.iter().all(|n| *n >= 12));
 }
-
 fn properties<T: Float>() {
     for d in [1_usize, 2, 3, 4, 8] {
         let mut k = vec![Complex::zero(); d * d];
