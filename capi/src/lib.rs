@@ -20,43 +20,29 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     }
 }
 
-/// Status kind: success.
-pub const RM_QINFO_OK: i32 = 0;
-/// Status kind: an input is not valid (`Error::InvalidInput`).
-pub const RM_QINFO_INVALID_INPUT: i32 = 1;
-/// Status kind: the value does not exist (`Error::NoValue`).
-pub const RM_QINFO_NO_VALUE: i32 = 2;
-/// Status kind: a pointer argument is null.
-pub const RM_QINFO_NULL_POINTER: i32 = 3;
-/// Status kind: the core panicked.
-pub const RM_QINFO_PANIC: i32 = 4;
-/// Status kind: an error of a kind this library does not know (`Error` is `#[non_exhaustive]`).
-pub const RM_QINFO_UNKNOWN_ERROR: i32 = 5;
-
-/// Subsystem code: the first factor.
-pub const RM_QINFO_SUBSYSTEM_A: i32 = 0;
-/// Subsystem code: the second factor.
-pub const RM_QINFO_SUBSYSTEM_B: i32 = 1;
-/// Pauli code: identity.
-pub const RM_QINFO_PAULI_I: i32 = 0;
-/// Pauli code: X.
-pub const RM_QINFO_PAULI_X: i32 = 1;
-/// Pauli code: Y.
-pub const RM_QINFO_PAULI_Y: i32 = 2;
-/// Pauli code: Z.
-pub const RM_QINFO_PAULI_Z: i32 = 3;
-/// Channel code: bit flip.
-pub const RM_QINFO_CHANNEL_BIT_FLIP: i32 = 0;
-/// Channel code: phase flip.
-pub const RM_QINFO_CHANNEL_PHASE_FLIP: i32 = 1;
-/// Channel code: bit-phase flip.
-pub const RM_QINFO_CHANNEL_BIT_PHASE_FLIP: i32 = 2;
-/// Channel code: depolarizing.
-pub const RM_QINFO_CHANNEL_DEPOLARIZING: i32 = 3;
-/// Channel code: amplitude damping.
-pub const RM_QINFO_CHANNEL_AMPLITUDE_DAMPING: i32 = 4;
-/// Channel code: phase damping.
-pub const RM_QINFO_CHANNEL_PHASE_DAMPING: i32 = 5;
+macro_rules! codes {
+    ($($doc:literal $n:ident = $v:literal;)*) => { $(#[doc = $doc] pub const $n: i32 = $v;)* };
+}
+codes! {
+    "Status kind: success." RM_QINFO_OK = 0;
+    "Status kind: an input is not valid (`Error::InvalidInput`)." RM_QINFO_INVALID_INPUT = 1;
+    "Status kind: the value does not exist (`Error::NoValue`)." RM_QINFO_NO_VALUE = 2;
+    "Status kind: a pointer argument is null." RM_QINFO_NULL_POINTER = 3;
+    "Status kind: the core panicked." RM_QINFO_PANIC = 4;
+    "Status kind: an error of a kind this library does not know (`Error` is `#[non_exhaustive]`)." RM_QINFO_UNKNOWN_ERROR = 5;
+    "Subsystem code: the first factor." RM_QINFO_SUBSYSTEM_A = 0;
+    "Subsystem code: the second factor." RM_QINFO_SUBSYSTEM_B = 1;
+    "Pauli code: identity." RM_QINFO_PAULI_I = 0;
+    "Pauli code: X." RM_QINFO_PAULI_X = 1;
+    "Pauli code: Y." RM_QINFO_PAULI_Y = 2;
+    "Pauli code: Z." RM_QINFO_PAULI_Z = 3;
+    "Channel code: bit flip." RM_QINFO_CHANNEL_BIT_FLIP = 0;
+    "Channel code: phase flip." RM_QINFO_CHANNEL_PHASE_FLIP = 1;
+    "Channel code: bit-phase flip." RM_QINFO_CHANNEL_BIT_PHASE_FLIP = 2;
+    "Channel code: depolarizing." RM_QINFO_CHANNEL_DEPOLARIZING = 3;
+    "Channel code: amplitude damping." RM_QINFO_CHANNEL_AMPLITUDE_DAMPING = 4;
+    "Channel code: phase damping." RM_QINFO_CHANNEL_PHASE_DAMPING = 5;
+}
 /// The largest dimension of the core.
 pub const RM_QINFO_MAX_DIM: usize = ricemath_qinfo::MAX_DIM;
 
@@ -192,6 +178,7 @@ const fn esz<E>(_: *const E) -> usize {
 }
 
 /// The C pointer type of a buffer kind.
+#[rustfmt::skip]
 macro_rules! kty {
     (cin, $t:ty) => { *const Complex<$t> };
     (cout, $t:ty) => { *mut Complex<$t> };
@@ -199,6 +186,7 @@ macro_rules! kty {
     (rout, $t:ty) => { *mut $t };
 }
 /// The slice of a buffer kind, and whether the kind is mutable.
+#[rustfmt::skip]
 macro_rules! kview {
     (cin, $a:ident, $l:ident) => {
         view($a, $l)
@@ -213,6 +201,7 @@ macro_rules! kview {
         view_mut($a, $l)
     };
 }
+#[rustfmt::skip]
 macro_rules! kmut {
     (cin) => {
         false
@@ -352,6 +341,7 @@ pub extern "C" fn rm_qinfo_version() -> *const c_char {
 }
 
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use core::ffi::CStr;
     use core::ptr::{null, null_mut};
