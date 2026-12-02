@@ -3,3 +3,4 @@ Read repository contracts and existing reference-data patterns first.
 Start with a failing Rust integration test, then generate independent oracle data.
 Verify focused tests and the project gate; report any fixture or scope blocker.
 Base test failed on missing imports as required; implemented scaled HS and entropy-based JSD with argument checks and sigma error mapping.
+Generated both reference files with independent 60-digit mpmath and scipy routes; added replay, properties, error mapping, scaled extremes, and scratch-tail tests.

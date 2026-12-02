@@ -418,13 +418,19 @@ pub fn jensen_shannon_divergence<T: Float>(
     let (middle, scratch) = work.split_at_mut(d * d);
     let a = von_neumann_entropy(d, rho, scratch)?;
     let b = von_neumann_entropy(d, sigma, scratch).map_err(|e| match e {
-        Error::InvalidInput { name: "rho", reason } => invalid("sigma", reason),
+        Error::InvalidInput {
+            name: "rho",
+            reason,
+        } => invalid("sigma", reason),
         other => other,
     })?;
     for i in 0..d {
         for j in 0..d {
-            set(middle, i * d + j, herm_at(rho, d, i, j).scale(T::HALF)
-                + herm_at(sigma, d, i, j).scale(T::HALF));
+            set(
+                middle,
+                i * d + j,
+                herm_at(rho, d, i, j).scale(T::HALF) + herm_at(sigma, d, i, j).scale(T::HALF),
+            );
         }
     }
     Ok((von_neumann_entropy(d, middle, scratch)? - (a + b) * T::HALF).max(T::ZERO))
