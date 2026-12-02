@@ -843,6 +843,9 @@ mod tests {
     // Given all 31 core exports, when assigned to C function pointers, then both ABIs compile.
     #[test]
     fn exported_signatures() {
+        let _: extern "C" fn(i32) -> i32 = rm_qinfo_error_kind;
+        let _: extern "C" fn(i32) -> *const c_char = rm_qinfo_error_kind_name;
+        let _: extern "C" fn() -> *const c_char = rm_qinfo_version;
         let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut f64, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_hermitian_eigenvalues;
         let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut f64, usize, *mut Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_hermitian_eigen;
         let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_psd_sqrt;
