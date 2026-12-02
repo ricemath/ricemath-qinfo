@@ -35,10 +35,7 @@ fn replay<T: Float>(text: &str) {
             assert_eq!(y.len(), o.len());
             let bound = common::num(r[8]) * common::eps::<T>() * common::num(r[7]);
             for ((y, o), x) in y.iter().zip(o).zip(x) {
-                assert!(
-                    common::within((y - o).abs(), bound),
-                    "O: {line}: {y} vs {o}"
-                );
+                assert!(common::within((y - o).abs(), bound), "O: {line}");
                 assert!(
                     common::within((y - x).abs(), bound + (x - o).abs()),
                     "X: {line}"

@@ -14,9 +14,6 @@ citations:
   - source: "Watrous, J., The Theory of Quantum Information (not read)"
     locator: missing
     read: none
-  - source: "mpmath (BSD-3-Clause) and numpy (BSD-3-Clause), numerical value sources"
-    locator: missing
-    read: none
 validation:
   - route: O
     what: "mpmath SVD at 60 digits and indexed realignment; both precision files, including input errors; Given generated rows, When replayed, Then outputs meet per-row bounds"

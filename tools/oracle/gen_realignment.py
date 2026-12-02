@@ -55,7 +55,8 @@ def cases() -> list[tuple]:
         values.append(("random", da, db, rho / np.trace(rho).real))
     values += [("scalar", 1, 1, np.ones((1, 1))), ("zero", 3, 2, np.zeros((6, 6)))]
     rows = [(name, da, db, M.flat((np.tril(a, -1) + np.tril(a, -1).conj().T
-                                        + np.diag(a.diagonal().real)).astype(np.complex64)), "-") for name, da, db, a in values]
+                                + np.diag(a.diagonal().real)).astype(np.complex64)), "-")
+            for name, da, db, a in values]
     rows += [("error", da, db, a, err) for da, db, a, err in (
         (0, 0, [], "da"), (9, 0, [], "da"), (2, 0, [], "db"),
         (2, 33, [], "db"), (2, 2, [], "rho"), (1, 1, [math.nan, 0], "rho"),
