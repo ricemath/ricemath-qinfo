@@ -406,6 +406,7 @@ mod tests {
                     assert!(eigen::hermitian_eigenvalues(2, &a, &mut v1, &mut w1[..4]).is_ok());
                     // SAFETY: live arrays with the stated lengths, no overlap.
                     let r =
+                        // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
                         unsafe { $ev(2, a.as_ptr(), 4, v2.as_mut_ptr(), 2, w2.as_mut_ptr(), 4) };
                     assert_eq!(r, 0);
                     assert_eq!(v1.map(T::to_bits), v2.map(T::to_bits));
@@ -430,6 +431,7 @@ mod tests {
                     assert!(eigen::psd_sqrt(2, &m, &mut e1, &mut w1).is_ok());
                     // SAFETY: live arrays with the stated lengths, no overlap.
                     let r =
+                        // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
                         unsafe { $sq(2, m.as_ptr(), 4, e2.as_mut_ptr(), 4, w2.as_mut_ptr(), 8) };
                     assert_eq!(r, 0);
                     same(&e1, &e2);
@@ -485,6 +487,7 @@ mod tests {
                     assert_eq!(unsafe { $dk(2, k.as_ptr(), 2, po, 3) }, 1025);
                     // SAFETY: live arrays, or null/short arguments rejected before any read.
                     assert_eq!(
+                        // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
                         unsafe { $sq(2, d.as_ptr(), 4, d.as_mut_ptr(), 4, pw8, 8) },
                         1025
                     );
