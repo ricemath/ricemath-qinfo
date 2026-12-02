@@ -163,7 +163,8 @@ A failed call throws `QinfoError` with `code`, `kind` (`code & 255`), `kindName`
 
 ## Use from Node
 
-Use Node 22 and an ES module (`.mjs`), run from the repository root:
+Use Node 22. Pass this snippet to `node --input-type=module` on standard input
+from the repository root:
 
 ```js
 import { load } from "./wasm/js/qinfo.js";
@@ -173,8 +174,8 @@ const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemat
 console.log(m.f64.purity(2, [1, 0, 0, 0, 0, 0, 0, 0]));
 ```
 
-Save this snippet in the repository root only for local use, or adjust the import path
-relative to your own script. `readFileSync` supplies the module bytes to `load`.
+`readFileSync` supplies the module bytes to `load`. When using a saved `.mjs` script,
+adjust the import path relative to that script.
 
 ## Rules
 
