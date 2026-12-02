@@ -2,152 +2,158 @@
 use ricemath_qinfo::{Complex, Error, Float, Subsystem};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
-struct Row<'a, T> {
-    variant: &'a str,
-    error: &'a str,
-    ints: Vec<usize>,
-    args: Vec<T>,
-}
+#[cfg(test)]
+mod common {
+    use super::*;
+    pub(super) struct Row<'a, T> {
+        pub(super) variant: &'a str,
+        pub(super) error: &'a str,
+        pub(super) ints: Vec<usize>,
+        pub(super) args: Vec<T>,
+    }
 
-impl<T: Float> Row<'_, T> {
-    fn dim(&self, n: usize) -> usize {
-        self.ints.get(n).copied().unwrap_or(0)
-    }
-    fn split(&self, n: usize) -> (&[T], &[T]) {
-        self.args.split_at(n.min(self.args.len()))
-    }
-    fn sub(&self) -> Subsystem {
-        match self.variant {
-            "A" => Subsystem::A,
-            "B" => Subsystem::B,
-            _ => panic!("bad subsystem"),
+    impl<T: Float> Row<'_, T> {
+        pub(super) fn dim(&self, n: usize) -> usize {
+            self.ints.get(n).copied().unwrap_or(0)
         }
-    }
-}
-
-fn cm<T: Float>(a: &[T]) -> Vec<Complex<T>> {
-    a.chunks_exact(2)
-        .map(|z| Complex::new(z[0], z[1]))
-        .collect()
-}
-
-trait Bits {
-    fn bits(&self) -> Vec<u64>;
-}
-impl Bits for f64 {
-    fn bits(&self) -> Vec<u64> {
-        vec![self.to_bits()]
-    }
-}
-impl Bits for f32 {
-    fn bits(&self) -> Vec<u64> {
-        vec![u64::from(self.to_bits())]
-    }
-}
-impl<T: Bits> Bits for Complex<T> {
-    fn bits(&self) -> Vec<u64> {
-        self.re.bits().into_iter().chain(self.im.bits()).collect()
-    }
-}
-struct Pair<T> {
-    core: Vec<T>,
-    c: Vec<T>,
-}
-impl<T: Clone + Bits> Pair<T> {
-    fn new(n: usize, marker: T) -> Self {
-        Self {
-            core: vec![marker.clone(); n],
-            c: vec![marker; n],
+        pub(super) fn split(&self, n: usize) -> (&[T], &[T]) {
+            self.args.split_at(n.min(self.args.len()))
         }
-    }
-    fn same(&self) -> bool {
-        self.core
-            .iter()
-            .zip(&self.c)
-            .all(|(a, b)| a.bits() == b.bits())
-    }
-}
-
-fn make_detail(filled: bool) -> RmQinfoErrorDetail {
-    let n = u8::from(filled) * 90;
-    RmQinfoErrorDetail {
-        code: i32::from(n),
-        set: u32::from(n),
-        expected: u64::from(n),
-        found: u64::from(n),
-        index: u64::from(n),
-        expected_value: f64::from(n),
-        found_value: f64::from(n),
-        field: [if filled { 90 } else { 0 }; 32],
-        reason: [if filled { 90 } else { 0 }; 128],
-    }
-}
-fn same_detail(a: &RmQinfoErrorDetail, b: &RmQinfoErrorDetail) -> bool {
-    (
-        a.code,
-        a.set,
-        a.expected,
-        a.found,
-        a.index,
-        a.expected_value.to_bits(),
-        a.found_value.to_bits(),
-        a.field,
-        a.reason,
-    ) == (
-        b.code,
-        b.set,
-        b.expected,
-        b.found,
-        b.index,
-        b.expected_value.to_bits(),
-        b.found_value.to_bits(),
-        b.field,
-        b.reason,
-    )
-}
-
-fn check<T: Bits>(
-    core: &Result<T, Error>,
-    code: i32,
-    result: &T,
-    marker: &T,
-    names: &[&str],
-    error: &str,
-) -> Vec<&'static str> {
-    let mut differences = Vec::new();
-    match core {
-        Ok(value) => {
-            if code != 0 {
-                differences.push("success code");
-            }
-            if result.bits() != value.bits() {
-                differences.push("result bits");
-            }
-            if error != "-" {
-                differences.push("expected fixture error");
-            }
-        }
-        Err(e) => {
-            if code != c::error_code(e, names) {
-                differences.push("error code");
-            }
-            if result.bits() != marker.bits() {
-                differences.push("result marker");
-            }
-            let expected = if let Some(name) = error.strip_prefix("InvalidInput:") {
-                1 + 256 * i32::try_from(names.iter().position(|n| *n == name).unwrap() + 1).unwrap()
-            } else if error == "NoValue" {
-                2
-            } else {
-                0
-            };
-            if code != expected {
-                differences.push("fixture error code");
+        pub(super) fn sub(&self) -> Subsystem {
+            match self.variant {
+                "A" => Subsystem::A,
+                "B" => Subsystem::B,
+                _ => panic!("bad subsystem"),
             }
         }
     }
-    differences
+
+    pub(super) fn cm<T: Float>(a: &[T]) -> Vec<Complex<T>> {
+        a.chunks_exact(2)
+            .map(|z| Complex::new(z[0], z[1]))
+            .collect()
+    }
+
+    pub(super) trait Bits {
+        fn bits(&self) -> Vec<u64>;
+    }
+    impl Bits for f64 {
+        fn bits(&self) -> Vec<u64> {
+            vec![self.to_bits()]
+        }
+    }
+    impl Bits for f32 {
+        fn bits(&self) -> Vec<u64> {
+            vec![u64::from(self.to_bits())]
+        }
+    }
+    impl<T: Bits> Bits for Complex<T> {
+        fn bits(&self) -> Vec<u64> {
+            self.re.bits().into_iter().chain(self.im.bits()).collect()
+        }
+    }
+    pub(super) struct Pair<T> {
+        pub(super) core: Vec<T>,
+        pub(super) c: Vec<T>,
+    }
+    impl<T: Clone + Bits> Pair<T> {
+        pub(super) fn new(n: usize, marker: T) -> Self {
+            Self {
+                core: vec![marker.clone(); n],
+                c: vec![marker; n],
+            }
+        }
+        pub(super) fn same(&self) -> bool {
+            self.core
+                .iter()
+                .zip(&self.c)
+                .all(|(a, b)| a.bits() == b.bits())
+        }
+    }
+
+    pub(super) fn make_detail(filled: bool) -> RmQinfoErrorDetail {
+        let n = u8::from(filled) * 90;
+        RmQinfoErrorDetail {
+            code: i32::from(n),
+            set: u32::from(n),
+            expected: u64::from(n),
+            found: u64::from(n),
+            index: u64::from(n),
+            expected_value: f64::from(n),
+            found_value: f64::from(n),
+            field: [if filled { 90 } else { 0 }; 32],
+            reason: [if filled { 90 } else { 0 }; 128],
+        }
+    }
+    pub(super) fn same_detail(a: &RmQinfoErrorDetail, b: &RmQinfoErrorDetail) -> bool {
+        (
+            a.code,
+            a.set,
+            a.expected,
+            a.found,
+            a.index,
+            a.expected_value.to_bits(),
+            a.found_value.to_bits(),
+            a.field,
+            a.reason,
+        ) == (
+            b.code,
+            b.set,
+            b.expected,
+            b.found,
+            b.index,
+            b.expected_value.to_bits(),
+            b.found_value.to_bits(),
+            b.field,
+            b.reason,
+        )
+    }
+
+    pub(super) fn check<T: Bits>(
+        outcome: &Result<T, Error>,
+        code: i32,
+        result: &T,
+        marker: &T,
+        names: &[&str],
+        error: &str,
+    ) -> Vec<&'static str> {
+        let mut differences = Vec::new();
+        match outcome {
+            Ok(value) => {
+                if code != 0 {
+                    differences.push("success code");
+                }
+                if result.bits() != value.bits() {
+                    differences.push("result bits");
+                }
+                if error != "-" {
+                    differences.push("expected fixture error");
+                }
+            }
+            Err(e) => {
+                if code != c::error_code(e, names) {
+                    differences.push("error code");
+                }
+                if result.bits() != marker.bits() {
+                    differences.push("result marker");
+                }
+                let expected = if let Some(name) = error.strip_prefix("InvalidInput:") {
+                    1 + 256
+                        * i32::try_from(names.iter().position(|n| *n == name).unwrap() + 1).unwrap()
+                } else if error == "NoValue" {
+                    2
+                } else {
+                    0
+                };
+                if code != expected {
+                    differences.push("fixture error code");
+                }
+            }
+        }
+        differences
+    }
 }
+use common::*;
 
 // Each shape supplies both calls and the C argument-name positions, including length arguments.
 #[rustfmt::skip]
