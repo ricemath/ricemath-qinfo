@@ -1,0 +1,29 @@
+name: choi_superop
+module: represent
+status: implemented
+row: CHOI-SUPEROPERATOR-AND-TP-DEFECT
+functions: [superoperator_from_choi, choi_from_superoperator, trace_preserving_defect, unital_defect]
+signatures: |
+  pub fn superoperator_from_choi<T: Float>(d: usize, choi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn choi_from_superoperator<T: Float>(d: usize, superop: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error>
+  pub fn unital_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error>
+summary: "Exact Choi and superoperator reshuffling; trace-preservation and unitality defects."
+fixture: ../data/choi_superop.tsv trace_preserving_defect
+formula: "D=d*d; S[(j*d+i)*D+l*d+k]=J[(k*d+i)*D+l*d+j]; defects are maximum magnitudes of partial traces minus identity, with ascending sums."
+range_note: "Check d>=1 and d*d<=MAX_DIM first, then exactly d^4 finite input entries, then at least d^4 output entries. No Hermitian check; output tails untouched."
+citations:
+  - source: "Watrous, The Theory of Quantum Information (not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from rounded input Choi entries; both precisions and error rows."
+    test: tests/choi_superop.rs
+  - route: X
+    what: "numpy einsum reshuffling and direct Kraus Gram matrices; both precisions."
+    test: tests/choi_superop.rs
+  - route: P
+    what: "Kraus conversion agreement; exact round trips of arbitrary matrices; unitary defects, including d=8."
+    test: tests/choi_superop.rs
+types: [f32, f64]
