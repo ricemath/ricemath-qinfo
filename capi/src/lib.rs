@@ -763,7 +763,7 @@ mod tests {
                     scalar!(q::log_negativity(2,2,&w,&mut wa[..32]),result,log_negativity,2,2,w.as_ptr(),16,wz.as_mut_ptr(),32);
                     scalar!(q::shannon_entropy(&p),result,shannon_entropy,p.as_ptr(),3);
                     scalar!(q::von_neumann_entropy(4,&w,&mut wa[..16]),result,von_neumann_entropy,4,w.as_ptr(),16,wz.as_mut_ptr(),16);
-                    for alpha in [2.0,0.5] { scalar!(q::renyi_entropy(4,result,alpha,&w,&mut wa[..16]),renyi_entropy,4,alpha,w.as_ptr(),16,wz.as_mut_ptr(),16); }
+                    for alpha in [2.0,0.5] { scalar!(q::renyi_entropy(4,alpha,&w,&mut wa[..16]),result,renyi_entropy,4,alpha,w.as_ptr(),16,wz.as_mut_ptr(),16); }
                     scalar!(q::relative_entropy(2,&m,&sigma,&mut wa[..12]),result,relative_entropy,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),12);
                     scalar!(q::fidelity(2,&m,&sigma,&mut wa[..16]),result,fidelity,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),16);
                     scalar!(q::trace_distance(2,&m,&sigma,&mut wa[..8]),result,trace_distance,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),8);
@@ -815,7 +815,7 @@ mod tests {
                     detail!(513,"alpha","must be finite and positive",renyi_entropy,4,-1.0,zero.as_ptr(),16,pw,16,pr);
                     detail!(259,"p","the pointer is null",shannon_entropy,null(),3,pr);
                     detail!(2,"","the trace norm is 0",log_negativity,2,2,zero.as_ptr(),16,pw,32,pr);
-                    detail!(1025,"db","dimension product exceeds MAX_DIM",kron,8,a.as_ptr(),64,9,b.as_ptr(),81,po,16);
+                    detail!(1025,"db","da * db must be at most MAX_DIM",kron,8,a.as_ptr(),64,9,b.as_ptr(),81,po,16);
                     detail!(257,"channel","the code is not 0 to 5",qubit_channel_kraus,6,0.3,po,16,pc);
                     assert_eq!(call!(partial_trace,2,2,2,zero.as_ptr(),16,po,4),769);
                     for (codes,len) in [([7;7],1),([0;7],7)] { assert_eq!(call!(pauli_expectation,codes.as_ptr(),len,zero.as_ptr(),16,pr),257); }
