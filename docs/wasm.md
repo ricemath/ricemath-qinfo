@@ -67,6 +67,22 @@ Arguments follow C order; splits use the smaller of the stated count and the ava
 | 11 | von_neumann_entropy | d | rho: M(d) | 1 |
 | 12 | renyi_entropy | d | alpha: first (or 0), rho: rest | 1 |
 | 13 | relative_entropy | d | rho: first M(d), sigma: rest | 1 |
-| 14–30 | fidelity, trace_distance, bures_distance, concurrence, entanglement_of_formation, bloch_vector, density_from_bloch, pauli_expectation, qubit_channel_kraus, apply_kraus, depolarize, choi_from_kraus, superoperator_from_kraus, ptm_from_kraus, kraus_from_choi, haar_state, haar_unitary | reserved | not bound yet | code 100 |
+| 14 | fidelity | reserved | not bound yet | code 100 |
+| 15 | trace_distance | reserved | not bound yet | code 100 |
+| 16 | bures_distance | reserved | not bound yet | code 100 |
+| 17 | concurrence | reserved | not bound yet | code 100 |
+| 18 | entanglement_of_formation | reserved | not bound yet | code 100 |
+| 19 | bloch_vector | reserved | not bound yet | code 100 |
+| 20 | density_from_bloch | reserved | not bound yet | code 100 |
+| 21 | pauli_expectation | reserved | not bound yet | code 100 |
+| 22 | qubit_channel_kraus | reserved | not bound yet | code 100 |
+| 23 | apply_kraus | reserved | not bound yet | code 100 |
+| 24 | depolarize | reserved | not bound yet | code 100 |
+| 25 | choi_from_kraus | reserved | not bound yet | code 100 |
+| 26 | superoperator_from_kraus | reserved | not bound yet | code 100 |
+| 27 | ptm_from_kraus | reserved | not bound yet | code 100 |
+| 28 | kraus_from_choi | reserved | not bound yet | code 100 |
+| 29 | haar_state | reserved | not bound yet | code 100 |
+| 30 | haar_unitary | reserved | not bound yet | code 100 |
 
 Subsystem codes are 0 for A and 1 for B. Entropies are in bits; eigenvalues ascend and eigenvectors are columns.
