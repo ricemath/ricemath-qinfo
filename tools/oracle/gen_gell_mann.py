@@ -4,7 +4,6 @@ import argparse
 import importlib
 import math
 import pathlib
-import platform
 import sys
 
 import mpmath as mp
@@ -55,8 +54,7 @@ def mirror(d: int, args: list, ty: str, *, inverse: bool) -> list:
             out.append(c * (total - t.real(ell) * a[ell, ell].real))
         return list(map(float, out))
     r = np.asarray(args, dtype=t.rt)
-    a = np.eye(d, dtype=t.ct) * (t.real(1) / t.real(d))
-    n = len(pairs)
+    a, n = np.eye(d, dtype=t.ct) * (t.real(1) / t.real(d)), len(pairs)
     for i, (j, k) in enumerate(pairs):
         a[j, k] = complex(r[i] * t.real(0.5), -(r[n + i] * t.real(0.5)))
         a[k, j] = a[j, k].conj()
@@ -90,10 +88,9 @@ def rows() -> list:
                   ("out", 2, good, 3 if inverse else 2, "out")]
         rows += [(inverse, name, d, a, room, f"InvalidInput:{err}")
                  for name, d, a, room, err in errors]
-    rows += [(False, "asymmetric", 2, [0, 0, 1, 0, 0, 0, 0, 0], 3, "InvalidInput:rho"),
+    return [*rows, (False, "asymmetric", 2, [0, 0, 1, 0, 0, 0, 0, 0], 3, "InvalidInput:rho"),
              (False, "imag-diagonal", 2, [0, 1, 0, 0, 0, 0, 0, 0], 3, "InvalidInput:rho"),
              (True, "long-r", 2, [0.0] * 4, 4, "InvalidInput:r")]
-    return rows
 
 
 def main() -> None:
@@ -104,12 +101,11 @@ def main() -> None:
     bases = {d: (basis(d, oracle=True), basis(d, oracle=False)) for d in (2, 3, 4, 8)}
     for ty in ("f64", "f32"):
         lines = [f"# generator gen_gell_mann.py version 1.0; date {date}; precision 60 digits",
-                 (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                 (f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
-                 "# O=mpmath matrix traces/sum; X=numpy trace(rho @ L)/matrix sum; ints=d;out_len.",
-                 "# Inputs f32; complex re;im pairs, row-major. Errors name InvalidInput.",
-                 "# scale=max(1,max(abs(o)),norm(args)); abs(y-o)<=k*eps*scale;",
-                 "# abs(y-x)<=k*eps*scale+abs(x-o).",
+                 "# O=mpmath, X=numpy matrix traces/sums; ints=d;out_len. Inputs f32, complex re;im.",
+                 "# scale=max(1,max(abs(o)),norm(args)); bound=k*eps*scale;",
+                 "# abs(y-o)<=bound; abs(y-x)<=bound+abs(x-o).",
                  "# k=next power of two >= max(32,8*mirror_error/(eps*scale)); eps=2^-52 or 2^-23.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for inverse, name, d, args, room, error in rows():
