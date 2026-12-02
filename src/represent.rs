@@ -54,32 +54,22 @@ use crate::types::MAX_DIM;
 
 fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
     let block = d * d;
-    for j in 0..d {
-        for i in 0..d {
-            for l in 0..d {
-                for k in 0..d {
-                    set(
-                        out,
-                        (j * d + i) * block + l * d + k,
-                        get(input, (k * d + i) * block + l * d + j),
-                    );
-                }
-            }
+    for row in 0..block {
+        for col in 0..block {
+            let source = (col % d * d + row % d) * block + col / d * d + row / d;
+            set(out, row * block + col, get(input, source));
         }
     }
 }
 
 /// Convert a Choi matrix to the column-stacking superoperator by exact copies.
-///
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
 /// Input has exactly `d^4` finite entries; output needs at least that many.
 /// No Hermitian or positivity check is made. Extra output entries are untouched.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
 /// then `"choi"` for wrong length or nonfinite entries, then `"out"` for insufficient room.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::superoperator_from_choi};
@@ -87,7 +77,6 @@ fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
 /// superoperator_from_choi(1, &[Complex::one()], &mut out)?;
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
-///
 /// # See also
 /// [`choi_from_superoperator`], [`superoperator_from_kraus`].
 pub fn superoperator_from_choi<T: Float>(
@@ -103,16 +92,13 @@ pub fn superoperator_from_choi<T: Float>(
 }
 
 /// Convert a column-stacking superoperator to a Choi matrix by exact copies.
-///
 /// # Usage
 /// The inverse of [`superoperator_from_choi`], with the same dimensions and layout.
 /// Input has exactly `d^4` finite entries; output needs at least that many.
 /// No Hermitian or positivity check is made. Extra output entries are untouched.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
 /// then `"superop"` for wrong length or nonfinite entries, then `"out"` for insufficient room.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::choi_from_superoperator};
@@ -120,7 +106,6 @@ pub fn superoperator_from_choi<T: Float>(
 /// choi_from_superoperator(1, &[Complex::one()], &mut out)?;
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
-///
 /// # See also
 /// [`superoperator_from_choi`], [`choi_from_kraus`].
 pub fn choi_from_superoperator<T: Float>(
@@ -160,15 +145,12 @@ fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<
 }
 
 /// Maximum entry magnitude of the output partial trace of Choi minus identity.
-///
 /// # Usage
 /// Returns `max_ij |sum_k J[(i d+k) D+(j d+k)] - delta_ij|`, summing ascending `k`.
 /// Input has exactly `d^4` finite entries. No Hermitian or positivity check is made.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
 /// then `"choi"` for wrong length or nonfinite entries.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::trace_preserving_defect};
@@ -176,7 +158,6 @@ fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<
 /// assert!(defect <= f64::EPSILON);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
-///
 /// # See also
 /// [`unital_defect`], [`choi_from_kraus`].
 pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error> {
@@ -184,15 +165,12 @@ pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Resul
 }
 
 /// Maximum entry magnitude of the input partial trace of Choi minus identity.
-///
 /// # Usage
 /// Returns `max_kl |sum_i J[(i d+k) D+(i d+l)] - delta_kl|`, summing ascending `i`.
 /// Input has exactly `d^4` finite entries. No Hermitian or positivity check is made.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
 /// then `"choi"` for wrong length or nonfinite entries.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::unital_defect};
@@ -200,7 +178,6 @@ pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Resul
 /// assert!(defect <= f32::EPSILON);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
-///
 /// # See also
 /// [`trace_preserving_defect`], [`choi_from_kraus`].
 pub fn unital_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error> {
