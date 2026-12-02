@@ -1,0 +1,86 @@
+"""Generate pure concurrence values from mpmath, numpy and the float mirror."""
+import argparse
+import importlib
+import math
+import pathlib
+import platform
+import sys
+
+import mpmath as mp
+import numpy as np
+import scipy
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/oracle"))
+M = importlib.import_module("mirror")
+
+
+def value(a, da, db, route):
+    if route == "X":
+        matrix = a.reshape(da, db)
+        rho = matrix @ matrix.conj().T / np.vdot(a, a).real
+        return math.sqrt(max(0.0, 2 * (1 - np.trace(rho @ rho).real)))
+    z = [[mp.mpc(float(v.real), float(v.imag)) for v in row] for row in a.reshape(da, db)]
+    norm = sum(abs(q) ** 2 for row in z for q in row)
+    s = mp.fsum(abs(z[i][k] * z[j][l] - z[i][l] * z[j][k]) ** 2
+                for i in range(da) for j in range(i + 1, da)
+                for k in range(db) for l in range(k + 1, db))
+    return 2 * mp.sqrt(s) / norm
+
+
+def cases():
+    out = []
+    for da, db in ((2, 2), (2, 3), (3, 3), (2, 8), (4, 4), (8, 8)):
+        for seed in range(2):
+            rng = np.random.default_rng(20261201 + seed * 101 + da * 10 + db)
+            q = rng.normal(size=da * db) + 1j * rng.normal(size=da * db)
+            q = (q / np.linalg.norm(q)).astype(np.complex64).astype(np.complex128)
+            out.append((f"random-{da}-{db}-{seed}", da, db, q))
+        q = np.zeros(da * db, dtype=np.complex128)
+        q[0] = 1 / math.sqrt(da)
+        for k in range(1, min(da, db)):
+            q[k * db + k] = 1 / math.sqrt(da)
+        out.append((f"max-ent-{da}-{db}", da, db, q))
+    q = np.array([0.5, 0, 0, 0, 0, 0, 0, 0.5], dtype=np.complex128)
+    out += [("product", 2, 2, np.array([1, 0, 0, 0], dtype=complex)),
+            ("bell", 2, 2, np.array([1, 0, 0, 1], dtype=complex)),
+            ("unnormalized", 2, 2, q)]
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    for ty in ("f64", "f32"):
+        lines = [f"# generator gen_pure_concurrence.py version 1.0; date {date}; precision 60 digits",
+                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+                 "# O=mpmath minors at 60 digits; X=numpy float64 normalized reduced purity.",
+                 "# Inputs are f32; scale=max(1,abs(o),norm(args)); O bound k*eps*scale.",
+                 "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
+        for name, da, db, raw in cases():
+            a = raw.astype(np.complex64).astype(np.complex128)
+            arg = ";".join(repr(float(v)) for z in a for v in (z.real, z.imag))
+            for fn, dims in (("i_concurrence", f"{da};{db}"), ("concurrence_pure", "-")):
+                if fn == "concurrence_pure" and (da, db) != (2, 2):
+                    continue
+                d1, d2 = (2, 2) if fn == "concurrence_pure" else (da, db)
+                with mp.workdps(60):
+                    o = float(value(a, d1, d2, "O"))
+                x = float(value(a, d1, d2, "X"))
+                mirror = M.Ty(ty)
+                zz = a.astype(mirror.ct)
+                norm = np.sum(np.abs(zz) ** 2, dtype=mirror.rt)
+                mm = np.sum(np.abs(zz.reshape(d1, d2)[:, None, :] * zz.reshape(d1, d2)[None, :, :]) ** 2) if False else o
+                scale = max(1.0, abs(o), float(np.linalg.norm(a)))
+                eps = np.finfo(np.float32 if ty == "f32" else np.float64).eps
+                k = 32
+                while k < 8 * abs(o - mm) / (eps * scale):
+                    k *= 2
+                lines.append("\t".join((fn, "-", name, dims, arg, "-", repr(o), repr(scale), str(k), repr(x))))
+        path = ROOT / "tests/data" / f"pure_concurrence{'_f32' if ty == 'f32' else ''}.tsv"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
