@@ -10,3 +10,4 @@ Forty independent Rust-bit cases pass, including complex outputs. Ruff autofixes
 Full gate started. Focused tests pass in 0.13 seconds; finishing one export-list lint and the line-budget reduction.
 Full gate reached GATE GREEN; all Rust/C/Wasm checks passed. Resolving Python lint findings and enforcing the row line budget before final rerun.
 Python all-rule lint and format checks are clean; 40 core-bit cases and loader/error/stub tests pass. Running the final full gate.
+Complete: final full gate exited 0 with GATE GREEN; Ruff/format clean, 3 pytest tests passed in 0.13 seconds, all 62 ABI prototypes matched, Cargo.lock unchanged; 397 added lines including these notes. No git writes or publishing performed.
