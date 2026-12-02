@@ -1,0 +1,236 @@
+//! Replay eigen, state, composite, PPT, entropy and distance fixtures through the C boundary.
+use ricemath_qinfo::{Complex, Error, Float, Subsystem};
+use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
+
+struct Row<'a, T> {
+    variant: &'a str,
+    error: &'a str,
+    ints: Vec<usize>,
+    args: Vec<T>,
+}
+
+impl<T: Float> Row<'_, T> {
+    fn dim(&self, n: usize) -> usize { self.ints.get(n).copied().unwrap_or(0) }
+    fn split(&self, n: usize) -> (&[T], &[T]) { self.args.split_at(n.min(self.args.len())) }
+    fn sub(&self) -> Subsystem {
+        match self.variant { "A" => Subsystem::A, "B" => Subsystem::B, _ => panic!("bad subsystem") }
+    }
+}
+
+fn cm<T: Float>(a: &[T]) -> Vec<Complex<T>> {
+    a.chunks_exact(2).map(|z| Complex::new(z[0], z[1])).collect()
+}
+
+trait Bits { fn bits(&self) -> Vec<u64>; }
+impl Bits for f64 { fn bits(&self) -> Vec<u64> { vec![self.to_bits()] } }
+impl Bits for f32 { fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] } }
+impl<T: Bits> Bits for Complex<T> {
+    fn bits(&self) -> Vec<u64> { self.re.bits().into_iter().chain(self.im.bits()).collect() }
+}
+struct Pair<T> { core: Vec<T>, c: Vec<T> }
+impl<T: Clone + Bits> Pair<T> {
+    fn new(n: usize, marker: T) -> Self { Self { core: vec![marker.clone(); n], c: vec![marker; n] } }
+    fn same(&self) -> bool {
+        self.core.iter().zip(&self.c).all(|(a,b)| a.bits() == b.bits())
+    }
+}
+
+fn detail(filled: bool) -> RmQinfoErrorDetail {
+    let n = u8::from(filled) * 90;
+    RmQinfoErrorDetail {
+        code: i32::from(n), set: u32::from(n), expected: u64::from(n), found: u64::from(n),
+        index: u64::from(n), expected_value: f64::from(n), found_value: f64::from(n),
+        field: [if filled { 90 } else { 0 }; 32], reason: [if filled { 90 } else { 0 }; 128],
+    }
+}
+fn same_detail(a: &RmQinfoErrorDetail, b: &RmQinfoErrorDetail) -> bool {
+    (a.code, a.set, a.expected, a.found, a.index, a.expected_value.to_bits(),
+     a.found_value.to_bits(), a.field, a.reason) ==
+    (b.code, b.set, b.expected, b.found, b.index, b.expected_value.to_bits(),
+     b.found_value.to_bits(), b.field, b.reason)
+}
+
+fn check<T: Bits>(core: &Result<T, Error>, code: i32, result: &T, marker: &T,
+                 names: &[&str], error: &str) -> Vec<&'static str> {
+    let mut differences = Vec::new();
+    match core {
+        Ok(value) => {
+            if code != 0 { differences.push("success code"); }
+            if result.bits() != value.bits() { differences.push("result bits"); }
+            if error != "-" { differences.push("expected fixture error"); }
+        }
+        Err(e) => {
+            if code != c::error_code(e, names) { differences.push("error code"); }
+            if result.bits() != marker.bits() { differences.push("result marker"); }
+            let expected = if let Some(name) = error.strip_prefix("InvalidInput:") {
+                1 + 256 * i32::try_from(names.iter().position(|n| *n == name).unwrap() + 1).unwrap()
+            } else if error == "NoValue" { 2 } else { 0 };
+            if code != expected { differences.push("fixture error code"); }
+        }
+    }
+    differences
+}
+
+// Each shape supplies both calls and the C argument-name positions, including length arguments.
+#[rustfmt::skip]
+macro_rules! replay {
+    (|$r:ident| {$($table:tt)*}) => {
+        replay!(@module f64s, f64, f64::from_bits(0x7ff8_dead_beef_0001),
+                "values.tsv", include_str!("../../tests/fixtures/values.tsv"), $r, {$($table)*});
+        replay!(@module f32s, f32, f32::from_bits(0x7fc0_dead),
+                "values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), $r, {$($table)*});
+    };
+    (@module $module:ident, $t:ty, $marker:expr, $file:literal, $text:expr, $r:ident,
+     {$($m:ident::$f:ident, $c64:ident, $c32:ident, $counts:expr, ($($shape:tt)*) -> $res:ident;)*}) => {
+        mod $module {
+            use super::*;
+            $(fn $f($r: &Row<'_, $t>) -> (bool, Vec<&'static str>) {
+                let marker: $t = $marker;
+                let mut differences = Vec::new();
+                for null_detail in [false, true] {
+                    replay!(@args $t, $module, $m::$f, $c64, $c32, $res, $r, marker,
+                            null_detail, differences, [] [] [] [] $($shape)*);
+                }
+                (false, differences)
+            })*
+            #[test]
+            fn fixtures() {
+                let start = std::time::Instant::now();
+                let mut lines = $text.lines().filter(|l| !l.starts_with('#'));
+                let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+                let col = |name| columns.iter().position(|c| *c == name).unwrap();
+                let mut counts = std::collections::BTreeMap::new();
+                let mut differences = Vec::new();
+                for line in lines {
+                    let fields: Vec<_> = line.split('\t').collect();
+                    let function = fields[col("function")];
+                    if !matches!(function, $(stringify!($f))|*) { continue; }
+                    let ints = fields[col("ints")];
+                    let args = fields[col("args")];
+                    let $r = Row {
+                        variant: fields[col("variant")], error: fields[col("error")],
+                        ints: if ints == "-" { vec![] } else { ints.split(';').map(|n| n.parse().unwrap()).collect() },
+                        args: if args == "-" { vec![] } else { args.split(';').map(|n| <$t as Float>::from_f64(n.parse::<f64>().unwrap())).collect() },
+                    };
+                    let (is_error, failures) = match function {
+                        $(stringify!($f) => $f(&$r),)* _ => unreachable!(),
+                    };
+                    let count = counts.entry(function).or_insert((0, 0));
+                    count.0 += 1;
+                    count.1 += usize::from(is_error);
+                    for failure in failures {
+                        differences.push(format!("{} {function} {} ints={ints}: {failure}", $file, fields[col("case")]));
+                    }
+                }
+                $(assert_eq!(counts.get(stringify!($f)), Some(&$counts), "{} {} counts", $file, stringify!($f));)*
+                let total = counts.values().fold((0,0), |a,b| (a.0+b.0,a.1+b.1));
+                println!("{}: {} replayed rows, {} error rows, {:?}; {counts:?}", $file, total.0, total.1, start.elapsed());
+                assert_eq!(total, (306, 56));
+                assert!(differences.is_empty(), "{} differences:\n{}", differences.len(), differences.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            }
+        }
+    };
+    (@c f64s, $c64:ident, $c32:ident) => { c::$c64 };
+    (@c f32s, $c64:ident, $c32:ident) => { c::$c32 };
+    (@result unit, $v:expr, $marker:ident) => { $v.map(|()| $marker) };
+    (@result value, $v:expr, $marker:ident) => { $v };
+    (@args $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
+     $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*]) => {
+        let core = replay!(@result $res, ricemath_qinfo::$m::$f($($core)*), $marker);
+        let mut result = $marker;
+        let mut detail = detail(true);
+        let pointer = if $null { core::ptr::null_mut() } else { &raw mut detail };
+        let code = replay!(@invoke $res, $module, $c64, $c32, [$($c)*], result, pointer);
+        let names = &[$($names)*];
+        $diff.extend(check(&core, code, &result, &$marker, names, $r.error));
+        if !$null {
+            let expected = core.as_ref().err().map_or_else(|| detail(false), |e| c::fault_of(e, names).detail());
+            if !same_detail(&detail, &expected) { $diff.push("detail"); }
+        }
+        if core.is_ok() {
+            if !(true $($same)*) { $diff.push("output bits"); }
+            return (false, $diff);
+        }
+        if $null { return (true, $diff); }
+    };
+    (@invoke unit, $module:ident, $c64:ident, $c32:ident, [$($args:tt)*], $result:ident, $detail:ident) => {{
+        // SAFETY: each pointer comes from a live, aligned Vec with its actual length; all writes use distinct storage.
+        unsafe { replay!(@c $module, $c64, $c32)($($args)* $detail) }
+    }};
+    (@invoke value, $module:ident, $c64:ident, $c32:ident, [$($args:tt)*], $result:ident, $detail:ident) => {{
+        // SAFETY: the Vecs and scalar/detail outputs are live, writable where needed, and disjoint.
+        unsafe { replay!(@c $module, $c64, $c32)($($args)* &raw mut $result, $detail) }
+    }};
+    (@args $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
+     $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*]
+     $kind:ident $name:ident = $expr:expr $(, $($rest:tt)*)?) => {
+        replay!(@arg $kind, $name, $expr, $t, $module, $m::$f, $c64, $c32, $res,
+                $r, $marker, $null, $diff, [$($core)*] [$($c)*] [$($names)*] [$($same)*] [$($($rest)*)?]);
+    };
+    (@arg dim, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
+     $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
+        let $n = $e;
+        replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n,] [$($c)* $n,] [$($names)* stringify!($n),] [$($same)*] $($rest)*);
+    };
+    (@arg sub, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
+     $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
+        let $n = $e;
+        replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n,] [$($c)* match $n { Subsystem::A => c::RM_QINFO_SUBSYSTEM_A, Subsystem::B => c::RM_QINFO_SUBSYSTEM_B },] [$($names)* stringify!($n),] [$($same)*] $($rest)*);
+    };
+    (@arg $kind:ident, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
+     $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
+        replay!(@buffer $kind, $n, $e, $t, $marker);
+        replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,
+            [$($core)* replay!(@core $kind,$n),] [$($c)* replay!(@ptr $kind,$n), replay!(@len $kind,$n),]
+            [$($names)* stringify!($n), concat!(stringify!($n), "_len"),] [$($same)* && replay!(@same $kind,$n)] $($rest)*);
+    };
+    (@buffer cin, $n:ident, $e:expr, $t:ty, $marker:ident) => { let $n = cm($e); };
+    (@buffer rin, $n:ident, $e:expr, $t:ty, $marker:ident) => { let $n = $e; };
+    (@buffer cout, $n:ident, $e:expr, $t:ty, $marker:ident) => { let mut $n = Pair::new($e, Complex::new($marker, $marker)); };
+    (@buffer rout, $n:ident, $e:expr, $t:ty, $marker:ident) => { let mut $n = Pair::new($e, $marker); };
+    (@core cin,$n:ident) => { &$n }; (@core rin,$n:ident) => { $n };
+    (@core $kind:ident,$n:ident) => { &mut $n.core };
+    (@ptr cin,$n:ident) => { $n.as_ptr() }; (@ptr rin,$n:ident) => { $n.as_ptr() };
+    (@ptr $kind:ident,$n:ident) => { $n.c.as_mut_ptr() };
+    (@len cin,$n:ident) => { $n.len() }; (@len rin,$n:ident) => { $n.len() };
+    (@len $kind:ident,$n:ident) => { $n.c.len() };
+    (@same cin,$n:ident) => { true }; (@same rin,$n:ident) => { true };
+    (@same $kind:ident,$n:ident) => { $n.same() };
+}
+
+replay!(|r| {
+    eigen::hermitian_eigenvalues, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigenvalues_f32, (24,4),
+        (dim d = r.dim(0), cin a = &r.args, rout values = d, cout work = d*d) -> unit;
+    eigen::hermitian_eigen, rm_qinfo_hermitian_eigen, rm_qinfo_hermitian_eigen_f32, (24,4),
+        (dim d = r.dim(0), cin a = &r.args, rout values = d, cout vectors = d*d, cout work = d*d) -> unit;
+    eigen::psd_sqrt, rm_qinfo_psd_sqrt, rm_qinfo_psd_sqrt_f32, (16,3),
+        (dim d = r.dim(0), cin a = &r.args, cout out = d*d, cout work = 2*d*d) -> unit;
+    state::density_from_ket, rm_qinfo_density_from_ket, rm_qinfo_density_from_ket_f32, (10,3),
+        (dim d = r.dim(0), cin ket = &r.args, cout out = d*d) -> unit;
+    state::purity, rm_qinfo_purity, rm_qinfo_purity_f32, (13,3),
+        (dim d = r.dim(0), cin rho = &r.args) -> value;
+    composite::kron, rm_qinfo_kron, rm_qinfo_kron_f32, (9,3),
+        (dim da = r.dim(0), cin a = r.split(2*da*da).0, dim db = r.dim(1), cin b = r.split(2*da*da).1, cout out = (da*db)*(da*db)) -> unit;
+    composite::partial_trace, rm_qinfo_partial_trace, rm_qinfo_partial_trace_f32, (21,3),
+        (dim da = r.dim(0), dim db = r.dim(1), sub keep = r.sub(), cin rho = &r.args, cout out = if keep == Subsystem::A { da*da } else { db*db }) -> unit;
+    ppt::partial_transpose, rm_qinfo_partial_transpose, rm_qinfo_partial_transpose_f32, (21,3),
+        (dim da = r.dim(0), dim db = r.dim(1), sub which = r.sub(), cin rho = &r.args, cout out = (da*db)*(da*db)) -> unit;
+    ppt::negativity, rm_qinfo_negativity, rm_qinfo_negativity_f32, (13,2),
+        (dim da = r.dim(0), dim db = r.dim(1), cin rho = &r.args, cout work = 2*(da*db)*(da*db)) -> value;
+    ppt::log_negativity, rm_qinfo_log_negativity, rm_qinfo_log_negativity_f32, (13,2),
+        (dim da = r.dim(0), dim db = r.dim(1), cin rho = &r.args, cout work = 2*(da*db)*(da*db)) -> value;
+    entropy::shannon_entropy, rm_qinfo_shannon_entropy, rm_qinfo_shannon_entropy_f32, (10,3),
+        (rin p = r.args.as_slice()) -> value;
+    entropy::von_neumann_entropy, rm_qinfo_von_neumann_entropy, rm_qinfo_von_neumann_entropy_f32, (13,3),
+        (dim d = r.dim(0), cin rho = &r.args, cout work = d*d) -> value;
+    entropy::renyi_entropy, rm_qinfo_renyi_entropy, rm_qinfo_renyi_entropy_f32, (67,7),
+        (dim d = r.dim(0), dim alpha = r.args.first().copied().unwrap_or(0.0), cin rho = r.split(1).1, cout work = d*d) -> value;
+    entropy::relative_entropy, rm_qinfo_relative_entropy, rm_qinfo_relative_entropy_f32, (10,4),
+        (dim d = r.dim(0), cin rho = r.split(2*d*d).0, cin sigma = r.split(2*d*d).1, cout work = 3*d*d) -> value;
+    distance::fidelity, rm_qinfo_fidelity, rm_qinfo_fidelity_f32, (15,4),
+        (dim d = r.dim(0), cin rho = r.split(2*d*d).0, cin sigma = r.split(2*d*d).1, cout work = 4*d*d) -> value;
+    distance::trace_distance, rm_qinfo_trace_distance, rm_qinfo_trace_distance_f32, (14,3),
+        (dim d = r.dim(0), cin rho = r.split(2*d*d).0, cin sigma = r.split(2*d*d).1, cout work = 2*d*d) -> value;
+    distance::bures_distance, rm_qinfo_bures_distance, rm_qinfo_bures_distance_f32, (13,2),
+        (dim d = r.dim(0), cin rho = r.split(2*d*d).0, cin sigma = r.split(2*d*d).1, cout work = 4*d*d) -> value;
+});
