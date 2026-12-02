@@ -45,7 +45,7 @@ if __name__ == "__main__":
         lines = [(f"# gen_choi_superop.py version 1; Python {platform.python_version()}; "
                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
                  f"scipy {metadata.version('scipy')}; "
-                 f"date {date}; precision 60 digits; f32 inputs; |y-o| <= k*eps*scale; "
+                 f"date {date}; precision {mp.mp.dps} digits; f32 inputs; |y-o| <= k*eps*scale; "
                  "scale=max(1,max|o|,norm(args)); k=power of two >= 8*mirror error, min 32; "
                  "X bound=k*eps*scale+|x-o|; O/X checked within 1e-6*scale"),
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
