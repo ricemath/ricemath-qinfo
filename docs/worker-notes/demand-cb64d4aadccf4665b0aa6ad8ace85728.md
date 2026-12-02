@@ -1,0 +1,4 @@
+Implement the requested Gell-Mann conversions using the stated basis and validation order.
+First add replay and property tests and confirm they fail on the base.
+Generate independent mpmath/numpy data, then implement allocation-free Rust and its spec.
+Run focused tests and the declared gate; preserve protected source and fixture paths.
