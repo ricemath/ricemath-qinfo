@@ -19,7 +19,10 @@ fn replay<T: Float>(text: &str) {
             other => panic!("unknown function {other}"),
         };
         if let Some(name) = c[5].strip_prefix("InvalidInput:") {
-            assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name), "{line}: {result:?}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name),
+                "{line}: {result:?}"
+            );
         } else {
             let y = result.unwrap().to_f64();
             let o = common::num(c[6]);
@@ -47,7 +50,11 @@ fn properties<T: Float>() {
     assert!(common::close(c, T::ONE, 64.0));
     let mut product = [Complex::zero(); 6];
     product[1] = Complex::one();
-    assert!(common::close(i_concurrence(2, 3, &product).unwrap(), T::ZERO, 64.0));
+    assert!(common::close(
+        i_concurrence(2, 3, &product).unwrap(),
+        T::ZERO,
+        64.0
+    ));
     assert!(common::close(i_concurrence(2, 2, &bell).unwrap(), c, 64.0));
     let swapped = [bell[0], bell[2], bell[1], bell[3]];
     assert!(common::close(concurrence_pure(&swapped).unwrap(), c, 64.0));
@@ -60,8 +67,20 @@ fn properties<T: Float>() {
 fn identities_and_edges() {
     properties::<f32>();
     properties::<f64>();
-    assert!(matches!(i_concurrence::<f64>(0, 1, &[]), Err(Error::InvalidInput { name: "da", .. })));
-    assert!(matches!(i_concurrence::<f64>(2, 0, &[]), Err(Error::InvalidInput { name: "db", .. })));
-    assert!(matches!(i_concurrence::<f64>(64, 2, &[]), Err(Error::InvalidInput { name: "da", .. })));
-    assert!(matches!(concurrence_pure::<f64>(&[]), Err(Error::InvalidInput { name: "psi", .. })));
+    assert!(matches!(
+        i_concurrence::<f64>(0, 1, &[]),
+        Err(Error::InvalidInput { name: "da", .. })
+    ));
+    assert!(matches!(
+        i_concurrence::<f64>(2, 0, &[]),
+        Err(Error::InvalidInput { name: "db", .. })
+    ));
+    assert!(matches!(
+        i_concurrence::<f64>(64, 2, &[]),
+        Err(Error::InvalidInput { name: "db", .. })
+    ));
+    assert!(matches!(
+        concurrence_pure::<f64>(&[]),
+        Err(Error::InvalidInput { name: "psi", .. })
+    ));
 }
