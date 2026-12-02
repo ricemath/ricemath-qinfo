@@ -6,7 +6,7 @@ from ._native import LIB, InvalidInputError, LibraryNotFoundError, NoValueError,
 
 __version__ = LIB.rm_qinfo_version().decode()
 globals().update(EXPORTS)
-__all__ = sorted(EXPORTS)
+__all__ = list(EXPORTS)
 __all__ += [
     c.__name__
     for c in (Eigen, Subsystem, InvalidInputError, LibraryNotFoundError, NoValueError, QinfoError)

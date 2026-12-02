@@ -11,12 +11,10 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
-from unittest import TestCase
 
 import pytest
 import ricemath_qinfo as q
 
-CHECK = TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 # Exact hex bits from one Rust core fixture_results run; letters index this shared palette.
 HEX_BITS = """
@@ -29,28 +27,20 @@ c003b5279cc443e8 c003b527a0000000
 """
 BITS = HEX_BITS.split()
 ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-GOLDEN = {
-    25: ("8888", "8888"),
-    30: ("000", "000"),
-    49: ("888880000000008000000000800000000080", "888880000000008000000000800000000080"),
-    54: ("000800000008000000080", "000800000008000000080"),
-    66: ("40000040000000000000000040000040", "30000030000000000000000030000030"),
-    73: ("00000000", "00000000"),
-    77: ("70", "60"),
-    82: ("100EED1001100E01E00110E0100EED10", "100EED1001100E01E00110E0100EED10"),
-    87: ("8", "8"),
-    93: ("2", "2"),
-    100: ("9FIJNMPB", "AGHKOLQC"),
-    105: ("100E100E01100110100E100E01100110", "100E100E01100110100E100E01100110"),
-    114: ("50000050", "50000050"),
-    125: ("50000050", "50000050"),
-    135: ("50000000000050000050000000000050", "50000000000050000050000000000050"),
-    144: ("50000000000050000050000000000050", "50000000000050000050000000000050"),
-    151: ("0", "0"),
-    155: ("5", "5"),
-    164: ("0", "0"),
-    168: ("8", "8"),
-}
+CASES = """
+25:8888 30:000 49:888880000000008000000000800000000080 54:000800000008000000080
+66:40000040000000000000000040000040|30000030000000000000000030000030 73:00000000 77:70|60
+82:100EED1001100E01E00110E0100EED10 87:8 93:2 100:9FIJNMPB|AGHKOLQC
+105:100E100E01100110100E100E01100110 114:50000050 125:50000050 135:50000000000050000050000000000050
+144:50000000000050000050000000000050 151:0 155:5 164:0 168:8
+"""
+GOLDEN = {int(k): (v.split("|") * 2)[:2] for k, v in (row.split(":") for row in CASES.split())}
+
+
+def verify(condition: bool) -> None:
+    """Fail a comparison without the assertion statement forbidden by the lint standard."""
+    if not condition:
+        pytest.fail("Comparison failed")
 
 
 def test_core_bits() -> None:
@@ -81,10 +71,10 @@ def test_core_bits() -> None:
             for c in GOLDEN[case_id][precision == "f32"]
         ]
         fmt = "<f" if precision == "f32" else "<d"
-        CHECK.assertEqual([struct.pack(fmt, v) for v in flat], [struct.pack(fmt, v) for v in want])
-        CHECK.assertEqual(flat, want)
+        verify([struct.pack(fmt, v) for v in flat] == [struct.pack(fmt, v) for v in want])
+        verify(flat == want)
         found.add((case_id, precision))
-    CHECK.assertEqual(len(found), 2 * len(GOLDEN))
+    verify(len(found) == 2 * len(GOLDEN))
 
 
 def test_errors_and_example() -> None:
@@ -93,14 +83,12 @@ def test_errors_and_example() -> None:
     line = "partial_trace: " + " ".join(
         f"{z.real:.15g}" for z in q.partial_trace(2, 2, q.Subsystem.A, bell)
     )
-    CHECK.assertIn(line, (ROOT / "docs/c-api.md").read_text())
+    verify(line in (ROOT / "docs/c-api.md").read_text())
     for suffix in ("", "_f32"):
         with pytest.raises(q.InvalidInputError) as error:
             getattr(q, "purity" + suffix)(0, ())
         e = error.value
-        CHECK.assertEqual(
-            (e.code, e.position, e.field, e.reason), (257, 0, "d", "must be in 1 ..= MAX_DIM")
-        )
+        verify((e.code, e.position, e.field, e.reason) == (257, 0, "d", "must be in 1 ..= MAX_DIM"))
         for name, args, field in (
             ("partial_trace", (2, 2, 2, bell), "keep"),
             ("hermitian_eigenvalues", (1, (1j,)), "a"),
@@ -108,7 +96,7 @@ def test_errors_and_example() -> None:
         ):
             with pytest.raises(q.InvalidInputError) as error:
                 getattr(q, name + suffix)(*args)
-            CHECK.assertEqual(error.value.field, field)
+            verify(error.value.field == field)
 
 
 def test_package() -> None:
@@ -119,10 +107,10 @@ def test_package() -> None:
     for name in q.__all__:
         if name in functions:
             actual = list(inspect.signature(getattr(q, name)).parameters)
-            CHECK.assertEqual(actual, [a.arg for a in functions[name].args.args])
+            verify(actual == [a.arg for a in functions[name].args.args])
         else:
-            CHECK.assertIn(name, imported | {"__version__"})
-    CHECK.assertIn(f'version = "{q.__version__}"', (ROOT / "Cargo.toml").read_text())
+            verify(name in imported | {"__version__"})
+    verify(f'version = "{q.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = dict(os.environ, RICEMATH_QINFO_LIB=str(ROOT / "target/missing-qinfo-library"))
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_qinfo"],
@@ -131,5 +119,5 @@ def test_package() -> None:
         text=True,
         check=False,
     )
-    CHECK.assertNotEqual(result.returncode, 0)
-    CHECK.assertIn("LibraryNotFoundError", result.stderr)
+    verify(result.returncode != 0)
+    verify("LibraryNotFoundError" in result.stderr)
