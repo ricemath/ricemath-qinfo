@@ -293,7 +293,8 @@ macro_rules! kmut {
 }
 
 /// One line of `export!` makes the f64 function and the `_f32` function. Argument kinds: `dim`,
-/// `cin`, `cout`, `rin`, `rout`; results: `unit`, `value`. A line has the form
+/// `real`, `subsystem`, `channel`, `vec3`, `paulis`, `cin`, `cout`, `rin`, `rout`;
+/// results: `unit`, `value`, `vec3`, `count`. A line has the form
 /// `export!("<doc>", rm_qinfo_<name>, rm_qinfo_<name>_f32, <module>::<name>, (<kind> <arg> [<len>], ...) -> <result>);`
 #[rustfmt::skip]
 macro_rules! export {
@@ -305,6 +306,45 @@ macro_rules! export {
      [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] dim $d:ident $(, $($rest:tt)*)?) => {
         export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $d: usize,] [$($nm)* stringify!($d),]
             [$($bf)*] [$($cv)*] [$($ca)* $d,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] real $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: $t,] [$($nm)* stringify!($a),]
+            [$($bf)*] [$($cv)*] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] subsystem $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: i32,] [$($nm)* stringify!($a),]
+            [$($bf)*] [$($cv)* let $a = subsystem_of($a).ok_or_else(|| c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "the code is not 0 or 1"))?;] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] channel $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: i32,] [$($nm)* stringify!($a),]
+            [$($bf)*] [$($cv)* let $a = channel_of($a).ok_or_else(|| c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "the code is not 0 to 5"))?;] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] vec3 $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: *const $t,] [$($nm)* stringify!($a),]
+            [$($bf)* (stringify!($a), $a.addr(), 3, size_of::<$t>(), false),]
+            [$($cv)*
+                // SAFETY: precheck validated the pointer; caller provides three readable scalars.
+                let $a = unsafe { *$a.cast::<[$t; 3]>() };
+            ] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] paulis $a:ident $l:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: *const i32, $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
+            [$($bf)* (stringify!($a), $a.addr(), $l, size_of::<i32>(), false),]
+            [$($cv)*
+                let bad = || c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "must contain 1 to 6 codes, each 0 to 3");
+                if !(1..=6).contains(&$l) { return Err(bad()); }
+                let mut converted = [Pauli::I; 6];
+                // SAFETY: precheck validated the pointer and size; caller provides readable codes.
+                for (dst, code) in converted.iter_mut().zip(unsafe { view($a, $l) }) {
+                    *dst = pauli_of(*code).ok_or_else(bad)?;
+                }
+                let $a = converted.get(..$l).ok_or_else(bad)?;
+            ] [$($ca)* $a,] $($($rest)*)?);
     };
     (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
      [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] $k:ident $a:ident $l:ident $(, $($rest:tt)*)?) => {
@@ -326,6 +366,24 @@ macro_rules! export {
             |v| {
                 // SAFETY: `result` is non-null and the caller guarantees it is writable.
                 unsafe { put(result, v) }
+            }, ricemath_qinfo::$m::$f::<$t>($($ca)*));
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, count,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
+        export!(@fn $t, $doc, $n, [$($p)* count: *mut usize,] [$($nm)* "count",]
+            [$($bf)* ("count", count.addr(), 0, 0, false),] [$($cv)*]
+            |v: usize| {
+                // SAFETY: the output pointer is non-null; caller provides writable result storage.
+                unsafe { put(count, v) }
+            }, ricemath_qinfo::$m::$f::<$t>($($ca)*));
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, vec3,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
+        export!(@fn $t, $doc, $n, [$($p)* result: *mut $t,] [$($nm)* "result",]
+            [$($bf)* ("result", result.addr(), 3, size_of::<$t>(), true),] [$($cv)*]
+            |v: [$t; 3]| {
+                // SAFETY: the output pointer is non-null; caller provides writable result storage.
+                unsafe { put(result.cast::<[$t; 3]>(), v) }
             }, ricemath_qinfo::$m::$f::<$t>($($ca)*));
     };
     (@fn $t:ty, $doc:literal, $n:ident, [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] $sink:expr, $call:expr) => {
@@ -363,6 +421,32 @@ export!("Density matrix `|ket><ket|` of a ket of length `d`; `out` holds `d * d`
 export!("Purity `tr(rho^2)` of a density matrix.",
     rm_qinfo_purity, rm_qinfo_purity_f32, state::purity,
     (dim d, cin rho rho_len) -> value);
+export!("Kronecker product of two matrices into `out`, dimensionless.", rm_qinfo_kron, rm_qinfo_kron_f32, composite::kron, (dim da, cin a a_len, dim db, cin b b_len, cout out out_len) -> unit);
+export!("Partial trace; dimensionless result.", rm_qinfo_partial_trace, rm_qinfo_partial_trace_f32, composite::partial_trace, (dim da, dim db, subsystem keep, cin rho rho_len, cout out out_len) -> unit);
+export!("Partial transpose; dimensionless result.", rm_qinfo_partial_transpose, rm_qinfo_partial_transpose_f32, ppt::partial_transpose, (dim da, dim db, subsystem which, cin rho rho_len, cout out out_len) -> unit);
+export!("Negativity of a bipartite matrix, dimensionless.", rm_qinfo_negativity, rm_qinfo_negativity_f32, ppt::negativity, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
+export!("Log negativity of a bipartite matrix, in bits.", rm_qinfo_log_negativity, rm_qinfo_log_negativity_f32, ppt::log_negativity, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
+export!("Shannon entropy in bits.", rm_qinfo_shannon_entropy, rm_qinfo_shannon_entropy_f32, entropy::shannon_entropy, (rin p p_len) -> value);
+export!("Von Neumann entropy in bits.", rm_qinfo_von_neumann_entropy, rm_qinfo_von_neumann_entropy_f32, entropy::von_neumann_entropy, (dim d, cin rho rho_len, cout work work_len) -> value);
+export!("Renyi entropy in bits.", rm_qinfo_renyi_entropy, rm_qinfo_renyi_entropy_f32, entropy::renyi_entropy, (dim d, real alpha, cin rho rho_len, cout work work_len) -> value);
+export!("Relative entropy of two matrices, in bits.", rm_qinfo_relative_entropy, rm_qinfo_relative_entropy_f32, entropy::relative_entropy, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Fidelity of two matrices, dimensionless.", rm_qinfo_fidelity, rm_qinfo_fidelity_f32, distance::fidelity, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Trace distance of two matrices, dimensionless.", rm_qinfo_trace_distance, rm_qinfo_trace_distance_f32, distance::trace_distance, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Bures distance of two matrices, dimensionless.", rm_qinfo_bures_distance, rm_qinfo_bures_distance_f32, distance::bures_distance, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Concurrence of two qubits, dimensionless.", rm_qinfo_concurrence, rm_qinfo_concurrence_f32, concurrence::concurrence, (cin rho rho_len, cout work work_len) -> value);
+export!("Entanglement of formation of two qubits, in bits.", rm_qinfo_entanglement_of_formation, rm_qinfo_entanglement_of_formation_f32, concurrence::entanglement_of_formation, (cin rho rho_len, cout work work_len) -> value);
+export!("Bloch vector in three dimensionless coordinates; `result` holds three scalars.", rm_qinfo_bloch_vector, rm_qinfo_bloch_vector_f32, bloch::bloch_vector, (cin rho rho_len) -> vec3);
+export!("Qubit density matrix from three dimensionless coordinates at `r`; `out` holds four complex entries.", rm_qinfo_density_from_bloch, rm_qinfo_density_from_bloch_f32, bloch::density_from_bloch, (vec3 r, cout out out_len) -> unit);
+export!("Expectation of a Pauli string, dimensionless; `paulis` holds 1 to 6 integer codes.", rm_qinfo_pauli_expectation, rm_qinfo_pauli_expectation_f32, bloch::pauli_expectation, (paulis paulis paulis_len, cin rho rho_len) -> value);
+export!("Qubit channel Kraus operators, dimensionless; returns the operator count.", rm_qinfo_qubit_channel_kraus, rm_qinfo_qubit_channel_kraus_f32, channel::qubit_channel_kraus, (channel channel, real p, cout out out_len) -> count);
+export!("Kraus channel output matrix, dimensionless; `out` and `work` each hold `d * d` entries.", rm_qinfo_apply_kraus, rm_qinfo_apply_kraus_f32, channel::apply_kraus, (dim d, cin kraus kraus_len, cin rho rho_len, cout out out_len, cout work work_len) -> unit);
+export!("Depolarized output matrix, dimensionless; `out` holds `d * d` entries.", rm_qinfo_depolarize, rm_qinfo_depolarize_f32, channel::depolarize, (dim d, real p, cin rho rho_len, cout out out_len) -> unit);
+export!("Choi matrix from Kraus operators, dimensionless; `out` holds `d^4` complex entries.", rm_qinfo_choi_from_kraus, rm_qinfo_choi_from_kraus_f32, represent::choi_from_kraus, (dim d, cin kraus kraus_len, cout out out_len) -> unit);
+export!("Superoperator from Kraus operators, dimensionless; `out` holds `d^4` complex entries.", rm_qinfo_superoperator_from_kraus, rm_qinfo_superoperator_from_kraus_f32, represent::superoperator_from_kraus, (dim d, cin kraus kraus_len, cout out out_len) -> unit);
+export!("Pauli transfer matrix, dimensionless; `out` holds `d^4` real entries for `d = 2^n_qubits`.", rm_qinfo_ptm_from_kraus, rm_qinfo_ptm_from_kraus_f32, represent::ptm_from_kraus, (dim n_qubits, cin kraus kraus_len, rout out out_len, cout work work_len) -> unit);
+export!("Kraus operators from a Choi matrix, dimensionless; returns the operator count.", rm_qinfo_kraus_from_choi, rm_qinfo_kraus_from_choi_f32, represent::kraus_from_choi, (dim d, cin choi choi_len, cout out out_len, cout work work_len) -> count);
+export!("Haar state from `2 * d` normal samples; `out` holds `d` dimensionless complex amplitudes.", rm_qinfo_haar_state, rm_qinfo_haar_state_f32, haar::haar_state, (dim d, rin normals normals_len, cout out out_len) -> unit);
+export!("Haar unitary from `2 * d * d` normal samples; `out` holds `d * d` dimensionless complex entries.", rm_qinfo_haar_unitary, rm_qinfo_haar_unitary_f32, haar::haar_unitary, (dim d, rin normals normals_len, cout out out_len) -> unit);
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
 #[must_use]
@@ -626,5 +710,203 @@ mod tests {
         }
         assert_eq!(text(rm_qinfo_error_kind_name(99)), "unknown");
         assert_eq!(text(rm_qinfo_version()), ricemath_qinfo::VERSION);
+    }
+
+    // Given the documented inputs, when C is called, then all outputs match the Rust core by bits.
+    macro_rules! scalar {
+        ($core:expr, $result:ident, $f:ident, $($arg:expr),*) => {{
+            let expected=$core; assert!(expected.is_ok());
+            assert_eq!(call!($f,$($arg),*, &raw mut $result),0);
+            assert_eq!(expected.map(T::to_bits),Ok($result.to_bits()));
+        }};
+    }
+    macro_rules! detail {
+        ($code:expr,$field:expr,$reason:expr,$f:ident,$($arg:expr),*) => {{
+            let mut d=junk(); assert_eq!(calld!($f,$($arg),*,&raw mut d),$code); chk(&d,$code,$field,$reason);
+            assert_eq!(call!($f,$($arg),*),$code);
+        }};
+    }
+    macro_rules! composite_suite {
+        ($mod:ident, $t:ty, {$($api:ident => $alias:ident),*}) => {
+            mod $mod {
+                use super::*;
+                use ricemath_qinfo as q;
+                $(use super::$api as $alias;)*
+                type T = $t;
+                type C = Complex<T>;
+                fn same(a: &[C], b: &[C]) {
+                    assert_eq!(a.len(), b.len());
+                    for (x,y) in a.iter().zip(b) { assert_eq!((x.re.to_bits(),x.im.to_bits()),(y.re.to_bits(),y.im.to_bits())); }
+                }
+                fn mixed() -> [C;4] { [C::real(0.75),C::new(0.0,0.25),C::new(0.0,-0.25),C::real(0.25)] }
+                fn bell() -> [C;16] { let mut b=[C::zero();16]; for i in [0,3,12,15] { b[i]=C::real(0.5); } b }
+                #[test]
+                fn composite_bits() {
+                    let (m,b)=(mixed(),bell());
+                    let w=b.map(|x|x.scale(0.7));
+                    let mut w=w; for i in [0,5,10,15] { w[i]=w[i]+C::real(0.075); }
+                    let (mut a,mut z)=([C::zero();16],[C::zero();16]);
+                    assert!(q::kron(2,&m,2,&m,&mut a).is_ok());
+                    assert_eq!(call!(kron,2,m.as_ptr(),4,2,m.as_ptr(),4,z.as_mut_ptr(),16),0); same(&a,&z);
+                    for (code,sub) in [(0,Subsystem::A),(1,Subsystem::B)] {
+                        for rho in [&b,&w] {
+                            assert!(q::partial_trace(2,2,sub,rho,&mut a[..4]).is_ok());
+                            assert_eq!(call!(partial_trace,2,2,code,rho.as_ptr(),16,z.as_mut_ptr(),4),0); same(&a[..4],&z[..4]);
+                        }
+                        assert!(q::partial_transpose(2,2,sub,&b,&mut a).is_ok());
+                        assert_eq!(call!(partial_transpose,2,2,code,b.as_ptr(),16,z.as_mut_ptr(),16),0); same(&a,&z);
+                    }
+                    let sigma=[C::real(0.5),C::zero(),C::zero(),C::real(0.5)];
+                    let p=[0.5,0.25,0.25];
+                    let (mut wa,mut wz)=([C::zero();64],[C::zero();64]);
+                    let mut result:T=7.5;
+                    scalar!(q::negativity(2,2,&w,&mut wa[..32]),result,negativity,2,2,w.as_ptr(),16,wz.as_mut_ptr(),32);
+                    scalar!(q::log_negativity(2,2,&w,&mut wa[..32]),result,log_negativity,2,2,w.as_ptr(),16,wz.as_mut_ptr(),32);
+                    scalar!(q::shannon_entropy(&p),result,shannon_entropy,p.as_ptr(),3);
+                    scalar!(q::von_neumann_entropy(4,&w,&mut wa[..16]),result,von_neumann_entropy,4,w.as_ptr(),16,wz.as_mut_ptr(),16);
+                    for alpha in [2.0,0.5] { scalar!(q::renyi_entropy(4,alpha,&w,&mut wa[..16]),result,renyi_entropy,4,alpha,w.as_ptr(),16,wz.as_mut_ptr(),16); }
+                    scalar!(q::relative_entropy(2,&m,&sigma,&mut wa[..12]),result,relative_entropy,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),12);
+                    scalar!(q::fidelity(2,&m,&sigma,&mut wa[..16]),result,fidelity,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),16);
+                    scalar!(q::trace_distance(2,&m,&sigma,&mut wa[..8]),result,trace_distance,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),8);
+                    scalar!(q::bures_distance(2,&m,&sigma,&mut wa[..16]),result,bures_distance,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),16);
+                    scalar!(q::concurrence(&w,&mut wa),result,concurrence,w.as_ptr(),16,wz.as_mut_ptr(),64);
+                    scalar!(q::entanglement_of_formation(&w,&mut wa),result,entanglement_of_formation,w.as_ptr(),16,wz.as_mut_ptr(),64);
+                    let expected=q::bloch_vector(&m); assert!(expected.is_ok()); let mut r=[7.5;3];
+                    assert_eq!(call!(bloch_vector,m.as_ptr(),4,r.as_mut_ptr()),0); assert_eq!(expected.map(|x|x.map(T::to_bits)),Ok(r.map(T::to_bits)));
+                    let r=[0.1,0.2,0.3]; assert!(q::density_from_bloch(r,&mut a[..4]).is_ok());
+                    assert_eq!(call!(density_from_bloch,r.as_ptr(),z.as_mut_ptr(),4),0); same(&a[..4],&z[..4]);
+                    for (codes,paulis,rho) in [([3,3],[Pauli::Z,Pauli::Z],&b),([1,2],[Pauli::X,Pauli::Y],&w)] {
+                        scalar!(q::pauli_expectation(&paulis,rho),result,pauli_expectation,codes.as_ptr(),2,rho.as_ptr(),16);
+                    }
+                    let mut count=99;
+                    for code in 0..6 {
+                        a.fill(C::zero()); z.fill(C::zero());
+                        let expected=q::qubit_channel_kraus(channel_of(code).unwrap(),0.3,&mut a); assert!(expected.is_ok());
+                        assert_eq!(call!(qubit_channel_kraus,code,0.3,z.as_mut_ptr(),16,&raw mut count),0); assert_eq!(expected,Ok(count)); same(&a,&z);
+                    }
+                    assert!(q::qubit_channel_kraus(QubitChannel::AmplitudeDamping,0.3,&mut a).is_ok());
+                    let k=&a[..8]; let (mut out,mut got)=([C::zero();16],[C::zero();16]);
+                    assert!(q::apply_kraus(2,k,&m,&mut out[..4],&mut wa[..4]).is_ok());
+                    assert_eq!(call!(apply_kraus,2,k.as_ptr(),8,m.as_ptr(),4,got.as_mut_ptr(),4,wz.as_mut_ptr(),4),0); same(&out[..4],&got[..4]);
+                    assert!(q::depolarize(2,0.3,&m,&mut out[..4]).is_ok());
+                    assert_eq!(call!(depolarize,2,0.3,m.as_ptr(),4,got.as_mut_ptr(),4),0); same(&out[..4],&got[..4]);
+                    assert!(q::choi_from_kraus(2,k,&mut out).is_ok());
+                    assert_eq!(call!(choi_from_kraus,2,k.as_ptr(),8,got.as_mut_ptr(),16),0); same(&out,&got);
+                    let choi=out;
+                    assert!(q::superoperator_from_kraus(2,k,&mut out).is_ok());
+                    assert_eq!(call!(superoperator_from_kraus,2,k.as_ptr(),8,got.as_mut_ptr(),16),0); same(&out,&got);
+                    let (mut ra,mut rz)=([0.0;16],[0.0;16]);
+                    assert!(q::ptm_from_kraus(1,k,&mut ra,&mut wa[..12]).is_ok());
+                    assert_eq!(call!(ptm_from_kraus,1,k.as_ptr(),8,rz.as_mut_ptr(),16,wz.as_mut_ptr(),12),0); assert_eq!(ra.map(T::to_bits),rz.map(T::to_bits));
+                    out.fill(C::zero()); got.fill(C::zero());
+                    let expected=q::kraus_from_choi(2,&choi,&mut out,&mut wa[..32]); assert!(expected.is_ok());
+                    assert_eq!(call!(kraus_from_choi,2,choi.as_ptr(),16,got.as_mut_ptr(),16,wz.as_mut_ptr(),32,&raw mut count),0); assert_eq!(expected,Ok(count)); same(&out,&got);
+                    let normals=[0.3,-1.2,0.5,0.8,0.7,-0.2,0.9,0.4];
+                    assert!(q::haar_state(2,&normals[..4],&mut out[..2]).is_ok());
+                    assert_eq!(call!(haar_state,2,normals.as_ptr(),4,got.as_mut_ptr(),2),0); same(&out[..2],&got[..2]);
+                    assert!(q::haar_unitary(2,&normals,&mut out[..4]).is_ok());
+                    assert_eq!(call!(haar_unitary,2,normals.as_ptr(),8,got.as_mut_ptr(),4),0); same(&out[..4],&got[..4]);
+                }
+                // Given invalid inputs, when called with or without details, then codes and markers agree.
+                #[test]
+                fn composite_errors() {
+                    let m=mixed(); let zero=[C::zero();16]; let a=[C::zero();64]; let b=[C::zero();81];
+                    let (mut out,mut work)=([C::zero();16],[C::zero();32]); let mut result:T=7.5; let mut count=99;
+                    let (po,pw,pr,pc)=(out.as_mut_ptr(),work.as_mut_ptr(),&raw mut result,&raw mut count);
+                    detail!(513,"alpha","must be finite and positive",renyi_entropy,4,-1.0,zero.as_ptr(),16,pw,16,pr);
+                    detail!(259,"p","the pointer is null",shannon_entropy,null(),3,pr);
+                    detail!(2,"","the trace norm is 0",log_negativity,2,2,zero.as_ptr(),16,pw,32,pr);
+                    detail!(1025,"db","da * db must be at most MAX_DIM",kron,8,a.as_ptr(),64,9,b.as_ptr(),81,po,16);
+                    detail!(257,"channel","the code is not 0 to 5",qubit_channel_kraus,6,0.3,po,16,pc);
+                    assert_eq!(call!(partial_trace,2,2,2,zero.as_ptr(),16,po,4),769);
+                    for (codes,len) in [([7;7],1),([0;7],7)] { assert_eq!(call!(pauli_expectation,codes.as_ptr(),len,zero.as_ptr(),16,pr),257); }
+                    assert_eq!(call!(qubit_channel_kraus,0,2.0,po,16,pc),513);
+                    let r=[0.0,T::NAN,0.0]; assert_eq!(call!(density_from_bloch,r.as_ptr(),po,4),257);
+                    let mut rho=m; let rp=rho.as_mut_ptr();
+                    assert_eq!(call!(apply_kraus,2,m.as_ptr(),4,rp,4,rp,4,pw,4),1537);
+                    assert_eq!(result.to_bits(),T::to_bits(7.5)); assert_eq!(count,99); same(&rho,&m);
+                    let mut r=[7.5;3];
+                    assert_eq!(call!(bloch_vector,null(),4,r.as_mut_ptr()),259);
+                    assert_eq!(r.map(T::to_bits),[T::to_bits(7.5);3]);
+                    assert_eq!(call!(bloch_vector,m.as_ptr(),4,null_mut()),771);
+                    assert_eq!(call!(bloch_vector,rp,4,rp.cast::<T>()),769); same(&rho,&m);
+                    assert_eq!(call!(density_from_bloch,null(),po,4),259);
+                    assert_eq!(call!(pauli_expectation,null(),1,zero.as_ptr(),16,pr),259);
+                    assert_eq!(call!(qubit_channel_kraus,0,0.3,po,16,null_mut()),1283);
+                    assert_eq!(call!(partial_trace,2,2,2,null(),16,po,4),1027);
+                }
+            }
+        };
+    }
+    composite_suite!(composite_f64, f64, {rm_qinfo_kron => kron, rm_qinfo_partial_trace => partial_trace, rm_qinfo_partial_transpose => partial_transpose, rm_qinfo_negativity => negativity, rm_qinfo_log_negativity => log_negativity, rm_qinfo_shannon_entropy => shannon_entropy, rm_qinfo_von_neumann_entropy => von_neumann_entropy, rm_qinfo_renyi_entropy => renyi_entropy, rm_qinfo_relative_entropy => relative_entropy, rm_qinfo_fidelity => fidelity, rm_qinfo_trace_distance => trace_distance, rm_qinfo_bures_distance => bures_distance, rm_qinfo_concurrence => concurrence, rm_qinfo_entanglement_of_formation => entanglement_of_formation, rm_qinfo_bloch_vector => bloch_vector, rm_qinfo_density_from_bloch => density_from_bloch, rm_qinfo_pauli_expectation => pauli_expectation, rm_qinfo_qubit_channel_kraus => qubit_channel_kraus, rm_qinfo_apply_kraus => apply_kraus, rm_qinfo_depolarize => depolarize, rm_qinfo_choi_from_kraus => choi_from_kraus, rm_qinfo_superoperator_from_kraus => superoperator_from_kraus, rm_qinfo_ptm_from_kraus => ptm_from_kraus, rm_qinfo_kraus_from_choi => kraus_from_choi, rm_qinfo_haar_state => haar_state, rm_qinfo_haar_unitary => haar_unitary});
+    composite_suite!(composite_f32, f32, {rm_qinfo_kron_f32 => kron, rm_qinfo_partial_trace_f32 => partial_trace, rm_qinfo_partial_transpose_f32 => partial_transpose, rm_qinfo_negativity_f32 => negativity, rm_qinfo_log_negativity_f32 => log_negativity, rm_qinfo_shannon_entropy_f32 => shannon_entropy, rm_qinfo_von_neumann_entropy_f32 => von_neumann_entropy, rm_qinfo_renyi_entropy_f32 => renyi_entropy, rm_qinfo_relative_entropy_f32 => relative_entropy, rm_qinfo_fidelity_f32 => fidelity, rm_qinfo_trace_distance_f32 => trace_distance, rm_qinfo_bures_distance_f32 => bures_distance, rm_qinfo_concurrence_f32 => concurrence, rm_qinfo_entanglement_of_formation_f32 => entanglement_of_formation, rm_qinfo_bloch_vector_f32 => bloch_vector, rm_qinfo_density_from_bloch_f32 => density_from_bloch, rm_qinfo_pauli_expectation_f32 => pauli_expectation, rm_qinfo_qubit_channel_kraus_f32 => qubit_channel_kraus, rm_qinfo_apply_kraus_f32 => apply_kraus, rm_qinfo_depolarize_f32 => depolarize, rm_qinfo_choi_from_kraus_f32 => choi_from_kraus, rm_qinfo_superoperator_from_kraus_f32 => superoperator_from_kraus, rm_qinfo_ptm_from_kraus_f32 => ptm_from_kraus, rm_qinfo_kraus_from_choi_f32 => kraus_from_choi, rm_qinfo_haar_state_f32 => haar_state, rm_qinfo_haar_unitary_f32 => haar_unitary});
+    // Given all 31 core exports, when assigned to C function pointers, then both ABIs compile.
+    #[test]
+    fn exported_signatures() {
+        let _: extern "C" fn(i32) -> i32 = rm_qinfo_error_kind;
+        let _: extern "C" fn(i32) -> *const c_char = rm_qinfo_error_kind_name;
+        let _: extern "C" fn() -> *const c_char = rm_qinfo_version;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut f64, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_hermitian_eigenvalues;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut f64, usize, *mut Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_hermitian_eigen;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_psd_sqrt;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_density_from_ket;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_purity;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_kron;
+        let _: unsafe extern "C" fn(usize, usize, i32, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_partial_trace;
+        let _: unsafe extern "C" fn(usize, usize, i32, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_partial_transpose;
+        let _: unsafe extern "C" fn(usize, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_negativity;
+        let _: unsafe extern "C" fn(usize, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_log_negativity;
+        let _: unsafe extern "C" fn(*const f64, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_shannon_entropy;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_von_neumann_entropy;
+        let _: unsafe extern "C" fn(usize, f64, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_renyi_entropy;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_relative_entropy;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_fidelity;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_trace_distance;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_bures_distance;
+        let _: unsafe extern "C" fn(*const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_concurrence;
+        let _: unsafe extern "C" fn(*const Complex<f64>, usize, *mut Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_entanglement_of_formation;
+        let _: unsafe extern "C" fn(*const Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_bloch_vector;
+        let _: unsafe extern "C" fn(*const f64, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_density_from_bloch;
+        let _: unsafe extern "C" fn(*const i32, usize, *const Complex<f64>, usize, *mut f64, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_pauli_expectation;
+        let _: unsafe extern "C" fn(i32, f64, *mut Complex<f64>, usize, *mut usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_qubit_channel_kraus;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_apply_kraus;
+        let _: unsafe extern "C" fn(usize, f64, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_depolarize;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_choi_from_kraus;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_superoperator_from_kraus;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut f64, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_ptm_from_kraus;
+        let _: unsafe extern "C" fn(usize, *const Complex<f64>, usize, *mut Complex<f64>, usize, *mut Complex<f64>, usize, *mut usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_kraus_from_choi;
+        let _: unsafe extern "C" fn(usize, *const f64, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_haar_state;
+        let _: unsafe extern "C" fn(usize, *const f64, usize, *mut Complex<f64>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_haar_unitary;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut f32, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_hermitian_eigenvalues_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut f32, usize, *mut Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_hermitian_eigen_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_psd_sqrt_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_density_from_ket_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_purity_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_kron_f32;
+        let _: unsafe extern "C" fn(usize, usize, i32, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_partial_trace_f32;
+        let _: unsafe extern "C" fn(usize, usize, i32, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_partial_transpose_f32;
+        let _: unsafe extern "C" fn(usize, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_negativity_f32;
+        let _: unsafe extern "C" fn(usize, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_log_negativity_f32;
+        let _: unsafe extern "C" fn(*const f32, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_shannon_entropy_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_von_neumann_entropy_f32;
+        let _: unsafe extern "C" fn(usize, f32, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_renyi_entropy_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_relative_entropy_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_fidelity_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_trace_distance_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_bures_distance_f32;
+        let _: unsafe extern "C" fn(*const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_concurrence_f32;
+        let _: unsafe extern "C" fn(*const Complex<f32>, usize, *mut Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_entanglement_of_formation_f32;
+        let _: unsafe extern "C" fn(*const Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_bloch_vector_f32;
+        let _: unsafe extern "C" fn(*const f32, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_density_from_bloch_f32;
+        let _: unsafe extern "C" fn(*const i32, usize, *const Complex<f32>, usize, *mut f32, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_pauli_expectation_f32;
+        let _: unsafe extern "C" fn(i32, f32, *mut Complex<f32>, usize, *mut usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_qubit_channel_kraus_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_apply_kraus_f32;
+        let _: unsafe extern "C" fn(usize, f32, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_depolarize_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_choi_from_kraus_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_superoperator_from_kraus_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut f32, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_ptm_from_kraus_f32;
+        let _: unsafe extern "C" fn(usize, *const Complex<f32>, usize, *mut Complex<f32>, usize, *mut Complex<f32>, usize, *mut usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_kraus_from_choi_f32;
+        let _: unsafe extern "C" fn(usize, *const f32, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_haar_state_f32;
+        let _: unsafe extern "C" fn(usize, *const f32, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_haar_unitary_f32;
     }
 }
