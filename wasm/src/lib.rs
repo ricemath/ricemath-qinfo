@@ -1,5 +1,180 @@
 //! Numbered WebAssembly calls. One instance per thread; a Rust panic is a trap.
 
+use core::ffi::{CStr, c_char};
+use ricemath_qinfo::{Complex, Float};
+use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
+use std::cell::RefCell;
+
+/// Function numbers in C header order, including calls reserved for the next part.
+#[rustfmt::skip]
+pub const FUNCTION_NAMES: [&CStr; 31] = [
+    c"hermitian_eigenvalues",
+    c"hermitian_eigen",
+    c"psd_sqrt",
+    c"density_from_ket",
+    c"purity",
+    c"kron",
+    c"partial_trace",
+    c"partial_transpose",
+    c"negativity",
+    c"log_negativity",
+    c"shannon_entropy",
+    c"von_neumann_entropy",
+    c"renyi_entropy",
+    c"relative_entropy",
+    c"fidelity",
+    c"trace_distance",
+    c"bures_distance",
+    c"concurrence",
+    c"entanglement_of_formation",
+    c"bloch_vector",
+    c"density_from_bloch",
+    c"pauli_expectation",
+    c"qubit_channel_kraus",
+    c"apply_kraus",
+    c"depolarize",
+    c"choi_from_kraus",
+    c"superoperator_from_kraus",
+    c"ptm_from_kraus",
+    c"kraus_from_choi",
+    c"haar_state",
+    c"haar_unitary",
+];
+/// Malformed call, or a function not bound by this module.
+pub const RM_QINFO_WASM_BAD_CALL: i32 = 100;
+
+#[rustfmt::skip]
+fn zero_detail() -> RmQinfoErrorDetail {
+    RmQinfoErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+}
+fn bad(detail: &mut RmQinfoErrorDetail, reason: &str) -> i32 {
+    *detail = zero_detail();
+    detail.code = RM_QINFO_WASM_BAD_CALL;
+    for (o, b) in detail.reason.iter_mut().zip(reason.bytes()) {
+        *o = c_char::from_ne_bytes([b]);
+    }
+    RM_QINFO_WASM_BAD_CALL
+}
+/// Run a numbered C export with caller-owned lists; errors clear the result list.
+/// # Usage
+/// Integer arguments follow C order; complex arguments are real/imaginary pairs.
+/// # Examples
+/// ```
+/// let mut out = Vec::new();
+/// // Use call::<f64> or call::<f32> with a caller-owned C error detail.
+/// # out.push(0.0_f64);
+/// ```
+/// # See also
+/// [`FUNCTION_NAMES`], [`RM_QINFO_WASM_BAD_CALL`].
+#[rustfmt::skip]
+pub fn call<T: Float>(function: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
+    out.clear();
+    if function > 30 { return bad(detail, "unknown function"); }
+    if function > 13 { return bad(detail, "not bound yet"); }
+    let count = match function { 10 => 0, 5 | 8 | 9 => 2, 6 | 7 => 3, _ => 1 };
+    if ints.len() != count { return bad(detail, "wrong integer count"); }
+    let dims = if matches!(function, 5..=9) { 2 } else { count };
+    if ints.iter().take(dims).any(|d| *d < 0) { return bad(detail, "negative dimension"); }
+    if T::MANTISSA_DIGITS == 24 { dispatch32(function, ints, args, out, detail) }
+    else { dispatch64(function, ints, args, out, detail) }
+}
+fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
+    a.chunks_exact(2).filter_map(|z| z.first().zip(z.get(1)))
+        .map(|(re, im)| Complex::new(T::from_f64(*re), T::from_f64(*im))).collect()
+}
+
+// Each instantiation calls the corresponding concrete C exports, with identical layouts.
+#[rustfmt::skip]
+macro_rules! dispatch {
+    ($name:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident, $kr:ident, $tr:ident, $pt:ident, $ne:ident, $ln:ident, $sh:ident, $vn:ident, $re:ident, $rl:ident) => {
+        fn $name(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
+            let d = usize::try_from(ints.first().copied().unwrap_or(0)).unwrap_or(0);
+            let db = usize::try_from(ints.get(1).copied().unwrap_or(0)).unwrap_or(0);
+            let sub = ints.get(2).copied().unwrap_or(0);
+            let valid = d <= c::RM_QINFO_MAX_DIM && (!matches!(f, 5..=9) || db <= c::RM_QINFO_MAX_DIM);
+            let n = if valid { d * d } else { 0 };
+            let total = if valid { n * db * db } else { 0 };
+            let split = match f { 5 | 13 => 2 * n, 12 => 1, _ => args.len() };
+            let (left, right) = args.split_at(split.min(args.len()));
+            let a = cm::<$t>(if f == 12 { right } else { left }); let b = cm::<$t>(right);
+            let real: Vec<$t> = args.iter().map(|v| <$t>::from_f64(*v)).collect();
+            let output_len = if !valid { 0 } else { match f {
+                1..=3 => n, 5 | 7 => total, 6 => if sub == 0 { n } else { db * db }, _ => 0 } };
+            let work_len = match f { 0 | 1 | 11 | 12 => n, 2 => 2 * n, 8 | 9 => 2 * total, 13 => 3 * n, _ => 0 };
+            let mut matrix = vec![Complex::<$t>::zero(); output_len];
+            let mut work = vec![Complex::<$t>::zero(); work_len];
+            let mut values = vec![<$t>::ZERO; if valid && f <= 1 { d } else { 0 }];
+            let mut value = <$t>::ZERO;
+            // SAFETY: vectors own aligned valid buffers of the stated lengths, and every mutable
+            // buffer and detail is disjoint. Inputs remain alive throughout the C call.
+            let code = unsafe { match f {
+                0 => c::$ev(d, a.as_ptr(), a.len(), values.as_mut_ptr(), values.len(), work.as_mut_ptr(), work.len(), detail),
+                1 => c::$ee(d, a.as_ptr(), a.len(), values.as_mut_ptr(), values.len(), matrix.as_mut_ptr(), matrix.len(), work.as_mut_ptr(), work.len(), detail),
+                2 => c::$sq(d, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), work.as_mut_ptr(), work.len(), detail),
+                3 => c::$dk(d, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                4 => c::$pu(d, a.as_ptr(), a.len(), &mut value, detail),
+                5 => c::$kr(d, a.as_ptr(), a.len(), db, b.as_ptr(), b.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                6 => c::$tr(d, db, sub, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                7 => c::$pt(d, db, sub, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                8 => c::$ne(d, db, a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &mut value, detail),
+                9 => c::$ln(d, db, a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &mut value, detail),
+                10 => c::$sh(real.as_ptr(), real.len(), &mut value, detail),
+                11 => c::$vn(d, a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &mut value, detail),
+                12 => c::$re(d, real.first().copied().unwrap_or(0.0), a.as_ptr(), a.len(), work.as_mut_ptr(), work.len(), &mut value, detail),
+                13 => c::$rl(d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &mut value, detail),
+                _ => return bad(detail, "unknown function"),
+            } };
+            if code == 0 {
+                out.extend(values.iter().map(|x| x.to_f64()));
+                out.extend(matrix.iter().flat_map(|z| [z.re.to_f64(), z.im.to_f64()]));
+                if matches!(f, 4 | 8..=13) { out.push(value.to_f64()); }
+            }
+            code
+        }
+    };
+}
+#[rustfmt::skip]
+dispatch!(dispatch64, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigen, rm_qinfo_psd_sqrt, rm_qinfo_density_from_ket, rm_qinfo_purity, rm_qinfo_kron, rm_qinfo_partial_trace, rm_qinfo_partial_transpose, rm_qinfo_negativity, rm_qinfo_log_negativity, rm_qinfo_shannon_entropy, rm_qinfo_von_neumann_entropy, rm_qinfo_renyi_entropy, rm_qinfo_relative_entropy);
+#[rustfmt::skip]
+dispatch!(dispatch32, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32, rm_qinfo_kron_f32, rm_qinfo_partial_trace_f32, rm_qinfo_partial_transpose_f32, rm_qinfo_negativity_f32, rm_qinfo_log_negativity_f32, rm_qinfo_shannon_entropy_f32, rm_qinfo_von_neumann_entropy_f32, rm_qinfo_renyi_entropy_f32, rm_qinfo_relative_entropy_f32);
+
+struct State { ints: Vec<i32>, args: Vec<f64>, out: Vec<f64>, detail: RmQinfoErrorDetail }
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { ints: Vec::new(), args: Vec::new(), out: Vec::new(), detail: zero_detail() }); }
+fn addr<T>(p: *const T) -> u32 { u32::try_from(p.addr()).unwrap_or(0) }
+fn kind_name(code: i32) -> *const c_char {
+    if code == RM_QINFO_WASM_BAD_CALL { c"bad_call".as_ptr() } else { c::rm_qinfo_error_kind_name(code) }
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|s| { let mut s = s.borrow_mut(); let State { ints, args, out, detail } = &mut *s; call::<T>(function, ints, args, out, detail) })
+}
+// Addresses remain valid until a later operation resizes their list; memory growth needs a new JS view.
+#[rustfmt::skip]
+macro_rules! exports {
+    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:expr;)*) => {$(
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
+    )*};
+}
+#[rustfmt::skip]
+exports! {
+    rm_qinfo_wasm_ints(count: u32) -> u32, "Reset the integer list to count zeros; return its address.",
+        STATE.with(|s| { let mut s = s.borrow_mut(); s.ints = vec![0; usize::try_from(count).unwrap_or(0)]; addr(s.ints.as_ptr()) });
+    rm_qinfo_wasm_args(count: u32) -> u32, "Reset the f64 argument list to count zeros; return its address.",
+        STATE.with(|s| { let mut s = s.borrow_mut(); s.args = vec![0.0; usize::try_from(count).unwrap_or(0)]; addr(s.args.as_ptr()) });
+    rm_qinfo_wasm_call(function: u32) -> i32, "Call a function in f64 precision.", run::<f64>(function);
+    rm_qinfo_wasm_call_f32(function: u32) -> i32, "Call a function in f32 precision, returning f64 values.", run::<f32>(function);
+    rm_qinfo_wasm_result_ptr() -> u32, "Address of the last result list.", STATE.with(|s| addr(s.borrow().out.as_ptr()));
+    rm_qinfo_wasm_result_len() -> u32, "Length of the last result list in f64 values.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
+    rm_qinfo_wasm_detail_ptr() -> u32, "Address of the last call's 208-byte C error detail.", STATE.with(|s| addr(core::ptr::from_ref(&s.borrow().detail)));
+    rm_qinfo_wasm_function_count() -> u32, "Count of named functions, including reserved calls.", 31;
+    rm_qinfo_wasm_function_name(function: u32) -> u32, "Address of a static NUL-terminated function name, or zero.",
+        usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| addr(s.as_ptr()));
+    rm_qinfo_wasm_kind_name(code: i32) -> u32, "Address of the static NUL-terminated error kind name.", addr(kind_name(code));
+    rm_qinfo_wasm_version() -> u32, "Address of the static NUL-terminated core version.", addr(c::rm_qinfo_version());
+}
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
