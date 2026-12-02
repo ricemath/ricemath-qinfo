@@ -73,11 +73,7 @@ fn properties<T: Float>() {
         }
         let norm = ccnr_norm(2, 2, &rho, &mut work).unwrap();
         assert!(norm > T::ONE);
-        assert!(common::close(
-            norm,
-            T::from_f64((1.0 + 3.0 * p) / 2.0),
-            32.0
-        ));
+        assert!(common::close(norm, T::from_f64(0.5 + 1.5 * p), 32.0));
         let mut out = [z; 16];
         realign(2, 2, &rho, &mut out).unwrap();
         let sum = out.iter().fold(T::ZERO, |s, v| s + v.norm_sqr());
