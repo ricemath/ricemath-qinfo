@@ -115,3 +115,24 @@ func TestComplexInputChecks(t *testing.T) {
 		t.Fatal("accepted wrong length")
 	}
 }
+
+func TestComplexFloat32RoundingAndHermitianBoundary(t *testing.T) {
+	eps := epsilon[float32]()
+	p, q := NewComplex(1+eps, float32(1)), NewComplex(1-eps, float32(1))
+	if math.Float32bits(p.Mul(q).Re) != math.Float32bits(0) {
+		t.Fatal("product must round before subtraction")
+	}
+	p, q = NewComplex(float32(1), float32(2)), NewComplex(float32(3), float32(-1))
+	if p.Add(q) != NewComplex(float32(4), float32(1)) || p.Sub(q) != NewComplex(float32(-2), float32(3)) || p.Mul(q) != NewComplex(float32(5), float32(5)) {
+		t.Fatal("float32 arithmetic")
+	}
+	h := []Complex[float32]{NewComplex(float32(1), 64*eps)}
+	if err := checkHermitian("rho", 1, h); err != nil {
+		t.Fatal(err)
+	}
+	h[0].Im = 65 * eps
+	var invalid *InvalidInputError
+	if err := checkHermitian("rho", 1, h); !errors.As(err, &invalid) || invalid.Name != "rho" || invalid.Reason != "must be Hermitian (the diagonal is not real)" {
+		t.Fatalf("Hermitian boundary: %v", err)
+	}
+}
