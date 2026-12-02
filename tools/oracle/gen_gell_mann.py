@@ -40,7 +40,7 @@ def basis(d: int, *, oracle: bool) -> list:
     return mats
 
 
-def mirror(d: int, args: list, inverse: bool, ty: str) -> list:
+def mirror(d: int, args: list, ty: str, *, inverse: bool) -> list:
     """Follow scalar operations in mirror.py's float type to measure each row's k."""
     t = M.Ty(ty)
     pairs = [(j, k) for j in range(d) for k in range(j + 1, d)]
@@ -79,7 +79,8 @@ def rows() -> list:
         for i, a in enumerate(states):
             args = M.flat(M.lower(M.Ty("f32"), a.astype(np.complex64)))
             rows.append((False, f"state-{i}", d, args, d * d - 1, "-"))
-        rows.append((True, "small-r", d, rng.uniform(-0.1, 0.1, d * d - 1).astype(np.float32).tolist(), d * d, "-"))
+        r = rng.uniform(-0.1, 0.1, d * d - 1).astype(np.float32).tolist()
+        rows.append((True, "small-r", d, r, d * d, "-"))
     for inverse in (False, True):
         good = [0.0] * (3 if inverse else 8)
         errors = [("d-one", 1, [], 0, "d"), ("d-large", 65, [], 0, "d"),
@@ -87,7 +88,11 @@ def rows() -> list:
                   ("nan", 2, [float("nan"), *good[1:]], 0, "r" if inverse else "rho"),
                   ("inf", 2, [float("inf"), *good[1:]], 0, "r" if inverse else "rho"),
                   ("out", 2, good, 3 if inverse else 2, "out")]
-        rows += [(inverse, name, d, a, room, f"InvalidInput:{err}") for name, d, a, room, err in errors]
+        rows += [(inverse, name, d, a, room, f"InvalidInput:{err}") 
+                 for name, d, a, room, err in errors]
+    rows += [(False, "asymmetric", 2, [0, 0, 1, 0, 0, 0, 0, 0], 3, "InvalidInput:rho"),
+             (False, "imag-diagonal", 2, [0, 1, 0, 0, 0, 0, 0, 0], 3, "InvalidInput:rho"),
+             (True, "long-r", 2, [0.0] * 4, 4, "InvalidInput:r")]
     return rows
 
 
@@ -99,10 +104,12 @@ def main() -> None:
     bases = {d: (basis(d, oracle=True), basis(d, oracle=False)) for d in (2, 3, 4, 8)}
     for ty in ("f64", "f32"):
         lines = [f"# generator gen_gell_mann.py version 1.0; date {date}; precision 60 digits",
-                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+                 (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
                  "# O=mpmath matrix traces/sum; X=numpy trace(rho @ L)/matrix sum; ints=d;out_len.",
-                 "# Inputs are f32; complex values are re;im pairs, row-major. Errors name InvalidInput.",
-                 "# scale=max(1,max(abs(o)),norm(args)); abs(y-o)<=k*eps*scale; abs(y-x)<=k*eps*scale+abs(x-o).",
+                 "# Inputs f32; complex re;im pairs, row-major. Errors name InvalidInput.",
+                 "# scale=max(1,max(abs(o)),norm(args)); abs(y-o)<=k*eps*scale;",
+                 "# abs(y-x)<=k*eps*scale+abs(x-o).",
                  "# k=next power of two >= max(32,8*mirror_error/(eps*scale)); eps=2^-52 or 2^-23.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for inverse, name, d, args, room, error in rows():
@@ -110,7 +117,8 @@ def main() -> None:
             if error == "-":
                 ob, xb = bases[d]
                 if inverse:
-                    o = mp.eye(d) / d + sum((mp.mpf(v) * a / 2 for v, a in zip(args, ob, strict=True)), mp.zeros(d))
+                    terms = (mp.mpf(v) * a / 2 for v, a in zip(args, ob, strict=True))
+                    o = mp.eye(d) / d + sum(terms, mp.zeros(d))
                     x = np.eye(d) / d + sum((v * a / 2 for v, a in zip(args, xb, strict=True)))
                     o, x = [float(v) for z in o for v in (mp.re(z), mp.im(z))], M.flat(x)
                 else:
@@ -118,15 +126,17 @@ def main() -> None:
                     ma = mp.matrix([[mp.mpc(complex(v)) for v in row] for row in a])
                     o = [float(mp.re(sum((ma * b)[j, j] for j in range(d)))) for b in ob]
                     x = [float(np.trace(a @ b).real) for b in xb]
-                scale = max(1, max(map(abs, o)), math.hypot(*args))
+                scale = max(1, *map(abs, o), math.hypot(*args))
                 assert max(abs(v - w) for v, w in zip(o, x, strict=True)) < 1e-6 * scale
-                m = mirror(d, args, inverse, ty)
+                m = mirror(d, args, ty, inverse=inverse)
                 k = 32
-                while k < 8 * max(abs(v - w) for v, w in zip(m, o, strict=True)) / (float(M.Ty(ty).eps) * scale):
+                error_units = max(abs(v - w) for v, w in zip(m, o, strict=True))
+                while k < 8 * error_units / (float(M.Ty(ty).eps) * scale):
                     k *= 2
                 fields = [";".join(map(repr, o)), repr(scale), str(k), ";".join(map(repr, x))]
             fn = "density_from_gell_mann" if inverse else "gell_mann_vector"
-            lines.append("\t".join([fn, "-", name, f"{d};{room}", ";".join(map(repr, args)) or "-", error, *fields]))
+            arg_text = ";".join(map(repr, args)) or "-"
+            lines.append("\t".join([fn, "-", name, f"{d};{room}", arg_text, error, *fields]))
         path = ROOT / "tests/data" / f"gell_mann{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

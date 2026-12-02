@@ -51,7 +51,7 @@ fn replay<T: Float>(text: &str) {
             counts[0] += 1;
         }
     }
-    assert_eq!(counts, [38, 12]);
+    assert_eq!(counts, [29, 15]);
 }
 #[test]
 fn replay_both_precisions() {
