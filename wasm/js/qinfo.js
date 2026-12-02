@@ -126,13 +126,15 @@ export async function load(source) {
     const call = (name, ints, args) => {
       const number = names.indexOf(name);
       if (number < 0) throw new QinfoError(KIND.BAD_CALL, kindName(KIND.BAD_CALL), "", "unknown function");
-      new Int32Array(x.memory.buffer, x.rm_qinfo_wasm_ints(ints.length), ints.length).set(ints);
+      const ia = x.rm_qinfo_wasm_ints(ints.length);
+      new Int32Array(x.memory.buffer, ia, ints.length).set(ints);
       const at = x.rm_qinfo_wasm_args(args.length);
       new Float64Array(x.memory.buffer, at, args.length).set(args);
       const code = x[callExport](number);
       if (code === 0) {
+        const ra = x.rm_qinfo_wasm_result_ptr();
         const len = x.rm_qinfo_wasm_result_len();
-        return new Float64Array(new Float64Array(x.memory.buffer, x.rm_qinfo_wasm_result_ptr(), len));
+        return new Float64Array(new Float64Array(x.memory.buffer, ra, len));
       }
       const d = x.rm_qinfo_wasm_detail_ptr();
       throw new QinfoError(code, kindName(code & 255), text(d + 48, 32), text(d + 80, 128));
