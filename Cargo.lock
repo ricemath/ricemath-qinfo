@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-qinfo",
 ]
+
+[[package]]
+name = "ricemath-qinfo-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-qinfo",
+ "ricemath-qinfo-capi",
+]
