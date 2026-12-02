@@ -51,17 +51,12 @@ fn qubit_channel(variant: &str) -> core::result::Result<QubitChannel, Error> {
         _ => Err(invalid()),
     }
 }
+#[rustfmt::skip]
 fn paulis(v: &str) -> core::result::Result<Vec<Pauli>, Error> {
-    v.chars()
-        .filter(|c| *c != '-')
-        .map(|c| match c {
-            'I' => Ok(Pauli::I),
-            'X' => Ok(Pauli::X),
-            'Y' => Ok(Pauli::Y),
-            'Z' => Ok(Pauli::Z),
-            _ => Err(invalid()),
-        })
-        .collect()
+    v.chars().filter(|c| *c != '-').map(|c| match c {
+        'I' => Ok(Pauli::I), 'X' => Ok(Pauli::X),
+        'Y' => Ok(Pauli::Y), 'Z' => Ok(Pauli::Z), _ => Err(invalid()),
+    }).collect()
 }
 // Each adapter uses the same argument split and output convention as its module replay test.
 macro_rules! output {
@@ -73,10 +68,8 @@ macro_rules! output {
 }
 #[rustfmt::skip]
 fn evaluate_0<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Values<T> {
-    let d = i.first().copied().unwrap_or(0);
-    let db = i.get(1).copied().unwrap_or(0);
-    let n = d * db;
-    let m = cm(a);
+    let d = i.first().copied().unwrap_or(0); let db = i.get(1).copied().unwrap_or(0);
+    let n = d * db; let m = cm(a);
     match f {
         "kron" => {
             let (a, b) = split(a, 2 * d * d);
@@ -101,8 +94,7 @@ fn evaluate_0<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Values<T> {
 }
 #[rustfmt::skip]
 fn evaluate_1<T: Float>(f: &str, v: &str, d: usize, a: &[T]) -> Values<T> {
-    let (rho, sigma) = split(a, 2 * d * d);
-    let (rho, sigma) = (cm(rho), cm(sigma));
+    let (rho, sigma) = split(a, 2 * d * d); let (rho, sigma) = (cm(rho), cm(sigma));
     let mut work = zeros(4 * d * d);
     let x = match f {
         "purity" => q::purity(d, &cm(a)),
