@@ -58,42 +58,18 @@ class NoValueError(QinfoError, ArithmeticError):
     """The requested value does not exist (kind 2)."""
 
 
-PROTOTYPES = dict(
-    item.split(":")
-    for item in [
-        "hermitian_eigenvalues:zCzRzCzE",
-        "hermitian_eigen:zCzRzCzCzE",
-        "psd_sqrt:zCzCzCzE",
-        "density_from_ket:zCzCzE",
-        "purity:zCzRE",
-        "kron:zCzzCzCzE",
-        "partial_trace:zziCzCzE",
-        "partial_transpose:zziCzCzE",
-        "negativity:zzCzCzRE",
-        "log_negativity:zzCzCzRE",
-        "shannon_entropy:RzRE",
-        "von_neumann_entropy:zCzCzRE",
-        "renyi_entropy:zrCzCzRE",
-        "relative_entropy:zCzCzCzRE",
-        "fidelity:zCzCzCzRE",
-        "trace_distance:zCzCzCzRE",
-        "bures_distance:zCzCzCzRE",
-        "concurrence:CzCzRE",
-        "entanglement_of_formation:CzCzRE",
-        "bloch_vector:CzRE",
-        "density_from_bloch:RCzE",
-        "pauli_expectation:IzCzRE",
-        "qubit_channel_kraus:irCzZE",
-        "apply_kraus:zCzCzCzCzE",
-        "depolarize:zrCzCzE",
-        "choi_from_kraus:zCzCzE",
-        "superoperator_from_kraus:zCzCzE",
-        "ptm_from_kraus:zCzRzCzE",
-        "kraus_from_choi:zCzCzCzZE",
-        "haar_state:zRzCzE",
-        "haar_unitary:zRzCzE",
-    ]
-)
+ABI_TABLE = """
+hermitian_eigenvalues:zCzRzCzE hermitian_eigen:zCzRzCzCzE psd_sqrt:zCzCzCzE
+density_from_ket:zCzCzE purity:zCzRE kron:zCzzCzCzE partial_trace:zziCzCzE
+partial_transpose:zziCzCzE negativity:zzCzCzRE log_negativity:zzCzCzRE shannon_entropy:RzRE
+von_neumann_entropy:zCzCzRE renyi_entropy:zrCzCzRE relative_entropy:zCzCzCzRE fidelity:zCzCzCzRE
+trace_distance:zCzCzCzRE bures_distance:zCzCzCzRE concurrence:CzCzRE
+entanglement_of_formation:CzCzRE bloch_vector:CzRE density_from_bloch:RCzE
+pauli_expectation:IzCzRE qubit_channel_kraus:irCzZE apply_kraus:zCzCzCzCzE depolarize:zrCzCzE
+choi_from_kraus:zCzCzE superoperator_from_kraus:zCzCzE ptm_from_kraus:zCzRzCzE
+kraus_from_choi:zCzCzCzZE haar_state:zRzCzE haar_unitary:zRzCzE
+"""
+PROTOTYPES = dict(item.split(":") for item in ABI_TABLE.split())
 
 
 def load() -> ct.CDLL:

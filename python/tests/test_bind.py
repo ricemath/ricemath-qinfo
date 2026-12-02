@@ -17,35 +17,15 @@ import ricemath_qinfo as q
 
 ROOT = Path(__file__).resolve().parents[2]
 # Exact hex bits from one Rust core fixture_results run; letters index this shared palette.
-BITS = [
-    "0000000000000000",
-    "3fd0000000000000",
-    "3fd3000000000000",
-    "3fdfffffe0000000",
-    "3fdffffffffffffe",
-    "3fe0000000000000",
-    "3fefffffe0000000",
-    "3fefffffe984b2a2",
-    "3ff0000000000000",
-    "3ff75c6feedd6c00",
-    "3ff75c7000000000",
-    "3ffe94a5efbe42c0",
-    "3ffe94a600000000",
-    "8000000000000000",
-    "bfd0000000000000",
-    "bfd09921ad4bcd80",
-    "bfd09921c0000000",
-    "bff06eddc0000000",
-    "bff06eddd23988a0",
-    "bff522e14cf10f78",
-    "bff522e160000000",
-    "bff5b41100000000",
-    "bff5b41121c05f80",
-    "bfff5f4e728c88e0",
-    "bfff5f4e80000000",
-    "c003b5279cc443e8",
-    "c003b527a0000000",
-]
+HEX_BITS = """
+0000000000000000 3fd0000000000000 3fd3000000000000 3fdfffffe0000000 3fdffffffffffffe
+3fe0000000000000 3fefffffe0000000 3fefffffe984b2a2 3ff0000000000000 3ff75c6feedd6c00
+3ff75c7000000000 3ffe94a5efbe42c0 3ffe94a600000000 8000000000000000 bfd0000000000000
+bfd09921ad4bcd80 bfd09921c0000000 bff06eddc0000000 bff06eddd23988a0 bff522e14cf10f78
+bff522e160000000 bff5b41100000000 bff5b41121c05f80 bfff5f4e728c88e0 bfff5f4e80000000
+c003b5279cc443e8 c003b527a0000000
+"""
+BITS = HEX_BITS.split()
 ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 GOLDEN = {
     25: ("8888", "8888"),

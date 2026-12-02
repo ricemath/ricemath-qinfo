@@ -8,11 +8,11 @@ __version__ = LIB.rm_qinfo_version().decode()
 globals().update(EXPORTS)
 __all__ = [
     "Eigen",
-    "Subsystem",
     "InvalidInputError",
     "LibraryNotFoundError",
     "NoValueError",
     "QinfoError",
+    "Subsystem",
     "__version__",
-    *list(EXPORTS),
 ]
+__all__.extend(EXPORTS)
