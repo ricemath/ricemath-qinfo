@@ -74,9 +74,8 @@ def main() -> None:
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, d, kraus in cases():
             j = np.einsum("mki,mlj->ikjl", kraus, kraus.conj()).reshape(d*d, d*d)
-            expected = sum(np.kron(k.conj(), k) for k in kraus)
             reshaped = np.einsum("kilj->jilk", j.reshape((d,) * 4)).reshape(d*d, d*d)
-            assert np.allclose(expected, reshaped, atol=1e-14, rtol=1e-14)
+            assert np.allclose(sum(np.kron(k.conj(), k) for k in kraus), reshaped, atol=1e-14, rtol=1e-14)
             j = j.astype(np.complex64).astype(complex)
             for fn in FUNCTIONS:
                 a = (np.einsum("kilj->jilk", j.reshape((d,) * 4)).reshape(d*d, d*d)

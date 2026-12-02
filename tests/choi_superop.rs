@@ -53,7 +53,7 @@ fn replay<T: Float>(text: &str) {
             assert_eq!(bits(out.last().unwrap()), bits(&sentinel));
         }
     }
-    assert!(counts.iter().all(|n| *n >= 12));
+    assert_eq!(counts, [29, 29, 28, 28]);
 }
 fn properties<T: Float>() {
     for d in [1_usize, 2, 3, 4, 8] {
@@ -83,16 +83,15 @@ fn properties<T: Float>() {
                 *v = Complex::new(T::from_usize(n), -T::from_usize(n + 1));
             }
             j[0].re = -T::ZERO;
+            assert!(trace_preserving_defect(d, &j).is_ok() && unital_defect(d, &j).is_ok());
             superoperator_from_choi(d, &j, &mut s).unwrap();
             choi_from_superoperator(d, &s, &mut back).unwrap();
             assert!(j.iter().zip(&back).all(|(a, b)| bits(a) == bits(b)));
             superoperator_from_choi(d, &back, &mut j).unwrap();
             assert!(j.iter().zip(&s).all(|(a, b)| bits(a) == bits(b)));
             choi_from_kraus(d, &k, &mut j).unwrap();
-            for defect in [
-                trace_preserving_defect(d, &j).unwrap(),
-                unital_defect(d, &j).unwrap(),
-            ] {
+            for defect_fn in [trace_preserving_defect, unital_defect] {
+                let defect = defect_fn(d, &j).unwrap();
                 assert!(defect >= T::ZERO);
                 if n == 0 {
                     assert!(common::close(defect, T::ZERO, 32.0));
