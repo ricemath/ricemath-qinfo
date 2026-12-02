@@ -129,7 +129,10 @@ fn precheck(
         return code_at(RM_QINFO_NULL_POINTER, names, Some(n.0));
     }
     let max = isize::MAX.unsigned_abs();
-    if let Some(s) = sizes.iter().find(|e| e.1.checked_mul(e.2).is_none_or(|b| b > max)) {
+    if let Some(s) = sizes
+        .iter()
+        .find(|e| e.1.checked_mul(e.2).is_none_or(|b| b > max))
+    {
         return code_at(RM_QINFO_INVALID_INPUT, names, Some(s.0));
     }
     for (i, r) in ranges.iter().enumerate() {
@@ -402,20 +405,32 @@ mod tests {
                     let (mut e1, mut e2) = ([C::default(); 4], [C::default(); 4]);
                     assert!(eigen::hermitian_eigenvalues(2, &a, &mut v1, &mut w1[..4]).is_ok());
                     // SAFETY: live arrays with the stated lengths, no overlap.
-                    let r = unsafe { $ev(2, a.as_ptr(), 4, v2.as_mut_ptr(), 2, w2.as_mut_ptr(), 4) };
+                    let r =
+                        unsafe { $ev(2, a.as_ptr(), 4, v2.as_mut_ptr(), 2, w2.as_mut_ptr(), 4) };
                     assert_eq!(r, 0);
                     assert_eq!(v1.map(T::to_bits), v2.map(T::to_bits));
                     assert!(eigen::hermitian_eigen(2, &a, &mut v1, &mut e1, &mut w1[..4]).is_ok());
                     // SAFETY: live arrays with the stated lengths, no overlap.
                     let r = unsafe {
-                        $ee(2, a.as_ptr(), 4, v2.as_mut_ptr(), 2, e2.as_mut_ptr(), 4, w2.as_mut_ptr(), 4)
+                        $ee(
+                            2,
+                            a.as_ptr(),
+                            4,
+                            v2.as_mut_ptr(),
+                            2,
+                            e2.as_mut_ptr(),
+                            4,
+                            w2.as_mut_ptr(),
+                            4,
+                        )
                     };
                     assert_eq!(r, 0);
                     assert_eq!(v1.map(T::to_bits), v2.map(T::to_bits));
                     same(&e1, &e2);
                     assert!(eigen::psd_sqrt(2, &m, &mut e1, &mut w1).is_ok());
                     // SAFETY: live arrays with the stated lengths, no overlap.
-                    let r = unsafe { $sq(2, m.as_ptr(), 4, e2.as_mut_ptr(), 4, w2.as_mut_ptr(), 8) };
+                    let r =
+                        unsafe { $sq(2, m.as_ptr(), 4, e2.as_mut_ptr(), 4, w2.as_mut_ptr(), 8) };
                     assert_eq!(r, 0);
                     same(&e1, &e2);
                     assert!(state::density_from_ket(2, &k, &mut e1).is_ok());
@@ -469,7 +484,10 @@ mod tests {
                     // SAFETY: live arrays, or null/short arguments rejected before any read.
                     assert_eq!(unsafe { $dk(2, k.as_ptr(), 2, po, 3) }, 1025);
                     // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $sq(2, d.as_ptr(), 4, d.as_mut_ptr(), 4, pw8, 8) }, 1025);
+                    assert_eq!(
+                        unsafe { $sq(2, d.as_ptr(), 4, d.as_mut_ptr(), 4, pw8, 8) },
+                        1025
+                    );
                     assert_eq!(p.to_bits(), mark);
                 }
             }
@@ -538,7 +556,14 @@ mod tests {
     fn kinds_and_names() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
         assert_eq!(rm_qinfo_error_kind(1537), 1);
-        let names = ["ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"];
+        let names = [
+            "ok",
+            "invalid_input",
+            "no_value",
+            "null_pointer",
+            "panic",
+            "unknown_error",
+        ];
         for (i, want) in (0..).zip(names) {
             assert_eq!(text(rm_qinfo_error_kind_name(i)), want);
         }
