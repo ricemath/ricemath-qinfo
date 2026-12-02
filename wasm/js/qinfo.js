@@ -1,0 +1,167 @@
+// JavaScript wrapper of the ricemath-qinfo WebAssembly module. It computes nothing.
+
+/** Error kinds of the module. */
+export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
+
+/** Error of a failed call. */
+export class QinfoError extends Error {
+  /**
+   * @param {number} code status code
+   * @param {string} kindName text of the kind
+   * @param {string} field name of the argument, may be empty
+   * @param {string} reason text of the reason, may be empty
+   */
+  constructor(code, kindName, field, reason) {
+    let message = `${kindName} (code ${code})`;
+    if (field !== "" || reason !== "") message += `: ${field}${field !== "" && reason !== "" ? " " : ""}${reason}`;
+    super(message);
+    this.name = "QinfoError";
+    this.code = code;
+    this.kind = code & 255;
+    this.kindName = kindName;
+    this.position = (code >> 8) - 1;
+    this.field = field;
+    this.reason = reason;
+  }
+}
+
+const CHANNELS = ["BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "AmplitudeDamping", "PhaseDamping"];
+
+// Argument kinds: i integer, v list of floats, f float, s subsystem "A"/"B", c channel name, p Pauli string.
+// Result kinds: n number, a Float64Array, b three numbers, e eigen pair, k Kraus operators.
+const TABLE = [
+  ["hermitianEigenvalues", "hermitian_eigenvalues", "iv", "a"],
+  ["hermitianEigen", "hermitian_eigen", "iv", "e"],
+  ["psdSqrt", "psd_sqrt", "iv", "a"],
+  ["densityFromKet", "density_from_ket", "iv", "a"],
+  ["purity", "purity", "iv", "n"],
+  ["kron", "kron", "iviv", "a"],
+  ["partialTrace", "partial_trace", "iisv", "a"],
+  ["partialTranspose", "partial_transpose", "iisv", "a"],
+  ["negativity", "negativity", "iiv", "n"],
+  ["logNegativity", "log_negativity", "iiv", "n"],
+  ["shannonEntropy", "shannon_entropy", "v", "n"],
+  ["vonNeumannEntropy", "von_neumann_entropy", "iv", "n"],
+  ["renyiEntropy", "renyi_entropy", "ifv", "n"],
+  ["relativeEntropy", "relative_entropy", "ivv", "n"],
+  ["fidelity", "fidelity", "ivv", "n"],
+  ["traceDistance", "trace_distance", "ivv", "n"],
+  ["buresDistance", "bures_distance", "ivv", "n"],
+  ["concurrence", "concurrence", "v", "n"],
+  ["entanglementOfFormation", "entanglement_of_formation", "v", "n"],
+  ["blochVector", "bloch_vector", "v", "b"],
+  ["densityFromBloch", "density_from_bloch", "v", "a"],
+  ["pauliExpectation", "pauli_expectation", "pv", "n"],
+  ["qubitChannelKraus", "qubit_channel_kraus", "cf", "k"],
+  ["applyKraus", "apply_kraus", "ivv", "a"],
+  ["depolarize", "depolarize", "ifv", "a"],
+  ["choiFromKraus", "choi_from_kraus", "iv", "a"],
+  ["superoperatorFromKraus", "superoperator_from_kraus", "iv", "a"],
+  ["ptmFromKraus", "ptm_from_kraus", "iv", "a"],
+  ["krausFromChoi", "kraus_from_choi", "iv", "k"],
+  ["haarState", "haar_state", "iv", "a"],
+  ["haarUnitary", "haar_unitary", "iv", "a"],
+];
+
+/**
+ * @param {string} kinds argument kinds
+ * @param {unknown[]} values JavaScript arguments
+ * @returns {{ints: number[], args: number[]} | null} the lists, or null when a value is bad
+ */
+function shape(kinds, values) {
+  /** @type {number[]} */ const ints = [];
+  /** @type {number[]} */ let args = [];
+  for (let n = 0; n < kinds.length; n++) {
+    const k = kinds[n];
+    const v = values[n];
+    if (k === "i") ints.push(/** @type {number} */ (v));
+    else if (k === "f") args.push(/** @type {number} */ (v));
+    else if (k === "v") args = args.concat(Array.from(/** @type {ArrayLike<number>} */ (v)));
+    else if (k === "s") {
+      if (v !== "A" && v !== "B") return null;
+      ints.push(v === "A" ? 0 : 1);
+    } else if (k === "c") {
+      const at = CHANNELS.indexOf(/** @type {string} */ (v));
+      if (at < 0) return null;
+      ints.push(at);
+    } else if (k === "p") {
+      if (typeof v !== "string") return null;
+      for (const ch of v) {
+        const at = "IXYZ".indexOf(ch);
+        if (at < 0) return null;
+        ints.push(at);
+      }
+    }
+  }
+  return { ints, args };
+}
+
+/**
+ * Instantiate the module.
+ * @param {BufferSource | WebAssembly.Module} source module bytes or compiled module
+ * @returns {Promise<any>} the wrapper
+ */
+export async function load(source) {
+  /** @type {WebAssembly.Instance} */
+  let instance;
+  if (source instanceof WebAssembly.Module) instance = await WebAssembly.instantiate(source, {});
+  else instance = (await WebAssembly.instantiate(source, {})).instance;
+  const x = /** @type {any} */ (instance.exports);
+  const text = (/** @type {number} */ address, /** @type {number} */ max) => {
+    const bytes = new Uint8Array(x.memory.buffer, address, max);
+    const end = bytes.indexOf(0);
+    return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
+  };
+  const names = [];
+  for (let n = 0; n < x.rm_qinfo_wasm_function_count(); n++) names.push(text(x.rm_qinfo_wasm_function_name(n), 64));
+  const kindName = (/** @type {number} */ kind) => text(x.rm_qinfo_wasm_kind_name(kind), 64);
+
+  /** @param {string} callExport */
+  const make = (callExport) => {
+    /**
+     * @param {string} name function name
+     * @param {number[]} ints integer inputs
+     * @param {number[]} args float inputs
+     */
+    const call = (name, ints, args) => {
+      const number = names.indexOf(name);
+      if (number < 0) throw new QinfoError(KIND.BAD_CALL, kindName(KIND.BAD_CALL), "", "unknown function");
+      const ia = x.rm_qinfo_wasm_ints(ints.length);
+      new Int32Array(x.memory.buffer, ia, ints.length).set(ints);
+      const at = x.rm_qinfo_wasm_args(args.length);
+      new Float64Array(x.memory.buffer, at, args.length).set(args);
+      const code = x[callExport](number);
+      if (code === 0) {
+        const ra = x.rm_qinfo_wasm_result_ptr();
+        const len = x.rm_qinfo_wasm_result_len();
+        return new Float64Array(new Float64Array(x.memory.buffer, ra, len));
+      }
+      const d = x.rm_qinfo_wasm_detail_ptr();
+      throw new QinfoError(code, kindName(code & 255), text(d + 48, 32), text(d + 80, 128));
+    };
+    /** @type {Record<string, any>} */ const f = { call };
+    for (const [member, name, kinds, result] of TABLE) {
+      f[member] = (/** @type {unknown[]} */ ...values) => {
+        const s = shape(kinds, values);
+        if (s === null) throw new QinfoError(KIND.BAD_CALL, kindName(KIND.BAD_CALL), "", "bad argument");
+        const r = call(name, s.ints, s.args);
+        if (result === "n") return /** @type {number} */ (r[0]);
+        if (result === "b") return [r[0], r[1], r[2]];
+        if (result === "e") {
+          const d = s.ints[0] ?? 0;
+          return { values: r.slice(0, d), vectors: r.slice(d) };
+        }
+        if (result === "k") return { count: r[0], operators: r.slice(1) };
+        return r;
+      };
+    }
+    return Object.freeze(f);
+  };
+  return {
+    version: text(x.rm_qinfo_wasm_version(), 64),
+    exports: x,
+    functionNames: Object.freeze(names),
+    f64: make("rm_qinfo_wasm_call"),
+    f32: make("rm_qinfo_wasm_call_f32"),
+  };
+}

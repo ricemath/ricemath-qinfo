@@ -1,7 +1,7 @@
 # WebAssembly module and JavaScript wrapper
 
 The `wasm/` crate exposes numbered calls through the C library with caller-owned inputs and results in WebAssembly memory.
-It needs no JavaScript package or binding generator; the JavaScript wrapper is planned.
+It needs no JavaScript package or binding generator; the JavaScript wrapper is in `wasm/js/`.
 
 ## Status
 
@@ -9,7 +9,7 @@ It needs no JavaScript package or binding generator; the JavaScript wrapper is p
 | --- | --- | --- |
 | 1 | Crate wasm/: call exports, numbers 0 to 13 | done |
 | 2 | Call numbers 14 to 30 | done |
-| 3 | JavaScript wrapper wasm/js/ with types | planned |
+| 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
 
@@ -92,3 +92,64 @@ Channel codes are 0=bit flip, 1=phase flip, 2=bit-phase flip, 3=depolarizing,
 4=amplitude damping, 5=phase damping. Channel and Pauli codes pass through unchanged.
 The leading count for calls 22 and 28 is an f64 operator count; only those operators follow.
 For call 27 the dimension limit applies to `2^n_qubits`; oversized dimensions allocate no output or work.
+
+## JavaScript wrapper
+
+`wasm/js/qinfo.js` is an ES module for Node 22 and browsers, with hand-written types in `qinfo.d.ts`.
+It exports `KIND` (the status kinds, with `BAD_CALL` 100), `QinfoError` and `load`.
+It computes nothing: every number comes from the module, and the wrapper finds each call number by its name.
+
+`load(source)` takes an `ArrayBuffer`, a typed array or a `WebAssembly.Module` and returns
+`{ version, exports, functionNames, f64, f32 }`. `f64` and `f32` each have `call(name, ints, args)` and
+the 31 named members below.
+
+A matrix or vector is an array of numbers (re, im pairs, row-major). `keep` and `which` are `"A"` or `"B"`.
+`channel` is `"BitFlip"`, `"PhaseFlip"`, `"BitPhaseFlip"`, `"Depolarizing"`, `"AmplitudeDamping"` or
+`"PhaseDamping"`. `paulis` is a string of `I`, `X`, `Y`, `Z`. Other text throws code 100 with no call.
+
+| Member | Arguments | Result |
+| --- | --- | --- |
+| `hermitianEigenvalues` | d, a | Float64Array |
+| `hermitianEigen` | d, a | { values, vectors } |
+| `psdSqrt` | d, a | Float64Array |
+| `densityFromKet` | d, ket | Float64Array |
+| `purity` | d, rho | number |
+| `kron` | da, a, db, b | Float64Array |
+| `partialTrace` | da, db, keep, rho | Float64Array |
+| `partialTranspose` | da, db, which, rho | Float64Array |
+| `negativity` | da, db, rho | number |
+| `logNegativity` | da, db, rho | number |
+| `shannonEntropy` | p | number |
+| `vonNeumannEntropy` | d, rho | number |
+| `renyiEntropy` | d, alpha, rho | number |
+| `relativeEntropy` | d, rho, sigma | number |
+| `fidelity` | d, rho, sigma | number |
+| `traceDistance` | d, rho, sigma | number |
+| `buresDistance` | d, rho, sigma | number |
+| `concurrence` | rho | number |
+| `entanglementOfFormation` | rho | number |
+| `blochVector` | rho | 3 numbers |
+| `densityFromBloch` | r | Float64Array |
+| `pauliExpectation` | paulis, rho | number |
+| `qubitChannelKraus` | channel, p | { count, operators } |
+| `applyKraus` | d, kraus, rho | Float64Array |
+| `depolarize` | d, p, rho | Float64Array |
+| `choiFromKraus` | d, kraus | Float64Array |
+| `superoperatorFromKraus` | d, kraus | Float64Array |
+| `ptmFromKraus` | nQubits, kraus | Float64Array |
+| `krausFromChoi` | d, choi | { count, operators } |
+| `haarState` | d, normals | Float64Array |
+| `haarUnitary` | d, normals | Float64Array |
+
+A failed call throws `QinfoError` with `code`, `kind` (`code & 255`), `kindName`, `position`
+(`(code >> 8) - 1`, -1 for none), `field` and `reason`.
+
+The `f32` members round each float input to f32 and return each result as an f32 value.
+
+```js
+import { load } from "./wasm/js/qinfo.js";
+import { readFileSync } from "node:fs";
+
+const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_qinfo_wasm.wasm"));
+console.log(m.f64.purity(2, [1, 0, 0, 0, 0, 0, 0, 0]));
+```
