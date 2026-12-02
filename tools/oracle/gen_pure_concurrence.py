@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 M = importlib.import_module("mirror")
 
 
-def value(a, da, db, route):
+def value(a, da: int, db: int, route: str) -> mp.mpf | float:
     if route == "X":
         matrix = a.reshape(da, db)
         rho = matrix @ matrix.conj().T / np.vdot(a, a).real
@@ -28,7 +28,7 @@ def value(a, da, db, route):
     return 2 * mp.sqrt(s) / norm
 
 
-def cases():
+def cases() -> list[tuple[str, int, int, np.ndarray]]:
     out = []
     for da, db in ((2, 2), (2, 3), (3, 3), (2, 8), (4, 4), (8, 8)):
         for seed in range(2):
@@ -48,7 +48,7 @@ def cases():
     return out
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -60,7 +60,6 @@ def main():
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, da, db, raw in cases():
             a = raw.astype(np.complex64).astype(np.complex128)
-            arg = ";".join(repr(float(v)) for z in a for v in (z.real, z.imag))
             for fn, dims in (("i_concurrence", f"{da};{db}"), ("concurrence_pure", "-")):
                 if fn == "concurrence_pure" and (da, db) != (2, 2):
                     continue
