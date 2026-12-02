@@ -21,6 +21,9 @@ class QubitChannel(IntEnum):
     PHASE_DAMPING = 5
 
 
+MAX_QUBITS = 6
+BLOCH_COORDINATES = 3
+
 # Result: scalar, real vector, complex matrix, or counted operators; work in matrices.
 FUNCTIONS = (
     ("shannon_entropy", "p", "scalar", 0),
@@ -47,56 +50,83 @@ FUNCTIONS = (
 )
 
 
+def capacities(name: str, bound: dict, work: int) -> tuple[int, int, int]:
+    """Bound storage sizes before passing dimensions to native validation."""
+    n = bound.get("d", 4 if work else 2)
+    if "n_qubits" in bound:
+        qubits = bound["n_qubits"]
+        n = 2**qubits if 0 <= qubits <= MAX_QUBITS else 0
+    n = n if 0 <= n <= MAX_DIM else 0
+    size = n * n
+    out_size = size
+    if name in {
+        "choi_from_kraus",
+        "superoperator_from_kraus",
+        "kraus_from_choi",
+        "ptm_from_kraus",
+    }:
+        out_size = size * size
+    if name == "kraus_from_choi":
+        size = out_size
+    if name == "qubit_channel_kraus":
+        out_size, size = 16, 4
+    if name == "haar_state":
+        out_size = n
+    if name == "bloch_vector":
+        out_size = 3
+    return n, size, out_size
+
+
+def arguments(name: str, bound: dict, entry: type, real: type) -> list:
+    """Pack inputs in ABI order, leaving semantic validation to the core."""
+    native = []
+    for key, value in bound.items():
+        if key in {"d", "n_qubits", "channel", "alpha"} or (
+            key == "p" and name != "shannon_entropy"
+        ):
+            native.append(value)
+            continue
+        if key == "r" and len(value) != BLOCH_COORDINATES:
+            message = "r must contain exactly 3 floats"
+            raise ValueError(message)
+        values = value
+        kind = real if key in {"p", "r", "normals"} else entry
+        if key == "paulis":
+            kind, values = ct.c_int32, ["IXYZ".find(c) if c in "IXYZ" else 4 for c in value]
+        array = pack(values, kind)
+        native.append(array)
+        if key != "r":
+            native.append(len(array))
+    return native
+
+
 def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Callable:
     """Build a signature-checked adapter with private output, work and detail buffers."""
     annotations = {"d": int, "n_qubits": int, "channel": QubitChannel | int, "paulis": str}
-    annotations.update(alpha=float, p=float if "channel" in parameters or "d p" in parameters
-                       else Sequence[float], r=Sequence[float], normals=Sequence[float])
-    returns = {"scalar": float, "vector": tuple[float, ...], "matrix": tuple[complex, ...],
-               "operators": tuple[tuple[complex, ...], ...]}
+    annotations.update(
+        alpha=float,
+        p=float if "channel" in parameters or "d p" in parameters else Sequence[float],
+        r=Sequence[float],
+        normals=Sequence[float],
+    )
+    returns = {
+        "scalar": float,
+        "vector": tuple[float, ...],
+        "matrix": tuple[complex, ...],
+        "operators": tuple[tuple[complex, ...], ...],
+    }
     param = inspect.Parameter
-    params = [param(k, param.POSITIONAL_OR_KEYWORD, annotation=annotations.get(k, Sequence[complex]))
-              for k in parameters.split()]
+    params = [
+        param(k, param.POSITIONAL_OR_KEYWORD, annotation=annotations.get(k, Sequence[complex]))
+        for k in parameters.split()
+    ]
     signature = inspect.Signature(params, return_annotation=returns[result])
     entry, real = (ComplexF32, ct.c_float) if suffix else (Complex, ct.c_double)
 
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
-        n = bound.get("d", 4 if work else 2)
-        if "n_qubits" in bound:
-            qubits = bound["n_qubits"]
-            n = 2 ** qubits if 0 <= qubits <= 6 else 0
-        n = n if 0 <= n <= MAX_DIM else 0
-        size = n * n
-        out_size = size
-        if name in {"choi_from_kraus", "superoperator_from_kraus", "kraus_from_choi",
-                    "ptm_from_kraus"}:
-            out_size = size * size
-        if name == "kraus_from_choi":
-            size = out_size
-        if name == "qubit_channel_kraus":
-            out_size, size = 16, 4
-        if name == "haar_state":
-            out_size = n
-        if name == "bloch_vector":
-            out_size = 3
-        native = []
-        for key, value in bound.items():
-            if key in {"d", "n_qubits", "channel", "alpha"} or (
-                key == "p" and name != "shannon_entropy"
-            ):
-                native.append(value)
-                continue
-            if key == "r" and len(value) != 3:
-                message = "r must contain exactly 3 floats"
-                raise ValueError(message)
-            kind = real if key in {"p", "r", "normals"} else entry
-            if key == "paulis":
-                kind, value = ct.c_int32, ["IXYZ".find(c) if c in "IXYZ" else 4 for c in value]
-            array = pack(value, kind)
-            native.append(array)
-            if key != "r":
-                native.append(len(array))
+        n, size, out_size = capacities(name, bound, work)
+        native = arguments(name, bound, entry, real)
         output = ((real if result == "vector" else entry) * out_size)()
         if result != "scalar":
             native.append(output)
@@ -116,7 +146,7 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
         values = tuple(complex(z.re, z.im) for z in output)
         if result == "operators":
             block = n * n if name == "kraus_from_choi" else 4
-            return tuple(values[i * block:(i + 1) * block] for i in range(count.value))
+            return tuple(values[i * block : (i + 1) * block] for i in range(count.value))
         return values
 
     invoke.__name__ = invoke.__qualname__ = name + suffix
@@ -126,5 +156,8 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
     return invoke
 
 
-EXPORTS = {name + suffix: make(name, params, result, work, suffix)
-           for name, params, result, work in FUNCTIONS for suffix in ("", "_f32")}
+EXPORTS = {
+    name + suffix: make(name, params, result, work, suffix)
+    for name, params, result, work in FUNCTIONS
+    for suffix in ("", "_f32")
+}
