@@ -88,20 +88,128 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     }
 }
 /// One buffer for `precheck`: name, address, entry count, entry size in bytes, mutability.
-type Buf<'a> = (&'a str, usize, usize, usize, bool);
+type Buf = (&'static str, usize, usize, usize, bool);
+
+/// Bits of `RmQinfoErrorDetail::set`: the number is valid only if its bit is set.
+macro_rules! bits {
+    ($($doc:literal $n:ident = $v:literal;)*) => { $(#[doc = $doc] pub const $n: u32 = $v;)* };
+}
+bits! {
+    "`set` bit: `expected` is valid." RM_QINFO_DETAIL_EXPECTED = 1;
+    "`set` bit: `found` is valid." RM_QINFO_DETAIL_FOUND = 2;
+    "`set` bit: `index` is valid." RM_QINFO_DETAIL_INDEX = 4;
+    "`set` bit: `expected_value` is valid." RM_QINFO_DETAIL_EXPECTED_VALUE = 8;
+    "`set` bit: `found_value` is valid." RM_QINFO_DETAIL_FOUND_VALUE = 16;
+}
+
+/// The caller-owned error detail of a failed call. The library stores nothing between calls.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmQinfoErrorDetail {
+    /// The status code, the same as the return value; 0 on success.
+    pub code: i32,
+    /// Bits `RM_QINFO_DETAIL_*`: which of the numbers below are valid.
+    pub set: u32,
+    /// The expected count; valid only with `RM_QINFO_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// The found count; valid only with `RM_QINFO_DETAIL_FOUND`.
+    pub found: u64,
+    /// The index of the entry; valid only with `RM_QINFO_DETAIL_INDEX`.
+    pub index: u64,
+    /// The expected value; valid only with `RM_QINFO_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// The found value; valid only with `RM_QINFO_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// The core name of the input, UTF-8, NUL-terminated, empty if none.
+    pub field: [c_char; 32],
+    /// The reason, UTF-8, NUL-terminated, empty on success.
+    pub reason: [c_char; 128],
+}
+
+/// A small error record: the code, the core name and the reason (static text).
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// The fault of a core error: its code (see [`error_code`]), its input name and its reason.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+/// The text as UTF-8, cut at a character boundary to at most `N - 1` bytes; 0 after it.
+fn copy_text<const N: usize>(s: &str) -> [c_char; N] {
+    let mut n = s.len().min(N.saturating_sub(1));
+    while !s.is_char_boundary(n) {
+        n = n.saturating_sub(1);
+    }
+    let mut out = [0; N];
+    for (o, b) in out.iter_mut().zip(s.as_bytes().iter().take(n)) {
+        *o = c_char::from_ne_bytes([*b]);
+    }
+    out
+}
+
+impl Fault {
+    /// The detail struct of this fault: all zero except the code and the two texts.
+    #[must_use]
+    pub fn detail(&self) -> RmQinfoErrorDetail {
+        RmQinfoErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: copy_text(self.field),
+            reason: copy_text(self.reason),
+        }
+    }
+}
+
+/// The fault of a C-layer check.
+fn c_fault(kind: i32, names: &[&str], name: &'static str, reason: &'static str) -> Fault {
+    Fault {
+        code: code_at(kind, names, Some(name)),
+        field: name,
+        reason,
+    }
+}
 
 /// Rules 1 to 3 of every function: null pointers, byte sizes, overlap of mutable buffers.
-fn precheck(names: &[&str], bufs: &[Buf<'_>]) -> i32 {
-    let bytes = |b: &Buf<'_>| {
+fn precheck(names: &[&str], bufs: &[Buf]) -> Result<(), Fault> {
+    let bytes = |b: &Buf| {
         b.2.checked_mul(b.3)
             .filter(|n| *n <= isize::MAX.unsigned_abs())
     };
-    let fail = |kind: i32, b: &Buf<'_>| code_at(kind, names, Some(b.0));
     if let Some(b) = bufs.iter().find(|b| b.1 == 0) {
-        return fail(RM_QINFO_NULL_POINTER, b);
+        return Err(c_fault(
+            RM_QINFO_NULL_POINTER,
+            names,
+            b.0,
+            "the pointer is null",
+        ));
     }
     if let Some(b) = bufs.iter().find(|b| bytes(b).is_none()) {
-        return fail(RM_QINFO_INVALID_INPUT, b);
+        return Err(c_fault(
+            RM_QINFO_INVALID_INPUT,
+            names,
+            b.0,
+            "the length is too large",
+        ));
     }
     for (i, r) in bufs.iter().enumerate().filter(|(_, r)| r.4) {
         let n = bytes(r).unwrap_or(0);
@@ -110,20 +218,42 @@ fn precheck(names: &[&str], bufs: &[Buf<'_>]) -> i32 {
             j != i && n > 0 && m > 0 && r.1 < o.1.saturating_add(m) && o.1 < r.1.saturating_add(n)
         });
         if hit {
-            return fail(RM_QINFO_INVALID_INPUT, r);
+            return Err(c_fault(
+                RM_QINFO_INVALID_INPUT,
+                names,
+                r.0,
+                "the buffer overlaps another buffer",
+            ));
         }
     }
-    RM_QINFO_OK
+    Ok(())
 }
 
 /// Rule 5: the core call; a panic gives `RM_QINFO_PANIC` (with `std`).
-fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32> {
+fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, Fault> {
     #[cfg(feature = "std")]
-    let r =
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| RM_QINFO_PANIC)?;
+    let r = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| Fault {
+        code: RM_QINFO_PANIC,
+        field: "",
+        reason: "the library had an internal error",
+    })?;
     #[cfg(not(feature = "std"))]
     let r = f();
-    r.map_err(|e| error_code(&e, names))
+    r.map_err(|e| fault_of(&e, names))
+}
+
+/// The last action of each export: writes `detail` once (if not null; never reads it), returns the code.
+fn finish(result: Result<(), Fault>, detail: *mut RmQinfoErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: RM_QINFO_OK,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: `detail` is non-null; the caller guarantees it is aligned and writable.
+        unsafe { detail.write(fault.detail()) }
+    }
+    fault.code
 }
 
 /// A shared slice of caller memory; the caller guarantees pointer and length (see `export!`).
@@ -205,15 +335,16 @@ macro_rules! export {
         ///
         /// # Safety
         /// Each pointer must be null or aligned and valid for its length; mutable buffers writable.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not overlap another
+        /// argument (not checked); one struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $n($($p)*) -> i32 {
+        pub unsafe extern "C" fn $n($($p)* detail: *mut RmQinfoErrorDetail) -> i32 {
             let names: &[&str] = &[$($nm)*];
-            let code = precheck(names, &[$($bf)*]);
-            if code != RM_QINFO_OK {
-                return code;
-            }
-            $($cv)*
-            run(names, || $call).map_or_else(|c| c, |v| { $sink(v); RM_QINFO_OK })
+            let r = precheck(names, &[$($bf)*]).and_then(|()| {
+                $($cv)*
+                run(names, || $call).map(|v| $sink(v))
+            });
+            finish(r, detail)
         }
     };
 }
@@ -272,8 +403,33 @@ mod tests {
     macro_rules! call {
         ($f:expr, $($a:expr),*) => {
             // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
+            unsafe { $f($($a),*, null_mut()) }
+        };
+    }
+    macro_rules! calld {
+        ($f:expr, $($a:expr),*) => {
+            // SAFETY: as `call!`; the last argument is a live detail struct or null.
             unsafe { $f($($a),*) }
         };
+    }
+    fn junk() -> RmQinfoErrorDetail {
+        RmQinfoErrorDetail { code: -1, set: 99, expected: 9, found: 9, index: 9, expected_value: 9.0, found_value: 9.0, field: [0x41; 32], reason: [0x42; 128] }
+    }
+    fn zero() -> RmQinfoErrorDetail { Fault { code: 0, field: "", reason: "" }.detail() }
+    fn bytes<const N: usize>(a: &[c_char; N]) -> [u8; N] {
+        let mut o = [0u8; N];
+        for (x, y) in o.iter_mut().zip(a) { *x = y.to_ne_bytes()[0]; }
+        o
+    }
+    fn txt<const N: usize>(a: &[c_char; N]) -> &'static str {
+        let b = bytes(a);
+        let n = b.iter().position(|x| *x == 0).unwrap();
+        assert!(b[n..].iter().all(|x| *x == 0));
+        String::from_utf8(b[..n].to_vec()).unwrap().leak()
+    }
+    fn chk(d: &RmQinfoErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set, txt(&d.field), txt(&d.reason)), (code, 0, field, reason));
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
     }
     macro_rules! suite {
         ($m:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident) => {
@@ -315,6 +471,43 @@ mod tests {
                     assert_eq!(p1.map(T::to_bits), Ok(p2.to_bits()));
                 }
                 #[test]
+                fn details() {
+                    let (a, m, mut p): ([C; 4], [C; 4], T) = (h(), mm(), 7.5);
+                    let (pa, pm, rp) = (a.as_ptr(), m.as_ptr(), &raw mut p);
+                    let mut d = junk();
+                    assert_eq!(calld!($pu, 0, pm, 4, rp, &raw mut d), 257);
+                    chk(&d, 257, "d", "must be in 1 ..= MAX_DIM");
+                    d = junk();
+                    assert_eq!(calld!($pu, 2, pm, 4, null_mut(), &raw mut d), 1027);
+                    chk(&d, 1027, "result", "the pointer is null");
+                    let (mut v, mut w) = ([0.0; 2], [C::default(); 4]);
+                    let (pv, pw) = (v.as_mut_ptr(), w.as_mut_ptr());
+                    d = junk();
+                    assert_eq!(calld!($ev, 2, pa, 4, pv, 2, pw, 3, &raw mut d), 1537);
+                    chk(&d, 1537, "work", "is too short");
+                    let mut dg = [c(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(-1.0, 0.0)];
+                    let (mut o, mut w8) = ([C::default(); 4], [C::default(); 8]);
+                    let (po, pw8, pd) = (o.as_mut_ptr(), w8.as_mut_ptr(), dg.as_mut_ptr());
+                    d = junk();
+                    assert_eq!(calld!($sq, 2, pd, 4, po, 4, pw8, 8, &raw mut d), 513);
+                    chk(&d, 513, "a", "has a negative eigenvalue");
+                    d = junk();
+                    assert_eq!(calld!($sq, 2, pd, 4, pd, 4, pw8, 8, &raw mut d), 1025);
+                    chk(&d, 1025, "out", "the buffer overlaps another buffer");
+                    // A null detail gives the same codes.
+                    assert_eq!(calld!($pu, 0, pm, 4, rp, null_mut()), 257);
+                    assert_eq!(calld!($pu, 2, pm, 4, null_mut(), null_mut()), 1027);
+                    assert_eq!(calld!($ev, 2, pa, 4, pv, 2, pw, 3, null_mut()), 1537);
+                    assert_eq!(calld!($sq, 2, pd, 4, po, 4, pw8, 8, null_mut()), 513);
+                    assert_eq!(calld!($sq, 2, pd, 4, pd, 4, pw8, 8, null_mut()), 1025);
+                    assert_eq!(p.to_bits(), T::to_bits(7.5));
+                    // A success clears an earlier error.
+                    d = junk();
+                    assert_eq!(calld!($pu, 0, pm, 4, rp, &raw mut d), 257);
+                    assert_eq!(calld!($pu, 2, pm, 4, rp, &raw mut d), 0);
+                    assert_eq!(d, zero());
+                }
+                #[test]
                 fn codes() {
                     let (a, m, mut p) = (h(), mm(), 7.5);
                     let (pa, pm, rp) = (a.as_ptr(), m.as_ptr(), &raw mut p);
@@ -340,6 +533,70 @@ mod tests {
     }
     suite!(f64s, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigen, rm_qinfo_psd_sqrt, rm_qinfo_density_from_ket, rm_qinfo_purity);
     suite!(f32s, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32);
+    #[test]
+    fn detail_layout() {
+        use core::mem::offset_of as off;
+        assert_eq!(size_of::<RmQinfoErrorDetail>(), 208);
+        let o = [off!(RmQinfoErrorDetail, code), off!(RmQinfoErrorDetail, set), off!(RmQinfoErrorDetail, expected), off!(RmQinfoErrorDetail, found), off!(RmQinfoErrorDetail, index), off!(RmQinfoErrorDetail, expected_value), off!(RmQinfoErrorDetail, found_value), off!(RmQinfoErrorDetail, field), off!(RmQinfoErrorDetail, reason)];
+        assert_eq!(o, [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_QINFO_DETAIL_EXPECTED, RM_QINFO_DETAIL_FOUND, RM_QINFO_DETAIL_INDEX, RM_QINFO_DETAIL_EXPECTED_VALUE, RM_QINFO_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn fault_codes() {
+        let f = fault_of(&Error::NoValue { reason: "the Jacobi iteration did not converge" }, &[]);
+        let d = f.detail();
+        chk(&d, 2, "", "the Jacobi iteration did not converge");
+        let inputs = ["d", "rho", "rho_len", "result"];
+        let e = |name| Error::InvalidInput { name, reason: "has the wrong length" };
+        let d = fault_of(&e("rho"), &inputs).detail();
+        chk(&d, 513, "rho", "has the wrong length");
+        chk(&fault_of(&e("x"), &inputs).detail(), 1, "x", "has the wrong length");
+    }
+    #[test]
+    fn text_copy() {
+        const A: &str = "aaaaaaaaaa";
+        let n31 = concat!("aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "a");
+        let n32 = concat!("aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aa");
+        let n40 = concat!("aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa");
+        let mb = concat!("aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "é", "aaaa");
+        assert_eq!(A.len(), 10);
+        for (t, want) in [(n31, 31), (n32, 31), (n40, 31), (mb, 30)] {
+            let d = Fault { code: 1, field: t, reason: t }.detail();
+            assert_eq!(txt(&d.field).len(), want);
+            assert_eq!(txt(&d.reason), t);
+            assert_eq!(bytes(&d.field)[31], 0);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills_detail() {
+        let mut d = junk();
+        let r = run(&[], || -> Result<(), Error> { panic!("test") });
+        assert_eq!(finish(r, &raw mut d), 4);
+        chk(&d, 4, "", "the library had an internal error");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn threads_have_own_details() {
+        std::thread::scope(|s| {
+            for i in 0..4 {
+                s.spawn(move || {
+                    for _ in 0..200 {
+                        let m = [Complex::new(1.0_f64, 0.0); 4];
+                        let mut p = 7.5;
+                        let mut d = junk();
+                        let (code, field) = if i % 2 == 0 {
+                            (calld!(rm_qinfo_purity, 0, m.as_ptr(), 4, &raw mut p, &raw mut d), "d")
+                        } else {
+                            (calld!(rm_qinfo_purity, 2, m.as_ptr(), 4, null_mut(), &raw mut d), "result")
+                        };
+                        assert_eq!(code, if i % 2 == 0 { 257 } else { 1027 });
+                        assert_eq!((d.code, txt(&d.field)), (code, field));
+                    }
+                });
+            }
+        });
+    }
     #[test]
     fn layout() {
         assert_eq!((size_of::<Complex<f64>>(), core::mem::offset_of!(Complex<f64>, im)), (16, 8));
