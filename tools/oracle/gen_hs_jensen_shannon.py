@@ -7,22 +7,24 @@ import platform
 from importlib import import_module
 
 import numpy as np
-import scipy
-from scipy.linalg import eigvalsh
 
+# Oracle packages are loaded by the dedicated oracle interpreter at generation time.
 mp = import_module("mpmath")
+scipy = import_module("scipy")
+eigvalsh = import_module("scipy.linalg").eigvalsh
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "distance_mirror", pathlib.Path(__file__).with_name("mirror.py"))
-mirror = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(mirror)
+MODULES = {}
+for name in ("mirror", "formulas"):
+    spec = importlib.util.spec_from_file_location(
+        f"distance_{name}", pathlib.Path(__file__).with_name(f"{name}.py"))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load oracle module {name}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    MODULES[name] = module
+mirror, formulas = MODULES["mirror"], MODULES["formulas"]
 NAMES = ("hilbert_schmidt_distance", "jensen_shannon_divergence")
 SEED = 20261201
-
-
-def entropy(a: mp.matrix) -> mp.mpf:
-    """High precision definition, without the floating point cutoff."""
-    return -sum(v * mp.log(v, 2) for v in mp.eighe(a, eigvals_only=True) if v > 0)
 
 
 def values(d: int, args: list[float], ty: type) -> tuple[list, list, list]:
@@ -30,8 +32,10 @@ def values(d: int, args: list[float], ty: type) -> tuple[list, list, list]:
     t = mirror.Ty("f32" if ty == np.float32 else "f64")
     a, b = [mirror.cmat(t, args[n:n + 2*d*d], d) for n in (0, 2*d*d)]
     ma, mb = [mp.matrix([[mp.mpc(complex(z)) for z in row] for row in q]) for q in (a, b)]
+    mean_entropy, a_entropy, b_entropy = [
+        formulas.ent(mp.eighe(q, eigvals_only=True)) for q in ((ma+mb)/2, ma, mb)]
     o = [mp.sqrt(sum(abs(z)**2 for z in ma-mb)),
-         max(mp.mpf(0), entropy((ma+mb)/2) - (entropy(ma)+entropy(mb))/2)]
+         max(mp.mpf(0), mean_entropy - (a_entropy+b_entropy)/2)]
     a64, b64 = a.astype(np.complex128), b.astype(np.complex128)
 
     def sx(q: np.ndarray) -> float:
