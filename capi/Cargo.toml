@@ -1,0 +1,21 @@
+[package]
+name = "ricemath-qinfo-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "C library over ricemath-qinfo: stateless functions on caller buffers."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-qinfo = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-qinfo/std"]
+
+[lints]
+workspace = true
