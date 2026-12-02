@@ -7,3 +7,4 @@ Focused native tests (both precisions, errors, metadata) and strict clippy pass;
 Release wasm32 build succeeded; Node reports imports [] and module size 184204 bytes. Full project gate is now running.
 Node runtime ABI smoke passed for both precisions, error offsets and reserved calls. Added odd-input and missing-input edge coverage and made argument splits saturating for oversized dimensions.
 Expanded the status table to name each reserved function individually; keeping the implementation and documentation within the 400-line task budget. Final verification is queued behind the workspace build.
+Five native tests and the executable doc example pass; final root-file comparison confirms only the specified edits. Latest release module is 184254 bytes with imports []; rerunning the gate against the final source.
