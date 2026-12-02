@@ -1,8 +1,9 @@
 # generator gen_gell_mann.py version 1.0; date 2026-12-01; precision 60 digits
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O=mpmath matrix traces/sum; X=numpy trace(rho @ L)/matrix sum; ints=d;out_len.
-# Inputs are f32; complex values are re;im pairs, row-major. Errors name InvalidInput.
-# scale=max(1,max(abs(o)),norm(args)); abs(y-o)<=k*eps*scale; abs(y-x)<=k*eps*scale+abs(x-o).
+# Inputs f32; complex re;im pairs, row-major. Errors name InvalidInput.
+# scale=max(1,max(abs(o)),norm(args)); abs(y-o)<=k*eps*scale;
+# abs(y-x)<=k*eps*scale+abs(x-o).
 # k=next power of two >= max(32,8*mirror_error/(eps*scale)); eps=2^-52 or 2^-23.
 function	variant	case	ints	args	error	o	scale	k	x
 gell_mann_vector	-	state-0	2;3	1.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0	-	0.0;0.0;1.0	1	32	0.0;0.0;1.0
@@ -46,3 +47,6 @@ density_from_gell_mann	-	short	2;0	-	InvalidInput:r	-	1	32	-
 density_from_gell_mann	-	nan	2;0	nan;0.0;0.0	InvalidInput:r	-	1	32	-
 density_from_gell_mann	-	inf	2;0	inf;0.0;0.0	InvalidInput:r	-	1	32	-
 density_from_gell_mann	-	out	2;3	0.0;0.0;0.0	InvalidInput:out	-	1	32	-
+gell_mann_vector	-	asymmetric	2;3	0;0;1;0;0;0;0;0	InvalidInput:rho	-	1	32	-
+gell_mann_vector	-	imag-diagonal	2;3	0;1;0;0;0;0;0;0	InvalidInput:rho	-	1	32	-
+density_from_gell_mann	-	long-r	2;4	0.0;0.0;0.0;0.0	InvalidInput:r	-	1	32	-

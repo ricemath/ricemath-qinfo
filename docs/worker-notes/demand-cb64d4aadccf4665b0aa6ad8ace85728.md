@@ -5,3 +5,5 @@ Run focused tests and the declared gate; preserve protected source and fixture p
 Added replay and property tests before implementation; preparing independent generated data.
 Generated-data tests now exist; base compilation must fail because both new module functions are absent.
 Both conversions and spec are implemented; checking focused replay and lint before the full gate.
+Replay count corrected; added non-Hermitian, imaginary-diagonal and excess-vector-length error rows. Clippy passes.
+Focused tests pass in 0.01 seconds: 29 value and 15 error rows per precision, plus route P identities through d=64. Gate started.

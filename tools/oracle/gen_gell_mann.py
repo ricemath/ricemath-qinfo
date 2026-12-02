@@ -88,7 +88,7 @@ def rows() -> list:
                   ("nan", 2, [float("nan"), *good[1:]], 0, "r" if inverse else "rho"),
                   ("inf", 2, [float("inf"), *good[1:]], 0, "r" if inverse else "rho"),
                   ("out", 2, good, 3 if inverse else 2, "out")]
-        rows += [(inverse, name, d, a, room, f"InvalidInput:{err}") 
+        rows += [(inverse, name, d, a, room, f"InvalidInput:{err}")
                  for name, d, a, room, err in errors]
     rows += [(False, "asymmetric", 2, [0, 0, 1, 0, 0, 0, 0, 0], 3, "InvalidInput:rho"),
              (False, "imag-diagonal", 2, [0, 1, 0, 0, 0, 0, 0, 0], 3, "InvalidInput:rho"),
