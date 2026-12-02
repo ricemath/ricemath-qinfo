@@ -825,6 +825,15 @@ mod tests {
                     let mut rho=m; let rp=rho.as_mut_ptr();
                     assert_eq!(call!(apply_kraus,2,m.as_ptr(),4,rp,4,rp,4,pw,4),1537);
                     assert_eq!(result.to_bits(),T::to_bits(7.5)); assert_eq!(count,99); same(&rho,&m);
+                    let mut r=[7.5;3];
+                    assert_eq!(call!(bloch_vector,null(),4,r.as_mut_ptr()),259);
+                    assert_eq!(r.map(T::to_bits),[T::to_bits(7.5);3]);
+                    assert_eq!(call!(bloch_vector,m.as_ptr(),4,null_mut()),771);
+                    assert_eq!(call!(bloch_vector,rp,4,rp.cast::<T>()),769); same(&rho,&m);
+                    assert_eq!(call!(density_from_bloch,null(),po,4),259);
+                    assert_eq!(call!(pauli_expectation,null(),1,zero.as_ptr(),16,pr),259);
+                    assert_eq!(call!(qubit_channel_kraus,0,0.3,po,16,null_mut()),1283);
+                    assert_eq!(call!(partial_trace,2,2,2,null(),16,po,4),1027);
                 }
             }
         };
