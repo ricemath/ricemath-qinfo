@@ -1,0 +1,27 @@
+name: hs_jensen_shannon
+module: distance
+status: implemented
+row: HILBERT-SCHMIDT-AND-JENSEN-SHANNON
+functions: [hilbert_schmidt_distance, jensen_shannon_divergence]
+signatures: |
+  pub fn hilbert_schmidt_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>]) -> Result<T, Error>
+  pub fn jensen_shannon_divergence<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "Hilbert-Schmidt distance and quantum Jensen-Shannon divergence in bits"
+fixture: ../data/hs_jensen_shannon.tsv jensen_shannon_divergence
+formula: "HS = sqrt(sum_ij |rho_ij-sigma_ij|^2), scaled by the largest entry; JSD = max(0, S((rho+sigma)/2)-(S(rho)+S(sigma))/2)"
+range_note: "d in 1..=MAX_DIM; rho and sigma finite Hermitian d*d slices, lower triangle authoritative; JSD work at least 2*d*d and PSD inputs with entropy cutoff; unit traces not checked"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath eighe at 60 digits; both generated data files and argument errors; replay_all and boundaries"
+    test: tests/hs_jensen_shannon.rs
+  - route: X
+    what: "scipy.linalg.eigvalsh float64 and numpy Frobenius norm, independent of the method mirror; replay_all"
+    test: tests/hs_jensen_shannon.rs
+  - route: P
+    what: "route_p and replay_all: equal gives zero, orthogonal pure gives JSD=1 and HS=sqrt(2), JSD in [0,1], HS<=2 trace_distance; boundaries: scaled extremes and workspace tail"
+    test: tests/hs_jensen_shannon.rs
+types: [f32, f64]
