@@ -20,18 +20,33 @@ fn replay<T: Float>(text: &str) {
             ccnr_norm(da, db, &rho, &mut out).map(|v| vec![v])
         };
         if let Some(want) = r[5].strip_prefix("InvalidInput:") {
-            assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want), "{line}");
-            assert!(out.iter().all(|z| z.re.to_f64().to_bits() == sentinel.re.to_f64().to_bits()));
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}"
+            );
+            assert!(
+                out.iter()
+                    .all(|z| z.re.to_f64().to_bits() == sentinel.re.to_f64().to_bits())
+            );
         } else {
             let y: Vec<_> = got.unwrap().iter().map(|v| v.to_f64()).collect();
             let (o, x) = (common::nums(r[6]), common::nums(r[9]));
             assert_eq!(y.len(), o.len());
             let bound = common::num(r[8]) * common::eps::<T>() * common::num(r[7]);
             for ((y, o), x) in y.iter().zip(o).zip(x) {
-                assert!(common::within((y - o).abs(), bound), "O: {line}: {y} vs {o}");
-                assert!(common::within((y - x).abs(), bound + (x - o).abs()), "X: {line}");
+                assert!(
+                    common::within((y - o).abs(), bound),
+                    "O: {line}: {y} vs {o}"
+                );
+                assert!(
+                    common::within((y - x).abs(), bound + (x - o).abs()),
+                    "X: {line}"
+                );
             }
-            assert_eq!(out.last().unwrap().re.to_f64().to_bits(), sentinel.re.to_f64().to_bits());
+            assert_eq!(
+                out.last().unwrap().re.to_f64().to_bits(),
+                sentinel.re.to_f64().to_bits()
+            );
         }
         count += 1;
     }
@@ -43,7 +58,11 @@ fn properties<T: Float>() {
     let mut rho = [z; 16];
     rho[0] = Complex::one();
     let mut work = [z; 48];
-    assert!(common::close(ccnr_norm(2, 2, &rho, &mut work).unwrap(), T::ONE, 32.0));
+    assert!(common::close(
+        ccnr_norm(2, 2, &rho, &mut work).unwrap(),
+        T::ONE,
+        32.0
+    ));
     for p in [1.0, 0.5] {
         rho.fill(z);
         for i in 0..4 {
@@ -54,7 +73,11 @@ fn properties<T: Float>() {
         }
         let norm = ccnr_norm(2, 2, &rho, &mut work).unwrap();
         assert!(norm > T::ONE);
-        assert!(common::close(norm, T::from_f64((1.0 + 3.0 * p) / 2.0), 32.0));
+        assert!(common::close(
+            norm,
+            T::from_f64((1.0 + 3.0 * p) / 2.0),
+            32.0
+        ));
         let mut out = [z; 16];
         realign(2, 2, &rho, &mut out).unwrap();
         let sum = out.iter().fold(T::ZERO, |s, v| s + v.norm_sqr());
@@ -70,7 +93,11 @@ fn properties<T: Float>() {
     for (da, db) in [(1, 1), (1, 64), (8, 8)] {
         let rho = vec![z; da * da * db * db];
         let mut out = vec![z; rho.len() + 2 * da * da * da * da];
-        assert!(common::close(ccnr_norm(da, db, &rho, &mut out).unwrap(), T::ZERO, 32.0));
+        assert!(common::close(
+            ccnr_norm(da, db, &rho, &mut out).unwrap(),
+            T::ZERO,
+            32.0
+        ));
         realign(da, db, &rho, &mut out).unwrap();
     }
 }

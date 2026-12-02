@@ -1,0 +1,30 @@
+name: realignment
+module: ppt
+status: implemented
+row: REALIGNMENT-AND-CCNR-NORM
+functions: [realign, ccnr_norm]
+signatures: |
+  pub fn realign<T: Float>(da: usize, db: usize, rho: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn ccnr_norm<T: Float>(da: usize, db: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "realigned bipartite matrix and its trace norm (CCNR separability criterion)"
+fixture: ../data/realignment.tsv ccnr_norm
+formula: "R[(i da + k), (j db + l)] = rho[(i db + j), (k db + l)]; ccnr_norm = sum sqrt(mu) for mu > c, mu eigenvalues of R R^dagger ascending, c = 8 da^2 eps max|mu|"
+range_note: "da, db positive; da db and da^2 at most MAX_DIM; rho finite Hermitian of size (da db)^2, lower triangle and real diagonal used; out at least da^2 db^2; work at least da^2 db^2 + 2 da^4. Checks in argument order; trace and PSD not checked. Norm <= 1 for separable states. InvalidInput rho for Gram eigenvalues below -c; NoValue for nonconvergence."
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (not read)"
+    locator: missing
+    read: none
+  - source: "mpmath (BSD-3-Clause) and numpy (BSD-3-Clause), numerical value sources"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath SVD at 60 digits and indexed realignment; both precision files, including input errors; Given generated rows, When replayed, Then outputs meet per-row bounds"
+    test: tests/realignment.rs replay_and_properties
+  - route: X
+    what: "numpy transpose/reshape and linalg.svd float64; Given each value row, When replayed, Then output agrees within k eps scale plus |X-O|"
+    test: tests/realignment.rs replay_and_properties
+  - route: P
+    what: "Given product, Bell and Werner states, When CCNR is computed, Then product=1 within 32 eps, Bell=2 and Werner p>1/3 exceeds 1; Given realignment, When squared entries are summed, Then the sum equals purity; dimension limits, Hermitian view and buffer tails"
+    test: tests/realignment.rs replay_and_properties
+types: [f32, f64]
