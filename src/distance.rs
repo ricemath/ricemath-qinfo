@@ -330,3 +330,102 @@ fn mul_herm<T: Float>(d: usize, x: &[Complex<T>], herm: &[Complex<T>], out: &mut
         }
     }
 }
+
+/// Hilbert-Schmidt distance `sqrt(sum_ij |rho_ij - sigma_ij|^2)`.
+///
+/// # Usage
+/// Compare row-major Hermitian matrices without scratch space. Reads the lower triangle
+/// and real diagonal; neither positivity nor unit trace is checked. The sum is scaled
+/// by its largest entry magnitude to avoid overflow or underflow in the squares.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `"d"`, or a wrong length, non-finite
+/// entry or non-Hermitian `"rho"` or `"sigma"`, checked in that order.
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, distance::hilbert_schmidt_distance};
+/// let z = Complex::zero();
+/// let o = Complex::real(1.0_f64);
+/// let h = hilbert_schmidt_distance(2, &[o, z, z, z], &[z, z, z, o])?;
+/// assert!((h - 2.0_f64.sqrt()).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+/// [`trace_distance`]; [`jensen_shannon_divergence`].
+pub fn hilbert_schmidt_distance<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+) -> Result<T, Error> {
+    check_dim("d", d)?;
+    check_hermitian("rho", d, rho)?;
+    check_hermitian("sigma", d, sigma)?;
+    let mut scale = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            scale = scale.max((herm_at(rho, d, i, j) - herm_at(sigma, d, i, j)).abs());
+        }
+    }
+    if scale == T::ZERO || !scale.is_finite() {
+        return Ok(scale);
+    }
+    let mut sum = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            let v = herm_at(rho, d, i, j) - herm_at(sigma, d, i, j);
+            sum = sum + Complex::new(v.re / scale, v.im / scale).norm_sqr();
+        }
+    }
+    Ok(scale * sum.sqrt())
+}
+
+/// Quantum Jensen-Shannon divergence `S((rho + sigma)/2) - (S(rho) + S(sigma))/2`, in bits.
+///
+/// # Usage
+/// Compare two positive semidefinite states; the divergence is in `[0, 1]` for unit
+/// traces (traces are not checked). Its square root is a metric. `work` needs at least
+/// `2*d*d` entries, whose contents on return are unspecified. Uses the entropy eigenvalue
+/// cutoff and clamps negative rounding results to zero; reads Hermitian lower triangles.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `"d"`, non-Hermitian, non-finite or
+/// wrongly sized `"rho"` or `"sigma"`, or short `"work"`, in that order. Then checks
+/// positivity of `rho` and `sigma` with [`crate::entropy::von_neumann_entropy`].
+/// Returns [`Error::NoValue`] if an entropy eigen iteration does not converge.
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, distance::jensen_shannon_divergence};
+/// let z = Complex::zero();
+/// let o = Complex::real(1.0_f64);
+/// let j = jensen_shannon_divergence(2, &[o, z, z, z], &[z, z, z, o], &mut [z; 8])?;
+/// assert!((j - 1.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+/// [`crate::entropy::von_neumann_entropy`]; [`hilbert_schmidt_distance`].
+pub fn jensen_shannon_divergence<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    use crate::entropy::von_neumann_entropy;
+    prepare(d, rho, sigma, work, 2)?;
+    let (middle, scratch) = work.split_at_mut(d * d);
+    let a = von_neumann_entropy(d, rho, scratch)?;
+    let b = von_neumann_entropy(d, sigma, scratch).map_err(|e| match e {
+        Error::InvalidInput { name: "rho", reason } => invalid("sigma", reason),
+        other => other,
+    })?;
+    for i in 0..d {
+        for j in 0..d {
+            set(middle, i * d + j, herm_at(rho, d, i, j).scale(T::HALF)
+                + herm_at(sigma, d, i, j).scale(T::HALF));
+        }
+    }
+    Ok((von_neumann_entropy(d, middle, scratch)? - (a + b) * T::HALF).max(T::ZERO))
+}
