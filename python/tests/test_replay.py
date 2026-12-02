@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given Rust fixture results, replay every Python export with identical bits and errors."""
 
@@ -7,6 +8,11 @@ from pathlib import Path
 
 import pytest
 import ricemath_qinfo as q
+
+ROW_COUNT = 1010
+FUNCTION_COUNT = 31
+PRECISION_ROWS = 505
+ROW_FIELDS = 9
 
 # Each entry holds the public f64 function, its decoded inputs, and its output layout.
 # The f32 twin has the same layout and is selected by its public name.
@@ -43,6 +49,12 @@ FUNCTIONS = {
     "haar_state": (q.haar_state, "d reals", "complex"),
     "haar_unitary": (q.haar_unitary, "d reals", "complex"),
 }
+
+
+def verify(condition: object, message: str) -> None:
+    """Fail with a useful diagnostic without lint exceptions."""
+    if not condition:
+        pytest.fail(message)
 
 
 def items(text: str) -> list[str]:
@@ -102,9 +114,9 @@ def encode(layout: str, result: object) -> list[float]:
 def compare_row(line: str) -> str | None:
     """Compare one R line; return a labeled difference or None, also usable by thread tests."""
     columns = line.split("\t")
-    assert len(columns) == 9, f"Malformed fixture row: {line}"
+    verify(len(columns) == ROW_FIELDS, f"Malformed fixture row: {line}")
     tag, precision, name, row_id, int_text, arg_text, code_text, result_text, field = columns
-    assert tag == "R" and precision in {"f64", "f32"}, f"Invalid fixture row: {line}"
+    verify(tag == "R" and precision in {"f64", "f32"}, f"Invalid fixture row: {line}")
     label = f"{precision} {name} {row_id}"
     function, inputs, output = FUNCTIONS[name]
     if precision == "f32":
@@ -136,9 +148,9 @@ def fixture_lines() -> tuple[list[str], int]:
     if not path:
         pytest.fail("RICEMATH_QINFO_RESULTS must name the Rust fixture_results.tsv stream")
     lines = Path(path).read_text(encoding="utf-8").splitlines()
-    assert lines and lines[-1].startswith("END "), "Missing final END count"
+    verify(lines and lines[-1].startswith("END "), "Missing final END count")
     rows = lines[:-1]
-    assert all(line.startswith("R\t") for line in rows), "Expected R lines before a single END"
+    verify(all(line.startswith("R\t") for line in rows), "Expected R lines before a single END")
     return rows, int(lines[-1].removeprefix("END "))
 
 
@@ -146,18 +158,20 @@ def test_fixture_rows_replay() -> None:
     """Given all Rust R lines, when Python replays them, then codes, fields and bits match."""
     rows, _ = fixture_lines()
     differences = [difference for line in rows if (difference := compare_row(line)) is not None]
-    assert not differences, "\n".join(differences[:10])
+    verify(not differences, "\n".join(differences[:10]))
 
 
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then 1010 rows cover all 31 functions in both types."""
     rows, end = fixture_lines()
-    assert len(rows) == end == 1010, "R count must equal END 1010"
+    verify(len(rows) == end == ROW_COUNT, "R count must equal END 1010")
     seen = {(line.split("\t")[1], line.split("\t")[2]) for line in rows}
-    assert len(FUNCTIONS) == 31
-    assert seen == {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
+    verify(len(FUNCTIONS) == FUNCTION_COUNT, "Expected 31 function adapters")
+    expected = {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
+    verify(seen == expected, f"Function coverage differs: {seen ^ expected}")
     for precision in ("f64", "f32"):
-        assert sum(line.startswith(f"R\t{precision}\t") for line in rows) == 505
+        count = sum(line.startswith(f"R\t{precision}\t") for line in rows)
+        verify(count == PRECISION_ROWS, f"{precision}: expected 505 rows, got {count}")
 
 
 def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
