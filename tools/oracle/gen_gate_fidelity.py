@@ -41,7 +41,7 @@ def cases() -> Iterator[Case]:
               for _ in range(4)]
         for count in (1, 3):
             yield f"seeded_{d}_{count}", d, np.array(us[:count]) / np.sqrt(count), us[0], "-"
-    for label, d, ks, target, error in [
+    for label, d, ks, target, error in (
         ("zero_d", 0, [], [], "d"), ("large_d", 65, [], [], "d"),
         ("empty", 2, [], [], "kraus"), ("partial", 2, [0] * 3, [], "kraus"),
         ("nan_k", 2, [math.nan] * 4, [], "kraus"),
@@ -50,7 +50,7 @@ def cases() -> Iterator[Case]:
         ("long_target", 2, eye, [0] * 5, "target"),
         ("nan_target", 2, eye, [math.nan] * 4, "target"),
         ("inf_target", 2, eye, [math.inf] * 4, "target"),
-    ]:
+    ):
         yield label, d, np.array(ks), np.array(target), f"InvalidInput:{error}"
 
 
@@ -72,22 +72,23 @@ def rows(case: Case, ty: type) -> Iterator[str]:
     label, d, ks, target, error = case
     ks, target = [v.astype(np.complex64).astype(np.complex128) for v in (ks, target)]
     args = [part for v in (*ks.flat, *target.flat) for part in (float(v.real), float(v.imag))]
-    if error == "-":
-        u = mp.matrix([[mp.mpc(complex(v)) for v in row] for row in target])
-        total = mp.mpf(0)
-        for k in ks:
-            prod = u.transpose_conj() * mp.matrix([[mp.mpc(complex(v)) for v in row] for row in k])
-            total += abs(sum(prod[i, i] for i in range(d))) ** 2
-        o = [total / (d * d), (total / d + 1) / (d + 1)]
-        xp = float(np.sum(np.abs(np.einsum("ij,mij->m", target.conj(), ks)) ** 2) / (d * d))
-        x = [xp, (d * xp + 1) / (d + 1)]
-        scale = max(1.0, *map(float, o), float(np.linalg.norm(args)))
-        approx = mirror(ks, target, ty, d)
+    if error != "-":
+        for name in NAMES:
+            head = [name, "-", label, f"{d};{ks.size}", (";".join(map(repr, args)) or "-"), error]
+            yield "\t".join(head + ["-"] * 4)
+        return
+    u = mp.matrix([[mp.mpc(complex(v)) for v in row] for row in target])
+    total = mp.mpf(0)
+    for k in ks:
+        prod = u.transpose_conj() * mp.matrix([[mp.mpc(complex(v)) for v in row] for row in k])
+        total += abs(sum(prod[i, i] for i in range(d))) ** 2
+    o = [total / (d * d), (total / d + 1) / (d + 1)]
+    xp = float(np.sum(np.abs(np.einsum("ij,mij->m", target.conj(), ks)) ** 2) / (d * d))
+    x = [xp, (d * xp + 1) / (d + 1)]
+    scale = max(1.0, *map(float, o), float(np.linalg.norm(args)))
+    approx = mirror(ks, target, ty, d)
     for index, name in enumerate(NAMES):
         head = [name, "-", label, f"{d};{ks.size}", (";".join(map(repr, args)) or "-"), error]
-        if error != "-":
-            yield "\t".join(head + ["-"] * 4)
-            continue
         worst = abs(mp.mpf(float(approx[index])) - o[index])
         ratio = float(worst / (mp.mpf(float(np.finfo(ty).eps)) * scale))
         k = max(16, 2 ** math.ceil(math.log2(max(1, 8 * ratio))))
