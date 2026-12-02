@@ -61,9 +61,12 @@ fn bad(detail: &mut RmQinfoErrorDetail, reason: &str) -> i32 {
 /// Integer arguments follow C order; complex arguments are real/imaginary pairs.
 /// # Examples
 /// ```
+/// use ricemath_qinfo_capi::RmQinfoErrorDetail;
+/// let mut detail = RmQinfoErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+///     expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
 /// let mut out = Vec::new();
-/// // Use call::<f64> or call::<f32> with a caller-owned C error detail.
-/// # out.push(0.0_f64);
+/// assert_eq!(ricemath_qinfo_wasm::call::<f64>(10, &[], &[0.5, 0.5], &mut out, &mut detail), 0);
+/// assert_eq!(out[0].to_bits(), 1.0_f64.to_bits());
 /// ```
 /// # See also
 /// [`FUNCTION_NAMES`], [`RM_QINFO_WASM_BAD_CALL`].
@@ -97,7 +100,7 @@ macro_rules! dispatch {
             let valid = d <= c::RM_QINFO_MAX_DIM && (!matches!(f, 5..=9) || db <= c::RM_QINFO_MAX_DIM);
             let n = if valid { d * d } else { 0 };
             let total = if valid { n * db * db } else { 0 };
-            let split = match f { 5 | 13 => 2 * n, 12 => 1, _ => args.len() };
+            let split = match f { 5 | 13 => d.saturating_mul(d).saturating_mul(2), 12 => 1, _ => args.len() };
             let (left, right) = args.split_at(split.min(args.len()));
             let a = cm::<$t>(if f == 12 { right } else { left }); let b = cm::<$t>(right);
             let real: Vec<$t> = args.iter().map(|v| <$t>::from_f64(*v)).collect();
@@ -253,6 +256,17 @@ mod tests {
         for f in 14..31 { assert_eq!(call::<f32>(f, &[], &[], &mut out, &mut d), 100); assert_eq!(text(&d.reason), "not bound yet"); }
         assert_eq!(call::<f64>(4, &[65], &[], &mut out, &mut d), 257);
         assert_eq!(call::<f64>(6, &[i32::MAX, i32::MAX, 0], &[], &mut out, &mut d), 257);
+    }
+    #[test] fn argument_edges() {
+        let mut out = Vec::new(); let mut detail = zero_detail();
+        let rho = [1.0, 0.0, 17.0]; // The unmatched last float is discarded.
+        assert_eq!(call::<f64>(4, &[1], &rho, &mut out, &mut detail), 0);
+        assert_eq!(bits(&out), bits(&[1.0]));
+        assert_eq!(call::<f32>(4, &[1], &rho, &mut out, &mut detail), 0);
+        assert_eq!(bits(&out), bits(&[1.0]));
+        for (f, ints, args) in [(5, vec![1, 65], vec![1.0, 0.0]), (12, vec![1], vec![]), (13, vec![1], vec![1.0])] {
+            assert_ne!(call::<f64>(f, &ints, &args, &mut out, &mut detail), 0); assert_eq!(out.len(), 0);
+        }
     }
     #[test] fn names_and_metadata() {
         let header = include_str!("../../capi/include/ricemath_qinfo.h");
