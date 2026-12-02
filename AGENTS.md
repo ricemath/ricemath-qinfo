@@ -104,3 +104,13 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each function of `capi` that can fail takes `detail: *mut RmQinfoErrorDetail` as its last argument; null means no details.
+- The three fixed functions cannot fail and do not take it.
+- Helpers return `Result<(), Fault>` (small); each export calls `finish` last. `finish` writes the whole struct once and never reads it.
+- Order: null checks, length and overlap checks, enum codes, core call, outputs, `detail`, return.
+- The code gives the C argument position; `field` gives the core name of the input.
+- `set` stays 0, because the core `Error` holds no number.
+- The library stores nothing between calls: no thread-local, static or lock.
