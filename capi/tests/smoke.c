@@ -70,6 +70,26 @@ static void smoke##suffix(void) { \
     CHECK(F(purity)(2, pure, 4, NULL, NULL) == 1027); CHECK(F(partial_trace)(2, 2, 2, bell, 16, out, 4, NULL) == 769); \
     CHECK(F(apply_kraus)(2, kraus, 16, overlap, 4, overlap, 4, work, 4, NULL) == 1537); \
     CHECK(F(log_negativity)(2, 2, zero, 16, work, 32, &result, NULL) == 2); CHECK(result == (T)7.5); \
+    rm_qinfo_error_detail detail; rm_qinfo_error_detail cleared; \
+    (void)memset(&cleared, 0, sizeof(cleared)); \
+    (void)memset(&detail, 0x5A, sizeof(detail)); \
+    CHECK(F(purity)(0, pure, 4, &result, &detail) == 257); \
+    CHECK(detail.code == 257); CHECK(detail.set == 0); \
+    CHECK(strcmp(detail.field, "d") == 0); \
+    CHECK(strcmp(detail.reason, "must be in 1 ..= MAX_DIM") == 0); \
+    CHECK(F(purity)(2, pure, 4, &result, &detail) == 0); \
+    /* Success must clear every byte, including the floating-point representations. */ \
+    CHECK(memcmp((const unsigned char *)&detail, (const unsigned char *)&cleared, sizeof(detail)) == 0); \
+    (void)memset(&detail, 0x5A, sizeof(detail)); \
+    CHECK(F(purity)(2, pure, 4, NULL, &detail) == 1027); \
+    CHECK(detail.code == 1027); CHECK(detail.set == 0); \
+    CHECK(strcmp(detail.field, "result") == 0); \
+    CHECK(strcmp(detail.reason, "the pointer is null") == 0); \
+    (void)memset(&detail, 0x5A, sizeof(detail)); \
+    CHECK(F(log_negativity)(2, 2, zero, 16, work, 32, &result, &detail) == 2); \
+    CHECK(detail.code == 2); CHECK(detail.set == 0); \
+    CHECK(strcmp(detail.field, "") == 0); \
+    CHECK(strcmp(detail.reason, "the trace norm is 0") == 0); \
 }
 #define F(name) rm_qinfo_##name
 SUITE(_f64, double, rm_qinfo_complex, 1e-12)
@@ -81,6 +101,19 @@ int main(void) {
     static const char *const names[6] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     CHECK(sizeof(rm_qinfo_complex) == 16 && offsetof(rm_qinfo_complex, im) == 8);
     CHECK(sizeof(rm_qinfo_complex_f32) == 8 && offsetof(rm_qinfo_complex_f32, im) == 4);
+    CHECK(sizeof(rm_qinfo_error_detail) == 208);
+    CHECK(offsetof(rm_qinfo_error_detail, code) == 0);
+    CHECK(offsetof(rm_qinfo_error_detail, set) == 4);
+    CHECK(offsetof(rm_qinfo_error_detail, expected) == 8);
+    CHECK(offsetof(rm_qinfo_error_detail, found) == 16);
+    CHECK(offsetof(rm_qinfo_error_detail, index) == 24);
+    CHECK(offsetof(rm_qinfo_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_qinfo_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_qinfo_error_detail, field) == 48);
+    CHECK(offsetof(rm_qinfo_error_detail, reason) == 80);
+    CHECK(RM_QINFO_DETAIL_EXPECTED == 1); CHECK(RM_QINFO_DETAIL_FOUND == 2);
+    CHECK(RM_QINFO_DETAIL_INDEX == 4); CHECK(RM_QINFO_DETAIL_EXPECTED_VALUE == 8);
+    CHECK(RM_QINFO_DETAIL_FOUND_VALUE == 16);
     smoke_f64(); smoke_f32();
     CHECK(rm_qinfo_error_kind(257) == 1); CHECK(strcmp(rm_qinfo_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_qinfo_error_kind_name(2), "no_value") == 0);
