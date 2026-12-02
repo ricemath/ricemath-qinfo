@@ -96,7 +96,7 @@ def row(case: tuple, function: str, ty: str) -> str:
     if max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) > 1e-6 * scale:
         msg = f"O/X disagreement: {name}"
         raise SystemExit(msg)
-    eps = float(np.finfo(np.float32 if ty == "f32" else np.float64).eps)
+    eps = float(np.finfo("float32" if ty == "f32" else "float64").eps)
     worst = max(abs(mp.mpf(v) - w) for v, w in zip(mirrored, o, strict=True))
     k = max(32, 2**math.ceil(math.log2(max(1.0, float(8 * worst / (eps * scale))))))
     return "\t".join([*head, ";".join(str(float(v)) for v in o), repr(scale), str(k),
