@@ -3,6 +3,7 @@ package qinfo
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -71,7 +72,7 @@ func TestFixtureTables(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			data, err := os.ReadFile(path) //nolint:gosec // Path is a fixed repository fixture selected by this test.
+			data, err := fs.ReadFile(os.DirFS("../tests/fixtures"), name)
 			if err != nil {
 				t.Fatal(err)
 			}
