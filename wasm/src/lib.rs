@@ -3,7 +3,7 @@
 use core::ffi::{CStr, c_char};
 use ricemath_qinfo::{Complex, Float};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 /// Function numbers in C header order, including calls reserved for the next part.
 #[rustfmt::skip]
@@ -80,8 +80,10 @@ pub fn call<T: Float>(function: u32, ints: &[i32], args: &[f64], out: &mut Vec<f
     else { dispatch64(function, ints, args, out, detail) }
 }
 fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
-    a.chunks_exact(2).filter_map(|z| z.first().zip(z.get(1)))
-        .map(|(re, im)| Complex::new(T::from_f64(*re), T::from_f64(*im))).collect()
+    a.chunks_exact(2)
+        .filter_map(|z| z.first().zip(z.get(1)))
+        .map(|(re, im)| Complex::new(T::from_f64(*re), T::from_f64(*im)))
+        .collect()
 }
 
 // Each instantiation calls the corresponding concrete C exports, with identical layouts.
@@ -139,14 +141,34 @@ dispatch!(dispatch64, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_ei
 #[rustfmt::skip]
 dispatch!(dispatch32, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32, rm_qinfo_kron_f32, rm_qinfo_partial_trace_f32, rm_qinfo_partial_transpose_f32, rm_qinfo_negativity_f32, rm_qinfo_log_negativity_f32, rm_qinfo_shannon_entropy_f32, rm_qinfo_von_neumann_entropy_f32, rm_qinfo_renyi_entropy_f32, rm_qinfo_relative_entropy_f32);
 
-struct State { ints: Vec<i32>, args: Vec<f64>, out: Vec<f64>, detail: RmQinfoErrorDetail }
+struct State {
+    ints: Vec<i32>,
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: RmQinfoErrorDetail,
+}
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { ints: Vec::new(), args: Vec::new(), out: Vec::new(), detail: zero_detail() }); }
-fn addr<T>(p: *const T) -> u32 { u32::try_from(p.addr()).unwrap_or(0) }
+fn addr<T>(p: *const T) -> u32 {
+    u32::try_from(p.addr()).unwrap_or(0)
+}
 fn kind_name(code: i32) -> *const c_char {
-    if code == RM_QINFO_WASM_BAD_CALL { c"bad_call".as_ptr() } else { c::rm_qinfo_error_kind_name(code) }
+    if code == RM_QINFO_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        c::rm_qinfo_error_kind_name(code)
+    }
 }
 fn run<T: Float>(function: u32) -> i32 {
-    STATE.with(|s| { let mut s = s.borrow_mut(); let State { ints, args, out, detail } = &mut *s; call::<T>(function, ints, args, out, detail) })
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        let State {
+            ints,
+            args,
+            out,
+            detail,
+        } = &mut *s;
+        call::<T>(function, ints, args, out, detail)
+    })
 }
 // Addresses remain valid until a later operation resizes their list; memory growth needs a new JS view.
 #[rustfmt::skip]
@@ -182,7 +204,7 @@ mod tests {
     use ricemath_qinfo::{self as q, Complex, Float, Subsystem};
     fn flat<T: Float>(a: &[Complex<T>]) -> Vec<f64> { a.iter().flat_map(|z| [z.re.to_f64(), z.im.to_f64()]).collect() }
     fn bits(a: &[f64]) -> Vec<u64> { a.iter().map(|x| x.to_bits()).collect() }
-    fn text(a: &[core::ffi::c_char]) -> String { a.iter().take_while(|x| **x != 0).map(|x| char::from(x.to_ne_bytes()[0])).collect() }
+    fn text(a: &[c_char]) -> String { a.iter().take_while(|x| **x != 0).map(|x| char::from(x.to_ne_bytes()[0])).collect() }
     fn valid<T: Float>() {
         let ket = [Complex::real(T::HALF.sqrt()), Complex::zero(), Complex::zero(), Complex::real(T::HALF.sqrt())];
         let mut rho = vec![Complex::zero(); 16]; q::density_from_ket(4, &ket, &mut rho).unwrap();
@@ -219,13 +241,13 @@ mod tests {
         assert_eq!(call::<f64>(4, &[0], &[], &mut out, &mut d), 257);
         let mut direct = zero_detail(); let mut value = 0.0;
         // SAFETY: all pointers refer to live disjoint values; the empty input has length zero.
-        unsafe { c::rm_qinfo_purity(0, [].as_ptr(), 0, &mut value, &mut direct); }
-        assert_eq!(d, direct); assert_eq!(text(&d.field), "d"); assert!(out.is_empty());
+        unsafe { c::rm_qinfo_purity(0, [].as_ptr(), 0, &raw mut value, &raw mut direct); }
+        assert_eq!(d, direct); assert_eq!(text(&d.field), "d"); assert_eq!(out.len(), 0);
         for (f, ints, reason) in [(31, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension"), (14, vec![], "not bound yet")] {
             out.push(1.0); assert_eq!(call::<f64>(f, &ints, &[], &mut out, &mut d), 100);
-            assert!(out.is_empty()); assert_eq!(text(&d.reason), reason);
+            assert_eq!(out.len(), 0); assert_eq!(text(&d.reason), reason);
             let mut expected = zero_detail(); expected.code = 100;
-            for (o, b) in expected.reason.iter_mut().zip(reason.bytes()) { *o = core::ffi::c_char::from_ne_bytes([b]); }
+            for (o, b) in expected.reason.iter_mut().zip(reason.bytes()) { *o = c_char::from_ne_bytes([b]); }
             assert_eq!(d, expected);
         }
         for f in 14..31 { assert_eq!(call::<f32>(f, &[], &[], &mut out, &mut d), 100); assert_eq!(text(&d.reason), "not bound yet"); }
@@ -238,7 +260,7 @@ mod tests {
         assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names);
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C library returns a static NUL-terminated string.
-        assert_eq!(unsafe { core::ffi::CStr::from_ptr(c::rm_qinfo_version()) }.to_str().unwrap(), q::VERSION);
+        assert_eq!(unsafe { CStr::from_ptr(c::rm_qinfo_version()) }.to_str().unwrap(), q::VERSION);
         assert_eq!(rm_qinfo_wasm_function_count(), 31); assert_eq!(rm_qinfo_wasm_function_name(31), 0);
     }
 }
