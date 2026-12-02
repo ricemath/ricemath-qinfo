@@ -33,9 +33,87 @@
 
 use crate::complex::Complex;
 use crate::eigen::{cutoff, eigen_lower, psd_sqrt};
-use crate::error::{Error, check_hermitian, check_room};
+use crate::error::{Error, check_dim, check_hermitian, check_room, check_values, invalid};
 use crate::float::Float;
 use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
+use crate::types::MAX_DIM;
+
+/// Concurrence of a pure two-qubit ket, `2 |psi00 psi11 - psi01 psi10| / N`.
+///
+/// `psi` is ordered as `|00>, |01>, |10>, |11>`; its norm need not be one.
+///
+/// # Usage
+/// Use this closed form for a pure two-qubit ket; mixed states use [`concurrence`].
+/// # Errors
+/// Returns `InvalidInput` named `psi` for a wrong length, nonfinite entries, or zero norm.
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, concurrence::concurrence_pure};
+/// let psi = [Complex::real(0.5_f64), Complex::zero(), Complex::zero(), Complex::real(0.5)];
+/// assert!((concurrence_pure(&psi)? - 1.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+/// # See also
+/// [`i_concurrence`] supports arbitrary bipartite dimensions.
+pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
+    check_values("psi", psi, 4)?;
+    let mut norm = T::ZERO;
+    for z in psi {
+        norm = norm + z.norm_sqr();
+    }
+    if norm <= T::ZERO {
+        return Err(invalid("psi", "norm must be positive"));
+    }
+    let det = get(psi, 0) * get(psi, 3) - get(psi, 1) * get(psi, 2);
+    Ok(T::TWO * det.abs() / norm)
+}
+
+/// I-concurrence of a pure bipartite ket from the sum of squared 2 by 2 minors.
+///
+/// `psi[i * db + k]` is the row-major ket amplitude; normalization is automatic.
+///
+/// # Usage
+/// Use for pure states of dimensions `da x db`; the result is dimensionless.
+/// # Errors
+/// Invalid dimensions are named `da` or `db`; invalid or zero-norm `psi` is named `psi`.
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, concurrence::i_concurrence};
+/// let psi = [Complex::real(0.5_f64), Complex::zero(), Complex::zero(), Complex::real(0.5)];
+/// assert!((i_concurrence(2, 2, &psi)? - 1.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+/// # See also
+/// [`concurrence_pure`] is the specialized two-qubit form.
+pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Result<T, Error> {
+    check_dim("da", da)?;
+    check_dim("db", db)?;
+    if da > MAX_DIM / db {
+        return Err(invalid("db", "dimension product exceeds MAX_DIM"));
+    }
+    let n = da * db;
+    check_values("psi", psi, n)?;
+    let mut norm = T::ZERO;
+    for z in psi {
+        norm = norm + z.norm_sqr();
+    }
+    if norm <= T::ZERO {
+        return Err(invalid("psi", "norm must be positive"));
+    }
+    let mut minors = T::ZERO;
+    for i in 0..da {
+        for j in (i + 1)..da {
+            for k in 0..db {
+                for l in (k + 1)..db {
+                    let m = get(psi, i * db + k) * get(psi, j * db + l)
+                        - get(psi, i * db + l) * get(psi, j * db + k);
+                    minors = minors + m.norm_sqr();
+                }
+            }
+        }
+    }
+    Ok(T::TWO * minors.sqrt() / norm)
+}
 
 /// Wootters concurrence `max(0, l1 - l2 - l3 - l4)`, where `l` are the descending
 /// square roots of the eigenvalues of `sqrt(rho) rho_tilde sqrt(rho)`.
