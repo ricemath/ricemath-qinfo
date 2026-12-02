@@ -2,8 +2,11 @@
 package fixture
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -16,7 +19,12 @@ type Table struct {
 
 // Read reads a table, ignoring lines starting with #.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // Callers supply the fixture path; arbitrary local tables are supported.
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, fmt.Errorf("open fixture directory: %w", err)
+	}
+	data, readErr := fs.ReadFile(root.FS(), filepath.Base(path))
+	err = errors.Join(readErr, root.Close())
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
