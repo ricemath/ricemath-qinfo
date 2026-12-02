@@ -1,4 +1,6 @@
+# Copyright (c) 2026 Kevin J. Rice
 """C ABI types, prototypes, loading, and per-call errors."""
+
 from __future__ import annotations
 
 import ctypes as ct
@@ -22,10 +24,16 @@ class ComplexF32(ct.Structure):
 class Detail(ct.Structure):
     """Caller-owned error details; never shared by active calls."""
 
-    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32)] + [
-        (name, ct.c_uint64) for name in ("expected", "found", "index")
-    ] + [("expected_value", ct.c_double), ("found_value", ct.c_double),
-         ("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
+    _fields_ = (
+        [("code", ct.c_int32), ("set", ct.c_uint32)]
+        + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
+        + [
+            ("expected_value", ct.c_double),
+            ("found_value", ct.c_double),
+            ("field", ct.c_char * 32),
+            ("reason", ct.c_char * 128),
+        ]
+    )
 
 
 class LibraryNotFoundError(OSError):
@@ -88,8 +96,13 @@ PROTOTYPES = {
 def load() -> ct.CDLL:
     """Load the override, or the repository release library, and declare every ABI."""
     filename = {"darwin": "libricemath_qinfo_capi.dylib", "win32": "ricemath_qinfo_capi.dll"}
-    fallback = Path(__file__).resolve().parents[2] / "target/release" / filename.get(
-        sys.platform, "libricemath_qinfo_capi.so",
+    fallback = (
+        Path(__file__).resolve().parents[2]
+        / "target/release"
+        / filename.get(
+            sys.platform,
+            "libricemath_qinfo_capi.so",
+        )
     )
     override = os.environ.get("RICEMATH_QINFO_LIB")
     try:
