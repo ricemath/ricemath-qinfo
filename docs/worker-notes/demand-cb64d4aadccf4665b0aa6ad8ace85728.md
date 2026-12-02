@@ -4,3 +4,4 @@ Generate independent mpmath/numpy data, then implement allocation-free Rust and 
 Run focused tests and the declared gate; preserve protected source and fixture paths.
 Added replay and property tests before implementation; preparing independent generated data.
 Generated-data tests now exist; base compilation must fail because both new module functions are absent.
+Both conversions and spec are implemented; checking focused replay and lint before the full gate.

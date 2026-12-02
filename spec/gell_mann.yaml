@@ -1,0 +1,27 @@
+name: gell_mann
+module: bloch
+status: implemented
+row: GELL-MANN-VECTOR-QUDIT
+functions: [gell_mann_vector, density_from_gell_mann]
+signatures: |
+  pub fn gell_mann_vector<T: Float>(d: usize, rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error>
+  pub fn density_from_gell_mann<T: Float>(d: usize, r: &[T], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "Generalized Bloch vector of a qudit matrix and inverse expansion"
+fixture: ../data/gell_mann.tsv gell_mann_vector
+formula: "r_a=Tr(rho L_a); rho=I/d+sum_a r_a L_a/2; Tr(L_a L_b)=2 delta_ab; S_jk=|j><k|+|k><j|; A_jk=-i|j><k|+i|k><j|; D_l=sqrt(2/(l(l+1)))(sum_{m<l}|m><m|-l|l><l|). Order: S then A, j then k ascending, then D_l ascending."
+range_note: "d in 2..=MAX_DIM; rho finite Hermitian d*d; r exactly d*d-1 finite entries; out has room for the result. Checks in argument order. No positivity, trace or vector norm check. Lower triangle and real diagonal used; output suffix unchanged."
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, explicit matrix generators and trace products; both precision data files and named errors"
+    test: tests/gell_mann.rs
+  - route: X
+    what: "numpy float64 trace(rho @ L) and matrix sum, checked against O and replayed"
+    test: tests/gell_mann.rs
+  - route: P
+    what: "Both precisions: qubit convention, round trips, purity=1/d+norm(r)^2/2, dimension 64, output suffix and error atomicity"
+    test: tests/gell_mann.rs
+types: [f32, f64]

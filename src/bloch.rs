@@ -38,7 +38,7 @@
 use crate::complex::Complex;
 use crate::error::{Error, check_hermitian, check_room, invalid};
 use crate::float::Float;
-use crate::matrix::{get_real, herm_at, set};
+use crate::matrix::{get_real, herm_at, set, set_real};
 use crate::types::Pauli;
 
 /// The Bloch vector `(2 Re rho_10, 2 Im rho_10, Re rho_00 - Re rho_11)`.
@@ -235,4 +235,146 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
     } else {
         Complex::real(-T::ONE)
     }
+}
+
+/// Generalized Bloch coordinates `r_a = Tr(rho L_a)`, with `Tr(L_a L_b) = 2 delta_ab`.
+///
+/// # Usage
+///
+/// Supply a finite Hermitian row-major `d x d` matrix and room for `d*d-1` coordinates.
+/// Order: symmetric pairs `(j,k)` with `j<k`, lexicographic; antisymmetric pairs in the
+/// same order; diagonal generators `l=1..d-1`. For `d=2` this is `(X,Y,Z)`.
+/// Only the lower triangle and real diagonal are read. Trace and positivity are not checked.
+/// Output entries beyond the coordinates are unchanged. A nonunit trace is not normalized.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"d"` outside `2..=MAX_DIM`, then `"rho"` for wrong length,
+/// nonfinite entries or non-Hermitian input, then `"out"` for insufficient room.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qinfo::{Complex, bloch::gell_mann_vector};
+/// let mut r = [0.0_f64; 8];
+/// gell_mann_vector(3, &[Complex::real(1.0 / 3.0); 9], &mut r)?;
+/// assert!(r[6].abs() < 1e-15 && r[7].abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`density_from_gell_mann`], [`bloch_vector`], [`crate::purity`].
+pub fn gell_mann_vector<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    out: &mut [T],
+) -> Result<(), Error> {
+    check_gell_mann_dim(d)?;
+    check_hermitian("rho", d, rho)?;
+    check_room("out", out.len(), d * d - 1)?;
+    let pairs = d * (d - 1) / 2;
+    let mut i = 0;
+    for j in 0..d {
+        for k in j + 1..d {
+            let z = herm_at(rho, d, j, k);
+            set_real(out, i, T::TWO * z.re);
+            set_real(out, pairs + i, -T::TWO * z.im);
+            i += 1;
+        }
+    }
+    let mut sum = T::ZERO;
+    for l in 1..d {
+        sum = sum + herm_at(rho, d, l - 1, l - 1).re;
+        let c = (T::TWO / T::from_usize(l * (l + 1))).sqrt();
+        set_real(
+            out,
+            2 * pairs + l - 1,
+            c * (sum - T::from_usize(l) * herm_at(rho, d, l, l).re),
+        );
+    }
+    Ok(())
+}
+
+/// Reconstruct `rho = I/d + sum_a r_a L_a / 2` in row-major order with trace one.
+///
+/// # Usage
+///
+/// Supply `d*d-1` finite, dimensionless coordinates in [`gell_mann_vector`] order and
+/// room for `d*d` complex entries. The vector norm and positivity are not checked.
+/// Large coordinates can produce negative eigenvalues. Output suffix entries are unchanged.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"d"` outside `2..=MAX_DIM`, then `"r"` for wrong length
+/// or nonfinite entries, then `"out"` for insufficient room. Checks precede all writes.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qinfo::{Complex, bloch::density_from_gell_mann};
+/// let mut rho = [Complex::zero(); 9];
+/// density_from_gell_mann(3, &[0.0_f64; 8], &mut rho)?;
+/// assert!((rho[0].re - 1.0 / 3.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`gell_mann_vector`], [`density_from_bloch`], [`crate::density_from_ket`].
+pub fn density_from_gell_mann<T: Float>(
+    d: usize,
+    r: &[T],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_gell_mann_dim(d)?;
+    if r.len() != d * d - 1 || !r.iter().all(|v| v.is_finite()) {
+        return Err(invalid("r", "must have d*d-1 finite entries"));
+    }
+    check_room("out", out.len(), d * d)?;
+    for i in 0..d * d {
+        set(
+            out,
+            i,
+            Complex::real(if i % (d + 1) == 0 {
+                T::ONE / T::from_usize(d)
+            } else {
+                T::ZERO
+            }),
+        );
+    }
+    let pairs = d * (d - 1) / 2;
+    let mut i = 0;
+    for j in 0..d {
+        for k in j + 1..d {
+            let z = Complex::new(
+                get_real(r, i) * T::HALF,
+                -(get_real(r, pairs + i) * T::HALF),
+            );
+            set(out, j * d + k, z);
+            set(out, k * d + j, z.conj());
+            i += 1;
+        }
+    }
+    for l in 1..d {
+        let c = (get_real(r, 2 * pairs + l - 1) * T::HALF)
+            * (T::TWO / T::from_usize(l * (l + 1))).sqrt();
+        for j in 0..l {
+            set(out, j * d + j, Complex::real(herm_at(out, d, j, j).re + c));
+        }
+        set(
+            out,
+            l * d + l,
+            Complex::real(herm_at(out, d, l, l).re - T::from_usize(l) * c),
+        );
+    }
+    Ok(())
+}
+
+/// Validate before dimension products are evaluated.
+fn check_gell_mann_dim(d: usize) -> Result<(), Error> {
+    if !(2..=crate::MAX_DIM).contains(&d) {
+        return Err(invalid("d", "must be in 2 ..= MAX_DIM"));
+    }
+    Ok(())
 }
