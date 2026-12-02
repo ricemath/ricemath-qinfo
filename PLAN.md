@@ -119,6 +119,7 @@ units of the fixture bound, and the method used. The owner then decides on a new
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 31 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
+| WASM-1 to -5 | WebAssembly module `wasm/` over the C library, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -7 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 nine rows without a dependency run in parallel without conflicts. They call only the seed functions
