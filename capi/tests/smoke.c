@@ -72,13 +72,11 @@ static void smoke##suffix(void) { \
     CHECK(count > 0 && count <= 4); finite##suffix(out, count * 4); \
     CALL(haar_state, 2, normals, 4, out, 2); finite##suffix(out, 2); \
     CALL(haar_unitary, 2, normals, 8, out, 4); finite##suffix(out, 4); \
-    result = (T)7.5; \
-    CHECK(F(purity)(0, pure, 4, &result, NULL) == 257); CHECK(result == (T)7.5); \
+    result = (T)7.5; CHECK(F(purity)(0, pure, 4, &result, NULL) == 257); CHECK(result == (T)7.5); \
     CHECK(F(purity)(2, pure, 4, NULL, NULL) == 1027); \
     CHECK(F(partial_trace)(2, 2, 2, bell, 16, out, 4, NULL) == 769); \
     CHECK(F(apply_kraus)(2, kraus, 16, overlap, 4, overlap, 4, work, 4, NULL) == 1537); \
-    CHECK(F(log_negativity)(2, 2, zero, 16, work, 32, &result, NULL) == 2); \
-    CHECK(result == (T)7.5); \
+    CHECK(F(log_negativity)(2, 2, zero, 16, work, 32, &result, NULL) == 2); CHECK(result == (T)7.5); \
 }
 #define F(name) rm_qinfo_##name
 SUITE(_f64, double, rm_qinfo_complex, 1e-12)
@@ -95,9 +93,7 @@ int main(void) {
     CHECK(rm_qinfo_error_kind(257) == 1);
     CHECK(strcmp(rm_qinfo_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_qinfo_error_kind_name(2), "no_value") == 0);
-    for (int32_t i = 0; i < 6; ++i) {
-        CHECK(strcmp(rm_qinfo_error_kind_name(i), names[(size_t)i]) == 0);
-    }
+    for (int32_t i = 0; i < 6; ++i) { CHECK(strcmp(rm_qinfo_error_kind_name(i), names[(size_t)i]) == 0); }
     CHECK(strcmp(rm_qinfo_error_kind_name(99), "unknown") == 0);
     CHECK(rm_qinfo_version()[0] != '\0');
     (void)printf("%zu checks\n", checks);
