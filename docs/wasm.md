@@ -11,7 +11,24 @@ It needs no JavaScript package or binding generator; the JavaScript wrapper is i
 | 2 | Call numbers 14 to 30 | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 5 | Document, Node example, README | planned |
+| 5 | Document, Node example, README | done |
+
+## Build
+
+From the repository root, the owner installs the target once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+The gate does not install targets. Build the release module with:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-qinfo-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_qinfo_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed.
 
 ## Module ABI
 
@@ -144,7 +161,9 @@ A matrix or vector is an array of numbers (re, im pairs, row-major). `keep` and 
 A failed call throws `QinfoError` with `code`, `kind` (`code & 255`), `kindName`, `position`
 (`(code >> 8) - 1`, -1 for none), `field` and `reason`.
 
-The `f32` members round each float input to f32 and return each result as an f32 value.
+## Use from Node
+
+Use Node 22 and an ES module (`.mjs`), run from the repository root:
 
 ```js
 import { load } from "./wasm/js/qinfo.js";
@@ -153,6 +172,26 @@ import { readFileSync } from "node:fs";
 const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_qinfo_wasm.wasm"));
 console.log(m.f64.purity(2, [1, 0, 0, 0, 0, 0, 0, 0]));
 ```
+
+Save this snippet in the repository root only for local use, or adjust the import path
+relative to your own script. `readFileSync` supplies the module bytes to `load`.
+
+## Rules
+
+- Use one module instance for one thread. The instance holds input, output and work buffers;
+  create a separate instance for each worker.
+- The module has no imports; it needs no WASI or other host functions.
+- The `f32` object rounds each float input to f32 and gives f32 values, represented exactly
+  as JavaScript numbers. Returned arrays use `Float64Array` storage for either precision.
+- Matrices are row-major, with real and imaginary parts in consecutive `re, im` pairs.
+  Kraus operators are consecutive blocks of `d * d` complex entries.
+- Entropies are in bits. Dimensions are from 1 through 64; bipartite dimensions obey
+  `da * db <= 64`, and Choi/superoperator dimensions obey `d * d <= 64`.
+- A Rust panic traps and appears in JavaScript as a `WebAssembly.RuntimeError`.
+  Ordinary failed calls throw `QinfoError` as described above.
+- `@ricemath/qinfo` is private and not published. Import the local wrapper directly.
+- The 0.2 functions without a C export are not in this module.
+- A browser page is not made yet.
 
 ## Tests and proof of equal bits
 
