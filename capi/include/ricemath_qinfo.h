@@ -6,18 +6,17 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 succeeds; else kind + 256 * (position + 1), counting every C argument
- * from 0, or kind alone. Kinds: 1 invalid_input, 2 no_value, 3 null_pointer,
- * 4 panic, 5 unknown_error. rm_qinfo_error_kind extracts it; rm_qinfo_error_kind_name names it.
- * Matrices: row-major d x d complex entries, d <= RM_QINFO_MAX_DIM; Kraus blocks: d * d.
- * Buffers carry entry lengths; vec3 holds three reals, result/count one scalar.
- * Pointers must be aligned, valid for their lengths, outputs writable. Null is code 3
- * even at length 0; mutable overlap with another buffer is code 1 at its position.
- * Null/overlap checks exclude detail: null detail is allowed, never code 3; otherwise
- * provide one writable, aligned struct per active call, disjoint from all arguments (unchecked).
- * Errors may leave partial buffers; result/count are written only on success. Entropies: bits.
- * Enums: RM_QINFO_SUBSYSTEM_*, RM_QINFO_PAULI_*, RM_QINFO_CHANNEL_* below.
- * No shared state: concurrent calls on any thread. Returned strings are static; never free. */
+/* Status: 0 succeeds; else kind + 256 * (position + 1), C arguments counted from 0,
+ * or kind alone. Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
+ * rm_qinfo_error_kind extracts it; rm_qinfo_error_kind_name names it. Matrices: row-major
+ * d x d complex entries, d <= RM_QINFO_MAX_DIM; Kraus blocks: d * d. Buffers carry entry
+ * lengths; vec3 holds three reals, result/count one scalar. Pointers: aligned, valid for
+ * their lengths, outputs writable. Null is code 3 even at length 0; mutable overlap with
+ * another buffer is code 1 at its position. These checks exclude detail: null is allowed,
+ * never code 3; else one aligned, writable struct per active call, disjoint (unchecked).
+ * Errors may leave partial buffers; result/count written only on success. Entropies: bits.
+ * Enums: RM_QINFO_SUBSYSTEM_*, RM_QINFO_PAULI_*, RM_QINFO_CHANNEL_* below. No shared state:
+ * concurrent calls on any thread. Returned strings are static; never free. */
 #define RM_QINFO_OK 0
 #define RM_QINFO_INVALID_INPUT 1
 #define RM_QINFO_NO_VALUE 2
