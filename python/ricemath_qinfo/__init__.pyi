@@ -1,22 +1,13 @@
 # Copyright (c) 2026 Kevin J. Rice
-
 from collections.abc import Sequence
 from typing import TypeAlias
 
 from ._bind import Eigen as Eigen
 from ._bind import Subsystem as Subsystem
-from ._native import (
-    InvalidInputError as InvalidInputError,
-)
-from ._native import (
-    LibraryNotFoundError as LibraryNotFoundError,
-)
-from ._native import (
-    NoValueError as NoValueError,
-)
-from ._native import (
-    QinfoError as QinfoError,
-)
+from ._native import InvalidInputError as InvalidInputError
+from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._native import NoValueError as NoValueError
+from ._native import QinfoError as QinfoError
 
 _C: TypeAlias = Sequence[complex]
 _S: TypeAlias = Subsystem | int
@@ -33,36 +24,11 @@ def density_from_ket_f32(d: int, ket: _C) -> tuple[complex, ...]: ...
 def purity(d: int, rho: _C) -> float: ...
 def purity_f32(d: int, rho: _C) -> float: ...
 def kron(da: int, a: _C, db: int, b: _C) -> tuple[complex, ...]: ...
-def kron_f32(
-    da: int,
-    a: _C,
-    db: int,
-    b: _C,
-) -> tuple[complex, ...]: ...
-def partial_trace(
-    da: int,
-    db: int,
-    keep: _S,
-    rho: _C,
-) -> tuple[complex, ...]: ...
-def partial_trace_f32(
-    da: int,
-    db: int,
-    keep: _S,
-    rho: _C,
-) -> tuple[complex, ...]: ...
-def partial_transpose(
-    da: int,
-    db: int,
-    which: _S,
-    rho: _C,
-) -> tuple[complex, ...]: ...
-def partial_transpose_f32(
-    da: int,
-    db: int,
-    which: _S,
-    rho: _C,
-) -> tuple[complex, ...]: ...
+def kron_f32(da: int, a: _C, db: int, b: _C) -> tuple[complex, ...]: ...
+def partial_trace(da: int, db: int, keep: _S, rho: _C) -> tuple[complex, ...]: ...
+def partial_trace_f32(da: int, db: int, keep: _S, rho: _C) -> tuple[complex, ...]: ...
+def partial_transpose(da: int, db: int, which: _S, rho: _C) -> tuple[complex, ...]: ...
+def partial_transpose_f32(da: int, db: int, which: _S, rho: _C) -> tuple[complex, ...]: ...
 def negativity(da: int, db: int, rho: _C) -> float: ...
 def negativity_f32(da: int, db: int, rho: _C) -> float: ...
 def log_negativity(da: int, db: int, rho: _C) -> float: ...
