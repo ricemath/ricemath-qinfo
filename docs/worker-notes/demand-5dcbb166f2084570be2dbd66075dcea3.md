@@ -3,3 +3,4 @@ Read repository rules and C ABI before writing; preserve existing gate steps.
 Run Python lint/tests and the full gate; record results and any blockers here.
 Initial test failed as required. Added the ABI table and adapters; built the C library and native core bit stream. Next: typed API and bit/error tests.
 Bindings import successfully. Native bit stream is available; adding generated golden bits, error details, and stub signature coverage.
+- 2026-12-02T14:50:58Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-5dcbb166f2084570be2dbd66075dcea3.md, python/ricemath_qinfo/__init__.py, python/ricemath_qinfo/_bind.py, python/ricemath_qinfo/_native.py, python/ricemath_qinfo/py.typed, python/tests/test_bind.py, tools/gate.sh.
