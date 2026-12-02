@@ -375,3 +375,73 @@ pub fn depolarize<T: Float>(
     }
     Ok(())
 }
+
+/// Computes entanglement (process) fidelity `sum_m |Tr(target^dagger K_m)|^2 / d^2`.
+/// Kraus operators use the consecutive row-major blocks described in the module doc.
+/// `target` is a row-major `d*d` matrix; its unitarity and Kraus completeness are not checked.
+/// The channel interpretation assumes a trace-preserving channel and a unitary target.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `"d"` outside `1..=MAX_DIM`, `"kraus"` empty, incomplete
+/// or nonfinite, or `"target"` with a wrong length or nonfinite entries, in that order.
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, channel::process_fidelity};
+/// let identity = [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()];
+/// assert!((process_fidelity(2, &identity, &identity)? - 1.0_f64).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+/// [`average_gate_fidelity`], [`apply_kraus`].
+pub fn process_fidelity<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    target: &[Complex<T>],
+) -> Result<T, Error> {
+    check_dim("d", d)?;
+    let size = d * d;
+    if kraus.is_empty() || kraus.len() % size != 0 {
+        return Err(invalid("kraus", "must contain a nonempty multiple of d*d entries"));
+    }
+    check_values("kraus", kraus, kraus.len())?;
+    check_values("target", target, size)?;
+    let mut sum = T::ZERO;
+    for m in 0..kraus.len() / size {
+        let mut trace = Complex::zero();
+        for i in 0..d {
+            for j in 0..d {
+                trace = trace + get(target, i * d + j).conj() * get(kraus, m * size + i * d + j);
+            }
+        }
+        sum = sum + trace.norm_sqr();
+    }
+    Ok(sum / T::from_usize(size))
+}
+
+/// Computes average gate fidelity `(d * process_fidelity + 1) / (d + 1)`.
+/// The target is row-major; unitarity and Kraus completeness are not checked.
+/// The channel interpretation assumes a trace-preserving channel and a unitary target.
+///
+/// # Errors
+/// The same input errors, in the same order, as [`process_fidelity`].
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, channel::average_gate_fidelity};
+/// let x = [Complex::zero(), Complex::one(), Complex::one(), Complex::zero()];
+/// assert!((average_gate_fidelity(2, &x, &x)? - 1.0_f64).abs() < 1e-15);
+/// # Ok::<(), ricemath_qinfo::Error>(())
+/// ```
+///
+/// # See also
+/// [`process_fidelity`], [`qubit_channel_kraus`].
+pub fn average_gate_fidelity<T: Float>(
+    d: usize,
+    kraus: &[Complex<T>],
+    target: &[Complex<T>],
+) -> Result<T, Error> {
+    let pro = process_fidelity(d, kraus, target)?;
+    Ok((T::from_usize(d) * pro + T::ONE) / T::from_usize(d + 1))
+}

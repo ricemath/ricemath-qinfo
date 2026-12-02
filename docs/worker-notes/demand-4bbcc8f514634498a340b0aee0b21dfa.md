@@ -3,3 +3,4 @@ Read the plan, provenance, existing channel validation and oracle conventions fi
 Start with a failing integration test, generate independent reference data, then implement the formulas.
 Run the focused Rust tests and the declared gate; record results and any blockers here.
 - 2026-12-02T01:54:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4bbcc8f514634498a340b0aee0b21dfa.md, tests/gate_fidelity.rs.
+Read repository rules and existing Pauli/GAD data conventions; the initial Rust property test fails with unresolved imports for both new functions, as required. Next generate independent O/X data and implement the prescribed ordered sum.
