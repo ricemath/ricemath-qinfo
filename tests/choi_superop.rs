@@ -7,6 +7,9 @@ use ricemath_qinfo::represent::{
 };
 use ricemath_qinfo::{Complex, Error, Float};
 
+fn bits<T: Float>(z: &Complex<T>) -> (u64, u64) {
+    (z.re.to_f64().to_bits(), z.im.to_f64().to_bits())
+}
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 4];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -36,10 +39,7 @@ fn replay<T: Float>(text: &str) {
                 matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
                 "{line}"
             );
-            assert!(out.iter().all(
-                |z| z.re.to_f64().to_bits() == sentinel.re.to_f64().to_bits()
-                    && z.im.to_f64().to_bits() == sentinel.im.to_f64().to_bits()
-            ));
+            assert!(out.iter().all(|z| bits(z) == bits(&sentinel)));
         } else {
             let y = got.unwrap();
             let (o, x) = (common::nums(r[6]), common::nums(r[9]));
@@ -54,10 +54,7 @@ fn replay<T: Float>(text: &str) {
                 );
             }
             if index < 2 && out.len() > ints[0].pow(4) {
-                assert_eq!(
-                    out.last().unwrap().re.to_f64().to_bits(),
-                    sentinel.re.to_f64().to_bits()
-                );
+                assert_eq!(bits(out.last().unwrap()), bits(&sentinel));
             }
         }
     }
@@ -73,29 +70,42 @@ fn properties<T: Float>() {
         let mut j = vec![Complex::zero(); d.pow(4)];
         let mut s = j.clone();
         let mut back = j.clone();
-        choi_from_kraus(d, &k, &mut j).unwrap();
-        superoperator_from_choi(d, &j, &mut s).unwrap();
-        superoperator_from_kraus(d, &k, &mut back).unwrap();
-        for (a, b) in s.iter().zip(&back) {
-            assert!(common::close(a.re, b.re, 2.0) && common::close(a.im, b.im, 2.0));
-        }
-        for (n, v) in j.iter_mut().enumerate() {
-            *v = Complex::new(T::from_usize(n), -T::from_usize(n + 1));
-        }
-        j[0].re = -T::ZERO;
-        superoperator_from_choi(d, &j, &mut s).unwrap();
-        choi_from_superoperator(d, &s, &mut back).unwrap();
-        for (a, b) in j.iter().zip(&back) {
-            assert_eq!(a.re.to_f64().to_bits(), b.re.to_f64().to_bits());
-            assert_eq!(a.im.to_f64().to_bits(), b.im.to_f64().to_bits());
-        }
-        superoperator_from_choi(d, &back, &mut back.clone()).unwrap();
-        choi_from_kraus(d, &k, &mut j).unwrap();
-        for defect in [
-            trace_preserving_defect(d, &j).unwrap(),
-            unital_defect(d, &j).unwrap(),
-        ] {
-            assert!(defect >= T::ZERO && common::close(defect, T::ZERO, 32.0));
+        for n in 0..2 {
+            if n == 1 {
+                k = (0..3 * d * d)
+                    .map(|v| {
+                        Complex::new(
+                            T::from_usize(v % 7) / T::from_usize(8),
+                            -T::from_usize(v % 11) / T::from_usize(16),
+                        )
+                    })
+                    .collect();
+            }
+            choi_from_kraus(d, &k, &mut j).unwrap();
+            superoperator_from_choi(d, &j, &mut s).unwrap();
+            superoperator_from_kraus(d, &k, &mut back).unwrap();
+            for (a, b) in s.iter().zip(&back) {
+                assert!(common::close(a.re, b.re, 2.0) && common::close(a.im, b.im, 2.0));
+            }
+            for (n, v) in j.iter_mut().enumerate() {
+                *v = Complex::new(T::from_usize(n), -T::from_usize(n + 1));
+            }
+            j[0].re = -T::ZERO;
+            superoperator_from_choi(d, &j, &mut s).unwrap();
+            choi_from_superoperator(d, &s, &mut back).unwrap();
+            assert!(j.iter().zip(&back).all(|(a, b)| bits(a) == bits(b)));
+            superoperator_from_choi(d, &back, &mut j).unwrap();
+            assert!(j.iter().zip(&s).all(|(a, b)| bits(a) == bits(b)));
+            choi_from_kraus(d, &k, &mut j).unwrap();
+            for defect in [
+                trace_preserving_defect(d, &j).unwrap(),
+                unital_defect(d, &j).unwrap(),
+            ] {
+                assert!(defect >= T::ZERO);
+                if n == 0 {
+                    assert!(common::close(defect, T::ZERO, 32.0));
+                }
+            }
         }
     }
 }

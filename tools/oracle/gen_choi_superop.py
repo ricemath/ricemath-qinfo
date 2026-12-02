@@ -5,6 +5,7 @@ import importlib
 import math
 import pathlib
 import platform
+from collections.abc import Iterator
 from importlib import metadata
 
 import numpy as np
@@ -15,7 +16,7 @@ FUNCTIONS = ("superoperator_from_choi", "choi_from_superoperator",
              "trace_preserving_defect", "unital_defect")
 
 
-def cases():
+def cases() -> Iterator[tuple[str, int, np.ndarray]]:
     """Include identity, qubit, GAD, random TP and non-TP channels."""
     rng = np.random.default_rng(20261201)
     for d in (1, 2, 3, 4):
@@ -34,12 +35,12 @@ def cases():
                                       math.sqrt(p) * np.array([[0, 1], [1, 0]])])
 
 
-def flat(a):
+def flat(a: np.ndarray) -> list[float]:
     """Flatten complex entries to real and imaginary pairs."""
     return [float(v) for z in a.flat for v in (z.real, z.imag)]
 
 
-def evaluate(fn, d, a, ty):
+def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]:
     """Use high precision definitions and an ascending float partial-trace mirror."""
     b = d * d
     oracle = [mp.mpc(z.real, z.imag) for z in a.flat]
@@ -47,9 +48,9 @@ def evaluate(fn, d, a, ty):
         out = [mp.mpc(0)] * (b * b)
         for j in range(d):
             for i in range(d):
-                for l in range(d):
+                for ell in range(d):
                     for k in range(d):
-                        s, c = (j * d + i) * b + l * d + k, (k * d + i) * b + l * d + j
+                        s, c = (j * d + i) * b + ell * d + k, (k * d + i) * b + ell * d + j
                         dst, src = (s, c) if fn == FUNCTIONS[0] else (c, s)
                         out[dst] = oracle[src]
         x = np.einsum("kilj->jilk", a.reshape((d,) * 4)).reshape(b, b)
@@ -69,20 +70,24 @@ def evaluate(fn, d, a, ty):
     return [max(vals)], [], [max(mirrored)]
 
 
-def main():
+def main() -> None:
     """Write reproducible references for both precisions, including argument errors."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for ty, suffix in (("f64", ""), ("f32", "_f32")):
-        lines = [f"# gen_choi_superop.py version 1; Python {platform.python_version()}; "
-                 f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {metadata.version('scipy')}; "
+        lines = [(f"# gen_choi_superop.py version 1; Python {platform.python_version()}; "
+                 f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                 f"scipy {metadata.version('scipy')}; "
                  f"date {date}; precision 60 digits; f32 inputs; |y-o| <= k*eps*scale; "
                  "scale=max(1,max|o|,norm(args)); k=power of two >= 8*mirror error, min 32; "
-                 "X bound=k*eps*scale+|x-o|; O/X checked within 1e-6*scale",
+                 "X bound=k*eps*scale+|x-o|; O/X checked within 1e-6*scale"),
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, d, kraus in cases():
             j = np.einsum("mki,mlj->ikjl", kraus, kraus.conj()).reshape(d*d, d*d)
+            expected = sum(np.kron(k.conj(), k) for k in kraus)
+            reshaped = np.einsum("kilj->jilk", j.reshape((d,) * 4)).reshape(d*d, d*d)
+            assert np.allclose(expected, reshaped, atol=1e-14, rtol=1e-14)
             j = j.astype(np.complex64).astype(complex)
             for fn in FUNCTIONS:
                 a = (np.einsum("kilj->jilk", j.reshape((d,) * 4)).reshape(d*d, d*d)
@@ -90,7 +95,8 @@ def main():
                 o, x, mirror = evaluate(fn, d, a, ty)
                 if fn in FUNCTIONS[2:]:
                     gram = (np.einsum("mki,mkj->ij", kraus.conj(), kraus)
-                            if fn == FUNCTIONS[2] else np.einsum("mik,mjk->ij", kraus, kraus.conj()))
+                            if fn == FUNCTIONS[2]
+                            else np.einsum("mik,mjk->ij", kraus, kraus.conj()))
                     x = [float(np.max(np.abs(gram - np.eye(d))))]
                 scale = max(1.0, float(np.linalg.norm(a)), *(float(abs(v)) for v in o))
                 if max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) > 1e-6 * scale:
@@ -99,7 +105,8 @@ def main():
                 error = max(abs(mp.mpf(v) - w) for v, w in zip(mirror, o, strict=True))
                 k = max(32, 2 ** math.ceil(math.log2(max(1.0, float(8 * error / (eps * scale))))))
                 fields = [fn, "-", name, f"{d};{d**4+1}", ";".join(map(repr, flat(a))), "-",
-                          ";".join(str(float(v)) for v in o), repr(scale), str(k), ";".join(map(repr, x))]
+                          ";".join(str(float(v)) for v in o), repr(scale), str(k),
+                          ";".join(map(repr, x))]
                 lines.append("\t".join(fields))
         for fn in FUNCTIONS:
             for d, args, size, err in [(0, [], 0, "d"), (9, [], 0, "d"),
@@ -112,8 +119,10 @@ def main():
                 argname = "superop" if fn == FUNCTIONS[1] else "choi"
                 lines.append("\t".join([fn, "-", "error", f"{d};{size}",
                                         ";".join(map(repr, args)) or "-",
-                                        f"InvalidInput:{argname if err == 'input' else err}", *["-"]*4]))
-        (ROOT / f"tests/data/choi_superop{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+                                        f"InvalidInput:{argname if err == 'input' else err}",
+                                        *["-"]*4]))
+        (ROOT / f"tests/data/choi_superop{suffix}.tsv").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
