@@ -110,7 +110,7 @@ def test_package() -> None:
             verify(name in imported | {"__version__"})
     verify(f'version = "{q.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = dict(os.environ, RICEMATH_QINFO_LIB=str(ROOT / "target/missing-qinfo-library"))
-    command = [sys.executable, "-c", "import ricemath_qinfo"]
-    result = subprocess.run(command, env=env, capture_output=True, text=True, check=False)
+    options = {"env": env, "capture_output": True, "text": True, "check": False}
+    result = subprocess.run([sys.executable, "-c", "import ricemath_qinfo"], **options)
     verify(result.returncode != 0)
     verify("LibraryNotFoundError" in result.stderr)

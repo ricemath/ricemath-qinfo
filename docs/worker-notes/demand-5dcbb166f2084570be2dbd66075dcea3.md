@@ -9,3 +9,4 @@ Focused tests pass (3 tests, 0.14 seconds). Tightening all-rule Ruff compliance 
 Forty independent Rust-bit cases pass, including complex outputs. Ruff autofixes expanded tables; compressing those without changing behavior or lint settings.
 Full gate started. Focused tests pass in 0.13 seconds; finishing one export-list lint and the line-budget reduction.
 Full gate reached GATE GREEN; all Rust/C/Wasm checks passed. Resolving Python lint findings and enforcing the row line budget before final rerun.
+Python all-rule lint and format checks are clean; 40 core-bit cases and loader/error/stub tests pass. Running the final full gate.
