@@ -20,32 +20,6 @@ formulas = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(formulas)
 FUNCTIONS = ("superoperator_from_choi", "choi_from_superoperator",
              "trace_preserving_defect", "unital_defect")
-def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]:
-    """Use high precision definitions and an ascending float partial-trace mirror."""
-    b = d * d
-    oracle = formulas.cpairs(a.ravel().view(float).tolist(), b * b)
-    if fn in FUNCTIONS[:2]:
-        out = [mp.mpc(0)] * (b * b)
-        for j, i, ell, k in product(range(d), repeat=4):
-            s, c = (j * d + i) * b + ell * d + k, (k * d + i) * b + ell * d + j
-            dst, src = (s, c) if fn == FUNCTIONS[0] else (c, s)
-            out[dst] = oracle[src]
-        x = np.einsum("kilj->jilk", a.reshape((d,) * 4)).reshape(b, b)
-        pairs = x.ravel().view(float).tolist()
-        return [v for z in out for v in (z.real, z.imag)], pairs, pairs
-    vals, mirrored = [], []
-    ct = np.complex64 if ty == "f32" else np.complex128
-    for i in range(d):
-        for j in range(d):
-            positions = [((i * d + k) * b + j * d + k if fn == FUNCTIONS[2]
-                          else (k * d + i) * b + k * d + j) for k in range(d)]
-            vals.append(abs(sum(oracle[n] for n in positions) - int(i == j)))
-            total = ct(0)
-            for n in positions:
-                total = ct(total + ct(a.flat[n]))
-            total = ct(total - ct(int(i == j)))
-            mirrored.append(float(np.hypot(total.real, total.imag)))
-    return [max(vals)], [], [max(mirrored)]
 if __name__ == "__main__":
     mp.mp.dps = 60
     channels = []
@@ -76,15 +50,39 @@ if __name__ == "__main__":
                  "X bound=k*eps*scale+|x-o|; O/X checked within 1e-6*scale"),
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, d, kraus in channels:
-            j = np.einsum("mki,mlj->ikjl", kraus, kraus.conj()).reshape(d*d, d*d)
-            reshaped = np.einsum("kilj->jilk", j.reshape((d,) * 4)).reshape(d*d, d*d)
+            choi = np.einsum("mki,mlj->ikjl", kraus, kraus.conj()).reshape(d*d, d*d)
+            reshaped = np.einsum("kilj->jilk", choi.reshape((d,) * 4)).reshape(d*d, d*d)
             assert np.allclose(sum(np.kron(k.conj(), k) for k in kraus), reshaped,
                                atol=1e-14, rtol=1e-14)
-            j = j.astype(np.complex64).astype(complex)
+            choi = choi.astype(np.complex64).astype(complex)
             for fn in FUNCTIONS:
-                a = (np.einsum("kilj->jilk", j.reshape((d,) * 4)).reshape(d*d, d*d)
-                     if fn == FUNCTIONS[1] else j)
-                o, x, mirror = evaluate(fn, d, a, ty)
+                a = (np.einsum("kilj->jilk", choi.reshape((d,) * 4)).reshape(d*d, d*d)
+                     if fn == FUNCTIONS[1] else choi)
+                b = d * d
+                oracle = formulas.cpairs(a.ravel().view(float).tolist(), b * b)
+                if fn in FUNCTIONS[:2]:
+                    out = [mp.mpc(0)] * (b * b)
+                    for j, i, ell, k in product(range(d), repeat=4):
+                        s, c = (j * d + i) * b + ell * d + k, (k * d + i) * b + ell * d + j
+                        dst, src = (s, c) if fn == FUNCTIONS[0] else (c, s)
+                        out[dst] = oracle[src]
+                    x = np.einsum("kilj->jilk", a.reshape((d,) * 4)).reshape(b, b)
+                    pairs = x.ravel().view(float).tolist()
+                    o, x, mirror = [v for z in out for v in (z.real, z.imag)], pairs, pairs
+                else:
+                    vals, mirrored = [], []
+                    ct = np.complex64 if ty == "f32" else np.complex128
+                    for i in range(d):
+                        for j in range(d):
+                            positions = [((i * d + k) * b + j * d + k if fn == FUNCTIONS[2]
+                                          else (k * d + i) * b + k * d + j) for k in range(d)]
+                            vals.append(abs(sum(oracle[n] for n in positions) - int(i == j)))
+                            total = ct(0)
+                            for n in positions:
+                                total = ct(total + ct(a.flat[n]))
+                            total = ct(total - ct(int(i == j)))
+                            mirrored.append(float(np.hypot(total.real, total.imag)))
+                    o, x, mirror = [max(vals)], [], [max(mirrored)]
                 if fn in FUNCTIONS[2:]:
                     gram = (np.einsum("mki,mkj->ij", kraus.conj(), kraus)
                             if fn == FUNCTIONS[2]

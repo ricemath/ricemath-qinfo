@@ -52,6 +52,9 @@ fn replay<T: Float>(text: &str) {
         }
     }
     assert_eq!(counts, [29, 29, 28, 28]);
+}
+fn properties<T: Float>() {
+    let bits = |z: &Complex<T>| (z.re.to_f64().to_bits(), z.im.to_f64().to_bits());
     for d in [1_usize, 2, 3, 4, 8] {
         let mut k = vec![Complex::zero(); d * d];
         for i in 0..d {
@@ -100,4 +103,6 @@ fn replay<T: Float>(text: &str) {
 fn oracle_replay_and_route_p() {
     replay::<f64>(include_str!("data/choi_superop.tsv"));
     replay::<f32>(include_str!("data/choi_superop_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
