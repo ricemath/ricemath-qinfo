@@ -217,6 +217,80 @@ mod tests {
             assert_eq!(bits(&out), bits(&expected), "function {f}");
         }
     }
+    // Given valid inputs, every new call returns the C layout and the core result bits.
+    fn remaining<T: Float>() {
+        let mut rho = vec![Complex::zero(); 4];
+        q::density_from_bloch([T::from_f64(0.2), T::from_f64(-0.3), T::from_f64(0.4)], &mut rho).unwrap();
+        let mut werner = vec![Complex::zero(); 16];
+        for (i, z) in werner.iter_mut().enumerate() {
+            *z = Complex::real(T::from_f64(if matches!(i, 0 | 15) { 0.7 * 0.5 + 0.075 } else if matches!(i, 3 | 12) { 0.7 * 0.5 } else if matches!(i, 5 | 10) { 0.075 } else { 0.0 }));
+        }
+        let mut kraus = vec![Complex::zero(); 16];
+        q::qubit_channel_kraus(q::QubitChannel::Depolarizing, T::from_f64(0.3), &mut kraus).unwrap();
+        let mut choi = vec![Complex::zero(); 16]; q::choi_from_kraus(2, &kraus, &mut choi).unwrap();
+        let normals = vec![1.0, 2.0, -3.0, 4.0, 5.0, -6.0, 7.0, 8.0];
+        let nr: Vec<_> = normals.iter().copied().map(T::from_f64).collect();
+        let mut out = Vec::new(); let mut detail = zero_detail();
+        for f in 14..31 {
+            let (ints, args, len) = match f {
+                14..=16 => (vec![2], [flat(&rho), flat(&rho)].concat(), 1),
+                17 | 18 => (vec![], flat(&werner), 1), 19 => (vec![], flat(&rho), 3),
+                20 => (vec![], vec![0.2, -0.3, 0.4, 99.0], 8), 21 => (vec![2], flat(&rho), 1),
+                22 => (vec![3], vec![0.3], 33),
+                23 => (vec![2], [flat(&kraus), flat(&rho)].concat(), 8),
+                24 => (vec![2], [vec![0.3], flat(&rho)].concat(), 8),
+                25 | 26 => (vec![2], flat(&kraus), 32), 27 => (vec![1], flat(&kraus), 16),
+                28 => (vec![2], flat(&choi), 33), 29 => (vec![2], normals[..4].to_vec(), 4),
+                _ => (vec![2], normals.clone(), 8),
+            };
+            out.push(99.0); detail.code = 77;
+            assert_eq!(call::<T>(f, &ints, &args, &mut out, &mut detail), 0, "function {f}");
+            assert_eq!(out.len(), len, "function {f}"); assert_eq!(detail, zero_detail());
+            let mut work = vec![Complex::zero(); 64]; let mut matrix = vec![Complex::zero(); 16];
+            let expected = match f {
+                14 => vec![q::fidelity(2, &rho, &rho, &mut work[..16]).unwrap().to_f64()],
+                15 => vec![q::trace_distance(2, &rho, &rho, &mut work[..8]).unwrap().to_f64()],
+                16 => vec![q::bures_distance(2, &rho, &rho, &mut work[..16]).unwrap().to_f64()],
+                17 => { let x = q::concurrence(&werner, &mut work).unwrap().to_f64(); assert!((x - 0.55).abs() < 1e-5); vec![x] },
+                18 => vec![q::entanglement_of_formation(&werner, &mut work).unwrap().to_f64()],
+                19 => q::bloch_vector(&rho).unwrap().map(T::to_f64).to_vec(),
+                20 => { q::density_from_bloch([T::from_f64(0.2), T::from_f64(-0.3), T::from_f64(0.4)], &mut matrix[..4]).unwrap(); flat(&matrix[..4]) },
+                21 => vec![q::pauli_expectation(&[q::Pauli::Y], &rho).unwrap().to_f64()],
+                22 => [vec![4.0], flat(&kraus)].concat(),
+                23 => { q::apply_kraus(2, &kraus, &rho, &mut matrix[..4], &mut work[..4]).unwrap(); flat(&matrix[..4]) },
+                24 => { q::depolarize(2, T::from_f64(0.3), &rho, &mut matrix[..4]).unwrap(); flat(&matrix[..4]) },
+                25 => flat(&choi),
+                26 => { q::superoperator_from_kraus(2, &kraus, &mut matrix).unwrap(); flat(&matrix) },
+                27 => { let mut r = vec![T::ZERO; 16]; q::ptm_from_kraus(1, &kraus, &mut r, &mut work[..12]).unwrap(); r.iter().map(|x| x.to_f64()).collect() },
+                28 => { let count = q::kraus_from_choi(2, &choi, &mut matrix, &mut work[..32]).unwrap(); assert_eq!(count, 4); [vec![4.0], flat(&matrix[..count * 4])].concat() },
+                29 => { q::haar_state(2, &nr[..4], &mut matrix[..2]).unwrap(); flat(&matrix[..2]) },
+                _ => { q::haar_unitary(2, &nr, &mut matrix[..4]).unwrap(); flat(&matrix[..4]) },
+            };
+            assert_eq!(bits(&out), bits(&expected), "function {f}");
+        }
+    }
+    #[test] fn remaining_f64() { remaining::<f64>(); }
+    #[test] fn remaining_f32() { remaining::<f32>(); }
+    fn remaining_errors<T: Float>() {
+        let mut out = vec![42.0]; let mut d = zero_detail();
+        for code in [9, -1] {
+            assert_eq!(call::<T>(22, &[code], &[0.3], &mut out, &mut d), 257);
+            assert_eq!(text(&d.field), "channel"); assert!(out.is_empty());
+        }
+        for (f, ints, args) in [(22, vec![3], vec![]), (24, vec![2], vec![]), (20, vec![], vec![0.0, 0.0])] {
+            out.push(42.0); assert_eq!(call::<T>(f, &ints, &args, &mut out, &mut d), 100); assert!(out.is_empty());
+        }
+        for f in [14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30] {
+            for dim in [65, i32::MAX] {
+                assert_eq!(call::<T>(f, &[dim], &[0.3], &mut out, &mut d), 257, "function {f}"); assert!(out.is_empty());
+            }
+        }
+        for codes in [vec![], vec![-1], vec![0; 7]] {
+            assert_eq!(call::<T>(21, &codes, &[], &mut out, &mut d), 257); assert!(out.is_empty());
+        }
+    }
+    #[test] fn remaining_errors_f64() { remaining_errors::<f64>(); }
+    #[test] fn remaining_errors_f32() { remaining_errors::<f32>(); }
     #[test] fn valid_f64() { valid::<f64>(); }
     #[test] fn valid_f32() { valid::<f32>(); }
     #[test] fn errors() {
