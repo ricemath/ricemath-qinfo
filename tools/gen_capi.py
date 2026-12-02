@@ -146,11 +146,10 @@ def main() -> int:
     except ValueError as error:
         print(f"gen_capi: {error}", file=sys.stderr)
         return 2
-    if args.check:
-        if not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != output:
-            print("stale: capi/include/ricemath_qinfo.h")
-            return 1
-    else:
+    if args.check and (not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != output):
+        print("stale: capi/include/ricemath_qinfo.h")
+        return 1
+    if not args.check:
         HEADER.write_text(output, encoding="utf-8")
     return 0
 
