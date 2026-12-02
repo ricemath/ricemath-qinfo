@@ -8,3 +8,4 @@ Added parity and ABI tests first; the base fails to compile for missing exports.
 All 19 focused tests pass; both parity tests and all typed ABI checks pass. Gate clippy and lint checks passed. Clarified pointer widths and documented units; vector output uses normal overlap checks.
 The focused suite passes all required cases; added null-pointer, vector-overlap, and null-before-enum edge cases. The first gate is completing no_std checks; a final gate will validate the last boundary-test changes.
 First full gate ended GATE GREEN. Focused tests also pass the added boundary cases. Running the final gate after the documentation and fixed-function signature checks.
+Complete: final tools/gate.sh exited 0 and ended GATE GREEN; all 19 C API tests pass, including both precisions, error details, and the 31 export pairs plus fixed signatures. No dependency or fixture changes.
