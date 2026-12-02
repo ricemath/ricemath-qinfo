@@ -77,7 +77,7 @@ pub fn superoperator_from_choi<T: Float>(
     for row in 0..block {
         for col in 0..block {
             let source = (col % d * d + row % d) * block + col / d * d + row / d;
-            set(out, row * block + col, get(input, source));
+            set(out, row * block + col, get(choi, source));
         }
     }
     Ok(())

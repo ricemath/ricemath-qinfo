@@ -1,6 +1,7 @@
 """Generate Choi conversion and defect references without calling Rust."""
 import argparse
 import importlib
+import importlib.util
 import math
 import pathlib
 import platform
@@ -11,12 +12,18 @@ import numpy as np
 
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+if spec is None or spec.loader is None:
+    msg = "cannot load oracle formulas"
+    raise SystemExit(msg)
+formulas = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(formulas)
 FUNCTIONS = ("superoperator_from_choi", "choi_from_superoperator",
              "trace_preserving_defect", "unital_defect")
 def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]:
     """Use high precision definitions and an ascending float partial-trace mirror."""
     b = d * d
-    oracle = [mp.mpc(z.real, z.imag) for z in a.flat]
+    oracle = formulas.cpairs(a.ravel().view(float).tolist(), b * b)
     if fn in FUNCTIONS[:2]:
         out = [mp.mpc(0)] * (b * b)
         for j, i, ell, k in product(range(d), repeat=4):
@@ -24,7 +31,8 @@ def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]
             dst, src = (s, c) if fn == FUNCTIONS[0] else (c, s)
             out[dst] = oracle[src]
         x = np.einsum("kilj->jilk", a.reshape((d,) * 4)).reshape(b, b)
-        return [v for z in out for v in (z.real, z.imag)], x.view(float).ravel().tolist(), x.view(float).ravel().tolist()
+        pairs = x.ravel().view(float).tolist()
+        return [v for z in out for v in (z.real, z.imag)], pairs, pairs
     vals, mirrored = [], []
     ct = np.complex64 if ty == "f32" else np.complex128
     for i in range(d):
@@ -46,16 +54,16 @@ if __name__ == "__main__":
         channels.append(("identity", d, np.eye(d)[None].astype(complex)))
         a = rng.normal(size=(3 * d, d)) + 1j * rng.normal(size=(3 * d, d))
         q, _ = np.linalg.qr(a)
-        channels.append(("random-tp", d, q.reshape(3, d, d)))
-        channels.append(("random-not-tp", d, a.reshape(3, d, d) / d))
+        channels.extend((("random-tp", d, q.reshape(3, d, d)),
+                         ("random-not-tp", d, a.reshape(3, d, d) / d)))
     for p in (0.0, 0.25, 1.0):
         a = np.array([[[1, 0], [0, math.sqrt(1 - p)]],
                       [[0, math.sqrt(p)], [0, 0]]], dtype=complex)
-        channels.append(("amplitude", 2, a))
-        channels.append(("gad", 2, np.concatenate((math.sqrt(0.25) * a,
-                                        math.sqrt(0.75) * a[:, ::-1, ::-1]))))
-        channels.append(("bit-flip", 2, np.array([math.sqrt(1 - p) * np.eye(2),
-                                      math.sqrt(p) * np.array([[0, 1], [1, 0]])])))
+        channels.extend((("amplitude", 2, a),
+                         ("gad", 2, np.concatenate((math.sqrt(0.25) * a,
+                                                   math.sqrt(0.75) * a[:, ::-1, ::-1]))),
+                         ("bit-flip", 2, np.array([math.sqrt(1 - p) * np.eye(2),
+                                                  math.sqrt(p) * np.array([[0, 1], [1, 0]])]))))
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -88,7 +96,8 @@ if __name__ == "__main__":
                 eps = float(np.finfo(ty.replace("f", "float")).eps)
                 error = max(abs(mp.mpf(v) - w) for v, w in zip(mirror, o, strict=True))
                 k = max(32, 2 ** math.ceil(math.log2(max(1.0, float(8 * error / (eps * scale))))))
-                fields = [fn, "-", name, f"{d};{d**4+1}", ";".join(map(repr, a.view(float).ravel().tolist())), "-",
+                args = ";".join(map(repr, a.ravel().view(float).tolist()))
+                fields = [fn, "-", name, f"{d};{d**4+1}", args, "-",
                           ";".join(str(float(v)) for v in o), repr(scale), str(k),
                           ";".join(map(repr, x))]
                 lines.append("\t".join(fields))
