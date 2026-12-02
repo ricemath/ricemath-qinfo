@@ -6,9 +6,11 @@ import math
 import pathlib
 import platform
 import sys
+
 import mpmath as mp
 import numpy as np
 import scipy
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 M = importlib.import_module("mirror")
@@ -16,8 +18,8 @@ M = importlib.import_module("mirror")
 
 def basis(d: int, *, oracle: bool) -> list:
     """Build the ordered generators and verify their trace inner products."""
-    zero = (lambda: mp.zeros(d)) if oracle else (lambda: np.zeros((d, d), complex))
-    mats = []
+    zero, mats = ((lambda: mp.zeros(d)) if oracle else
+                  (lambda: np.zeros((d, d), complex))), []
     for phase in (1, -1j):
         for j in range(d):
             for k in range(j + 1, d):
