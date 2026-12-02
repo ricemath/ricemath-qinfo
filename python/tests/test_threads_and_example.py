@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check concurrent calls and the documented Python example."""
 
@@ -16,6 +17,7 @@ from ricemath_qinfo._native import LIB, Complex
 from test_replay import FUNCTIONS, decode, encode, fixture_lines, items, verify
 
 ROOT = Path(__file__).resolve().parents[2]
+THREAD_SECONDS = 20
 
 
 def outcome(line: str) -> tuple:
@@ -43,7 +45,7 @@ def test_threads_equal_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         for index, actual in enumerate(pool.map(outcome, rows * 4)):
             verify(actual == serial[index % len(rows)], f"Thread result differs: row {index}")
-    verify(monotonic() - start < 20, "Serial and threaded replay must finish in under 20 s")
+    verify(monotonic() - start < THREAD_SECONDS, "Replay must finish in under 20 s")
 
 
 def test_code_decodes_on_another_thread() -> None:
@@ -94,7 +96,8 @@ def test_example_matches_documents() -> None:
     expected = expected_output("docs/python.md", "python/examples/example.py")
     verify(expected == expected_output("docs/c-api.md", "capi/examples/example.c"), "C mismatch")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
