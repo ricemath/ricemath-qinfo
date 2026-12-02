@@ -6,10 +6,8 @@ use ricemath_qinfo::represent::{
     trace_preserving_defect, unital_defect,
 };
 use ricemath_qinfo::{Complex, Error, Float};
-fn bits<T: Float>(z: &Complex<T>) -> (u64, u64) {
-    (z.re.to_f64().to_bits(), z.im.to_f64().to_bits())
-}
 fn replay<T: Float>(text: &str) {
+    let bits = |z: &Complex<T>| (z.re.to_f64().to_bits(), z.im.to_f64().to_bits());
     let mut counts = [0; 4];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
@@ -54,8 +52,6 @@ fn replay<T: Float>(text: &str) {
         }
     }
     assert_eq!(counts, [29, 29, 28, 28]);
-}
-fn properties<T: Float>() {
     for d in [1_usize, 2, 3, 4, 8] {
         let mut k = vec![Complex::zero(); d * d];
         for i in 0..d {
@@ -101,12 +97,7 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn oracle_replay() {
+fn oracle_replay_and_route_p() {
     replay::<f64>(include_str!("data/choi_superop.tsv"));
     replay::<f32>(include_str!("data/choi_superop_f32.tsv"));
-}
-#[test]
-fn route_p() {
-    properties::<f64>();
-    properties::<f32>();
 }
