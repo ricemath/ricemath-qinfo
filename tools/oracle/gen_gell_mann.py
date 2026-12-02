@@ -6,9 +6,11 @@ import math
 import pathlib
 import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+# These packages are required only in the separate oracle environment.
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
