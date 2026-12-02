@@ -5,12 +5,10 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-
 static size_t checks;
 static int failed;
 static void check(int ok, const char *name) {
-    ++checks;
-    if (!ok) { (void)printf("FAIL: %s\n", name); failed = 1; }
+    ++checks; if (!ok) { (void)printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(ok) check((ok), #ok)
 #define CALL(name, ...) CHECK(F(name)(__VA_ARGS__, NULL) == 0)
@@ -81,14 +79,12 @@ SUITE(_f64, double, rm_qinfo_complex, 1e-12)
 #define F(name) rm_qinfo_##name##_f32
 SUITE(_f32, float, rm_qinfo_complex_f32, 1e-5)
 #undef F
-
 int main(void) {
     static const char *const names[6] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     CHECK(sizeof(rm_qinfo_complex) == 16 && offsetof(rm_qinfo_complex, im) == 8);
     CHECK(sizeof(rm_qinfo_complex_f32) == 8 && offsetof(rm_qinfo_complex_f32, im) == 4);
     smoke_f64(); smoke_f32();
-    CHECK(rm_qinfo_error_kind(257) == 1);
-    CHECK(strcmp(rm_qinfo_error_kind_name(257), "invalid_input") == 0);
+    CHECK(rm_qinfo_error_kind(257) == 1); CHECK(strcmp(rm_qinfo_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_qinfo_error_kind_name(2), "no_value") == 0);
     for (int32_t i = 0; i < 6; ++i) { CHECK(strcmp(rm_qinfo_error_kind_name(i), names[(size_t)i]) == 0); }
     CHECK(strcmp(rm_qinfo_error_kind_name(99), "unknown") == 0);
