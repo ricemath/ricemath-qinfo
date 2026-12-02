@@ -7,3 +7,4 @@ Generated-data tests now exist; base compilation must fail because both new modu
 Both conversions and spec are implemented; checking focused replay and lint before the full gate.
 Replay count corrected; added non-Hermitian, imaginary-diagonal and excess-vector-length error rows. Clippy passes.
 Focused tests pass in 0.01 seconds: 29 value and 15 error rows per precision, plus route P identities through d=64. Gate started.
+Full standard-feature tests and doctests pass; gate continues through no_std and documentation. Reducing added source to the packet line limit.
