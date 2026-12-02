@@ -6,6 +6,7 @@ import pathlib
 import platform
 from collections.abc import Iterator
 from importlib import metadata
+from itertools import product
 
 import numpy as np
 
@@ -39,13 +40,10 @@ def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]
     oracle = [mp.mpc(z.real, z.imag) for z in a.flat]
     if fn in FUNCTIONS[:2]:
         out = [mp.mpc(0)] * (b * b)
-        for j in range(d):
-            for i in range(d):
-                for ell in range(d):
-                    for k in range(d):
-                        s, c = (j * d + i) * b + ell * d + k, (k * d + i) * b + ell * d + j
-                        dst, src = (s, c) if fn == FUNCTIONS[0] else (c, s)
-                        out[dst] = oracle[src]
+        for j, i, ell, k in product(range(d), repeat=4):
+            s, c = (j * d + i) * b + ell * d + k, (k * d + i) * b + ell * d + j
+            dst, src = (s, c) if fn == FUNCTIONS[0] else (c, s)
+            out[dst] = oracle[src]
         x = np.einsum("kilj->jilk", a.reshape((d,) * 4)).reshape(b, b)
         return [v for z in out for v in (z.real, z.imag)], flat(x), flat(x)
     vals, mirrored = [], []
@@ -100,15 +98,14 @@ def main() -> None:
                           ";".join(map(repr, x))]
                 lines.append("\t".join(fields))
         for fn in FUNCTIONS:
-            for d, args, size, err in [(0, [], 0, "d"), (9, [], 0, "d"),
-                                       (2**64-1, [], 0, "d"), (2, [], 0, "input"),
-                                       (1, [1, 0, 2, 0], 0, "input"),
-                                       (1, [math.nan, 0], 0, "input"),
-                                       (1, [0, math.inf], 0, "input"), (1, [1, 0], 0, "out")]:
+            for d, args, err in [(0, [], "d"), (9, [], "d"), (2**64-1, [], "d"),
+                                 (2, [], "input"), (1, [1, 0, 2, 0], "input"),
+                                 (1, [math.nan, 0], "input"), (1, [0, math.inf], "input"),
+                                 (1, [1, 0], "out")]:
                 if err == "out" and fn in FUNCTIONS[2:]:
                     continue
                 argname = "superop" if fn == FUNCTIONS[1] else "choi"
-                lines.append("\t".join([fn, "-", "error", f"{d};{size}",
+                lines.append("\t".join([fn, "-", "error", f"{d};0",
                                         ";".join(map(repr, args)) or "-",
                                         f"InvalidInput:{argname if err == 'input' else err}",
                                         *["-"]*4]))
