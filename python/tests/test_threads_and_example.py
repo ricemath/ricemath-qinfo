@@ -114,4 +114,5 @@ def test_document_covers_public_api() -> None:
         verify(f"## {section}\n" in document, f"Missing section: {section}")
     table = "\n".join(line for line in document.splitlines() if line.startswith("|"))
     names = set(re.findall(r"`([A-Za-z_][A-Za-z_0-9]*)`", table))
-    verify(set(q.__all__) <= names, f"Undocumented exports: {set(q.__all__) - names}")
+    exports = set(vars(q)["__all__"])
+    verify(exports <= names, f"Undocumented exports: {exports - names}")
