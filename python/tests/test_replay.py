@@ -179,3 +179,24 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_QINFO_RESULTS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_QINFO_RESULTS"):
         test_fixture_rows_replay()
+
+
+@pytest.mark.parametrize("change", ["bits", "length", "code", "field", "success_code"])
+def test_replay_detects_difference(change: str) -> None:
+    """Given a changed expectation, when replayed, then identify the differing fixture row."""
+    rows, _ = fixture_lines()
+    error_row = change in {"code", "field"}
+    columns = next(line.split("\t") for line in rows if (line.split("\t")[6] != "0") == error_row)
+    if change == "bits":
+        results = columns[7].split(",")
+        results[0] = f"{int(results[0], 16) ^ 1:016x}"
+        columns[7] = ",".join(results)
+    elif change == "length":
+        columns[7] = ",".join(columns[7].split(",")[:-1]) or "-"
+    elif change in {"code", "success_code"}:
+        columns[6] = str(int(columns[6]) + 256)
+    else:
+        columns[8] += "_changed"
+    difference = compare_row("\t".join(columns))
+    verify(difference is not None, f"Replay missed changed {change}")
+    verify(" ".join(columns[1:4]) in difference, "Difference must name precision, function and row")
