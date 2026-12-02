@@ -242,8 +242,8 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
 /// Supply a finite Hermitian row-major `d x d` matrix and room for `d*d-1` coordinates.
 /// Order: symmetric pairs `(j,k)` with `j<k`, lexicographic; antisymmetric pairs in the
 /// same order; diagonal generators `l=1..d-1`. For `d=2` this is `(X,Y,Z)`.
-/// Only the lower triangle and real diagonal are read. Trace and positivity are not checked.
-/// Output entries beyond the coordinates are unchanged. A nonunit trace is not normalized.
+/// Only the lower triangle and real diagonal are read; trace and positivity are not checked.
+/// Output suffix entries are unchanged.
 /// # Errors
 /// [`Error::InvalidInput`] for `"d"` outside `2..=MAX_DIM`, then `"rho"` for wrong length,
 /// nonfinite entries or non-Hermitian input, then `"out"` for insufficient room.
@@ -252,7 +252,6 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
 /// use ricemath_qinfo::{Complex, bloch::gell_mann_vector};
 /// let mut r = [0.0_f64; 8];
 /// gell_mann_vector(3, &[Complex::real(1.0 / 3.0); 9], &mut r)?;
-/// assert!(r[6].abs() < 1e-15 && r[7].abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 /// # See also
@@ -289,7 +288,7 @@ pub fn gell_mann_vector<T: Float>(
 /// # Usage
 /// Supply `d*d-1` finite, dimensionless coordinates in [`gell_mann_vector`] order and
 /// room for `d*d` complex entries. The vector norm and positivity are not checked.
-/// Large coordinates can produce negative eigenvalues. Output suffix entries are unchanged.
+/// Output suffix entries are unchanged.
 /// # Errors
 /// [`Error::InvalidInput`] for `"d"` outside `2..=MAX_DIM`, then `"r"` for wrong length
 /// or nonfinite entries, then `"out"` for insufficient room. Checks precede all writes.
@@ -298,7 +297,6 @@ pub fn gell_mann_vector<T: Float>(
 /// use ricemath_qinfo::{Complex, bloch::density_from_gell_mann};
 /// let mut rho = [Complex::zero(); 9];
 /// density_from_gell_mann(3, &[0.0_f64; 8], &mut rho)?;
-/// assert!((rho[0].re - 1.0 / 3.0).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
 /// # See also

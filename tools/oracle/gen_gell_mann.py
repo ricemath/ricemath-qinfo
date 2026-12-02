@@ -6,11 +6,9 @@ import math
 import pathlib
 import platform
 import sys
-
 import mpmath as mp
 import numpy as np
 import scipy
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 M = importlib.import_module("mirror")
@@ -128,10 +126,9 @@ def main() -> None:
                     x = [float(np.trace(a @ b).real) for b in xb]
                 scale = max(1, *map(abs, o), math.hypot(*args))
                 assert max(abs(v - w) for v, w in zip(o, x, strict=True)) < 1e-6 * scale
-                m = mirror(d, args, ty, inverse=inverse)
+                delta = np.asarray(mirror(d, args, ty, inverse=inverse)) - o
                 k = 32
-                error_units = max(abs(v - w) for v, w in zip(m, o, strict=True))
-                while k < 8 * error_units / (float(M.Ty(ty).eps) * scale):
+                while k < 8 * max(abs(delta)) / (float(M.Ty(ty).eps) * scale):
                     k *= 2
                 fields = [";".join(map(repr, o)), repr(scale), str(k), ";".join(map(repr, x))]
             fn = "density_from_gell_mann" if inverse else "gell_mann_vector"
