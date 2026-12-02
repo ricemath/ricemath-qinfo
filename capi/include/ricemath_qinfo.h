@@ -93,8 +93,8 @@ int32_t rm_qinfo_entanglement_of_formation_f32(const rm_qinfo_complex_f32 *rho, 
 /* bloch */
 int32_t rm_qinfo_bloch_vector(const rm_qinfo_complex *rho, size_t rho_len, double *result, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_bloch_vector_f32(const rm_qinfo_complex_f32 *rho, size_t rho_len, float *result, rm_qinfo_error_detail *detail);
-int32_t rm_qinfo_density_from_bloch(const double * r, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
-int32_t rm_qinfo_density_from_bloch_f32(const float * r, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_density_from_bloch(const double *r, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_density_from_bloch_f32(const float *r, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_pauli_expectation(const int32_t *paulis, size_t paulis_len, const rm_qinfo_complex *rho, size_t rho_len, double *result, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_pauli_expectation_f32(const int32_t *paulis, size_t paulis_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, float *result, rm_qinfo_error_detail *detail);
 /* channel */
