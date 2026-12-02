@@ -1,0 +1,27 @@
+name: pure_concurrence
+module: concurrence
+status: implemented
+row: QINFO-PURE-STATE-CONCURRENCE
+functions: [concurrence_pure, i_concurrence]
+signatures: |
+  pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error>
+  pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Result<T, Error>
+summary: "closed form concurrence for pure two-qubit and bipartite kets"
+fixture: ../data/pure_concurrence.tsv i_concurrence
+formula: "2 times the square root of the sum of squared 2 by 2 minors divided by the ket norm squared; for two qubits this is 2 |psi00 psi11 - psi01 psi10| / N"
+range_note: "da and db in 1..=MAX_DIM and product <= MAX_DIM; ket finite, correct length and positive norm"
+citations:
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "route O generator"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digit minor sums; pure_concurrence.tsv and f32 twin"
+    test: tests/pure_concurrence.rs
+  - route: X
+    what: "numpy float64 normalized reduced density matrix purity"
+    test: tests/pure_concurrence.rs
+  - route: P
+    what: "two-qubit equality, product and Bell kets, phase and subsystem swap invariance"
+    test: tests/pure_concurrence.rs
+types: [f32, f64]
