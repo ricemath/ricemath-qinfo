@@ -205,3 +205,33 @@ Each tab-separated line contains `R`, precision, function, `file:line`, comma-se
 bit patterns, status code, result f64 bit patterns, and detail field. Empty lists/fields and error results use `-`;
 bit patterns have 16 hex digits. `END 1010` terminates the stream: 505 rows per fixture file, all 31 functions in
 both precisions. f32 inputs round inside the dispatcher; results widen exactly to f64.
+
+## Example
+
+Run [wasm/js/example.mjs](../wasm/js/example.mjs) from the repository root.
+It uses the same Bell state, Werner state `0.7 B + 0.075 I`, and mixed qubit as
+the [C example](../capi/examples/example.c). Each printed number comes from the module;
+f64 results use 15 significant digits and f32 concurrence uses six.
+
+After the release build above, copy the module to the path used by the gate and run:
+
+```sh
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_qinfo_wasm.wasm target/wasm/ricemath_qinfo_wasm.wasm
+node wasm/js/example.mjs target/wasm/ricemath_qinfo_wasm.wasm
+```
+
+The gate runs this example and compares its output with the following block,
+captured from a run:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+partialTrace: 0.5 0 0 0.5
+vonNeumannEntropy (bits): 1
+concurrence: 0.55
+negativity: 0.275
+fidelity: 1
+depolarizing Kraus count: 4
+concurrence_f32: 0.550000
+purity error: code=257 kind=1 kindName=invalid_input position=0 field=d reason=must be in 1 ..= MAX_DIM
+```
