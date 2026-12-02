@@ -5,3 +5,4 @@ Base focused test fails because no wasm package exists; wrote native tests first
 Added the workspace member and C export adapter; the unlocked offline build succeeded and added the wasm lockfile block. Running focused native tests and strict clippy before documenting the ABI.
 Focused native tests (both precisions, errors, metadata) and strict clippy pass; added ABI/status documentation. Building the installed wasm target next, then checking imports and running the full gate.
 Release wasm32 build succeeded; Node reports imports [] and module size 184204 bytes. Full project gate is now running.
+Node runtime ABI smoke passed for both precisions, error offsets and reserved calls. Added odd-input and missing-input edge coverage and made argument splits saturating for oversized dimensions.
