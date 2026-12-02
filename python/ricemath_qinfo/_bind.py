@@ -1,4 +1,6 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Table-driven Python adapters for eigen, state, composite, and PPT calls."""
+
 from __future__ import annotations
 
 import ctypes as ct
@@ -26,6 +28,7 @@ class Eigen:
 
 
 # Name, public input names, result kind, number of work matrices.
+MAX_DIM = 64
 FUNCTIONS = (
     ("hermitian_eigenvalues", "d a", "values", 1),
     ("hermitian_eigen", "d a", "eigen", 1),
@@ -47,22 +50,37 @@ def pack(values: Sequence[complex | float], entry: type[ct.Structure]) -> ct.Arr
 
 def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Callable:
     """Create a signature-checked adapter with fresh storage for every call."""
-    annotations = {"d": int, "da": int, "db": int, "keep": Subsystem | int,
-                   "which": Subsystem | int}
-    returns = {"scalar": float, "values": tuple[float, ...], "eigen": Eigen,
-               "matrix": tuple[complex, ...]}
-    signature = inspect.Signature([
-        inspect.Parameter(key, inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                          annotation=annotations.get(key, Sequence[complex]))
-        for key in parameters.split()
-    ], return_annotation=returns[result])
+    annotations = {
+        "d": int,
+        "da": int,
+        "db": int,
+        "keep": Subsystem | int,
+        "which": Subsystem | int,
+    }
+    returns = {
+        "scalar": float,
+        "values": tuple[float, ...],
+        "eigen": Eigen,
+        "matrix": tuple[complex, ...],
+    }
+    signature = inspect.Signature(
+        [
+            inspect.Parameter(
+                key,
+                inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=annotations.get(key, Sequence[complex]),
+            )
+            for key in parameters.split()
+        ],
+        return_annotation=returns[result],
+    )
     entry, real = (ComplexF32, ct.c_float) if suffix else (Complex, ct.c_double)
 
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
         dimensions = [bound[key] for key in ("d", "da", "db") if key in bound]
         n = dimensions[0] if len(dimensions) == 1 else dimensions[0] * dimensions[1]
-        valid = all(0 <= dim <= 64 for dim in dimensions) and n <= 64
+        valid = all(0 <= dim <= MAX_DIM for dim in dimensions) and n <= MAX_DIM
         n = n if valid else 0
         size = n * n
         if name == "partial_trace":
@@ -89,18 +107,21 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
         check(getattr(LIB, "rm_qinfo_" + name + suffix)(*native, ct.byref(detail)), detail)
         if result == "scalar":
             return scalar.value
-        if result == "values":
-            return tuple(values)
         output = tuple(complex(z.re, z.im) for z in matrix)
-        return Eigen(tuple(values), output) if result == "eigen" else output
+        return {"values": tuple(values), "eigen": Eigen(tuple(values), output)}.get(result, output)
 
     invoke.__name__, invoke.__qualname__ = name + suffix, name + suffix
-    invoke.__doc__ = f"Compute {name.replace('_', ' ')}; matrices are row-major, dimension <= 64."
+    invoke.__doc__ = (
+        f"Compute {name.replace('_', ' ')}; matrices are row-major, dimension <= MAX_DIM."
+    )
     invoke.__signature__ = signature
     invoke.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
     invoke.__annotations__["return"] = returns[result]
     return invoke
 
 
-EXPORTS = {name + suffix: make(name, params, result, work, suffix)
-           for name, params, result, work in FUNCTIONS for suffix in ("", "_f32")}
+EXPORTS = {
+    name + suffix: make(name, params, result, work, suffix)
+    for name, params, result, work in FUNCTIONS
+    for suffix in ("", "_f32")
+}
