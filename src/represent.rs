@@ -64,11 +64,10 @@ fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
 /// Convert a Choi matrix to the column-stacking superoperator by exact copies.
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
-/// Input has exactly `d^4` finite entries; output needs at least that many.
+/// As elsewhere in this module, `1 <= d` and `d*d <= MAX_DIM`. Input has exactly `d^4` finite entries; output needs at least that many.
 /// No Hermitian or positivity check is made. Extra output entries are untouched.
 /// # Errors
-/// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
-/// then `"choi"` for wrong length or nonfinite entries, then `"out"` for insufficient room.
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `choi`, then short `out`.
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::superoperator_from_choi};
@@ -94,8 +93,7 @@ pub fn superoperator_from_choi<T: Float>(
 /// Input has exactly `d^4` finite entries; output needs at least that many.
 /// No Hermitian or positivity check is made. Extra output entries are untouched.
 /// # Errors
-/// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
-/// then `"superop"` for wrong length or nonfinite entries, then `"out"` for insufficient room.
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `superop`, then short `out`.
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::choi_from_superoperator};
@@ -143,8 +141,7 @@ fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<
 /// Returns `max_ij |sum_k J[(i d+k) D+(j d+k)] - delta_ij|`, summing ascending `k`.
 /// Input has exactly `d^4` finite entries. No Hermitian or positivity check is made.
 /// # Errors
-/// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
-/// then `"choi"` for wrong length or nonfinite entries.
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length or nonfinite `choi`.
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::trace_preserving_defect};
@@ -161,8 +158,7 @@ pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Resul
 /// Returns `max_kl |sum_i J[(i d+k) D+(i d+l)] - delta_kl|`, summing ascending `i`.
 /// Input has exactly `d^4` finite entries. No Hermitian or positivity check is made.
 /// # Errors
-/// [`Error::InvalidInput`] names `"d"` unless `1 <= d` and `d*d <= MAX_DIM`,
-/// then `"choi"` for wrong length or nonfinite entries.
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length or nonfinite `choi`.
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, represent::unital_defect};
