@@ -8,7 +8,7 @@ It needs no JavaScript package or binding generator; the JavaScript wrapper is p
 | Part | Content | Status |
 | --- | --- | --- |
 | 1 | Crate wasm/: call exports, numbers 0 to 13 | done |
-| 2 | Call numbers 14 to 30 | planned |
+| 2 | Call numbers 14 to 30 | done |
 | 3 | JavaScript wrapper wasm/js/ with types | planned |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
@@ -44,8 +44,8 @@ The detail is 208 bytes: `code` i32 at 0, `set` u32 at 4, `expected` u64 at 8, `
 and `reason` at 80 (128 bytes). Text fields are NUL-terminated UTF-8; success clears the detail.
 C errors use `kind + 256 * (position + 1)` with C argument positions starting at zero, or kind alone.
 Kinds are 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error; success is 0.
-Code 100 (`bad_call`) means unknown function, wrong integer count, negative dimension, or `not bound yet`
-for numbers 14 to 30. Every error clears the result list; bad-call details contain only code and reason.
+Code 100 (`bad_call`) means unknown function, wrong integer count, negative dimension, or missing real
+arguments for `density_from_bloch`, `qubit_channel_kraus`, or `depolarize`. Every error clears the result list; bad-call details contain only code and reason.
 Dimensions above 64 allocate no output or work buffers and are validated by the C library.
 
 In this table, `M(d)` means `2*d*d` floats, `K(d)` means `2*d` floats, and results list f64 counts.
@@ -67,22 +67,28 @@ Arguments follow C order; splits use the smaller of the stated count and the ava
 | 11 | von_neumann_entropy | d | rho: M(d) | 1 |
 | 12 | renyi_entropy | d | alpha: first (or 0), rho: rest | 1 |
 | 13 | relative_entropy | d | rho: first M(d), sigma: rest | 1 |
-| 14 | fidelity | reserved | not bound yet | code 100 |
-| 15 | trace_distance | reserved | not bound yet | code 100 |
-| 16 | bures_distance | reserved | not bound yet | code 100 |
-| 17 | concurrence | reserved | not bound yet | code 100 |
-| 18 | entanglement_of_formation | reserved | not bound yet | code 100 |
-| 19 | bloch_vector | reserved | not bound yet | code 100 |
-| 20 | density_from_bloch | reserved | not bound yet | code 100 |
-| 21 | pauli_expectation | reserved | not bound yet | code 100 |
-| 22 | qubit_channel_kraus | reserved | not bound yet | code 100 |
-| 23 | apply_kraus | reserved | not bound yet | code 100 |
-| 24 | depolarize | reserved | not bound yet | code 100 |
-| 25 | choi_from_kraus | reserved | not bound yet | code 100 |
-| 26 | superoperator_from_kraus | reserved | not bound yet | code 100 |
-| 27 | ptm_from_kraus | reserved | not bound yet | code 100 |
-| 28 | kraus_from_choi | reserved | not bound yet | code 100 |
-| 29 | haar_state | reserved | not bound yet | code 100 |
-| 30 | haar_unitary | reserved | not bound yet | code 100 |
+| 14 | fidelity | d | rho: first M(d), sigma: rest | 1 |
+| 15 | trace_distance | d | rho: first M(d), sigma: rest | 1 |
+| 16 | bures_distance | d | rho: first M(d), sigma: rest | 1 |
+| 17 | concurrence | empty | rho: all | 1 |
+| 18 | entanglement_of_formation | empty | rho: all | 1 |
+| 19 | bloch_vector | empty | rho: all | 3 values |
+| 20 | density_from_bloch | empty | r: first 3 floats (required) | M(2) |
+| 21 | pauli_expectation | Pauli codes, any count | rho: all | 1 |
+| 22 | qubit_channel_kraus | channel code | p: first float (required) | count, then count * M(2) |
+| 23 | apply_kraus | d | kraus: all except last M(d), rho: last M(d) | M(d) |
+| 24 | depolarize | d | p: first float (required), rho: rest | M(d) |
+| 25 | choi_from_kraus | d | kraus: all | 2*d^4 floats |
+| 26 | superoperator_from_kraus | d | kraus: all | 2*d^4 floats |
+| 27 | ptm_from_kraus | n_qubits | kraus: all | 2^(4*n_qubits) reals |
+| 28 | kraus_from_choi | d | choi: all | count, then count * M(d) |
+| 29 | haar_state | d | normals: all (real) | K(d) |
+| 30 | haar_unitary | d | normals: all (real) | M(d) |
 
 Subsystem codes are 0 for A and 1 for B. Entropies are in bits; eigenvalues ascend and eigenvectors are columns.
+
+Pauli codes are 0=I, 1=X, 2=Y, 3=Z; their count and values are validated by the C library.
+Channel codes are 0=bit flip, 1=phase flip, 2=bit-phase flip, 3=depolarizing,
+4=amplitude damping, 5=phase damping. Channel and Pauli codes pass through unchanged.
+The leading count for calls 22 and 28 is an f64 operator count; only those operators follow.
+For call 27 the dimension limit applies to `2^n_qubits`; oversized dimensions allocate no output or work.
