@@ -1,8 +1,10 @@
 //! Choi reshuffling and channel defects: routes O, X and P.
 #[cfg(test)]
 mod common;
-use ricemath_qinfo::represent::{choi_from_kraus, choi_from_superoperator,
-    superoperator_from_choi, superoperator_from_kraus, trace_preserving_defect, unital_defect};
+use ricemath_qinfo::represent::{
+    choi_from_kraus, choi_from_superoperator, superoperator_from_choi, superoperator_from_kraus,
+    trace_preserving_defect, unital_defect,
+};
 use ricemath_qinfo::{Complex, Error, Float};
 
 fn replay<T: Float>(text: &str) {
@@ -14,20 +16,30 @@ fn replay<T: Float>(text: &str) {
         let sentinel = Complex::new(T::from_f64(17.0), T::from_f64(-19.0));
         let mut out = vec![sentinel; ints[1]];
         let index = match r[0] {
-            "superoperator_from_choi" => 0, "choi_from_superoperator" => 1,
-            "trace_preserving_defect" => 2, "unital_defect" => 3, _ => panic!("unknown function"),
+            "superoperator_from_choi" => 0,
+            "choi_from_superoperator" => 1,
+            "trace_preserving_defect" => 2,
+            "unital_defect" => 3,
+            _ => panic!("unknown function"),
         };
         counts[index] += 1;
         let got = match index {
-            0 => superoperator_from_choi(ints[0], &a, &mut out).map(|()| common::flat(&out[..ints[0].pow(4)])),
-            1 => choi_from_superoperator(ints[0], &a, &mut out).map(|()| common::flat(&out[..ints[0].pow(4)])),
+            0 => superoperator_from_choi(ints[0], &a, &mut out)
+                .map(|()| common::flat(&out[..ints[0].pow(4)])),
+            1 => choi_from_superoperator(ints[0], &a, &mut out)
+                .map(|()| common::flat(&out[..ints[0].pow(4)])),
             2 => trace_preserving_defect(ints[0], &a).map(|v| vec![v]),
             _ => unital_defect(ints[0], &a).map(|v| vec![v]),
         };
         if let Some(want) = r[5].strip_prefix("InvalidInput:") {
-            assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want), "{line}");
-            assert!(out.iter().all(|z| z.re.to_f64().to_bits() == sentinel.re.to_f64().to_bits()
-                && z.im.to_f64().to_bits() == sentinel.im.to_f64().to_bits()));
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}"
+            );
+            assert!(out.iter().all(
+                |z| z.re.to_f64().to_bits() == sentinel.re.to_f64().to_bits()
+                    && z.im.to_f64().to_bits() == sentinel.im.to_f64().to_bits()
+            ));
         } else {
             let y = got.unwrap();
             let (o, x) = (common::nums(r[6]), common::nums(r[9]));
@@ -36,10 +48,16 @@ fn replay<T: Float>(text: &str) {
             let bound = common::num(r[8]) * common::eps::<T>() * common::num(r[7]);
             for ((v, o), x) in y.iter().zip(o).zip(x) {
                 assert!(common::within((v.to_f64() - o).abs(), bound), "O: {line}");
-                assert!(common::within((v.to_f64() - x).abs(), bound + (x - o).abs()), "X: {line}");
+                assert!(
+                    common::within((v.to_f64() - x).abs(), bound + (x - o).abs()),
+                    "X: {line}"
+                );
             }
             if index < 2 && out.len() > ints[0].pow(4) {
-                assert_eq!(out.last().unwrap().re.to_f64().to_bits(), sentinel.re.to_f64().to_bits());
+                assert_eq!(
+                    out.last().unwrap().re.to_f64().to_bits(),
+                    sentinel.re.to_f64().to_bits()
+                );
             }
         }
     }
@@ -49,7 +67,9 @@ fn replay<T: Float>(text: &str) {
 fn properties<T: Float>() {
     for d in [1_usize, 2, 3, 4, 8] {
         let mut k = vec![Complex::zero(); d * d];
-        for i in 0..d { k[i * d + (i + 1) % d] = Complex::new(T::ZERO, T::ONE); }
+        for i in 0..d {
+            k[i * d + (i + 1) % d] = Complex::new(T::ZERO, T::ONE);
+        }
         let mut j = vec![Complex::zero(); d.pow(4)];
         let mut s = j.clone();
         let mut back = j.clone();
@@ -71,7 +91,10 @@ fn properties<T: Float>() {
         }
         superoperator_from_choi(d, &back, &mut back.clone()).unwrap();
         choi_from_kraus(d, &k, &mut j).unwrap();
-        for defect in [trace_preserving_defect(d, &j).unwrap(), unital_defect(d, &j).unwrap()] {
+        for defect in [
+            trace_preserving_defect(d, &j).unwrap(),
+            unital_defect(d, &j).unwrap(),
+        ] {
             assert!(defect >= T::ZERO && common::close(defect, T::ZERO, 32.0));
         }
     }
@@ -82,4 +105,7 @@ fn oracle_replay() {
     replay::<f32>(include_str!("data/choi_superop_f32.tsv"));
 }
 #[test]
-fn route_p() { properties::<f64>(); properties::<f32>(); }
+fn route_p() {
+    properties::<f64>();
+    properties::<f32>();
+}
