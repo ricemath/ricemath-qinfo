@@ -5,6 +5,7 @@
 import os
 import struct
 from pathlib import Path
+from typing import cast
 
 import pytest
 import ricemath_qinfo as q
@@ -101,14 +102,19 @@ def flatten(values: tuple[complex, ...]) -> list[float]:
 def encode(layout: str, result: object) -> list[float]:
     """Flatten public results into the Rust call result layout."""
     if layout == "scalar":
-        return [result]
+        return [cast("float", result)]
     if layout == "complex":
-        return flatten(result)
+        return flatten(cast("tuple[complex, ...]", result))
     if layout == "eigen":
-        return [*result.values, *flatten(result.vectors)]
+        eigen = cast("q.Eigen", result)
+        return [*eigen.values, *flatten(eigen.vectors)]
     if layout == "operators":
-        return [float(len(result)), *(part for operator in result for part in flatten(operator))]
-    return list(result)
+        operators = cast("tuple[tuple[complex, ...], ...]", result)
+        return [
+            float(len(operators)),
+            *(part for operator in operators for part in flatten(operator)),
+        ]
+    return list(cast("tuple[float, ...]", result))
 
 
 def compare_row(line: str) -> str | None:
@@ -198,5 +204,6 @@ def test_replay_detects_difference(change: str) -> None:
     else:
         columns[8] += "_changed"
     difference = compare_row("\t".join(columns))
-    verify(difference is not None, f"Replay missed changed {change}")
+    if difference is None:
+        pytest.fail(f"Replay missed changed {change}")
     verify(" ".join(columns[1:4]) in difference, "Difference must name precision, function and row")
