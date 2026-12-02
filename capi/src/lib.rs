@@ -88,20 +88,110 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     }
 }
 /// One buffer for `precheck`: name, address, entry count, entry size in bytes, mutability.
-type Buf<'a> = (&'a str, usize, usize, usize, bool);
+type Buf = (&'static str, usize, usize, usize, bool);
+
+/// Bits of `RmQinfoErrorDetail::set`: the number is valid only if its bit is set.
+macro_rules! bits {
+    ($($doc:literal $n:ident = $v:literal;)*) => { $(#[doc = $doc] pub const $n: u32 = $v;)* };
+}
+bits! {
+    "`set` bit: `expected` is valid." RM_QINFO_DETAIL_EXPECTED = 1;
+    "`set` bit: `found` is valid." RM_QINFO_DETAIL_FOUND = 2;
+    "`set` bit: `index` is valid." RM_QINFO_DETAIL_INDEX = 4;
+    "`set` bit: `expected_value` is valid." RM_QINFO_DETAIL_EXPECTED_VALUE = 8;
+    "`set` bit: `found_value` is valid." RM_QINFO_DETAIL_FOUND_VALUE = 16;
+}
+
+/// The caller-owned error detail of a failed call. The library stores nothing between calls.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmQinfoErrorDetail {
+    /// The status code, the same as the return value; 0 on success.
+    pub code: i32,
+    /// Bits `RM_QINFO_DETAIL_*`: which of the numbers below are valid.
+    pub set: u32,
+    /// The expected count; valid only with `RM_QINFO_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// The found count; valid only with `RM_QINFO_DETAIL_FOUND`.
+    pub found: u64,
+    /// The index of the entry; valid only with `RM_QINFO_DETAIL_INDEX`.
+    pub index: u64,
+    /// The expected value; valid only with `RM_QINFO_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// The found value; valid only with `RM_QINFO_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// The core name of the input, UTF-8, NUL-terminated, empty if none.
+    pub field: [c_char; 32],
+    /// The reason, UTF-8, NUL-terminated, empty on success.
+    pub reason: [c_char; 128],
+}
+
+/// A small error record: the code, the core name and the reason (static text).
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// The fault of a core error: its code (see [`error_code`]), its input name and its reason.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault { code: error_code(e, inputs), field, reason }
+}
+
+/// The text as UTF-8, cut at a character boundary to at most `N - 1` bytes; 0 after it.
+fn copy_text<const N: usize>(s: &str) -> [c_char; N] {
+    let mut n = s.len().min(N.saturating_sub(1));
+    while !s.is_char_boundary(n) {
+        n = n.saturating_sub(1);
+    }
+    let mut out = [0; N];
+    for (o, b) in out.iter_mut().zip(s.as_bytes().iter().take(n)) {
+        *o = c_char::from_ne_bytes([*b]);
+    }
+    out
+}
+
+impl Fault {
+    /// The detail struct of this fault: all zero except the code and the two texts.
+    #[must_use]
+    pub fn detail(&self) -> RmQinfoErrorDetail {
+        RmQinfoErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: copy_text(self.field),
+            reason: copy_text(self.reason),
+        }
+    }
+}
+
+/// The fault of a C-layer check.
+const fn c_fault(kind: i32, names: &[&str], name: &'static str, reason: &'static str) -> Fault {
+    Fault { code: code_at(kind, names, Some(name)), field: name, reason }
+}
 
 /// Rules 1 to 3 of every function: null pointers, byte sizes, overlap of mutable buffers.
-fn precheck(names: &[&str], bufs: &[Buf<'_>]) -> i32 {
-    let bytes = |b: &Buf<'_>| {
+fn precheck(names: &[&str], bufs: &[Buf]) -> Result<(), Fault> {
+    let bytes = |b: &Buf| {
         b.2.checked_mul(b.3)
             .filter(|n| *n <= isize::MAX.unsigned_abs())
     };
-    let fail = |kind: i32, b: &Buf<'_>| code_at(kind, names, Some(b.0));
     if let Some(b) = bufs.iter().find(|b| b.1 == 0) {
-        return fail(RM_QINFO_NULL_POINTER, b);
+        return Err(c_fault(RM_QINFO_NULL_POINTER, names, b.0, "the pointer is null"));
     }
     if let Some(b) = bufs.iter().find(|b| bytes(b).is_none()) {
-        return fail(RM_QINFO_INVALID_INPUT, b);
+        return Err(c_fault(RM_QINFO_INVALID_INPUT, names, b.0, "the length is too large"));
     }
     for (i, r) in bufs.iter().enumerate().filter(|(_, r)| r.4) {
         let n = bytes(r).unwrap_or(0);
@@ -110,20 +200,33 @@ fn precheck(names: &[&str], bufs: &[Buf<'_>]) -> i32 {
             j != i && n > 0 && m > 0 && r.1 < o.1.saturating_add(m) && o.1 < r.1.saturating_add(n)
         });
         if hit {
-            return fail(RM_QINFO_INVALID_INPUT, r);
+            return Err(c_fault(RM_QINFO_INVALID_INPUT, names, r.0, "the buffer overlaps another buffer"));
         }
     }
-    RM_QINFO_OK
+    Ok(())
 }
 
 /// Rule 5: the core call; a panic gives `RM_QINFO_PANIC` (with `std`).
-fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32> {
+fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, Fault> {
     #[cfg(feature = "std")]
-    let r =
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| RM_QINFO_PANIC)?;
+    let r = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| Fault {
+        code: RM_QINFO_PANIC,
+        field: "",
+        reason: "the library had an internal error",
+    })?;
     #[cfg(not(feature = "std"))]
     let r = f();
-    r.map_err(|e| error_code(&e, names))
+    r.map_err(|e| fault_of(&e, names))
+}
+
+/// The last action of each export: writes `detail` once (if not null; never reads it), returns the code.
+fn finish(result: Result<(), Fault>, detail: *mut RmQinfoErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault { code: RM_QINFO_OK, field: "", reason: "" });
+    if !detail.is_null() {
+        // SAFETY: `detail` is non-null; the caller guarantees it is aligned and writable.
+        unsafe { detail.write(fault.detail()) }
+    }
+    fault.code
 }
 
 /// A shared slice of caller memory; the caller guarantees pointer and length (see `export!`).
@@ -205,15 +308,16 @@ macro_rules! export {
         ///
         /// # Safety
         /// Each pointer must be null or aligned and valid for its length; mutable buffers writable.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not overlap another
+        /// argument (not checked); one struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $n($($p)*) -> i32 {
+        pub unsafe extern "C" fn $n($($p)* detail: *mut RmQinfoErrorDetail) -> i32 {
             let names: &[&str] = &[$($nm)*];
-            let code = precheck(names, &[$($bf)*]);
-            if code != RM_QINFO_OK {
-                return code;
-            }
-            $($cv)*
-            run(names, || $call).map_or_else(|c| c, |v| { $sink(v); RM_QINFO_OK })
+            let r = precheck(names, &[$($bf)*]).and_then(|()| {
+                $($cv)*
+                run(names, || $call).map(|v| $sink(v))
+            });
+            finish(r, detail)
         }
     };
 }
