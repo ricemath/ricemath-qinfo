@@ -299,20 +299,42 @@ mod tests {
         let mut out = vec![42.0]; let mut d = zero_detail();
         for code in [9, -1] {
             assert_eq!(call::<T>(22, &[code], &[0.3], &mut out, &mut d), 257);
-            assert_eq!(text(&d.field), "channel"); assert!(out.is_empty());
+            assert_eq!(text(&d.field), "channel"); assert_eq!(out.len(), 0);
         }
         for (f, ints, args) in [(22, vec![3], vec![]), (24, vec![2], vec![]), (20, vec![], vec![0.0, 0.0])] {
-            out.push(42.0); assert_eq!(call::<T>(f, &ints, &args, &mut out, &mut d), 100); assert!(out.is_empty());
+            out.push(42.0); assert_eq!(call::<T>(f, &ints, &args, &mut out, &mut d), 100); assert_eq!(out.len(), 0);
         }
         for f in [14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30] {
             for dim in [65, i32::MAX] {
-                assert_eq!(call::<T>(f, &[dim], &[0.3], &mut out, &mut d), 257, "function {f}"); assert!(out.is_empty());
+                assert_eq!(call::<T>(f, &[dim], &[0.3], &mut out, &mut d), 257, "function {f}"); assert_eq!(out.len(), 0);
             }
         }
         for codes in [vec![], vec![-1], vec![0; 7]] {
-            assert_eq!(call::<T>(21, &codes, &[], &mut out, &mut d), 257); assert!(out.is_empty());
+            assert_eq!(call::<T>(21, &codes, &[], &mut out, &mut d), 257); assert_eq!(out.len(), 0);
         }
     }
+    // Given fewer operators, counted results omit unused output capacity in both precisions.
+    fn counted<T: Float>() {
+        let mut out = Vec::new(); let mut d = zero_detail();
+        let mut k = vec![Complex::zero(); 16];
+        let count = q::qubit_channel_kraus(q::QubitChannel::BitFlip, T::from_f64(0.3), &mut k).unwrap();
+        assert_eq!(count, 2);
+        assert_eq!(call::<T>(22, &[0], &[0.3], &mut out, &mut d), 0);
+        assert_eq!(bits(&out), bits(&[vec![2.0], flat(&k[..8])].concat()));
+        let identity = [Complex::one(), Complex::zero(), Complex::zero(), Complex::one()];
+        let mut choi = vec![Complex::zero(); 16]; q::choi_from_kraus(2, &identity, &mut choi).unwrap();
+        let mut work = vec![Complex::zero(); 32];
+        assert_eq!(q::kraus_from_choi(2, &choi, &mut k, &mut work).unwrap(), 1);
+        assert_eq!(call::<T>(28, &[2], &flat(&choi), &mut out, &mut d), 0);
+        assert_eq!(bits(&out), bits(&[vec![1.0], flat(&k[..4])].concat()));
+        assert_eq!(call::<T>(27, &[7], &[], &mut out, &mut d), 257);
+        assert_eq!(out.len(), 0);
+        for (f, args) in [(14, vec![1.0]), (23, vec![1.0]), (24, vec![0.3, 1.0])] {
+            assert_ne!(call::<T>(f, &[2], &args, &mut out, &mut d), 0); assert_eq!(out.len(), 0);
+        }
+    }
+    #[test] fn counted_f64() { counted::<f64>(); }
+    #[test] fn counted_f32() { counted::<f32>(); }
     #[test] fn remaining_errors_f64() { remaining_errors::<f64>(); }
     #[test] fn remaining_errors_f32() { remaining_errors::<f32>(); }
     #[test] fn valid_f64() { valid::<f64>(); }
