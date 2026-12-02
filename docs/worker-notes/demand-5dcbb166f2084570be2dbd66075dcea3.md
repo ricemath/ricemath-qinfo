@@ -7,3 +7,4 @@ Bindings import successfully. Native bit stream is available; adding generated g
 - 2026-12-02T14:52:28Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-5dcbb166f2084570be2dbd66075dcea3.md, python/ricemath_qinfo/__init__.py, python/ricemath_qinfo/__init__.pyi, python/ricemath_qinfo/_bind.py, python/ricemath_qinfo/_native.py, python/ricemath_qinfo/py.typed, python/tests/test_bind.py, tools/gate.sh.
 Focused tests pass (3 tests, 0.14 seconds). Tightening all-rule Ruff compliance and reducing the source line count before the full gate.
 Forty independent Rust-bit cases pass, including complex outputs. Ruff autofixes expanded tables; compressing those without changing behavior or lint settings.
+Full gate started. Focused tests pass in 0.13 seconds; finishing one export-list lint and the line-budget reduction.
