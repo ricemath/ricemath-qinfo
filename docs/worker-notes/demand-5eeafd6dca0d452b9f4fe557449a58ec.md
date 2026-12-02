@@ -5,3 +5,4 @@ Verify focused tests and the project gate; report any fixture or scope blocker.
 Base test failed on missing imports as required; implemented scaled HS and entropy-based JSD with argument checks and sigma error mapping.
 Generated both reference files with independent 60-digit mpmath and scipy routes; added replay, properties, error mapping, scaled extremes, and scratch-tail tests.
 Focused tests pass in 0.03 seconds; gate reached lint checks and rejected generator typing/style issues, now correcting those within the permitted generator.
+Generator lint issues are fixed with no lint exceptions; shortened repeated test assertions and doc spacing to respect the row line budget.

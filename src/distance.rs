@@ -332,16 +332,13 @@ fn mul_herm<T: Float>(d: usize, x: &[Complex<T>], herm: &[Complex<T>], out: &mut
 }
 
 /// Hilbert-Schmidt distance `sqrt(sum_ij |rho_ij - sigma_ij|^2)`.
-///
 /// # Usage
 /// Compare row-major Hermitian matrices without scratch space. Reads the lower triangle
 /// and real diagonal; neither positivity nor unit trace is checked. The sum is scaled
 /// by its largest entry magnitude to avoid overflow or underflow in the squares.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `"d"`, or a wrong length, non-finite
 /// entry or non-Hermitian `"rho"` or `"sigma"`, checked in that order.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, distance::hilbert_schmidt_distance};
@@ -351,7 +348,6 @@ fn mul_herm<T: Float>(d: usize, x: &[Complex<T>], herm: &[Complex<T>], out: &mut
 /// assert!((h - 2.0_f64.sqrt()).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
-///
 /// # See also
 /// [`trace_distance`]; [`jensen_shannon_divergence`].
 pub fn hilbert_schmidt_distance<T: Float>(
@@ -382,19 +378,16 @@ pub fn hilbert_schmidt_distance<T: Float>(
 }
 
 /// Quantum Jensen-Shannon divergence `S((rho + sigma)/2) - (S(rho) + S(sigma))/2`, in bits.
-///
 /// # Usage
 /// Compare two positive semidefinite states; the divergence is in `[0, 1]` for unit
 /// traces (traces are not checked). Its square root is a metric. `work` needs at least
 /// `2*d*d` entries, whose contents on return are unspecified. Uses the entropy eigenvalue
 /// cutoff and clamps negative rounding results to zero; reads Hermitian lower triangles.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `"d"`, non-Hermitian, non-finite or
 /// wrongly sized `"rho"` or `"sigma"`, or short `"work"`, in that order. Then checks
 /// positivity of `rho` and `sigma` with [`crate::entropy::von_neumann_entropy`].
 /// Returns [`Error::NoValue`] if an entropy eigen iteration does not converge.
-///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, distance::jensen_shannon_divergence};
@@ -404,7 +397,6 @@ pub fn hilbert_schmidt_distance<T: Float>(
 /// assert!((j - 1.0).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
 /// ```
-///
 /// # See also
 /// [`crate::entropy::von_neumann_entropy`]; [`hilbert_schmidt_distance`].
 pub fn jensen_shannon_divergence<T: Float>(
