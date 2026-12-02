@@ -11,9 +11,12 @@ import (
 func TestComplexArithmetic(t *testing.T) {
 	p, q := NewComplex(1.0, 2.0), NewComplex(3.0, -1.0)
 	for _, tc := range []struct{ got, want Complex[float64] }{
-		{p.Add(q), NewComplex(4.0, 1.0)}, {p.Sub(q), NewComplex(-2.0, 3.0)},
-		{p.Mul(q), NewComplex(5.0, 5.0)}, {p.Neg(), NewComplex(-1.0, -2.0)},
-		{p.Conj(), NewComplex(1.0, -2.0)}, {p.Scale(0.5), NewComplex(0.5, 1.0)},
+		{p.Add(q), NewComplex(4.0, 1.0)},
+		{p.Sub(q), NewComplex(-2.0, 3.0)},
+		{p.Mul(q), NewComplex(5.0, 5.0)},
+		{p.Neg(), NewComplex(-1.0, -2.0)},
+		{p.Conj(), NewComplex(1.0, -2.0)},
+		{p.Scale(0.5), NewComplex(0.5, 1.0)},
 		{ComplexZero[float64]().Add(ComplexOne[float64]()), ComplexReal(1.0)},
 		{ComplexReal(2.5), NewComplex(2.5, 0.0)},
 	} {
@@ -37,32 +40,53 @@ func TestComplexModulusAndFlags(t *testing.T) {
 func TestComplexFixtureReplay(t *testing.T) {
 	for _, file := range []string{"values.tsv", "values_f32.tsv"} {
 		table, err := fixture.Read("../tests/fixtures/" + file)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		count := 0
 		for _, row := range table.Rows {
-			if row[table.Col("function")] == "complex" || row[table.Col("function")] == "types" { count++ }
+			if row[table.Col("function")] == "complex" || row[table.Col("function")] == "types" {
+				count++
+			}
 		}
-		if count != 0 { t.Fatal("unexpected complex/types fixtures require replay") }
+		if count != 0 {
+			t.Fatal("unexpected complex/types fixtures require replay")
+		}
 		t.Logf("%s: complex/types replay: 0 rows; Rust modules have unit tests only", file)
 	}
 }
 
 func TestComplexFloatHelpers(t *testing.T) {
 	type single float32
-	if !is32[single]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 { t.Fatal("precision") }
-	if sqrt(float32(9)) != 3 || hypot(3.0, 4.0) != 5 || exp(float32(0)) != 1 || ln(1.0) != 0 || log2(float32(0.25)) != -2 || powf(2.0, 10.0) != 1024 { t.Fatal("math wrappers") }
-	if exponent(-6.0) != 3 || exponent(float32(0.75)) != 0 || exponent(0.0) != 0 || scalePow2(float32(3), -2) != 0.75 || !math.IsInf(float64(scalePow2(float32(1), 200)), 1) { t.Fatal("binary scaling") }
+	if !is32[single]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
+		t.Fatal("precision")
+	}
+	if sqrt(float32(9)) != 3 || hypot(3.0, 4.0) != 5 || exp(float32(0)) != 1 || ln(1.0) != 0 || log2(float32(0.25)) != -2 || powf(2.0, 10.0) != 1024 {
+		t.Fatal("math wrappers")
+	}
+	if exponent(-6.0) != 3 || exponent(float32(0.75)) != 0 || exponent(0.0) != 0 || scalePow2(float32(3), -2) != 0.75 || !math.IsInf(float64(scalePow2(float32(1), 200)), 1) {
+		t.Fatal("binary scaling")
+	}
 	nan, negzero := math.NaN(), math.Copysign(0, -1)
-	if fmin(nan, 2.0) != 2 || fmax(nan, 2.0) != 2 || !isNaN(fmin(2.0, nan)) || !isNaN(fmax(2.0, nan)) || !math.Signbit(fmin(0.0, negzero)) || !math.Signbit(fmax(0.0, negzero)) || math.Signbit(abs(negzero)) { t.Fatal("NaN or signed zero") }
-	if fromU32[float64](7) != 7 || fromUsize[float32](5) != 5 || !math.IsInf(fromUsize[float64](1<<32), 1) || toF64(float32(0.5)) != 0.5 { t.Fatal("conversions") }
+	if fmin(nan, 2.0) != 2 || fmax(nan, 2.0) != 2 || !isNaN(fmin(2.0, nan)) || !isNaN(fmax(2.0, nan)) || !math.Signbit(fmin(0.0, negzero)) || !math.Signbit(fmax(0.0, negzero)) || math.Signbit(abs(negzero)) {
+		t.Fatal("NaN or signed zero")
+	}
+	if fromU32[float64](7) != 7 || fromUsize[float32](5) != 5 || !math.IsInf(fromUsize[float64](1<<32), 1) || toF64(float32(0.5)) != 0.5 {
+		t.Fatal("conversions")
+	}
 }
 
 func TestComplexInputChecks(t *testing.T) {
 	h := []Complex[float64]{NewComplex(1.0, 0.0), NewComplex(0.5, -0.25), NewComplex(0.5, 0.25), NewComplex(2.0, 0.0)}
 	for _, err := range []error{checkDim("d", 1), checkDim("d", 64), checkValues("a", h, 4), checkHermitian("a", 2, h), checkRoom("out", 5, 4)} {
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
-	for _, tc := range []struct { err error; name, reason string }{
+	for _, tc := range []struct {
+		err          error
+		name, reason string
+	}{
 		{checkDim("d", 0), "d", "must be in 1 ..= MAX_DIM"},
 		{checkDim("d", 65), "d", "must be in 1 ..= MAX_DIM"},
 		{checkDim("d", -1), "d", "must be in 1 ..= MAX_DIM"},
@@ -71,13 +95,23 @@ func TestComplexInputChecks(t *testing.T) {
 		{checkRoom("out", 3, 4), "out", "is too short"},
 	} {
 		var got *InvalidInputError
-		if !errors.Is(tc.err, ErrInvalidInput) || !errors.As(tc.err, &got) || got.Name != tc.name || got.Reason != tc.reason { t.Fatalf("unexpected error: %v", tc.err) }
+		if !errors.Is(tc.err, ErrInvalidInput) || !errors.As(tc.err, &got) || got.Name != tc.name || got.Reason != tc.reason {
+			t.Fatalf("unexpected error: %v", tc.err)
+		}
 	}
 	h[1].Re += 1e-15
-	if err := checkHermitian("a", 2, h); err != nil { t.Fatal(err) }
+	if err := checkHermitian("a", 2, h); err != nil {
+		t.Fatal(err)
+	}
 	h[1].Im = 0.25
-	if err := checkHermitian("a", 2, h); err == nil { t.Fatal("accepted non-Hermitian") }
+	if err := checkHermitian("a", 2, h); err == nil {
+		t.Fatal("accepted non-Hermitian")
+	}
 	h[1].Im, h[3].Im = -0.25, 1e-3
-	if err := checkHermitian("a", 2, h); err == nil { t.Fatal("accepted imaginary diagonal") }
-	if err := checkHermitian("a", 2, h[:3]); err == nil { t.Fatal("accepted wrong length") }
+	if err := checkHermitian("a", 2, h); err == nil {
+		t.Fatal("accepted imaginary diagonal")
+	}
+	if err := checkHermitian("a", 2, h[:3]); err == nil {
+		t.Fatal("accepted wrong length")
+	}
 }
