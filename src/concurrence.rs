@@ -58,8 +58,12 @@ use crate::types::MAX_DIM;
 pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
     check_values("psi", psi, 4)?;
     let mut norm = T::ZERO;
-    for z in psi { norm = norm + z.norm_sqr(); }
-    if norm <= T::ZERO { return Err(invalid("psi", "norm must be positive")); }
+    for z in psi {
+        norm = norm + z.norm_sqr();
+    }
+    if norm <= T::ZERO {
+        return Err(invalid("psi", "norm must be positive"));
+    }
     let det = get(psi, 0) * get(psi, 3) - get(psi, 1) * get(psi, 2);
     Ok(T::TWO * det.abs() / norm)
 }
@@ -84,12 +88,18 @@ pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
 pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Result<T, Error> {
     check_dim("da", da)?;
     check_dim("db", db)?;
-    if da > MAX_DIM / db { return Err(invalid("db", "dimension product exceeds MAX_DIM")); }
+    if da > MAX_DIM / db {
+        return Err(invalid("db", "dimension product exceeds MAX_DIM"));
+    }
     let n = da * db;
     check_values("psi", psi, n)?;
     let mut norm = T::ZERO;
-    for z in psi { norm = norm + z.norm_sqr(); }
-    if norm <= T::ZERO { return Err(invalid("psi", "norm must be positive")); }
+    for z in psi {
+        norm = norm + z.norm_sqr();
+    }
+    if norm <= T::ZERO {
+        return Err(invalid("psi", "norm must be positive"));
+    }
     let mut minors = T::ZERO;
     for i in 0..da {
         for j in (i + 1)..da {
