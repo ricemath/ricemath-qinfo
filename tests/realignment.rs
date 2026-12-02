@@ -5,6 +5,10 @@ mod common;
 use ricemath_qinfo::ppt::{ccnr_norm, realign};
 use ricemath_qinfo::{Complex, Error, Float, purity};
 
+fn bits<T: Float>(v: T) -> u64 {
+    v.to_f64().to_bits()
+}
+
 fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -24,10 +28,7 @@ fn replay<T: Float>(text: &str) {
                 matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
                 "{line}"
             );
-            assert!(
-                out.iter()
-                    .all(|z| z.re.to_f64().to_bits() == sentinel.re.to_f64().to_bits())
-            );
+            assert!(out.iter().all(|z| bits(z.re) == bits(sentinel.re)));
         } else {
             let y: Vec<_> = got.unwrap().iter().map(|v| v.to_f64()).collect();
             let (o, x) = (common::nums(r[6]), common::nums(r[9]));
@@ -43,10 +44,7 @@ fn replay<T: Float>(text: &str) {
                     "X: {line}"
                 );
             }
-            assert_eq!(
-                out.last().unwrap().re.to_f64().to_bits(),
-                sentinel.re.to_f64().to_bits()
-            );
+            assert_eq!(bits(out.last().unwrap().re), bits(sentinel.re));
         }
         count += 1;
     }
@@ -58,11 +56,8 @@ fn properties<T: Float>() {
     let mut rho = [z; 16];
     rho[0] = Complex::one();
     let mut work = [z; 48];
-    assert!(common::close(
-        ccnr_norm(2, 2, &rho, &mut work).unwrap(),
-        T::ONE,
-        32.0
-    ));
+    let product = ccnr_norm(2, 2, &rho, &mut work).unwrap();
+    assert!(common::close(product, T::ONE, 32.0));
     for p in [1.0, 0.5] {
         rho.fill(z);
         for i in 0..4 {
@@ -84,16 +79,13 @@ fn properties<T: Float>() {
     rho[3].re = rho[3].re + T::EPSILON;
     let mut out = [z; 16];
     realign(2, 2, &rho, &mut out).unwrap();
-    assert_eq!(out[0].im.to_f64().to_bits(), T::ZERO.to_f64().to_bits());
-    assert_eq!(out[5].re.to_f64().to_bits(), rho[12].re.to_f64().to_bits());
+    assert_eq!(bits(out[0].im), bits(T::ZERO));
+    assert_eq!(bits(out[5].re), bits(rho[12].re));
     for (da, db) in [(1, 1), (1, 64), (8, 8)] {
         let rho = vec![z; da * da * db * db];
         let mut out = vec![z; rho.len() + 2 * da * da * da * da];
-        assert!(common::close(
-            ccnr_norm(da, db, &rho, &mut out).unwrap(),
-            T::ZERO,
-            32.0
-        ));
+        let norm = ccnr_norm(da, db, &rho, &mut out).unwrap();
+        assert!(common::close(norm, T::ZERO, 32.0));
         realign(da, db, &rho, &mut out).unwrap();
     }
 }
