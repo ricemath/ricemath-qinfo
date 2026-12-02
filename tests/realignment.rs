@@ -21,7 +21,7 @@ fn replay<T: Float>(text: &str) {
         };
         if let Some(want) = r[5].strip_prefix("InvalidInput:") {
             assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want), "{line}");
-            assert!(out.iter().all(|z| z.re.to_bits() == sentinel.re.to_bits()));
+            assert!(out.iter().all(|z| z.re.to_f64().to_bits() == sentinel.re.to_f64().to_bits()));
         } else {
             let y: Vec<_> = got.unwrap().iter().map(|v| v.to_f64()).collect();
             let (o, x) = (common::nums(r[6]), common::nums(r[9]));
@@ -31,7 +31,7 @@ fn replay<T: Float>(text: &str) {
                 assert!(common::within((y - o).abs(), bound), "O: {line}: {y} vs {o}");
                 assert!(common::within((y - x).abs(), bound + (x - o).abs()), "X: {line}");
             }
-            assert_eq!(out.last().unwrap().re.to_bits(), sentinel.re.to_bits());
+            assert_eq!(out.last().unwrap().re.to_f64().to_bits(), sentinel.re.to_f64().to_bits());
         }
         count += 1;
     }
@@ -65,8 +65,8 @@ fn properties<T: Float>() {
     rho[3].re = rho[3].re + T::EPSILON;
     let mut out = [z; 16];
     realign(2, 2, &rho, &mut out).unwrap();
-    assert_eq!(out[0].im.to_bits(), T::ZERO.to_bits());
-    assert_eq!(out[5].re.to_bits(), rho[12].re.to_bits());
+    assert_eq!(out[0].im.to_f64().to_bits(), T::ZERO.to_f64().to_bits());
+    assert_eq!(out[5].re.to_f64().to_bits(), rho[12].re.to_f64().to_bits());
     for (da, db) in [(1, 1), (1, 64), (8, 8)] {
         let rho = vec![z; da * da * db * db];
         let mut out = vec![z; rho.len() + 2 * da * da * da * da];
