@@ -1,0 +1,33 @@
+// Given the declarations and a module, every public value and member must match at runtime.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const base = new URL('../js/', import.meta.url);
+const source = await readFile(new URL('qinfo.js', base), 'utf8');
+const types = await readFile(new URL('qinfo.d.ts', base), 'utf8');
+const js = await import(new URL('qinfo.js', base));
+const names = (text, pattern) => [...text.matchAll(pattern)].map(m => m[1]).sort();
+const same = (actual, expected, label) => assert.deepEqual(actual.toSorted(), expected.toSorted(), label);
+assert.doesNotMatch(source, /^export\s+(?:\{|default\b)/m, 'unsupported JS export');
+const exports = names(source, /^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm);
+same(exports, Object.keys(js), 'JS value exports');
+const declarations = names(types, /^(?:export\s+)?(?:declare\s+)?(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm);
+const declaredExports = names(types, /^export\s+(?:declare\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm);
+same(declarations, declaredExports, 'all value declarations must be exported');
+same(declarations, exports, 'JS and declaration values');
+const m = await js.load(await readFile(process.argv[2]));
+const members = name => {
+  const body = types.match(new RegExp(`export interface ${name} \\{([^}]+)\\}`, 's'));
+  assert.ok(body, `missing interface ${name}`);
+  return names(body[1], /^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm);
+};
+const functions = members('Functions');
+same(functions, Object.keys(m.f64), 'Functions f64 members');
+same(functions, Object.keys(m.f32), 'Functions f32 members');
+const qinfo = members('Qinfo');
+same(qinfo, Object.keys(m), 'Qinfo members');
+const pkg = JSON.parse(await readFile(new URL('package.json', base), 'utf8'));
+assert.equal(pkg.private, true);
+assert.equal(pkg.name, '@ricemath/qinfo');
+assert.equal(pkg.type, 'module');
+assert.ok(!Object.hasOwn(pkg, 'dependencies'), 'no dependencies');
+console.log(`types check: ${exports.length} exports, ${declarations.length} declarations, ${functions.length + qinfo.length} members match`);
