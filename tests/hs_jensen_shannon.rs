@@ -9,22 +9,14 @@ fn properties<T: Float>() {
     let (z, one) = (Complex::zero(), Complex::one());
     let (rho, sigma) = ([one, z, z, z], [z, z, z, one]);
     let mut work = [z; 8];
-    assert!(common::close(hs(2, &rho, &rho).unwrap(), T::ZERO, 16.0));
-    assert!(common::close(
-        js(2, &rho, &rho, &mut work).unwrap(),
-        T::ZERO,
-        16.0
-    ));
-    assert!(common::close(
-        hs(2, &rho, &sigma).unwrap(),
-        T::TWO.sqrt(),
-        16.0
-    ));
-    assert!(common::close(
-        js(2, &rho, &sigma, &mut work).unwrap(),
-        T::ONE,
-        16.0
-    ));
+    for (other, h, j) in [(&rho, T::ZERO, T::ZERO), (&sigma, T::TWO.sqrt(), T::ONE)] {
+        assert!(common::close(hs(2, &rho, other).unwrap(), h, 16.0));
+        assert!(common::close(
+            js(2, &rho, other, &mut work).unwrap(),
+            j,
+            16.0
+        ));
+    }
 }
 
 #[test]
