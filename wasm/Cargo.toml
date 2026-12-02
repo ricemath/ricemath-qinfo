@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-qinfo-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly module over ricemath-qinfo C calls. Not published."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-qinfo = { path = ".." }
+ricemath-qinfo-capi = { path = "../capi" }
+
+[lints]
+workspace = true
