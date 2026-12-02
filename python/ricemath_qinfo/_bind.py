@@ -43,37 +43,32 @@ FUNCTIONS = (
 )
 
 
-def pack(values: Sequence[complex | float], entry: type[ct.Structure]) -> ct.Array:
+def pack(values: Sequence[complex | float], entry: type) -> ct.Array:
     """Pack a sequence, including an empty sequence, into valid native storage."""
-    return (entry * len(values))(*(entry(complex(z).real, complex(z).imag) for z in values))
+    items = (
+        (entry(complex(z).real, complex(z).imag) for z in values)
+        if issubclass(
+            entry,
+            ct.Structure,
+        )
+        else values
+    )
+    return (entry * len(values))(*items)
 
 
 def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Callable:
     """Create a signature-checked adapter with fresh storage for every call."""
-    annotations = {
-        "d": int,
-        "da": int,
-        "db": int,
-        "keep": Subsystem | int,
-        "which": Subsystem | int,
-    }
-    returns = {
-        "scalar": float,
-        "values": tuple[float, ...],
-        "eigen": Eigen,
-        "matrix": tuple[complex, ...],
-    }
-    signature = inspect.Signature(
-        [
-            inspect.Parameter(
-                key,
-                inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=annotations.get(key, Sequence[complex]),
-            )
-            for key in parameters.split()
-        ],
-        return_annotation=returns[result],
-    )
+    annotations = dict.fromkeys(("d", "da", "db"), int)
+    annotations.update(keep=Subsystem | int, which=Subsystem | int)
+    returns = dict(scalar=float, values=tuple[float, ...], eigen=Eigen, matrix=tuple[complex, ...])
+    parameter = inspect.Parameter
+    params = [
+        parameter(
+            k, parameter.POSITIONAL_OR_KEYWORD, annotation=annotations.get(k, Sequence[complex])
+        )
+        for k in parameters.split()
+    ]
+    signature = inspect.Signature(params, return_annotation=returns[result])
     entry, real = (ComplexF32, ct.c_float) if suffix else (Complex, ct.c_double)
 
     def invoke(*args: object, **kwargs: object) -> object:
@@ -105,10 +100,11 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
         if result == "scalar":
             native.append(ct.byref(scalar))
         check(getattr(LIB, "rm_qinfo_" + name + suffix)(*native, ct.byref(detail)), detail)
-        if result == "scalar":
-            return scalar.value
         output = tuple(complex(z.re, z.im) for z in matrix)
-        return {"values": tuple(values), "eigen": Eigen(tuple(values), output)}.get(result, output)
+        results = dict(
+            values=tuple(values), eigen=Eigen(tuple(values), output), scalar=scalar.value
+        )
+        return results.get(result, output)
 
     invoke.__name__, invoke.__qualname__ = name + suffix, name + suffix
     invoke.__doc__ = f"Compute {name}; matrices are row-major, dimensions at most {MAX_DIM}."
