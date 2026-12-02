@@ -9,7 +9,7 @@ from ._native import LIB, InvalidInputError, LibraryNotFoundError, NoValueError,
 __version__ = LIB.rm_qinfo_version().decode()
 globals().update(EXPORTS)
 globals().update(MEASURES)
-__all__ = [*EXPORTS, *MEASURES, "QubitChannel"]
+__all__ = list(EXPORTS) + list(MEASURES) + ["QubitChannel"]
 __all__ += [
     c.__name__
     for c in (Eigen, Subsystem, InvalidInputError, LibraryNotFoundError, NoValueError, QinfoError)
