@@ -24,18 +24,15 @@ static void smoke##suffix(void) { \
     static const C pure[4] = {{1,0},{0,0},{0,0},{0,0}}; \
     static const C diag[4] = {{0.25,0},{0,0},{0,0},{0.75,0}}; \
     static const C bell[16] = {[0]={0.5,0},[3]={0.5,0},[12]={0.5,0},[15]={0.5,0}}; \
-    static const C zero[16] = {{0,0}}; \
-    static const C ket[2] = {{1,0},{0,0}}; \
-    static const T probabilities[2] = {0.5,0.5}; \
+    static const C zero[16] = {{0,0}}, ket[2] = {{1,0},{0,0}}; \
     static const T normals[8] = {(T)0.3,(T)-1.2,(T)0.5,(T)0.8,(T)0.7,(T)-0.2,(T)0.9,(T)0.4}; \
-    static const T r[3] = {0,0,1}; \
+    static const T r[3] = {0,0,1}, probabilities[2] = {0.5,0.5}; \
     static const int32_t paulis[2] = {RM_QINFO_PAULI_Z,RM_QINFO_PAULI_Z}; \
     C out[16] = {{0,0}}; C work[64] = {{0,0}}; C vectors[4] = {{0,0}}; \
     C reduced[4] = {{0,0}}; C kraus[16] = {{0,0}}; C choi[16] = {{0,0}}; C overlap[4] = {{1,0}}; \
     T result = 0; T values[2] = {0,0}; T bloch[3] = {0,0,0}; T ptm[16] = {0}; \
     size_t count = 0; \
-    CHECK(sizeof(C) == 2 * sizeof(T)); \
-    CHECK(offsetof(C, im) == sizeof(T)); \
+    CHECK(sizeof(C) == 2 * sizeof(T)); CHECK(offsetof(C, im) == sizeof(T)); \
     VALUE(purity, 2, pure, 4); CHECK(result == (T)1); \
     CALL(hermitian_eigenvalues, 2, diag, 4, values, 2, work, 4); \
     CHECK(values[0] == (T)0.25 && values[1] == (T)0.75); \
@@ -53,8 +50,7 @@ static void smoke##suffix(void) { \
     VALUE(negativity, 2, 2, bell, 16, work, 32); \
     VALUE(log_negativity, 2, 2, bell, 16, work, 32); \
     VALUE(shannon_entropy, probabilities, 2); CHECK(result == (T)1); \
-    VALUE(von_neumann_entropy, 2, reduced, 4, work, 4); \
-    CHECK(fabs((double)result - 1) <= (tolerance)); \
+    VALUE(von_neumann_entropy, 2, reduced, 4, work, 4); CHECK(fabs((double)result - 1) <= (tolerance)); \
     VALUE(renyi_entropy, 2, (T)2, reduced, 4, work, 4); \
     VALUE(relative_entropy, 2, diag, 4, reduced, 4, work, 12); \
     VALUE(fidelity, 2, diag, 4, reduced, 4, work, 16); \
@@ -62,12 +58,10 @@ static void smoke##suffix(void) { \
     VALUE(bures_distance, 2, diag, 4, reduced, 4, work, 16); \
     VALUE(concurrence, bell, 16, work, 64); CHECK(fabs((double)result - 1) <= (tolerance)); \
     VALUE(entanglement_of_formation, bell, 16, work, 64); \
-    CALL(bloch_vector, pure, 4, bloch); \
-    CHECK(bloch[0] == (T)0 && bloch[1] == (T)0 && bloch[2] == (T)1); \
+    CALL(bloch_vector, pure, 4, bloch); CHECK(bloch[0] == (T)0 && bloch[1] == (T)0 && bloch[2] == (T)1); \
     CALL(density_from_bloch, r, out, 4); finite##suffix(out, 4); \
     VALUE(pauli_expectation, paulis, 2, bell, 16); \
-    CALL(qubit_channel_kraus, RM_QINFO_CHANNEL_DEPOLARIZING, (T)0.25, kraus, 16, &count); \
-    CHECK(count == 4); finite##suffix(kraus, 16); \
+    CALL(qubit_channel_kraus, RM_QINFO_CHANNEL_DEPOLARIZING, (T)0.25, kraus, 16, &count); CHECK(count == 4); finite##suffix(kraus, 16); \
     CALL(apply_kraus, 2, kraus, 16, pure, 4, out, 4, work, 4); finite##suffix(out, 4); \
     CALL(depolarize, 2, (T)0.25, pure, 4, out, 4); finite##suffix(out, 4); \
     CALL(choi_from_kraus, 2, kraus, 16, choi, 16); finite##suffix(choi, 16); \
@@ -94,13 +88,10 @@ SUITE(_f32, float, rm_qinfo_complex_f32, 1e-5)
 #undef F
 
 int main(void) {
-    static const char *const names[6] = {
-        "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
-    };
+    static const char *const names[6] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     CHECK(sizeof(rm_qinfo_complex) == 16 && offsetof(rm_qinfo_complex, im) == 8);
     CHECK(sizeof(rm_qinfo_complex_f32) == 8 && offsetof(rm_qinfo_complex_f32, im) == 4);
-    smoke_f64();
-    smoke_f32();
+    smoke_f64(); smoke_f32();
     CHECK(rm_qinfo_error_kind(257) == 1);
     CHECK(strcmp(rm_qinfo_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_qinfo_error_kind_name(2), "no_value") == 0);
