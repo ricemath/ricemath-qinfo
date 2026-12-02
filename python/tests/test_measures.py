@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given C inputs, verify exact measure/channel bits, errors and example output."""
 
@@ -8,7 +9,6 @@ from unittest.mock import patch
 
 import pytest
 import ricemath_qinfo as q
-
 from test_bind import verify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,12 +70,15 @@ def arguments(name: str, dims: str, inputs: str) -> list:
     integers = [] if dims == "-" else [int(v) for v in dims.split(",")]
     raw = [struct.unpack(">d", bytes.fromhex(v))[0] for v in inputs.split(",")]
     matrix = tuple(complex(*raw[i : i + 2]) for i in range(0, len(raw) - 1, 2))
-    if name in {"shannon_entropy", "density_from_bloch"}:
-        return [raw]
-    if name in {"haar_state", "haar_unitary"}:
-        return [*integers, raw]
-    if name == "qubit_channel_kraus":
-        return [*integers, raw[0]]
+    simple = {
+        "shannon_entropy": [raw],
+        "density_from_bloch": [raw],
+        "haar_state": [*integers, raw],
+        "haar_unitary": [*integers, raw],
+        "qubit_channel_kraus": [*integers, raw[0]],
+    }
+    if name in simple:
+        return simple[name]
     if name == "pauli_expectation":
         return ["".join("IXYZ"[i] for i in integers), matrix]
     if name in {"renyi_entropy", "depolarize"}:
@@ -123,7 +126,7 @@ def test_core_bits() -> None:
         fmt = "<f" if precision == "f32" else "<d"
         verify([struct.pack(fmt, v) for v in actual] == [struct.pack(fmt, v) for v in want])
         found.add((case_id, precision))
-    verify(len(found) == 84)
+    verify(len(found) == 2 * len(GOLDEN))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
