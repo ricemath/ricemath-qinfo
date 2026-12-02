@@ -15,4 +15,4 @@ __all__ = [
     "Subsystem",
     "__version__",
 ]
-__all__.extend(EXPORTS)
+__all__ += list(EXPORTS)

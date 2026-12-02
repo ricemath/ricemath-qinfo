@@ -26,13 +26,9 @@ class Detail(ct.Structure):
 
     _fields_ = (
         [("code", ct.c_int32), ("set", ct.c_uint32)]
-        + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
-        + [
-            ("expected_value", ct.c_double),
-            ("found_value", ct.c_double),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ]
+        + [(n, ct.c_uint64) for n in ("expected", "found", "index")]
+        + [(n, ct.c_double) for n in ("expected_value", "found_value")]
+        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
     )
 
 
