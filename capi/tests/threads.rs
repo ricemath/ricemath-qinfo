@@ -68,13 +68,13 @@ macro_rules! threads {
                 let col = |name| columns.iter().position(|c| *c == name).unwrap();
                 lines.filter_map(|line| {
                     let fields: Vec<_> = line.split('\t').collect();
-                    let function = fields[col("function")];
+                    let function = *fields.get(col("function")).unwrap();
                     if !matches!(function, "fidelity" | "renyi_entropy" | "relative_entropy" |
                         "pauli_expectation" | "kraus_from_choi" | "haar_state") { return None; }
-                    let ints = fields[col("ints")];
-                    let args = fields[col("args")];
-                    Some(Row { function, variant: fields[col("variant")], case: fields[col("case")],
-                        error: fields[col("error")],
+                    let ints = *fields.get(col("ints")).unwrap();
+                    let args = *fields.get(col("args")).unwrap();
+                    Some(Row { function, variant: *fields.get(col("variant")).unwrap(), case: *fields.get(col("case")).unwrap(),
+                        error: *fields.get(col("error")).unwrap(),
                         ints: if ints == "-" { vec![] } else { ints.split(';').map(|n| n.parse().unwrap()).collect() },
                         args: if args == "-" { vec![] } else { args.split(';').map(|n| <$t as Float>::from_f64(n.parse::<f64>().unwrap())).collect() },
                     })
@@ -88,7 +88,7 @@ macro_rules! threads {
                     _ => r.args.len(),
                 }.min(r.args.len());
                 let (a, b) = r.args.split_at(split);
-                let cm = |a: &[$t]| a.chunks_exact(2).map(|z| Complex::new(z[0], z[1])).collect::<Vec<_>>();
+                let cm = |a: &[$t]| a.chunks_exact(2).map(|z| Complex::new(*z.first().unwrap(), *z.get(1).unwrap())).collect::<Vec<_>>();
                 let (a, b) = (cm(a), cm(b));
                 let marker = <$t>::NAN;
                 let z = Complex::new(marker, marker);
@@ -114,7 +114,7 @@ macro_rules! threads {
                 let mut detail = common::junk();
                 let code = match r.function {
                     "fidelity" => call!(detail, $fidelity, d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
-                    "renyi_entropy" => call!(detail, $renyi, d, r.args[0], b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
+                    "renyi_entropy" => call!(detail, $renyi, d, *r.args.first().unwrap(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
                     "relative_entropy" => call!(detail, $relative, d, a.as_ptr(), a.len(), b.as_ptr(), b.len(), work.as_mut_ptr(), work.len(), &raw mut result),
                     "pauli_expectation" => call!(detail, $pauli, paulis.as_ptr(), paulis.len(), a.as_ptr(), a.len(), &raw mut result),
                     "kraus_from_choi" => call!(detail, $kraus, d, a.as_ptr(), a.len(), out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), &raw mut count),
