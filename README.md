@@ -136,6 +136,11 @@ The C library `capi/` gives every function to C with the bits of the Rust result
 in f64 and f32, also without `std`. It uses `unsafe` only at the C boundary;
 the Rust crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` expose the 31 C-library functions in f64 and f32.
+The wrapper `@ricemath/qinfo` is private and not published; see [docs/wasm.md](docs/wasm.md) for build steps and a Node example.
+
 ## Citations and licence
 
 The [specs](spec/) record these mathematical citations with `read: none` and `locator: missing`:

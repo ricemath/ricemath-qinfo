@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_qinfo.h`, every function in f64 and f32, error details in a caller struct, not published); `Complex` is `#[repr(C)]`.
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/qinfo`, private, not published) for the 31 functions of the C library; every fixture row replays under Node with the bits of the native build.
 
 ## 0.1.0
 
