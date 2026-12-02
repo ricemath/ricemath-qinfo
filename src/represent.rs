@@ -52,6 +52,114 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, prefix_mut, set, set_real};
 use crate::types::MAX_DIM;
 
+/// Convert Choi to a column-stacking superoperator by exact copies, leaving output tails untouched.
+/// # Usage
+/// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
+/// `1 <= d`, `d*d <= MAX_DIM`; input has exactly `d^4` finite entries, output at least that many.
+/// # Errors
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `choi`, then short `out`.
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, represent::superoperator_from_choi};
+/// let mut out = [Complex::<f64>::zero()];
+/// assert!(superoperator_from_choi(1, &[Complex::one()], &mut out).is_ok());
+/// ```
+/// # See also
+/// [`choi_from_superoperator`].
+pub fn superoperator_from_choi<T: Float>(
+    d: usize,
+    choi: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let block = block_len(d)?;
+    check_values("choi", choi, block * block)?;
+    check_room("out", out.len(), block * block)?;
+    for row in 0..block {
+        for col in 0..block {
+            let source = (col % d * d + row % d) * block + col / d * d + row / d;
+            set(out, row * block + col, get(choi, source));
+        }
+    }
+    Ok(())
+}
+/// Convert a column-stacking superoperator to Choi by exact copies, leaving output tails untouched.
+/// # Usage
+/// Inverse of [`superoperator_from_choi`], with the same input and output requirements.
+/// # Errors
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `superop`, then short `out`.
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, represent::choi_from_superoperator};
+/// let mut out = [Complex::<f32>::zero()];
+/// assert!(choi_from_superoperator(1, &[Complex::one()], &mut out).is_ok());
+/// ```
+/// # See also
+/// [`superoperator_from_choi`], [`choi_from_kraus`].
+pub fn choi_from_superoperator<T: Float>(
+    d: usize,
+    superop: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let block = block_len(d)?;
+    check_values("superop", superop, block * block)?;
+    // Reshuffling is its own inverse; validate the input under its public argument name.
+    superoperator_from_choi(d, superop, out)
+}
+fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<T, Error> {
+    let block = block_len(d)?;
+    check_values("choi", choi, block * block)?;
+    let mut defect = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            let mut sum = Complex::<T>::zero();
+            for k in 0..d {
+                let at = if unital {
+                    (k * d + i) * block + k * d + j
+                } else {
+                    (i * d + k) * block + j * d + k
+                };
+                sum = sum + get(choi, at);
+            }
+            if i == j {
+                sum = sum - Complex::one();
+            }
+            defect = defect.max(sum.abs());
+        }
+    }
+    Ok(defect)
+}
+/// Maximum entry magnitude of the output partial trace of Choi minus identity.
+/// # Usage
+/// Returns `max_ij |sum_k J[(i d+k) D+(j d+k)] - delta_ij|`, summing ascending `k`.
+/// Input has exactly `d^4` finite entries. No Hermitian or positivity check is made.
+/// # Errors
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length or nonfinite `choi`.
+/// # Examples
+/// ```
+/// # use ricemath_qinfo::{Complex, represent::trace_preserving_defect};
+/// assert!(trace_preserving_defect(1, &[Complex::<f64>::one()]).unwrap() <= f64::EPSILON);
+/// ```
+/// # See also
+/// [`unital_defect`], [`choi_from_kraus`].
+pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error> {
+    choi_defect(d, choi, false)
+}
+/// Maximum entry magnitude of the input partial trace of Choi minus identity.
+/// # Usage
+/// Returns `max_kl |sum_i J[(i d+k) D+(i d+l)] - delta_kl|`, summing ascending `i`.
+/// Input has exactly `d^4` finite entries. No Hermitian or positivity check is made.
+/// # Errors
+/// [`Error::InvalidInput`]: invalid `d`, then wrong length or nonfinite `choi`.
+/// # Examples
+/// ```
+/// # use ricemath_qinfo::{Complex, represent::unital_defect};
+/// assert!(unital_defect(1, &[Complex::<f32>::one()]).unwrap() <= f32::EPSILON);
+/// ```
+/// # See also
+/// [`trace_preserving_defect`], [`choi_from_kraus`].
+pub fn unital_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error> {
+    choi_defect(d, choi, true)
+}
 fn block_len(d: usize) -> Result<usize, Error> {
     let block = d.saturating_mul(d);
     if d >= 1 && block <= MAX_DIM {
