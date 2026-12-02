@@ -313,7 +313,7 @@ macro_rules! replay {
     (@arg vec3, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
      $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
         let $n = $e;
-        replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n,] [$($c)* $n.as_ptr(),] [$($names)* stringify!($n),] [$($same)*] $($rest)*);
+        replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n,] [$($c)* $n.as_ptr(),] [$($names)* "r",] [$($same)*] $($rest)*);
     };
     (@arg $kind:ident, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
      $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
@@ -376,4 +376,32 @@ replay!(|r| {
         (dim d = r.dim(0), cin rho = r.split(2*d*d).0, cin sigma = r.split(2*d*d).1, cout work = 2*d*d) -> value;
     distance::bures_distance, rm_qinfo_bures_distance, rm_qinfo_bures_distance_f32, (13,2),
         (dim d = r.dim(0), cin rho = r.split(2*d*d).0, cin sigma = r.split(2*d*d).1, cout work = 4*d*d) -> value;
+    concurrence::concurrence, rm_qinfo_concurrence, rm_qinfo_concurrence_f32, (19,3),
+        (cin rho = &r.args, cout work = 64) -> value;
+    concurrence::entanglement_of_formation, rm_qinfo_entanglement_of_formation, rm_qinfo_entanglement_of_formation_f32, (19,3),
+        (cin rho = &r.args, cout work = 64) -> value;
+    bloch::bloch_vector, rm_qinfo_bloch_vector, rm_qinfo_bloch_vector_f32, (10,2),
+        (cin rho = &r.args) -> vec3;
+    bloch::density_from_bloch, rm_qinfo_density_from_bloch, rm_qinfo_density_from_bloch_f32, (8,1),
+        (vec3 vector = [r.args[0], r.args[1], r.args[2]], cout out = 4) -> unit;
+    bloch::pauli_expectation, rm_qinfo_pauli_expectation, rm_qinfo_pauli_expectation_f32, (21,3),
+        (paulis paulis = paulis(r.variant), cin rho = &r.args) -> value;
+    channel::qubit_channel_kraus, rm_qinfo_qubit_channel_kraus, rm_qinfo_qubit_channel_kraus_f32, (39,3),
+        (channel channel = channel(r.variant), real p = r.args[0], cout out = 16) -> count;
+    channel::apply_kraus, rm_qinfo_apply_kraus, rm_qinfo_apply_kraus_f32, (12,3),
+        (dim d = r.dim(0), cin kraus = r.split(r.args.len().saturating_sub(2*d*d)).0, cin rho = r.split(r.args.len().saturating_sub(2*d*d)).1, cout out = d*d, cout work = d*d) -> unit;
+    channel::depolarize, rm_qinfo_depolarize, rm_qinfo_depolarize_f32, (12,2),
+        (dim d = r.dim(0), real p = r.args[0], cin rho = r.split(1).1, cout out = d*d) -> unit;
+    represent::choi_from_kraus, rm_qinfo_choi_from_kraus, rm_qinfo_choi_from_kraus_f32, (12,3),
+        (dim d = r.dim(0), cin kraus = &r.args, cout out = d*d*d*d) -> unit;
+    represent::superoperator_from_kraus, rm_qinfo_superoperator_from_kraus, rm_qinfo_superoperator_from_kraus_f32, (12,3),
+        (dim d = r.dim(0), cin kraus = &r.args, cout out = d*d*d*d) -> unit;
+    represent::ptm_from_kraus, rm_qinfo_ptm_from_kraus, rm_qinfo_ptm_from_kraus_f32, (11,3),
+        (dim n_qubits = r.dim(0), cin kraus = &r.args, rout out = if n_qubits < 8 { 1 << (4*n_qubits) } else { 1 }, cout work = if n_qubits < 8 { 3*(1 << (2*n_qubits)) } else { 3 }) -> unit;
+    represent::kraus_from_choi, rm_qinfo_kraus_from_choi, rm_qinfo_kraus_from_choi_f32, (9,3),
+        (dim d = r.dim(0), cin choi = &r.args, cout out = d*d*d*d, cout work = 2*d*d*d*d) -> count;
+    haar::haar_state, rm_qinfo_haar_state, rm_qinfo_haar_state_f32, (7,3),
+        (dim d = r.dim(0), rin normals = r.args.as_slice(), cout out = d) -> unit;
+    haar::haar_unitary, rm_qinfo_haar_unitary, rm_qinfo_haar_unitary_f32, (8,3),
+        (dim d = r.dim(0), rin normals = r.args.as_slice(), cout out = d*d) -> unit;
 });
