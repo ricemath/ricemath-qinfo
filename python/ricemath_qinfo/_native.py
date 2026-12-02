@@ -1,8 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 """C ABI types, prototypes, loading, and per-call errors."""
 
-from __future__ import annotations
-
 import ctypes as ct
 import os
 import sys

@@ -2,8 +2,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given the C ABI, prove exact results, errors, loading, and public signatures."""
 
-from __future__ import annotations
-
 import ast
 import inspect
 import os
@@ -37,7 +35,7 @@ CASES = """
 GOLDEN = {int(k): (v.split("|") * 2)[:2] for k, v in (row.split(":") for row in CASES.split())}
 
 
-def verify(condition: bool) -> None:
+def verify(condition: object) -> None:
     """Fail a comparison without the assertion statement forbidden by the lint standard."""
     if not condition:
         pytest.fail("Comparison failed")
@@ -112,12 +110,7 @@ def test_package() -> None:
             verify(name in imported | {"__version__"})
     verify(f'version = "{q.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = dict(os.environ, RICEMATH_QINFO_LIB=str(ROOT / "target/missing-qinfo-library"))
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_qinfo"],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    command = [sys.executable, "-c", "import ricemath_qinfo"]
+    result = subprocess.run(command, env=env, capture_output=True, text=True, check=False)
     verify(result.returncode != 0)
     verify("LibraryNotFoundError" in result.stderr)
