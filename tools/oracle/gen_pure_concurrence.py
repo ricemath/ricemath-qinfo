@@ -44,7 +44,7 @@ def cases():
     q = np.array([0.5, 0, 0, 0, 0, 0, 0, 0.5], dtype=np.complex128)
     out += [("product", 2, 2, np.array([1, 0, 0, 0], dtype=complex)),
             ("bell", 2, 2, np.array([1, 0, 0, 1], dtype=complex)),
-            ("unnormalized", 2, 2, q)]
+            ("unnormalized", 2, 2, q[:4])]
     return out
 
 
@@ -65,19 +65,30 @@ def main():
                 if fn == "concurrence_pure" and (da, db) != (2, 2):
                     continue
                 d1, d2 = (2, 2) if fn == "concurrence_pure" else (da, db)
+                input_a = a[:4] if fn == "concurrence_pure" else a
+                if fn == "concurrence_pure" and name == "bell":
+                    input_a = np.array([1, 0, 0, 1], dtype=np.complex128)
                 with mp.workdps(60):
-                    o = float(value(a, d1, d2, "O"))
-                x = float(value(a, d1, d2, "X"))
+                    o = float(value(input_a, d1, d2, "O"))
+                x = float(value(input_a, d1, d2, "X"))
                 mirror = M.Ty(ty)
-                zz = a.astype(mirror.ct)
+                zz = input_a.astype(mirror.ct).reshape(d1, d2)
                 norm = np.sum(np.abs(zz) ** 2, dtype=mirror.rt)
-                mm = np.sum(np.abs(zz.reshape(d1, d2)[:, None, :] * zz.reshape(d1, d2)[None, :, :]) ** 2) if False else o
-                scale = max(1.0, abs(o), float(np.linalg.norm(a)))
+                minors = mirror.rt(0)
+                for i in range(d1):
+                    for j in range(i + 1, d1):
+                        for k in range(d2):
+                            for l in range(k + 1, d2):
+                                m = zz[i, k] * zz[j, l] - zz[i, l] * zz[j, k]
+                                minors = mirror.rt(minors + mirror.rt(np.abs(m) ** 2))
+                mm = float(mirror.rt(2) * mirror.rt(np.sqrt(minors)) / norm)
+                scale = max(1.0, abs(o), float(np.linalg.norm(input_a)))
                 eps = np.finfo(np.float32 if ty == "f32" else np.float64).eps
                 k = 32
                 while k < 8 * abs(o - mm) / (eps * scale):
                     k *= 2
-                lines.append("\t".join((fn, "-", name, dims, arg, "-", repr(o), repr(scale), str(k), repr(x))))
+                row_arg = ";".join(repr(float(v)) for z in input_a for v in (z.real, z.imag))
+                lines.append("\t".join((fn, "-", name, dims, row_arg, "-", repr(o), repr(scale), str(k), repr(x))))
         path = ROOT / "tests/data" / f"pure_concurrence{'_f32' if ty == 'f32' else ''}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
