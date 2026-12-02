@@ -82,7 +82,7 @@ def rows(case, ty):
         scale = max(1.0, *map(float, o), float(np.linalg.norm(args)))
         approx = mirror(ks, target, ty, d)
     for index, name in enumerate(NAMES):
-        head = [name, "-", label, f"{d};{ks.size}", ";".join(map(repr, args)), error]
+        head = [name, "-", label, f"{d};{ks.size}", (";".join(map(repr, args)) or "-"), error]
         if error != "-":
             yield "\t".join(head + ["-"] * 4)
             continue
