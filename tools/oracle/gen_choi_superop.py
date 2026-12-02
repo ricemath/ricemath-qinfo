@@ -4,7 +4,6 @@ import importlib
 import math
 import pathlib
 import platform
-from collections.abc import Iterator
 from importlib import metadata
 from itertools import product
 
@@ -14,26 +13,6 @@ mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FUNCTIONS = ("superoperator_from_choi", "choi_from_superoperator",
              "trace_preserving_defect", "unital_defect")
-def cases() -> Iterator[tuple[str, int, np.ndarray]]:
-    """Include identity, qubit, GAD, random TP and non-TP channels."""
-    rng = np.random.default_rng(20261201)
-    for d in (1, 2, 3, 4):
-        yield "identity", d, np.eye(d)[None].astype(complex)
-        a = rng.normal(size=(3 * d, d)) + 1j * rng.normal(size=(3 * d, d))
-        q, _ = np.linalg.qr(a)
-        yield "random-tp", d, q.reshape(3, d, d)
-        yield "random-not-tp", d, a.reshape(3, d, d) / d
-    for p in (0.0, 0.25, 1.0):
-        a = np.array([[[1, 0], [0, math.sqrt(1 - p)]],
-                      [[0, math.sqrt(p)], [0, 0]]], dtype=complex)
-        yield "amplitude", 2, a
-        yield "gad", 2, np.concatenate((math.sqrt(0.25) * a,
-                                        math.sqrt(0.75) * a[:, ::-1, ::-1]))
-        yield "bit-flip", 2, np.array([math.sqrt(1 - p) * np.eye(2),
-                                      math.sqrt(p) * np.array([[0, 1], [1, 0]])])
-def flat(a: np.ndarray) -> list[float]:
-    """Flatten complex entries to real and imaginary pairs."""
-    return [float(v) for z in a.flat for v in (z.real, z.imag)]
 def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]:
     """Use high precision definitions and an ascending float partial-trace mirror."""
     b = d * d
@@ -45,7 +24,7 @@ def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]
             dst, src = (s, c) if fn == FUNCTIONS[0] else (c, s)
             out[dst] = oracle[src]
         x = np.einsum("kilj->jilk", a.reshape((d,) * 4)).reshape(b, b)
-        return [v for z in out for v in (z.real, z.imag)], flat(x), flat(x)
+        return [v for z in out for v in (z.real, z.imag)], x.view(float).ravel().tolist(), x.view(float).ravel().tolist()
     vals, mirrored = [], []
     ct = np.complex64 if ty == "f32" else np.complex128
     for i in range(d):
@@ -59,8 +38,24 @@ def evaluate(fn: str, d: int, a: np.ndarray, ty: str) -> tuple[list, list, list]
             total = ct(total - ct(int(i == j)))
             mirrored.append(float(np.hypot(total.real, total.imag)))
     return [max(vals)], [], [max(mirrored)]
-def main() -> None:
-    """Write reproducible references for both precisions, including argument errors."""
+if __name__ == "__main__":
+    mp.mp.dps = 60
+    channels = []
+    rng = np.random.default_rng(20261201)
+    for d in (1, 2, 3, 4):
+        channels.append(("identity", d, np.eye(d)[None].astype(complex)))
+        a = rng.normal(size=(3 * d, d)) + 1j * rng.normal(size=(3 * d, d))
+        q, _ = np.linalg.qr(a)
+        channels.append(("random-tp", d, q.reshape(3, d, d)))
+        channels.append(("random-not-tp", d, a.reshape(3, d, d) / d))
+    for p in (0.0, 0.25, 1.0):
+        a = np.array([[[1, 0], [0, math.sqrt(1 - p)]],
+                      [[0, math.sqrt(p)], [0, 0]]], dtype=complex)
+        channels.append(("amplitude", 2, a))
+        channels.append(("gad", 2, np.concatenate((math.sqrt(0.25) * a,
+                                        math.sqrt(0.75) * a[:, ::-1, ::-1]))))
+        channels.append(("bit-flip", 2, np.array([math.sqrt(1 - p) * np.eye(2),
+                                      math.sqrt(p) * np.array([[0, 1], [1, 0]])])))
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -72,7 +67,7 @@ def main() -> None:
                  "scale=max(1,max|o|,norm(args)); k=power of two >= 8*mirror error, min 32; "
                  "X bound=k*eps*scale+|x-o|; O/X checked within 1e-6*scale"),
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
-        for name, d, kraus in cases():
+        for name, d, kraus in channels:
             j = np.einsum("mki,mlj->ikjl", kraus, kraus.conj()).reshape(d*d, d*d)
             reshaped = np.einsum("kilj->jilk", j.reshape((d,) * 4)).reshape(d*d, d*d)
             assert np.allclose(sum(np.kron(k.conj(), k) for k in kraus), reshaped,
@@ -93,15 +88,15 @@ def main() -> None:
                 eps = float(np.finfo(ty.replace("f", "float")).eps)
                 error = max(abs(mp.mpf(v) - w) for v, w in zip(mirror, o, strict=True))
                 k = max(32, 2 ** math.ceil(math.log2(max(1.0, float(8 * error / (eps * scale))))))
-                fields = [fn, "-", name, f"{d};{d**4+1}", ";".join(map(repr, flat(a))), "-",
+                fields = [fn, "-", name, f"{d};{d**4+1}", ";".join(map(repr, a.view(float).ravel().tolist())), "-",
                           ";".join(str(float(v)) for v in o), repr(scale), str(k),
                           ";".join(map(repr, x))]
                 lines.append("\t".join(fields))
         for fn in FUNCTIONS:
-            for d, args, err in [(0, [], "d"), (9, [], "d"), (2**64-1, [], "d"),
+            for d, args, err in ((0, [], "d"), (9, [], "d"), (2**64-1, [], "d"),
                                  (2, [], "input"), (1, [1, 0, 2, 0], "input"),
                                  (1, [math.nan, 0], "input"), (1, [0, math.inf], "input"),
-                                 (1, [1, 0], "out")]:
+                                 (1, [1, 0], "out")):
                 if err == "out" and fn in FUNCTIONS[2:]:
                     continue
                 argname = "superop" if fn == FUNCTIONS[1] else "choi"
@@ -111,6 +106,3 @@ def main() -> None:
                                         *["-"]*4]))
         (ROOT / f"tests/data/choi_superop{suffix}.tsv").write_text(
             "\n".join(lines) + "\n", encoding="utf-8")
-if __name__ == "__main__":
-    with mp.workdps(60):
-        main()
