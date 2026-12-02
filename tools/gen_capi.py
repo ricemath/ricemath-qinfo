@@ -4,30 +4,31 @@ import argparse
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_qinfo.h"
 FIXED = {"rm_qinfo_error_kind", "rm_qinfo_error_kind_name", "rm_qinfo_version"}
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
          "*const c_char": "const char *", "": "void"}
-COMMENT = """/* Status: 0 succeeds; otherwise kind + 256 * (position + 1), counting every
- * C argument from position 0, or kind alone if no argument applies. Kinds:
- * 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
- * rm_qinfo_error_kind extracts the kind; rm_qinfo_error_kind_name names it.
- * Matrices are row-major d x d complex arrays; Kraus operators are blocks of
- * d * d entries. d is at most RM_QINFO_MAX_DIM. Buffers carry entry lengths;
- * vec3 inputs/results hold three real values, scalar result/count one value.
- * Pointers must be aligned and valid for their lengths; outputs writable.
- * A null pointer is code 3 even at length 0. Mutable buffers must not overlap
- * another buffer (code 1 at the mutable buffer's position). These null and
- * overlap checks mean pointer arguments other than detail. A null detail is
- * allowed and never gives code 3; otherwise it must be writable, aligned and
- * disjoint from every other argument (not checked), one struct per active call.
- * After an error buffers may hold partial values; result and count are written
- * only on code 0. Entropies are in bits. Enum codes are the RM_QINFO_SUBSYSTEM_*,
- * RM_QINFO_PAULI_* and RM_QINFO_CHANNEL_* defines below.
- * Calls have no shared state and may run concurrently on any thread.
- * Returned strings are static and must not be freed. */"""
+COMMENT = """/* Status: 0 succeeds; else kind + 256 * (position + 1), counting every C argument
+ * from 0, or kind alone. Kinds: 1 invalid_input, 2 no_value, 3 null_pointer,
+ * 4 panic, 5 unknown_error. rm_qinfo_error_kind extracts it; rm_qinfo_error_kind_name names it.
+ * Matrices: row-major d x d complex entries, d <= RM_QINFO_MAX_DIM; Kraus blocks: d * d.
+ * Buffers carry entry lengths; vec3 holds three reals, result/count one scalar.
+ * Pointers must be aligned, valid for their lengths, outputs writable. Null is code 3
+ * even at length 0; mutable overlap with another buffer is code 1 at its position.
+ * Null/overlap checks exclude detail: null detail is allowed, never code 3; otherwise
+ * provide one writable, aligned struct per active call, disjoint from all arguments (unchecked).
+ * Errors may leave partial buffers; result/count are written only on success. Entropies: bits.
+ * Enums: RM_QINFO_SUBSYSTEM_*, RM_QINFO_PAULI_*, RM_QINFO_CHANNEL_* below.
+ * No shared state: concurrent calls on any thread. Returned strings are static; never free. */"""
+
+
+def fail(line: str) -> NoReturn:
+    """Reject an unmappable source line with a consistent diagnostic."""
+    msg = f"cannot map: {line}"
+    raise ValueError(msg)
 
 
 def mapped(kind: str, name: str) -> str:
@@ -37,8 +38,7 @@ def mapped(kind: str, name: str) -> str:
     array = re.fullmatch(r"\[c_char; (32|128)\]", kind)
     if array:
         return f"char {name}[{array[1]}]"
-    msg = f"cannot map: {name}: {kind}"
-    raise ValueError(msg)
+    fail(f"{name}: {kind}")
 
 
 def arguments(text: str, real: str, complex_type: str) -> list[str]:
@@ -55,8 +55,7 @@ def arguments(text: str, real: str, complex_type: str) -> list[str]:
         elif len(parts) == 3 and parts[0] in buffers:
             out.extend((f"{buffers[parts[0]]}{parts[1]}", f"size_t {parts[2]}"))
         else:
-            msg = f"cannot map argument: {arg}"
-            raise ValueError(msg)
+            fail(f"argument: {arg}")
     return out
 
 
@@ -66,11 +65,9 @@ def checked_signatures(source: str) -> list[re.Match[str]]:
     signatures = list(signature.finditer(source))
     for match in signatures:
         if match[1] not in FIXED and not match[2].endswith("detail: *mut RmQinfoErrorDetail"):
-            msg = f"export has no last argument detail: {match[0]}"
-            raise ValueError(msg)
+            fail(f"export has no last argument detail: {match[0]}")
     if len(signatures) != 4 or {m[1] for m in signatures} != FIXED | {"$n"}:
-        msg = "cannot map exported function signatures: " + "; ".join(m[0] for m in signatures)
-        raise ValueError(msg)
+        fail("exported function signatures: " + "; ".join(m[0] for m in signatures))
     return signatures
 
 
@@ -83,8 +80,7 @@ def declarations(source: str) -> list[str]:
     if len(exports) != len(re.findall(r"^export!\(", source, re.MULTILINE)):
         bad = next(line for line in source.splitlines() if line.startswith("export!(")
                    and not any(m.start() == source.index(line) for m in exports))
-        msg = f"cannot map export: {bad}"
-        raise ValueError(msg)
+        fail(f"export: {bad}")
     out, previous = [], ""
     for match in exports:
         if match[3] != previous:
@@ -99,8 +95,7 @@ def declarations(source: str) -> list[str]:
             results = {"unit": [], "value": [f"{real} *result"], "vec3": [f"{real} *result"],
                        "count": ["size_t *count"]}
             if match[5] not in results:
-                msg = f"cannot map result: {match[0]}"
-                raise ValueError(msg)
+                fail(f"result: {match[0]}")
             args += results[match[5]] + ["rm_qinfo_error_detail *detail"]
             out.append(f"int32_t {name}({', '.join(args)});")
     for match in signatures:
@@ -118,15 +113,16 @@ def constants(source: str) -> list[str]:
         if '" RM_QINFO_' in line or line.startswith("pub const RM_QINFO_"):
             match = re.search(r"(RM_QINFO_\w+)(?:: \w+)? = ([^;]+);$", line)
             if not match:
-                msg = f"cannot map constant: {line}"
-                raise ValueError(msg)
+                fail(f"constant: {line}")
             value = match[2]
             if value == "ricemath_qinfo::MAX_DIM":
                 core = (ROOT / "src/types.rs").read_text(encoding="utf-8")
-                value = re.search(r"pub const MAX_DIM: usize = (\d+);", core)[1]
+                dimension = re.search(r"pub const MAX_DIM: usize = (\d+);", core)
+                if dimension is None:
+                    fail(f"MAX_DIM: {core}")
+                value = dimension[1]
             if not value.isdecimal():
-                msg = f"cannot map constant: {line}"
-                raise ValueError(msg)
+                fail(f"constant: {line}")
             out.append(f"#define {match[1]} {value}")
     return out
 
@@ -136,15 +132,13 @@ def generate(source: str) -> str:
     detail = re.search(r"#\[repr\(C\)\]\s*#\[derive\([^\n]+\)\]\s*"
                        r"pub struct RmQinfoErrorDetail \{([^}]+)\}", source)
     if detail is None:
-        msg = "cannot map #[repr(C)] pub struct RmQinfoErrorDetail"
-        raise ValueError(msg)
+        fail("#[repr(C)] pub struct RmQinfoErrorDetail")
     fields = []
     for line in detail[1].splitlines():
         if line.strip() and not line.strip().startswith("///"):
             field = re.fullmatch(r"\s*pub (\w+): (.+),", line)
             if field is None:
-                msg = f"cannot map detail field: {line}"
-                raise ValueError(msg)
+                fail(f"detail field: {line}")
             fields.append(mapped(field[2], field[1]) + ";")
     return "\n".join([
         "/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */",
