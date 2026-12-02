@@ -10,62 +10,140 @@ struct Row<'a, T> {
 }
 
 impl<T: Float> Row<'_, T> {
-    fn dim(&self, n: usize) -> usize { self.ints.get(n).copied().unwrap_or(0) }
-    fn split(&self, n: usize) -> (&[T], &[T]) { self.args.split_at(n.min(self.args.len())) }
+    fn dim(&self, n: usize) -> usize {
+        self.ints.get(n).copied().unwrap_or(0)
+    }
+    fn split(&self, n: usize) -> (&[T], &[T]) {
+        self.args.split_at(n.min(self.args.len()))
+    }
     fn sub(&self) -> Subsystem {
-        match self.variant { "A" => Subsystem::A, "B" => Subsystem::B, _ => panic!("bad subsystem") }
+        match self.variant {
+            "A" => Subsystem::A,
+            "B" => Subsystem::B,
+            _ => panic!("bad subsystem"),
+        }
     }
 }
 
 fn cm<T: Float>(a: &[T]) -> Vec<Complex<T>> {
-    a.chunks_exact(2).map(|z| Complex::new(z[0], z[1])).collect()
+    a.chunks_exact(2)
+        .map(|z| Complex::new(z[0], z[1]))
+        .collect()
 }
 
-trait Bits { fn bits(&self) -> Vec<u64>; }
-impl Bits for f64 { fn bits(&self) -> Vec<u64> { vec![self.to_bits()] } }
-impl Bits for f32 { fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] } }
-impl<T: Bits> Bits for Complex<T> {
-    fn bits(&self) -> Vec<u64> { self.re.bits().into_iter().chain(self.im.bits()).collect() }
+trait Bits {
+    fn bits(&self) -> Vec<u64>;
 }
-struct Pair<T> { core: Vec<T>, c: Vec<T> }
+impl Bits for f64 {
+    fn bits(&self) -> Vec<u64> {
+        vec![self.to_bits()]
+    }
+}
+impl Bits for f32 {
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::from(self.to_bits())]
+    }
+}
+impl<T: Bits> Bits for Complex<T> {
+    fn bits(&self) -> Vec<u64> {
+        self.re.bits().into_iter().chain(self.im.bits()).collect()
+    }
+}
+struct Pair<T> {
+    core: Vec<T>,
+    c: Vec<T>,
+}
 impl<T: Clone + Bits> Pair<T> {
-    fn new(n: usize, marker: T) -> Self { Self { core: vec![marker.clone(); n], c: vec![marker; n] } }
+    fn new(n: usize, marker: T) -> Self {
+        Self {
+            core: vec![marker.clone(); n],
+            c: vec![marker; n],
+        }
+    }
     fn same(&self) -> bool {
-        self.core.iter().zip(&self.c).all(|(a,b)| a.bits() == b.bits())
+        self.core
+            .iter()
+            .zip(&self.c)
+            .all(|(a, b)| a.bits() == b.bits())
     }
 }
 
-fn detail(filled: bool) -> RmQinfoErrorDetail {
+fn make_detail(filled: bool) -> RmQinfoErrorDetail {
     let n = u8::from(filled) * 90;
     RmQinfoErrorDetail {
-        code: i32::from(n), set: u32::from(n), expected: u64::from(n), found: u64::from(n),
-        index: u64::from(n), expected_value: f64::from(n), found_value: f64::from(n),
-        field: [if filled { 90 } else { 0 }; 32], reason: [if filled { 90 } else { 0 }; 128],
+        code: i32::from(n),
+        set: u32::from(n),
+        expected: u64::from(n),
+        found: u64::from(n),
+        index: u64::from(n),
+        expected_value: f64::from(n),
+        found_value: f64::from(n),
+        field: [if filled { 90 } else { 0 }; 32],
+        reason: [if filled { 90 } else { 0 }; 128],
     }
 }
 fn same_detail(a: &RmQinfoErrorDetail, b: &RmQinfoErrorDetail) -> bool {
-    (a.code, a.set, a.expected, a.found, a.index, a.expected_value.to_bits(),
-     a.found_value.to_bits(), a.field, a.reason) ==
-    (b.code, b.set, b.expected, b.found, b.index, b.expected_value.to_bits(),
-     b.found_value.to_bits(), b.field, b.reason)
+    (
+        a.code,
+        a.set,
+        a.expected,
+        a.found,
+        a.index,
+        a.expected_value.to_bits(),
+        a.found_value.to_bits(),
+        a.field,
+        a.reason,
+    ) == (
+        b.code,
+        b.set,
+        b.expected,
+        b.found,
+        b.index,
+        b.expected_value.to_bits(),
+        b.found_value.to_bits(),
+        b.field,
+        b.reason,
+    )
 }
 
-fn check<T: Bits>(core: &Result<T, Error>, code: i32, result: &T, marker: &T,
-                 names: &[&str], error: &str) -> Vec<&'static str> {
+fn check<T: Bits>(
+    core: &Result<T, Error>,
+    code: i32,
+    result: &T,
+    marker: &T,
+    names: &[&str],
+    error: &str,
+) -> Vec<&'static str> {
     let mut differences = Vec::new();
     match core {
         Ok(value) => {
-            if code != 0 { differences.push("success code"); }
-            if result.bits() != value.bits() { differences.push("result bits"); }
-            if error != "-" { differences.push("expected fixture error"); }
+            if code != 0 {
+                differences.push("success code");
+            }
+            if result.bits() != value.bits() {
+                differences.push("result bits");
+            }
+            if error != "-" {
+                differences.push("expected fixture error");
+            }
         }
         Err(e) => {
-            if code != c::error_code(e, names) { differences.push("error code"); }
-            if result.bits() != marker.bits() { differences.push("result marker"); }
+            if code != c::error_code(e, names) {
+                differences.push("error code");
+            }
+            if result.bits() != marker.bits() {
+                differences.push("result marker");
+            }
             let expected = if let Some(name) = error.strip_prefix("InvalidInput:") {
                 1 + 256 * i32::try_from(names.iter().position(|n| *n == name).unwrap() + 1).unwrap()
-            } else if error == "NoValue" { 2 } else { 0 };
-            if code != expected { differences.push("fixture error code"); }
+            } else if error == "NoValue" {
+                2
+            } else {
+                0
+            };
+            if code != expected {
+                differences.push("fixture error code");
+            }
         }
     }
     differences
@@ -132,19 +210,23 @@ macro_rules! replay {
     };
     (@c f64s, $c64:ident, $c32:ident) => { c::$c64 };
     (@c f32s, $c64:ident, $c32:ident) => { c::$c32 };
+    (@scalar unit, $n:ident, $marker:ident) => { let $n = $marker; };
+    (@scalar value, $n:ident, $marker:ident) => { let mut $n = $marker; };
+    (@names unit, [$($names:tt)*]) => { &[$($names)*] };
+    (@names value, [$($names:tt)*]) => { &[$($names)* "result"] };
     (@result unit, $v:expr, $marker:ident) => { $v.map(|()| $marker) };
     (@result value, $v:expr, $marker:ident) => { $v };
     (@args $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
      $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*]) => {
         let core = replay!(@result $res, ricemath_qinfo::$m::$f($($core)*), $marker);
-        let mut result = $marker;
-        let mut detail = detail(true);
+        replay!(@scalar $res, result, $marker);
+        let mut detail = make_detail(true);
         let pointer = if $null { core::ptr::null_mut() } else { &raw mut detail };
         let code = replay!(@invoke $res, $module, $c64, $c32, [$($c)*], result, pointer);
-        let names = &[$($names)*];
+        let names = replay!(@names $res, [$($names)*]);
         $diff.extend(check(&core, code, &result, &$marker, names, $r.error));
         if !$null {
-            let expected = core.as_ref().err().map_or_else(|| detail(false), |e| c::fault_of(e, names).detail());
+            let expected = core.as_ref().err().map_or_else(|| make_detail(false), |e| c::fault_of(e, names).detail());
             if !same_detail(&detail, &expected) { $diff.push("detail"); }
         }
         if core.is_ok() {
@@ -172,6 +254,7 @@ macro_rules! replay {
         let $n = $e;
         replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n,] [$($c)* $n,] [$($names)* stringify!($n),] [$($same)*] $($rest)*);
     };
+    (@arg real, $n:ident, $e:expr, $($tail:tt)*) => { replay!(@arg dim, $n, $e, $($tail)*); };
     (@arg sub, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
      $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
         let $n = $e;
@@ -224,7 +307,7 @@ replay!(|r| {
     entropy::von_neumann_entropy, rm_qinfo_von_neumann_entropy, rm_qinfo_von_neumann_entropy_f32, (13,3),
         (dim d = r.dim(0), cin rho = &r.args, cout work = d*d) -> value;
     entropy::renyi_entropy, rm_qinfo_renyi_entropy, rm_qinfo_renyi_entropy_f32, (67,7),
-        (dim d = r.dim(0), dim alpha = r.args.first().copied().unwrap_or(0.0), cin rho = r.split(1).1, cout work = d*d) -> value;
+        (dim d = r.dim(0), real alpha = r.args.first().copied().unwrap_or(0.0), cin rho = r.split(1).1, cout work = d*d) -> value;
     entropy::relative_entropy, rm_qinfo_relative_entropy, rm_qinfo_relative_entropy_f32, (10,4),
         (dim d = r.dim(0), cin rho = r.split(2*d*d).0, cin sigma = r.split(2*d*d).1, cout work = 3*d*d) -> value;
     distance::fidelity, rm_qinfo_fidelity, rm_qinfo_fidelity_f32, (15,4),
