@@ -81,9 +81,9 @@ def row(case: tuple, function: str, ty: str) -> str:
     for i in range(da):
         for j in range(db):
             for k in range(da):
-                for l in range(db):
-                    pos = 2 * ((i * db + j) * n + k * db + l)
-                    oracle[i * da + k, j * db + l] = mp.mpc(*args[pos:pos + 2])
+                for b in range(db):
+                    pos = 2 * ((i * db + j) * n + k * db + b)
+                    oracle[i * da + k, j * db + b] = mp.mpc(*args[pos:pos + 2])
     if function == "realign":
         o = [v for z in oracle for v in (z.real, z.imag)]
         x, mirrored = M.flat(r), M.flat(r)
@@ -107,7 +107,8 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for ty, suffix in (("f64", ""), ("f32", "_f32")):
-        header = (f"# tools/oracle/gen_realignment.py; version 1; python {platform.python_version()};"
+        header = ("# tools/oracle/gen_realignment.py; version 1;"
+                  f" python {platform.python_version()};"
                   f" mpmath {mp.__version__}; numpy {np.__version__};"
                   f" scipy {metadata.version('scipy')}; date {date}; precision 60 digits;"
                   " f32 inputs; bound |y-o| <= k*eps*scale;"
