@@ -1,5 +1,5 @@
-//! Replay eigen, state, composite, PPT, entropy and distance fixtures through the C boundary.
-use ricemath_qinfo::{Complex, Error, Float, Subsystem};
+//! Replay every fixture through the C boundary, including error details.
+use ricemath_qinfo::{Complex, Error, Float, Pauli, QubitChannel, Subsystem};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
 #[cfg(test)]
@@ -50,6 +50,32 @@ mod common {
     impl<T: Bits> Bits for Complex<T> {
         fn bits(&self) -> Vec<u64> {
             self.re.bits().into_iter().chain(self.im.bits()).collect()
+        }
+    }
+    impl Bits for usize {
+        fn bits(&self) -> Vec<u64> { vec![u64::try_from(*self).unwrap()] }
+    }
+    impl<T: Bits, const N: usize> Bits for [T; N] {
+        fn bits(&self) -> Vec<u64> { self.iter().flat_map(Bits::bits).collect() }
+    }
+    pub(super) fn paulis(v: &str) -> (Vec<Pauli>, Vec<i32>) {
+        v.chars().map(|p| match p {
+            'I' => (Pauli::I, c::RM_QINFO_PAULI_I),
+            'X' => (Pauli::X, c::RM_QINFO_PAULI_X),
+            'Y' => (Pauli::Y, c::RM_QINFO_PAULI_Y),
+            'Z' => (Pauli::Z, c::RM_QINFO_PAULI_Z),
+            _ => panic!("bad Pauli"),
+        }).unzip()
+    }
+    pub(super) fn channel(v: &str) -> (QubitChannel, i32) {
+        match v {
+            "BitFlip" => (QubitChannel::BitFlip, c::RM_QINFO_CHANNEL_BIT_FLIP),
+            "PhaseFlip" => (QubitChannel::PhaseFlip, c::RM_QINFO_CHANNEL_PHASE_FLIP),
+            "BitPhaseFlip" => (QubitChannel::BitPhaseFlip, c::RM_QINFO_CHANNEL_BIT_PHASE_FLIP),
+            "Depolarizing" => (QubitChannel::Depolarizing, c::RM_QINFO_CHANNEL_DEPOLARIZING),
+            "AmplitudeDamping" => (QubitChannel::AmplitudeDamping, c::RM_QINFO_CHANNEL_AMPLITUDE_DAMPING),
+            "PhaseDamping" => (QubitChannel::PhaseDamping, c::RM_QINFO_CHANNEL_PHASE_DAMPING),
+            _ => panic!("bad channel"),
         }
     }
     pub(super) struct Pair<T> {
@@ -188,7 +214,7 @@ macro_rules! replay {
                 for line in lines {
                     let fields: Vec<_> = line.split('\t').collect();
                     let function = fields[col("function")];
-                    if !matches!(function, $(stringify!($f))|*) { continue; }
+                    assert!(matches!(function, $(stringify!($f))|*), "uncovered function: {function}");
                     let ints = fields[col("ints")];
                     let args = fields[col("args")];
                     let $r = Row {
@@ -207,21 +233,29 @@ macro_rules! replay {
                     }
                 }
                 $(assert_eq!(counts.get(stringify!($f)), Some(&$counts), "{} {} counts", $file, stringify!($f));)*
+                assert_eq!(counts.len(), 31);
                 let total = counts.values().fold((0,0), |a,b| (a.0+b.0,a.1+b.1));
                 println!("{}: {} replayed rows, {} error rows, {:?}; {counts:?}", $file, total.0, total.1, start.elapsed());
-                assert_eq!(total, (306, 56));
+                assert_eq!(total, (505, 94));
                 assert!(differences.is_empty(), "{} differences:\n{}", differences.len(), differences.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
             }
         }
     };
     (@c f64s, $c64:ident, $c32:ident) => { c::$c64 };
     (@c f32s, $c64:ident, $c32:ident) => { c::$c32 };
+    (@marker count, $marker:ident) => { usize::MAX };
+    (@marker vec3, $marker:ident) => { [$marker; 3] };
+    (@marker $res:ident, $marker:ident) => { $marker };
+    (@scalar count, $n:ident, $marker:ident) => { let mut $n = usize::MAX; };
+    (@scalar vec3, $n:ident, $marker:ident) => { let mut $n = [$marker; 3]; };
     (@scalar unit, $n:ident, $marker:ident) => { let $n = $marker; };
     (@scalar value, $n:ident, $marker:ident) => { let mut $n = $marker; };
     (@names unit, [$($names:tt)*]) => { &[$($names)*] };
+    (@names count, [$($names:tt)*]) => { &[$($names)* "result"] };
+    (@names vec3, [$($names:tt)*]) => { &[$($names)* "result"] };
     (@names value, [$($names:tt)*]) => { &[$($names)* "result"] };
     (@result unit, $v:expr, $marker:ident) => { $v.map(|()| $marker) };
-    (@result value, $v:expr, $marker:ident) => { $v };
+    (@result $res:ident, $v:expr, $marker:ident) => { $v };
     (@args $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
      $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*]) => {
         let core = replay!(@result $res, ricemath_qinfo::$m::$f($($core)*), $marker);
@@ -230,7 +264,7 @@ macro_rules! replay {
         let pointer = if $null { core::ptr::null_mut() } else { &raw mut detail };
         let code = replay!(@invoke $res, $module, $c64, $c32, [$($c)*], result, pointer);
         let names = replay!(@names $res, [$($names)*]);
-        $diff.extend(check(&core, code, &result, &$marker, names, $r.error));
+        $diff.extend(check(&core, code, &result, &replay!(@marker $res, $marker), names, $r.error));
         if !$null {
             let expected = core.as_ref().err().map_or_else(|| make_detail(false), |e| c::fault_of(e, names).detail());
             if !same_detail(&detail, &expected) { $diff.push("detail"); }
@@ -244,6 +278,11 @@ macro_rules! replay {
     (@invoke unit, $module:ident, $c64:ident, $c32:ident, [$($args:tt)*], $result:ident, $detail:ident) => {{
         // SAFETY: each pointer comes from a live, aligned Vec with its actual length; all writes use distinct storage.
         unsafe { replay!(@c $module, $c64, $c32)($($args)* $detail) }
+    }};
+    (@invoke count, $($tail:tt)*) => { replay!(@invoke value, $($tail)*) };
+    (@invoke vec3, $module:ident, $c64:ident, $c32:ident, [$($args:tt)*], $result:ident, $detail:ident) => {{
+        // SAFETY: live disjoint inputs and writable three-element result and detail.
+        unsafe { replay!(@c $module, $c64, $c32)($($args)* $result.as_mut_ptr(), $detail) }
     }};
     (@invoke value, $module:ident, $c64:ident, $c32:ident, [$($args:tt)*], $result:ident, $detail:ident) => {{
         // SAFETY: the Vecs and scalar/detail outputs are live, writable where needed, and disjoint.
@@ -266,6 +305,16 @@ macro_rules! replay {
         let $n = $e;
         replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n,] [$($c)* match $n { Subsystem::A => c::RM_QINFO_SUBSYSTEM_A, Subsystem::B => c::RM_QINFO_SUBSYSTEM_B },] [$($names)* stringify!($n),] [$($same)*] $($rest)*);
     };
+    (@arg channel, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
+     $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
+        let $n = $e;
+        replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n.0,] [$($c)* $n.1,] [$($names)* stringify!($n),] [$($same)*] $($rest)*);
+    };
+    (@arg vec3, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
+     $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
+        let $n = $e;
+        replay!(@args $t,$module,$m::$f,$c64,$c32,$res,$r,$marker,$null,$diff,[$($core)* $n,] [$($c)* $n.as_ptr(),] [$($names)* stringify!($n),] [$($same)*] $($rest)*);
+    };
     (@arg $kind:ident, $n:ident, $e:expr, $t:ty, $module:ident, $m:ident::$f:ident, $c64:ident, $c32:ident, $res:ident,
      $r:ident, $marker:ident, $null:ident, $diff:ident, [$($core:tt)*] [$($c:tt)*] [$($names:tt)*] [$($same:tt)*] [$($rest:tt)*]) => {
         replay!(@buffer $kind, $n, $e, $t, $marker);
@@ -273,16 +322,21 @@ macro_rules! replay {
             [$($core)* replay!(@core $kind,$n),] [$($c)* replay!(@ptr $kind,$n), replay!(@len $kind,$n),]
             [$($names)* stringify!($n), concat!(stringify!($n), "_len"),] [$($same)* && replay!(@same $kind,$n)] $($rest)*);
     };
+    (@buffer paulis, $n:ident, $e:expr, $t:ty, $marker:ident) => { let $n = $e; };
     (@buffer cin, $n:ident, $e:expr, $t:ty, $marker:ident) => { let $n = cm($e); };
     (@buffer rin, $n:ident, $e:expr, $t:ty, $marker:ident) => { let $n = $e; };
     (@buffer cout, $n:ident, $e:expr, $t:ty, $marker:ident) => { let mut $n = Pair::new($e, Complex::new($marker, $marker)); };
     (@buffer rout, $n:ident, $e:expr, $t:ty, $marker:ident) => { let mut $n = Pair::new($e, $marker); };
+    (@core paulis,$n:ident) => { &$n.0 };
     (@core cin,$n:ident) => { &$n }; (@core rin,$n:ident) => { $n };
     (@core $kind:ident,$n:ident) => { &mut $n.core };
+    (@ptr paulis,$n:ident) => { $n.1.as_ptr() };
     (@ptr cin,$n:ident) => { $n.as_ptr() }; (@ptr rin,$n:ident) => { $n.as_ptr() };
     (@ptr $kind:ident,$n:ident) => { $n.c.as_mut_ptr() };
+    (@len paulis,$n:ident) => { $n.1.len() };
     (@len cin,$n:ident) => { $n.len() }; (@len rin,$n:ident) => { $n.len() };
     (@len $kind:ident,$n:ident) => { $n.c.len() };
+    (@same paulis,$n:ident) => { true };
     (@same cin,$n:ident) => { true }; (@same rin,$n:ident) => { true };
     (@same $kind:ident,$n:ident) => { $n.same() };
 }
