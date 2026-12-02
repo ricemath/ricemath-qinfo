@@ -59,6 +59,7 @@ mod common {
         fn bits(&self) -> Vec<u64> { self.iter().flat_map(Bits::bits).collect() }
     }
     pub(super) fn paulis(v: &str) -> (Vec<Pauli>, Vec<i32>) {
+        if v == "-" { return (Vec::new(), Vec::new()); }
         v.chars().map(|p| match p {
             'I' => (Pauli::I, c::RM_QINFO_PAULI_I),
             'X' => (Pauli::X, c::RM_QINFO_PAULI_X),
