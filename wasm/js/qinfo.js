@@ -35,7 +35,7 @@ const TABLE = [
   ["psdSqrt", "psd_sqrt", "iv", "a"],
   ["densityFromKet", "density_from_ket", "iv", "a"],
   ["purity", "purity", "iv", "n"],
-  ["kron", "kron", "ivi" + "v", "a"],
+  ["kron", "kron", "iviv", "a"],
   ["partialTrace", "partial_trace", "iisv", "a"],
   ["partialTranspose", "partial_transpose", "iisv", "a"],
   ["negativity", "negativity", "iiv", "n"],
@@ -62,7 +62,6 @@ const TABLE = [
   ["haarState", "haar_state", "iv", "a"],
   ["haarUnitary", "haar_unitary", "iv", "a"],
 ];
-// kron takes (da, a, db, b): its integers are da and db, its floats a and b.
 
 /**
  * @param {string} kinds argument kinds
@@ -141,7 +140,6 @@ export async function load(source) {
     /** @type {Record<string, any>} */ const f = { call };
     for (const [member, name, kinds, result] of TABLE) {
       f[member] = (/** @type {unknown[]} */ ...values) => {
-        // kron lists da, a, db, b: reorder so the integers come first in call order.
         const s = shape(kinds, values);
         if (s === null) throw new QinfoError(KIND.BAD_CALL, kindName(KIND.BAD_CALL), "", "bad argument");
         const r = call(name, s.ints, s.args);
