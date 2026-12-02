@@ -8,3 +8,4 @@ Bindings import successfully. Native bit stream is available; adding generated g
 Focused tests pass (3 tests, 0.14 seconds). Tightening all-rule Ruff compliance and reducing the source line count before the full gate.
 Forty independent Rust-bit cases pass, including complex outputs. Ruff autofixes expanded tables; compressing those without changing behavior or lint settings.
 Full gate started. Focused tests pass in 0.13 seconds; finishing one export-list lint and the line-budget reduction.
+Full gate reached GATE GREEN; all Rust/C/Wasm checks passed. Resolving Python lint findings and enforcing the row line budget before final rerun.
