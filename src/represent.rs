@@ -65,7 +65,7 @@ fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
 /// As elsewhere in this module, `1 <= d` and `d*d <= MAX_DIM`. Input has exactly `d^4` finite entries; output needs at least that many.
-/// No Hermitian or positivity check is made. Extra output entries are untouched.
+/// No Hermitian check; output tails are untouched.
 /// # Errors
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `choi`, then short `out`.
 /// # Examples
@@ -75,7 +75,7 @@ fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
 /// assert!(superoperator_from_choi(1, &[Complex::one()], &mut out).is_ok());
 /// ```
 /// # See also
-/// [`choi_from_superoperator`], [`superoperator_from_kraus`].
+/// [`choi_from_superoperator`].
 pub fn superoperator_from_choi<T: Float>(
     d: usize,
     choi: &[Complex<T>],
@@ -91,7 +91,7 @@ pub fn superoperator_from_choi<T: Float>(
 /// # Usage
 /// The inverse of [`superoperator_from_choi`], with the same dimensions and layout.
 /// Input has exactly `d^4` finite entries; output needs at least that many.
-/// No Hermitian or positivity check is made. Extra output entries are untouched.
+/// No Hermitian check; output tails are untouched.
 /// # Errors
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `superop`, then short `out`.
 /// # Examples
@@ -144,9 +144,8 @@ fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length or nonfinite `choi`.
 /// # Examples
 /// ```
-/// use ricemath_qinfo::{Complex, represent::trace_preserving_defect};
-/// let defect = trace_preserving_defect(1, &[Complex::<f64>::one()]).unwrap();
-/// assert!(defect <= f64::EPSILON);
+/// # use ricemath_qinfo::{Complex, represent::trace_preserving_defect};
+/// assert!(trace_preserving_defect(1, &[Complex::<f64>::one()]).unwrap() <= f64::EPSILON);
 /// ```
 /// # See also
 /// [`unital_defect`], [`choi_from_kraus`].
@@ -161,9 +160,8 @@ pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Resul
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length or nonfinite `choi`.
 /// # Examples
 /// ```
-/// use ricemath_qinfo::{Complex, represent::unital_defect};
-/// let defect = unital_defect(1, &[Complex::<f32>::one()]).unwrap();
-/// assert!(defect <= f32::EPSILON);
+/// # use ricemath_qinfo::{Complex, represent::unital_defect};
+/// assert!(unital_defect(1, &[Complex::<f32>::one()]).unwrap() <= f32::EPSILON);
 /// ```
 /// # See also
 /// [`trace_preserving_defect`], [`choi_from_kraus`].
