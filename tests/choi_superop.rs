@@ -34,8 +34,9 @@ fn replay<T: Float>(text: &str) {
             _ => unital_defect(ints[0], &a).map(|v| vec![v]),
         };
         if let Some(want) = r[5].strip_prefix("InvalidInput:") {
+            let err = got.unwrap_err();
             assert!(
-                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                matches!(err, Error::InvalidInput { name, .. } if name == want),
                 "{line}"
             );
             assert!(out.iter().all(|z| bits(z) == bits(&sentinel)));
@@ -47,14 +48,9 @@ fn replay<T: Float>(text: &str) {
             let bound = common::num(r[8]) * common::eps::<T>() * common::num(r[7]);
             for ((v, o), x) in y.iter().zip(o).zip(x) {
                 assert!(common::within((v.to_f64() - o).abs(), bound), "O: {line}");
-                assert!(
-                    common::within((v.to_f64() - x).abs(), bound + (x - o).abs()),
-                    "X: {line}"
-                );
+                assert!((v.to_f64() - x).abs() <= bound + (x - o).abs(), "X: {line}");
             }
-            if index < 2 && out.len() > ints[0].pow(4) {
-                assert_eq!(bits(out.last().unwrap()), bits(&sentinel));
-            }
+            assert_eq!(bits(out.last().unwrap()), bits(&sentinel));
         }
     }
     assert!(counts.iter().all(|n| *n >= 12));
@@ -70,14 +66,12 @@ fn properties<T: Float>() {
         let mut back = j.clone();
         for n in 0..2 {
             if n == 1 {
-                k = (0..3 * d * d)
-                    .map(|v| {
-                        Complex::new(
-                            T::from_usize(v % 7) / T::from_usize(8),
-                            -T::from_usize(v % 11) / T::from_usize(16),
-                        )
-                    })
-                    .collect();
+                k.clear();
+                for v in 0..3 * d * d {
+                    let re = T::from_usize(v % 7) / T::from_usize(8);
+                    let im = -T::from_usize(v % 11) / T::from_usize(16);
+                    k.push(Complex::new(re, im));
+                }
             }
             choi_from_kraus(d, &k, &mut j).unwrap();
             superoperator_from_choi(d, &j, &mut s).unwrap();
