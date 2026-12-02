@@ -116,31 +116,29 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     };
     code_at(kind, inputs, name)
 }
+/// One buffer for `precheck`: name, address, entry count, entry size in bytes, mutability.
+type Buf<'a> = (&'a str, usize, usize, usize, bool);
 
 /// Rules 1 to 3 of every function: null pointers, byte sizes, overlap of mutable buffers.
-/// `ranges` holds the name, the address, the byte size and the mutability of each buffer.
-fn precheck(
-    names: &[&str],
-    nulls: &[(&str, bool)],
-    sizes: &[(&str, usize, usize)],
-    ranges: &[(&str, usize, usize, bool)],
-) -> i32 {
-    if let Some(n) = nulls.iter().find(|e| e.1) {
-        return code_at(RM_QINFO_NULL_POINTER, names, Some(n.0));
+fn precheck(names: &[&str], bufs: &[Buf<'_>]) -> i32 {
+    if let Some(b) = bufs.iter().find(|b| b.1 == 0) {
+        return code_at(RM_QINFO_NULL_POINTER, names, Some(b.0));
     }
-    let max = isize::MAX.unsigned_abs();
-    if let Some(s) = sizes
-        .iter()
-        .find(|e| e.1.checked_mul(e.2).is_none_or(|b| b > max))
-    {
-        return code_at(RM_QINFO_INVALID_INPUT, names, Some(s.0));
+    let bytes = |b: &Buf<'_>| {
+        b.2.checked_mul(b.3)
+            .filter(|n| *n <= isize::MAX.unsigned_abs())
+    };
+    if let Some(b) = bufs.iter().find(|b| bytes(b).is_none()) {
+        return code_at(RM_QINFO_INVALID_INPUT, names, Some(b.0));
     }
-    for (i, r) in ranges.iter().enumerate() {
-        if !r.3 || r.2 == 0 {
-            continue;
-        }
-        let hit = ranges.iter().enumerate().any(|(j, o)| {
-            j != i && o.2 > 0 && r.1 < o.1.saturating_add(o.2) && o.1 < r.1.saturating_add(r.2)
+    for (i, r) in bufs.iter().enumerate().filter(|(_, r)| r.4) {
+        let (end, n) = (
+            r.1.saturating_add(bytes(r).unwrap_or(0)),
+            bytes(r).unwrap_or(0),
+        );
+        let hit = bufs.iter().enumerate().any(|(j, o)| {
+            let m = bytes(o).unwrap_or(0);
+            j != i && n > 0 && m > 0 && r.1 < o.1.saturating_add(m) && o.1 < end
         });
         if hit {
             return code_at(RM_QINFO_INVALID_INPUT, names, Some(r.0));
@@ -149,20 +147,14 @@ fn precheck(
     RM_QINFO_OK
 }
 
-/// Rule 5: the core call; a panic gives `RM_QINFO_PANIC` (with `std`).
-#[cfg(feature = "std")]
+/// Rule 5: the core call; a panic gives `RM_QINFO_PANIC` (with `std`; the core does not panic).
 fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32> {
-    match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(Ok(v)) => Ok(v),
-        Ok(Err(e)) => Err(error_code(&e, names)),
-        Err(_) => Err(RM_QINFO_PANIC),
-    }
-}
-
-/// Rule 5 without `std`: the core does not panic, so the call is direct.
-#[cfg(not(feature = "std"))]
-fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32> {
-    f().map_err(|e| error_code(&e, names))
+    #[cfg(feature = "std")]
+    let r =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| RM_QINFO_PANIC)?;
+    #[cfg(not(feature = "std"))]
+    let r = f();
+    r.map_err(|e| error_code(&e, names))
 }
 
 /// A shared slice of caller memory.
@@ -194,67 +186,75 @@ unsafe fn put<E>(p: *mut E, v: E) {
     unsafe { p.write(v) }
 }
 
-/// One line of `export!` makes the f64 function and the `_f32` function. Argument kinds:
-/// `dim`, `cin`, `cout`, `rin`, `rout`; results: `unit`, `value`. A line has the form
+/// The size of the entry a pointer points to.
+const fn esz<E>(_: *const E) -> usize {
+    size_of::<E>()
+}
+
+/// The C pointer type of a buffer kind.
+macro_rules! kty {
+    (cin, $t:ty) => { *const Complex<$t> };
+    (cout, $t:ty) => { *mut Complex<$t> };
+    (rin, $t:ty) => { *const $t };
+    (rout, $t:ty) => { *mut $t };
+}
+/// The slice of a buffer kind, and whether the kind is mutable.
+macro_rules! kview {
+    (cin, $a:ident, $l:ident) => {
+        view($a, $l)
+    };
+    (rin, $a:ident, $l:ident) => {
+        view($a, $l)
+    };
+    (cout, $a:ident, $l:ident) => {
+        view_mut($a, $l)
+    };
+    (rout, $a:ident, $l:ident) => {
+        view_mut($a, $l)
+    };
+}
+macro_rules! kmut {
+    (cin) => {
+        false
+    };
+    (rin) => {
+        false
+    };
+    (cout) => {
+        true
+    };
+    (rout) => {
+        true
+    };
+}
+
+/// One line of `export!` makes the f64 function and the `_f32` function. Argument kinds: `dim`,
+/// `cin`, `cout`, `rin`, `rout`; results: `unit`, `value`. A line has the form
 /// `export!("<doc>", rm_qinfo_<name>, rm_qinfo_<name>_f32, <module>::<name>, (<kind> <arg> [<len>], ...) -> <result>);`
 macro_rules! export {
     ($doc:literal, $n64:ident, $n32:ident, $m:ident :: $f:ident, ($($args:tt)*) -> $res:ident) => {
-        export!(@go f64, $doc, $n64, $m, $f, $res, [] [] [] [] [] [] [] $($args)*);
-        export!(@go f32, $doc, $n32, $m, $f, $res, [] [] [] [] [] [] [] $($args)*);
+        export!(@go f64, $doc, $n64, $m, $f, $res, [] [] [] [] [] $($args)*);
+        export!(@go f32, $doc, $n32, $m, $f, $res, [] [] [] [] [] $($args)*);
     };
     (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
-     [$($p:tt)*] [$($nm:tt)*] [$($nl:tt)*] [$($sz:tt)*] [$($rg:tt)*] [$($cv:tt)*] [$($ca:tt)*]
-     dim $d:ident $(, $($rest:tt)*)?) => {
-        export!(@go $t, $doc, $n, $m, $f, $res,
-            [$($p)* $d: usize,] [$($nm)* stringify!($d),] [$($nl)*] [$($sz)*] [$($rg)*] [$($cv)*]
-            [$($ca)* $d,] $($($rest)*)?);
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] dim $d:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $d: usize,] [$($nm)* stringify!($d),]
+            [$($bf)*] [$($cv)*] [$($ca)* $d,] $($($rest)*)?);
     };
     (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
-     [$($p:tt)*] [$($nm:tt)*] [$($nl:tt)*] [$($sz:tt)*] [$($rg:tt)*] [$($cv:tt)*] [$($ca:tt)*]
-     cin $a:ident $l:ident $(, $($rest:tt)*)?) => {
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] $k:ident $a:ident $l:ident $(, $($rest:tt)*)?) => {
         export!(@go $t, $doc, $n, $m, $f, $res,
-            [$($p)* $a: *const Complex<$t>, $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
-            [$($nl)* (stringify!($a), $a.is_null()),]
-            [$($sz)* (stringify!($a), $l, size_of::<Complex<$t>>()),]
-            [$($rg)* (stringify!($a), $a.addr(), $l.wrapping_mul(size_of::<Complex<$t>>()), false),]
+            [$($p)* $a: kty!($k, $t), $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
+            [$($bf)* (stringify!($a), $a.addr(), $l, esz($a), kmut!($k)),]
             // SAFETY: `precheck` ran first: non-null, byte size within `isize`, no overlap.
-            [$($cv)* let $a = unsafe { view($a, $l) };] [$($ca)* $a,] $($($rest)*)?);
+            [$($cv)* let $a = unsafe { kview!($k, $a, $l) };] [$($ca)* $a,] $($($rest)*)?);
     };
     (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
-     [$($p:tt)*] [$($nm:tt)*] [$($nl:tt)*] [$($sz:tt)*] [$($rg:tt)*] [$($cv:tt)*] [$($ca:tt)*]
-     cout $a:ident $l:ident $(, $($rest:tt)*)?) => {
-        export!(@go $t, $doc, $n, $m, $f, $res,
-            [$($p)* $a: *mut Complex<$t>, $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
-            [$($nl)* (stringify!($a), $a.is_null()),]
-            [$($sz)* (stringify!($a), $l, size_of::<Complex<$t>>()),]
-            [$($rg)* (stringify!($a), $a.addr(), $l.wrapping_mul(size_of::<Complex<$t>>()), true),]
-            // SAFETY: `precheck` ran first: non-null, byte size within `isize`, no overlap.
-            [$($cv)* let $a = unsafe { view_mut($a, $l) };] [$($ca)* $a,] $($($rest)*)?);
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
+        export!(@fn $t, $doc, $n, $m, $f, $res, [$($p)*] [$($nm)*] [$($bf)*] [$($cv)*] [$($ca)*]);
     };
-    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
-     [$($p:tt)*] [$($nm:tt)*] [$($nl:tt)*] [$($sz:tt)*] [$($rg:tt)*] [$($cv:tt)*] [$($ca:tt)*]
-     rin $a:ident $l:ident $(, $($rest:tt)*)?) => {
-        export!(@go $t, $doc, $n, $m, $f, $res,
-            [$($p)* $a: *const $t, $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
-            [$($nl)* (stringify!($a), $a.is_null()),]
-            [$($sz)* (stringify!($a), $l, size_of::<$t>()),]
-            [$($rg)* (stringify!($a), $a.addr(), $l.wrapping_mul(size_of::<$t>()), false),]
-            // SAFETY: `precheck` ran first: non-null, byte size within `isize`, no overlap.
-            [$($cv)* let $a = unsafe { view($a, $l) };] [$($ca)* $a,] $($($rest)*)?);
-    };
-    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
-     [$($p:tt)*] [$($nm:tt)*] [$($nl:tt)*] [$($sz:tt)*] [$($rg:tt)*] [$($cv:tt)*] [$($ca:tt)*]
-     rout $a:ident $l:ident $(, $($rest:tt)*)?) => {
-        export!(@go $t, $doc, $n, $m, $f, $res,
-            [$($p)* $a: *mut $t, $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
-            [$($nl)* (stringify!($a), $a.is_null()),]
-            [$($sz)* (stringify!($a), $l, size_of::<$t>()),]
-            [$($rg)* (stringify!($a), $a.addr(), $l.wrapping_mul(size_of::<$t>()), true),]
-            // SAFETY: `precheck` ran first: non-null, byte size within `isize`, no overlap.
-            [$($cv)* let $a = unsafe { view_mut($a, $l) };] [$($ca)* $a,] $($($rest)*)?);
-    };
-    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, unit,
-     [$($p:tt)*] [$($nm:tt)*] [$($nl:tt)*] [$($sz:tt)*] [$($rg:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
+    (@fn $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, unit,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
         #[doc = $doc]
         ///
         /// After an error the output buffers may hold partial values, as in the Rust API.
@@ -265,20 +265,16 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $n($($p)*) -> i32 {
             let names: &[&str] = &[$($nm)*];
-            let code = precheck(names, &[$($nl)*], &[$($sz)*], &[$($rg)*]);
+            let code = precheck(names, &[$($bf)*]);
             if code != RM_QINFO_OK {
                 return code;
             }
-            // SAFETY: pointers are non-null, sizes fit `isize`, and mutable buffers overlap nothing.
             $($cv)*
-            match run(names, || ricemath_qinfo::$m::$f::<$t>($($ca)*)) {
-                Ok(()) => RM_QINFO_OK,
-                Err(code) => code,
-            }
+            run(names, || ricemath_qinfo::$m::$f::<$t>($($ca)*)).map_or_else(|c| c, |()| RM_QINFO_OK)
         }
     };
-    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, value,
-     [$($p:tt)*] [$($nm:tt)*] [$($nl:tt)*] [$($sz:tt)*] [$($rg:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
+    (@fn $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, value,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
         #[doc = $doc]
         ///
         /// After an error the output buffers may hold partial values, as in the Rust API; the
@@ -289,17 +285,11 @@ macro_rules! export {
         /// writable.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $n($($p)* result: *mut $t) -> i32 {
-            let names: &[&str] = &[$($nm)* stringify!(result)];
-            let code = precheck(
-                names,
-                &[$($nl)* (stringify!(result), result.is_null())],
-                &[$($sz)*],
-                &[$($rg)*],
-            );
+            let names: &[&str] = &[$($nm)* "result"];
+            let code = precheck(names, &[$($bf)* ("result", result.addr(), 0, 0, false)]);
             if code != RM_QINFO_OK {
                 return code;
             }
-            // SAFETY: pointers are non-null, sizes fit `isize`, and mutable buffers overlap nothing.
             $($cv)*
             match run(names, || ricemath_qinfo::$m::$f::<$t>($($ca)*)) {
                 Ok(v) => {
@@ -369,7 +359,13 @@ mod tests {
     use super::*;
     use ricemath_qinfo::{eigen, state};
 
-    const MARK: f32 = 7.5;
+    /// Calls a C function with live arrays or with null/short arguments it must reject unread.
+    macro_rules! call {
+        ($f:expr, $($a:expr),*) => {
+            // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
+            unsafe { $f($($a),*) }
+        };
+    }
 
     macro_rules! suite {
         ($m:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident) => {
@@ -378,120 +374,95 @@ mod tests {
                 type T = $t;
                 type C = Complex<T>;
 
-                fn f(x: f32) -> T {
-                    <T as From<f32>>::from(x)
-                }
                 fn c(re: f32, im: f32) -> C {
-                    Complex::new(f(re), f(im))
-                }
-                fn h() -> [C; 4] {
-                    [c(2.0, 0.0), c(1.0, -1.0), c(1.0, 1.0), c(3.0, 0.0)]
-                }
-                fn mm() -> [C; 4] {
-                    [c(0.75, 0.0), c(0.0, 0.25), c(0.0, -0.25), c(0.25, 0.0)]
+                    Complex::new(T::from(re), T::from(im))
                 }
                 fn same(a: &[C], b: &[C]) {
                     for (x, y) in a.iter().zip(b) {
-                        assert_eq!(x.re.to_bits(), y.re.to_bits());
-                        assert_eq!(x.im.to_bits(), y.im.to_bits());
+                        assert_eq!(
+                            (x.re.to_bits(), x.im.to_bits()),
+                            (y.re.to_bits(), y.im.to_bits())
+                        );
                     }
                 }
+                const H: fn() -> [C; 4] = || [c(2.0, 0.0), c(1.0, -1.0), c(1.0, 1.0), c(3.0, 0.0)];
+                const M: fn() -> [C; 4] =
+                    || [c(0.75, 0.0), c(0.0, 0.25), c(0.0, -0.25), c(0.25, 0.0)];
 
                 #[test]
                 fn bits_equal_core() {
-                    let (a, m, k) = (h(), mm(), [c(0.6, 0.0), c(0.0, 0.8)]);
-                    let (mut v1, mut v2) = ([f(0.0); 2], [f(0.0); 2]);
+                    let (a, m, k) = (H(), M(), [c(0.6, 0.0), c(0.0, 0.8)]);
+                    let (mut v1, mut v2) = ([0.0; 2], [0.0; 2]);
                     let (mut w1, mut w2) = ([C::default(); 8], [C::default(); 8]);
                     let (mut e1, mut e2) = ([C::default(); 4], [C::default(); 4]);
                     assert!(eigen::hermitian_eigenvalues(2, &a, &mut v1, &mut w1[..4]).is_ok());
-                    // SAFETY: live arrays with the stated lengths, no overlap.
-                    let r =
-                        // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
-                        unsafe { $ev(2, a.as_ptr(), 4, v2.as_mut_ptr(), 2, w2.as_mut_ptr(), 4) };
-                    assert_eq!(r, 0);
-                    assert_eq!(v1.map(T::to_bits), v2.map(T::to_bits));
+                    let r = call!(
+                        $ev,
+                        2,
+                        a.as_ptr(),
+                        4,
+                        v2.as_mut_ptr(),
+                        2,
+                        w2.as_mut_ptr(),
+                        4
+                    );
+                    assert_eq!((r, v1.map(T::to_bits)), (0, v2.map(T::to_bits)));
                     assert!(eigen::hermitian_eigen(2, &a, &mut v1, &mut e1, &mut w1[..4]).is_ok());
-                    // SAFETY: live arrays with the stated lengths, no overlap.
-                    let r = unsafe {
-                        $ee(
-                            2,
-                            a.as_ptr(),
-                            4,
-                            v2.as_mut_ptr(),
-                            2,
-                            e2.as_mut_ptr(),
-                            4,
-                            w2.as_mut_ptr(),
-                            4,
-                        )
-                    };
-                    assert_eq!(r, 0);
+                    let (pv, pe, pw) = (v2.as_mut_ptr(), e2.as_mut_ptr(), w2.as_mut_ptr());
+                    assert_eq!(call!($ee, 2, a.as_ptr(), 4, pv, 2, pe, 4, pw, 4), 0);
                     assert_eq!(v1.map(T::to_bits), v2.map(T::to_bits));
                     same(&e1, &e2);
                     assert!(eigen::psd_sqrt(2, &m, &mut e1, &mut w1).is_ok());
-                    // SAFETY: live arrays with the stated lengths, no overlap.
-                    let r =
-                        // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
-                        unsafe { $sq(2, m.as_ptr(), 4, e2.as_mut_ptr(), 4, w2.as_mut_ptr(), 8) };
-                    assert_eq!(r, 0);
+                    assert_eq!(
+                        call!(
+                            $sq,
+                            2,
+                            m.as_ptr(),
+                            4,
+                            e2.as_mut_ptr(),
+                            4,
+                            w2.as_mut_ptr(),
+                            8
+                        ),
+                        0
+                    );
                     same(&e1, &e2);
                     assert!(state::density_from_ket(2, &k, &mut e1).is_ok());
-                    // SAFETY: live arrays with the stated lengths, no overlap.
-                    let r = unsafe { $dk(2, k.as_ptr(), 2, e2.as_mut_ptr(), 4) };
-                    assert_eq!(r, 0);
+                    assert_eq!(call!($dk, 2, k.as_ptr(), 2, e2.as_mut_ptr(), 4), 0);
                     same(&e1, &e2);
-                    let p1 = state::purity(2, &m);
+                    let (p1, mut p2) = (state::purity(2, &m), 7.5);
                     assert!(p1.is_ok());
-                    let mut p2 = f(MARK);
-                    // SAFETY: live arrays with the stated lengths.
-                    let r = unsafe { $pu(2, m.as_ptr(), 4, &raw mut p2) };
-                    assert_eq!(r, 0);
+                    assert_eq!(call!($pu, 2, m.as_ptr(), 4, &raw mut p2), 0);
                     assert_eq!(p1.map(T::to_bits), Ok(p2.to_bits()));
                 }
 
                 #[test]
                 fn codes() {
-                    let (a, m) = (h(), mm());
-                    let mark = f(MARK).to_bits();
-                    let mut p = f(MARK);
+                    let (a, m, mut p) = (H(), M(), 7.5);
                     let rp = &raw mut p;
-                    // SAFETY (all calls below): live arrays or deliberately null/short arguments
-                    // that the function must reject before it reads them.
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $pu(0, m.as_ptr(), 4, rp) }, 257);
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $pu(2, m.as_ptr(), 3, rp) }, 513);
+                    assert_eq!(call!($pu, 0, m.as_ptr(), 4, rp), 257);
+                    assert_eq!(call!($pu, 2, m.as_ptr(), 3, rp), 513);
                     let mut bad = m;
                     bad[1] = c(0.0, 0.5);
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $pu(2, bad.as_ptr(), 4, rp) }, 513);
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $pu(2, m.as_ptr(), 4, null_mut()) }, 1027);
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $pu(2, null(), 4, rp) }, 515);
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $pu(2, null(), 0, rp) }, 515);
-                    let (mut v, mut w) = ([f(0.0); 2], [C::default(); 4]);
+                    assert_eq!(call!($pu, 2, bad.as_ptr(), 4, rp), 513);
+                    assert_eq!(call!($pu, 2, m.as_ptr(), 4, null_mut()), 1027);
+                    assert_eq!(call!($pu, 2, null(), 4, rp), 515);
+                    assert_eq!(call!($pu, 2, null(), 0, rp), 515);
+                    let (mut v, mut w) = ([0.0; 2], [C::default(); 4]);
                     let (pv, pw) = (v.as_mut_ptr(), w.as_mut_ptr());
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $ev(2, a.as_ptr(), 4, pv, 2, pw, 3) }, 1537);
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $ev(2, a.as_ptr(), 4, pv, 1, pw, 4) }, 1025);
+                    assert_eq!(call!($ev, 2, a.as_ptr(), 4, pv, 2, pw, 3), 1537);
+                    assert_eq!(call!($ev, 2, a.as_ptr(), 4, pv, 1, pw, 4), 1025);
                     let mut d = [c(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(-1.0, 0.0)];
                     let (mut o, mut w8) = ([C::default(); 4], [C::default(); 8]);
                     let (po, pw8) = (o.as_mut_ptr(), w8.as_mut_ptr());
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $sq(2, d.as_ptr(), 4, po, 4, pw8, 8) }, 513);
+                    assert_eq!(call!($sq, 2, d.as_ptr(), 4, po, 4, pw8, 8), 513);
                     let k = [c(0.6, 0.0), c(0.0, 0.8)];
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
-                    assert_eq!(unsafe { $dk(2, k.as_ptr(), 2, po, 3) }, 1025);
-                    // SAFETY: live arrays, or null/short arguments rejected before any read.
+                    assert_eq!(call!($dk, 2, k.as_ptr(), 2, po, 3), 1025);
                     assert_eq!(
-                        // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
-                        unsafe { $sq(2, d.as_ptr(), 4, d.as_mut_ptr(), 4, pw8, 8) },
+                        call!($sq, 2, d.as_ptr(), 4, d.as_mut_ptr(), 4, pw8, 8),
                         1025
                     );
-                    assert_eq!(p.to_bits(), mark);
+                    assert_eq!(p.to_bits(), T::to_bits(7.5));
                 }
             }
         };
@@ -526,12 +497,13 @@ mod tests {
     #[test]
     fn converters() {
         for code in [-1, 99] {
-            assert!(subsystem_of(code).is_none());
-            assert!(pauli_of(code).is_none());
+            assert!(subsystem_of(code).is_none() && pauli_of(code).is_none());
             assert!(channel_of(code).is_none());
         }
-        assert_eq!(subsystem_of(1), Some(Subsystem::B));
-        assert_eq!(subsystem_of(0), Some(Subsystem::A));
+        assert_eq!(
+            (subsystem_of(0), subsystem_of(1)),
+            (Some(Subsystem::A), Some(Subsystem::B))
+        );
         let p = [Pauli::I, Pauli::X, Pauli::Y, Pauli::Z];
         for (i, want) in (0..).zip(p) {
             assert_eq!(pauli_of(i), Some(want));
