@@ -142,7 +142,11 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         Error::NoValue { reason } => ("", *reason),
         _ => ("", ""),
     };
-    Fault { code: error_code(e, inputs), field, reason }
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
 }
 
 /// The text as UTF-8, cut at a character boundary to at most `N - 1` bytes; 0 after it.
@@ -178,7 +182,11 @@ impl Fault {
 
 /// The fault of a C-layer check.
 fn c_fault(kind: i32, names: &[&str], name: &'static str, reason: &'static str) -> Fault {
-    Fault { code: code_at(kind, names, Some(name)), field: name, reason }
+    Fault {
+        code: code_at(kind, names, Some(name)),
+        field: name,
+        reason,
+    }
 }
 
 /// Rules 1 to 3 of every function: null pointers, byte sizes, overlap of mutable buffers.
@@ -188,10 +196,20 @@ fn precheck(names: &[&str], bufs: &[Buf]) -> Result<(), Fault> {
             .filter(|n| *n <= isize::MAX.unsigned_abs())
     };
     if let Some(b) = bufs.iter().find(|b| b.1 == 0) {
-        return Err(c_fault(RM_QINFO_NULL_POINTER, names, b.0, "the pointer is null"));
+        return Err(c_fault(
+            RM_QINFO_NULL_POINTER,
+            names,
+            b.0,
+            "the pointer is null",
+        ));
     }
     if let Some(b) = bufs.iter().find(|b| bytes(b).is_none()) {
-        return Err(c_fault(RM_QINFO_INVALID_INPUT, names, b.0, "the length is too large"));
+        return Err(c_fault(
+            RM_QINFO_INVALID_INPUT,
+            names,
+            b.0,
+            "the length is too large",
+        ));
     }
     for (i, r) in bufs.iter().enumerate().filter(|(_, r)| r.4) {
         let n = bytes(r).unwrap_or(0);
@@ -200,7 +218,12 @@ fn precheck(names: &[&str], bufs: &[Buf]) -> Result<(), Fault> {
             j != i && n > 0 && m > 0 && r.1 < o.1.saturating_add(m) && o.1 < r.1.saturating_add(n)
         });
         if hit {
-            return Err(c_fault(RM_QINFO_INVALID_INPUT, names, r.0, "the buffer overlaps another buffer"));
+            return Err(c_fault(
+                RM_QINFO_INVALID_INPUT,
+                names,
+                r.0,
+                "the buffer overlaps another buffer",
+            ));
         }
     }
     Ok(())
@@ -221,7 +244,11 @@ fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, Fau
 
 /// The last action of each export: writes `detail` once (if not null; never reads it), returns the code.
 fn finish(result: Result<(), Fault>, detail: *mut RmQinfoErrorDetail) -> i32 {
-    let fault = result.err().unwrap_or(Fault { code: RM_QINFO_OK, field: "", reason: "" });
+    let fault = result.err().unwrap_or(Fault {
+        code: RM_QINFO_OK,
+        field: "",
+        reason: "",
+    });
     if !detail.is_null() {
         // SAFETY: `detail` is non-null; the caller guarantees it is aligned and writable.
         unsafe { detail.write(fault.detail()) }
@@ -536,7 +563,7 @@ mod tests {
         for (t, want) in [(n31, 31), (n32, 31), (n40, 31), (mb, 30)] {
             let d = Fault { code: 1, field: t, reason: t }.detail();
             assert_eq!(txt(&d.field).len(), want);
-            assert_eq!(txt(&d.reason).len(), want);
+            assert_eq!(txt(&d.reason), t);
             assert_eq!(bytes(&d.field)[31], 0);
         }
     }
