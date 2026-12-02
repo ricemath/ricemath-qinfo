@@ -54,12 +54,13 @@ def cases() -> list[tuple]:
         rho = a @ a.conj().T
         values.append(("random", da, db, rho / np.trace(rho).real))
     values += [("scalar", 1, 1, np.ones((1, 1))), ("zero", 3, 2, np.zeros((6, 6)))]
-    rows = [(name, da, db, M.flat(a.astype(np.complex64)), "-") for name, da, db, a in values]
+    rows = [(name, da, db, M.flat((np.tril(a, -1) + np.tril(a, -1).conj().T
+                                        + np.diag(a.diagonal().real)).astype(np.complex64)), "-") for name, da, db, a in values]
     rows += [("error", da, db, a, err) for da, db, a, err in (
         (0, 0, [], "da"), (9, 0, [], "da"), (2, 0, [], "db"),
         (2, 33, [], "db"), (2, 2, [], "rho"), (1, 1, [math.nan, 0], "rho"),
         (1, 1, [1, 1], "rho"), (2, 2, [0, 0, 1, 0] + [0] * 28, "rho"),
-        (1, 1, [1, 0], "buffer"), (1, 1, [1, math.inf], "rho"),
+        (2, 2, M.flat(bell), "buffer"), (1, 1, [1, math.inf], "rho"),
         (65, 1, [], "da"), (1, 65, [], "db"))]
     return rows
 
@@ -68,7 +69,7 @@ def row(case: tuple, function: str, ty: str) -> str:
     """Build one reference row, measuring k from the float mirror, never from Rust."""
     name, da, db, args, error = case
     need = da * da * db * db + (2 * da**4 if function == "ccnr_norm" else 0)
-    size = 0 if error != "-" else need + 1
+    size = need + 1 if error == "-" else (need - 1 if error == "buffer" else 4)
     error = ("out" if function == "realign" else "work") if error == "buffer" else error
     head = [function, "-", name, f"{da};{db};{size}", ";".join(map(repr, args)) or "-",
             f"InvalidInput:{error}" if error != "-" else "-"]
