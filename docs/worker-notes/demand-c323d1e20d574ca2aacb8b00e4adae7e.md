@@ -10,3 +10,4 @@ Focused clang-tidy passed after the byte-pointer change. Full gate rerun is unde
 C lint v1 and ASan/UBSan passed. Verified all original smoke.c lines survive in order, with exactly 33 additions; scoped diff shows only smoke.c and required notes. Full gate is compiling/running the Rust workspace tests.
 Commit-message facts for launcher: C smoke now has 486 checks (49 new); int64_t-code generator mutation produced smoke exit 1 as expected; generator/header restored; no Rust mapping discrepancy. Byte comparison intentionally uses unsigned char pointers to satisfy C lint while testing complete clearing.
 Workspace tests, C API unit/replay/thread tests, doctests, and validation report passed. Gate is compiling no-default-features tests next; no implementation changes remain.
+No-default-features build is still running without errors; waiting for the gate to finish. The requested mutation result and 486-check count are recorded above for the launcher commit message.
