@@ -78,7 +78,8 @@ static void smoke##suffix(void) { \
     CHECK(strcmp(detail.field, "d") == 0); \
     CHECK(strcmp(detail.reason, "must be in 1 ..= MAX_DIM") == 0); \
     CHECK(F(purity)(2, pure, 4, &result, &detail) == 0); \
-    CHECK(memcmp(&detail, &cleared, sizeof(detail)) == 0); \
+    /* Success must clear every byte, including the floating-point representations. */ \
+    CHECK(memcmp((const unsigned char *)&detail, (const unsigned char *)&cleared, sizeof(detail)) == 0); \
     (void)memset(&detail, 0x5A, sizeof(detail)); \
     CHECK(F(purity)(2, pure, 4, NULL, &detail) == 1027); \
     CHECK(detail.code == 1027); CHECK(detail.set == 0); \
