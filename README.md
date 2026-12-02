@@ -130,6 +130,12 @@ Route X is absent for qubit-channel Kraus values and two singular relative-entro
 Measurements describe fixtures, not a global accuracy guarantee; near-equal-state Bures distance has larger bounds.
 Rényi orders near 1, other than exactly 1, are not measured; see [PLAN.md](PLAN.md#sources-and-validation-routes).
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result,
+in f64 and f32, also without `std`. It uses `unsafe` only at the C boundary;
+the Rust crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these mathematical citations with `read: none` and `locator: missing`:

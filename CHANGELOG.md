@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_qinfo.h`, every function in f64 and f32, error details in a caller struct, not published); `Complex` is `#[repr(C)]`.
+
 ## 0.1.0
 
 - Initial release prepared for the owner; publication remains disabled.
