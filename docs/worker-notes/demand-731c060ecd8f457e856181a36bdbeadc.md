@@ -6,3 +6,4 @@ Read Rust dispatcher and Python adapter layouts; graph index is empty. Next: imp
 Added replay table and comparison helper. Initial lint flags assertions; replacing them with explicit pytest failures before focused tests.
 Focused replay passed all 1010 rows (505 each precision), 3 tests in 0.10 s. Added expectation-corruption checks; fixing executable mode for strict ruff.
 Strict ruff and format checks pass. Full Python pytest step: 15 passed in 0.29 s, including 1010 replay rows and five corruption checks. Full project gate running.
+Full gate has passed standard Rust tests, C tests and documentation tests; now checking no_std. No production or fixture changes.
