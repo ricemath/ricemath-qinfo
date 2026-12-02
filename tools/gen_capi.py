@@ -91,7 +91,11 @@ def declarations(source: str) -> list[str]:
             out.append(f"/* {match[3]} */")
             previous = match[3]
         for name, real, suffix in ((match[1], "double", ""), (match[2], "float", "_f32")):
-            args = arguments(match[4], real, f"rm_qinfo_complex{suffix}")
+            try:
+                args = arguments(match[4], real, f"rm_qinfo_complex{suffix}")
+            except ValueError as error:
+                msg = f"{error}: {match[0]}"
+                raise ValueError(msg) from error
             results = {"unit": [], "value": [f"{real} *result"], "vec3": [f"{real} *result"],
                        "count": ["size_t *count"]}
             if match[5] not in results:
