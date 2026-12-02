@@ -8,7 +8,10 @@ use core::ops::{Add, Mul, Neg, Sub};
 use crate::float::Float;
 
 /// A complex number `re + i im`.
+///
+/// The layout is that of C (`re`, then `im`), so a C array of two-field structs or of C99 complex values is a slice of `Complex`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[repr(C)]
 pub struct Complex<T> {
     /// The real part.
     pub re: T,
