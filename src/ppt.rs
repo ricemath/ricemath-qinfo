@@ -257,23 +257,21 @@ fn realign_dims(da: usize, db: usize) -> Result<usize, Error> {
 /// Realign a bipartite Hermitian matrix into a row-major `da²` by `db²` matrix.
 ///
 /// # Usage
-/// Use to inspect the matrix behind the CCNR criterion. The basis index is `i * db + j`;
+/// Use for CCNR with basis index `i * db + j`.
 /// `out[(i * da + k) * db² + j * db + l] = rho[(i * db + j) * (da * db) + k * db + l]`.
 /// Both dimensions are positive, `da * db <= MAX_DIM` and `da² <= MAX_DIM`.
 /// `rho` has exactly `(da * db)²` finite Hermitian entries; its lower triangle and real
 /// diagonal define the matrix. `out` needs at least `da² * db²` entries; its tail is kept.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] names `"da"` for an invalid A dimension or square, `"db"` for
-/// an invalid B dimension or product, `"rho"` for a wrong length, nonfinite entry or
-/// non-Hermitian matrix, and `"out"` for a short output. Checks follow argument order.
+/// [`Error::InvalidInput`] names `"da"` or `"db"` for invalid dimensions, `"rho"` for a wrong
+/// length, nonfinite or non-Hermitian input, then `"out"` for a short output, in argument order.
 ///
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, ppt::realign};
-/// let rho = [Complex::real(1.0_f64)];
 /// let mut out = [Complex::zero()];
-/// realign(1, 1, &rho, &mut out).unwrap();
+/// realign(1, 1, &[Complex::real(1.0_f64)], &mut out).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
@@ -321,9 +319,8 @@ pub fn realign<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, ppt::ccnr_norm};
-/// let rho = [Complex::real(1.0_f64)];
 /// let mut work = [Complex::zero(); 3];
-/// let norm = ccnr_norm(1, 1, &rho, &mut work).unwrap();
+/// let norm = ccnr_norm(1, 1, &[Complex::real(1.0_f64)], &mut work).unwrap();
 /// assert!((norm - 1.0).abs() <= 32.0 * f64::EPSILON);
 /// ```
 ///
