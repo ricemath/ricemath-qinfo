@@ -307,6 +307,45 @@ macro_rules! export {
             [$($bf)*] [$($cv)*] [$($ca)* $d,] $($($rest)*)?);
     };
     (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] real $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: $t,] [$($nm)* stringify!($a),]
+            [$($bf)*] [$($cv)* ] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] subsystem $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: i32,] [$($nm)* stringify!($a),]
+            [$($bf)*] [$($cv)* let $a = subsystem_of($a).ok_or_else(|| c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "the code is not 0 or 1"))?;] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] channel $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: i32,] [$($nm)* stringify!($a),]
+            [$($bf)*] [$($cv)* let $a = channel_of($a).ok_or_else(|| c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "the code is not 0 to 5"))?;] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] vec3 $a:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: *const $t,] [$($nm)* stringify!($a),]
+            [$($bf)* (stringify!($a), $a.addr(), 3, size_of::<$t>(), false),]
+            [$($cv)*
+                // SAFETY: precheck validated the pointer; caller provides three readable scalars.
+                let $a = unsafe { *$a.cast::<[$t; 3]>() };
+            ] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] paulis $a:ident $l:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: *const i32, $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
+            [$($bf)* (stringify!($a), $a.addr(), $l, size_of::<i32>(), false),]
+            [$($cv)*
+                let bad = || c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "must contain 1 to 6 codes, each 0 to 3");
+                if !(1..=6).contains(&$l) { return Err(bad()); }
+                let mut converted = [Pauli::I; 6];
+                // SAFETY: precheck validated the pointer and size; caller provides readable codes.
+                for (dst, code) in converted.iter_mut().zip(unsafe { view($a, $l) }) {
+                    *dst = pauli_of(*code).ok_or_else(bad)?;
+                }
+                let $a = converted.get(..$l).ok_or_else(bad)?;
+            ] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
      [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] $k:ident $a:ident $l:ident $(, $($rest:tt)*)?) => {
         export!(@go $t, $doc, $n, $m, $f, $res,
             [$($p)* $a: kty!($k, $t), $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
@@ -326,6 +365,24 @@ macro_rules! export {
             |v| {
                 // SAFETY: `result` is non-null and the caller guarantees it is writable.
                 unsafe { put(result, v) }
+            }, ricemath_qinfo::$m::$f::<$t>($($ca)*));
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, count,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
+        export!(@fn $t, $doc, $n, [$($p)* count: *mut usize,] [$($nm)* "count",]
+            [$($bf)* ("count", count.addr(), 0, 0, false),] [$($cv)*]
+            |v: usize| {
+                // SAFETY: the output pointer is non-null; caller provides writable result storage.
+                unsafe { put(count, v) }
+            }, ricemath_qinfo::$m::$f::<$t>($($ca)*));
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, vec3,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*]) => {
+        export!(@fn $t, $doc, $n, [$($p)* result: *mut $t,] [$($nm)* "result",]
+            [$($bf)* ("result", result.addr(), 0, 0, false),] [$($cv)*]
+            |v: [$t; 3]| {
+                // SAFETY: the output pointer is non-null; caller provides writable result storage.
+                unsafe { for (i, x) in v.into_iter().enumerate() { put(result.add(i), x); } }
             }, ricemath_qinfo::$m::$f::<$t>($($ca)*));
     };
     (@fn $t:ty, $doc:literal, $n:ident, [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] $sink:expr, $call:expr) => {
@@ -363,6 +420,32 @@ export!("Density matrix `|ket><ket|` of a ket of length `d`; `out` holds `d * d`
 export!("Purity `tr(rho^2)` of a density matrix.",
     rm_qinfo_purity, rm_qinfo_purity_f32, state::purity,
     (dim d, cin rho rho_len) -> value);
+export!("Kron; dimensionless result.", rm_qinfo_kron, rm_qinfo_kron_f32, composite::kron, (dim da, cin a a_len, dim db, cin b b_len, cout out out_len) -> unit);
+export!("Partial trace; dimensionless result.", rm_qinfo_partial_trace, rm_qinfo_partial_trace_f32, composite::partial_trace, (dim da, dim db, subsystem keep, cin rho rho_len, cout out out_len) -> unit);
+export!("Partial transpose; dimensionless result.", rm_qinfo_partial_transpose, rm_qinfo_partial_transpose_f32, ppt::partial_transpose, (dim da, dim db, subsystem which, cin rho rho_len, cout out out_len) -> unit);
+export!("Negativity of a bipartite matrix, dimensionless.", rm_qinfo_negativity, rm_qinfo_negativity_f32, ppt::negativity, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
+export!("Log negativity of a bipartite matrix, in bits.", rm_qinfo_log_negativity, rm_qinfo_log_negativity_f32, ppt::log_negativity, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
+export!("Shannon entropy in bits.", rm_qinfo_shannon_entropy, rm_qinfo_shannon_entropy_f32, entropy::shannon_entropy, (rin p p_len) -> value);
+export!("Von Neumann entropy in bits.", rm_qinfo_von_neumann_entropy, rm_qinfo_von_neumann_entropy_f32, entropy::von_neumann_entropy, (dim d, cin rho rho_len, cout work work_len) -> value);
+export!("Renyi entropy in bits.", rm_qinfo_renyi_entropy, rm_qinfo_renyi_entropy_f32, entropy::renyi_entropy, (dim d, real alpha, cin rho rho_len, cout work work_len) -> value);
+export!("Relative entropy of two matrices, in bits.", rm_qinfo_relative_entropy, rm_qinfo_relative_entropy_f32, entropy::relative_entropy, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Fidelity of two matrices, dimensionless.", rm_qinfo_fidelity, rm_qinfo_fidelity_f32, distance::fidelity, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Trace distance of two matrices, dimensionless.", rm_qinfo_trace_distance, rm_qinfo_trace_distance_f32, distance::trace_distance, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Bures distance of two matrices, dimensionless.", rm_qinfo_bures_distance, rm_qinfo_bures_distance_f32, distance::bures_distance, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Concurrence of two qubits, dimensionless.", rm_qinfo_concurrence, rm_qinfo_concurrence_f32, concurrence::concurrence, (cin rho rho_len, cout work work_len) -> value);
+export!("Entanglement of formation of two qubits, in bits.", rm_qinfo_entanglement_of_formation, rm_qinfo_entanglement_of_formation_f32, concurrence::entanglement_of_formation, (cin rho rho_len, cout work work_len) -> value);
+export!("Bloch vector; dimensionless result.", rm_qinfo_bloch_vector, rm_qinfo_bloch_vector_f32, bloch::bloch_vector, (cin rho rho_len) -> vec3);
+export!("Density from bloch; dimensionless result.", rm_qinfo_density_from_bloch, rm_qinfo_density_from_bloch_f32, bloch::density_from_bloch, (vec3 r, cout out out_len) -> unit);
+export!("Pauli expectation; dimensionless result.", rm_qinfo_pauli_expectation, rm_qinfo_pauli_expectation_f32, bloch::pauli_expectation, (paulis paulis paulis_len, cin rho rho_len) -> value);
+export!("Qubit channel Kraus operators, dimensionless; returns the operator count.", rm_qinfo_qubit_channel_kraus, rm_qinfo_qubit_channel_kraus_f32, channel::qubit_channel_kraus, (channel channel, real p, cout out out_len) -> count);
+export!("Apply kraus; dimensionless result.", rm_qinfo_apply_kraus, rm_qinfo_apply_kraus_f32, channel::apply_kraus, (dim d, cin kraus kraus_len, cin rho rho_len, cout out out_len, cout work work_len) -> unit);
+export!("Depolarize; dimensionless result.", rm_qinfo_depolarize, rm_qinfo_depolarize_f32, channel::depolarize, (dim d, real p, cin rho rho_len, cout out out_len) -> unit);
+export!("Choi from kraus; dimensionless result.", rm_qinfo_choi_from_kraus, rm_qinfo_choi_from_kraus_f32, represent::choi_from_kraus, (dim d, cin kraus kraus_len, cout out out_len) -> unit);
+export!("Superoperator from kraus; dimensionless result.", rm_qinfo_superoperator_from_kraus, rm_qinfo_superoperator_from_kraus_f32, represent::superoperator_from_kraus, (dim d, cin kraus kraus_len, cout out out_len) -> unit);
+export!("Ptm from kraus; dimensionless result.", rm_qinfo_ptm_from_kraus, rm_qinfo_ptm_from_kraus_f32, represent::ptm_from_kraus, (dim n_qubits, cin kraus kraus_len, rout out out_len, cout work work_len) -> unit);
+export!("Kraus operators from a Choi matrix, dimensionless; returns the operator count.", rm_qinfo_kraus_from_choi, rm_qinfo_kraus_from_choi_f32, represent::kraus_from_choi, (dim d, cin choi choi_len, cout out out_len, cout work work_len) -> count);
+export!("Haar state; dimensionless result.", rm_qinfo_haar_state, rm_qinfo_haar_state_f32, haar::haar_state, (dim d, rin normals normals_len, cout out out_len) -> unit);
+export!("Haar unitary; dimensionless result.", rm_qinfo_haar_unitary, rm_qinfo_haar_unitary_f32, haar::haar_unitary, (dim d, rin normals normals_len, cout out out_len) -> unit);
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
 #[must_use]
@@ -629,6 +712,19 @@ mod tests {
     }
 
     // Given the documented inputs, when C is called, then all outputs match the Rust core by bits.
+                    macro_rules! scalar {
+                        ($core:expr, $result:ident, $f:ident, $($arg:expr),*) => {{
+                            let expected=$core; assert!(expected.is_ok());
+                            assert_eq!(call!($f,$($arg),*, &raw mut $result),0);
+                            assert_eq!(expected.map(T::to_bits),Ok($result.to_bits()));
+                        }};
+                    }
+                    macro_rules! detail {
+                        ($code:expr,$field:expr,$reason:expr,$f:ident,$($arg:expr),*) => {{
+                            let mut d=junk(); assert_eq!(calld!($f,$($arg),*,&raw mut d),$code); chk(&d,$code,$field,$reason);
+                            assert_eq!(call!($f,$($arg),*),$code);
+                        }};
+                    }
     macro_rules! composite_suite {
         ($mod:ident, $t:ty, {$($api:ident => $alias:ident),*}) => {
             mod $mod {
@@ -663,30 +759,23 @@ mod tests {
                     let p=[0.5,0.25,0.25];
                     let (mut wa,mut wz)=([C::zero();64],[C::zero();64]);
                     let mut result:T=7.5;
-                    macro_rules! scalar {
-                        ($core:expr, $f:ident, $($arg:expr),*) => {{
-                            let expected=$core; assert!(expected.is_ok());
-                            assert_eq!(call!($f,$($arg),*, &raw mut result),0);
-                            assert_eq!(expected.map(T::to_bits),Ok(result.to_bits()));
-                        }};
-                    }
-                    scalar!(q::negativity(2,2,&w,&mut wa[..32]),negativity,2,2,w.as_ptr(),16,wz.as_mut_ptr(),32);
-                    scalar!(q::log_negativity(2,2,&w,&mut wa[..32]),log_negativity,2,2,w.as_ptr(),16,wz.as_mut_ptr(),32);
-                    scalar!(q::shannon_entropy(&p),shannon_entropy,p.as_ptr(),3);
-                    scalar!(q::von_neumann_entropy(4,&w,&mut wa[..16]),von_neumann_entropy,4,w.as_ptr(),16,wz.as_mut_ptr(),16);
-                    for alpha in [2.0,0.5] { scalar!(q::renyi_entropy(4,alpha,&w,&mut wa[..16]),renyi_entropy,4,alpha,w.as_ptr(),16,wz.as_mut_ptr(),16); }
-                    scalar!(q::relative_entropy(2,&m,&sigma,&mut wa[..12]),relative_entropy,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),12);
-                    scalar!(q::fidelity(2,&m,&sigma,&mut wa[..16]),fidelity,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),16);
-                    scalar!(q::trace_distance(2,&m,&sigma,&mut wa[..8]),trace_distance,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),8);
-                    scalar!(q::bures_distance(2,&m,&sigma,&mut wa[..16]),bures_distance,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),16);
-                    scalar!(q::concurrence(&w,&mut wa),concurrence,w.as_ptr(),16,wz.as_mut_ptr(),64);
-                    scalar!(q::entanglement_of_formation(&w,&mut wa),entanglement_of_formation,w.as_ptr(),16,wz.as_mut_ptr(),64);
+                    scalar!(q::negativity(2,2,&w,&mut wa[..32]),result,negativity,2,2,w.as_ptr(),16,wz.as_mut_ptr(),32);
+                    scalar!(q::log_negativity(2,2,&w,&mut wa[..32]),result,log_negativity,2,2,w.as_ptr(),16,wz.as_mut_ptr(),32);
+                    scalar!(q::shannon_entropy(&p),result,shannon_entropy,p.as_ptr(),3);
+                    scalar!(q::von_neumann_entropy(4,&w,&mut wa[..16]),result,von_neumann_entropy,4,w.as_ptr(),16,wz.as_mut_ptr(),16);
+                    for alpha in [2.0,0.5] { scalar!(q::renyi_entropy(4,result,alpha,&w,&mut wa[..16]),renyi_entropy,4,alpha,w.as_ptr(),16,wz.as_mut_ptr(),16); }
+                    scalar!(q::relative_entropy(2,&m,&sigma,&mut wa[..12]),result,relative_entropy,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),12);
+                    scalar!(q::fidelity(2,&m,&sigma,&mut wa[..16]),result,fidelity,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),16);
+                    scalar!(q::trace_distance(2,&m,&sigma,&mut wa[..8]),result,trace_distance,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),8);
+                    scalar!(q::bures_distance(2,&m,&sigma,&mut wa[..16]),result,bures_distance,2,m.as_ptr(),4,sigma.as_ptr(),4,wz.as_mut_ptr(),16);
+                    scalar!(q::concurrence(&w,&mut wa),result,concurrence,w.as_ptr(),16,wz.as_mut_ptr(),64);
+                    scalar!(q::entanglement_of_formation(&w,&mut wa),result,entanglement_of_formation,w.as_ptr(),16,wz.as_mut_ptr(),64);
                     let expected=q::bloch_vector(&m); assert!(expected.is_ok()); let mut r=[7.5;3];
                     assert_eq!(call!(bloch_vector,m.as_ptr(),4,r.as_mut_ptr()),0); assert_eq!(expected.map(|x|x.map(T::to_bits)),Ok(r.map(T::to_bits)));
                     let r=[0.1,0.2,0.3]; assert!(q::density_from_bloch(r,&mut a[..4]).is_ok());
                     assert_eq!(call!(density_from_bloch,r.as_ptr(),z.as_mut_ptr(),4),0); same(&a[..4],&z[..4]);
                     for (codes,paulis,rho) in [([3,3],[Pauli::Z,Pauli::Z],&b),([1,2],[Pauli::X,Pauli::Y],&w)] {
-                        scalar!(q::pauli_expectation(&paulis,rho),pauli_expectation,codes.as_ptr(),2,rho.as_ptr(),16);
+                        scalar!(q::pauli_expectation(&paulis,rho),result,pauli_expectation,codes.as_ptr(),2,rho.as_ptr(),16);
                     }
                     let mut count=99;
                     for code in 0..6 {
@@ -723,12 +812,6 @@ mod tests {
                     let m=mixed(); let zero=[C::zero();16]; let a=[C::zero();64]; let b=[C::zero();81];
                     let (mut out,mut work)=([C::zero();16],[C::zero();32]); let mut result:T=7.5; let mut count=99;
                     let (po,pw,pr,pc)=(out.as_mut_ptr(),work.as_mut_ptr(),&raw mut result,&raw mut count);
-                    macro_rules! detail {
-                        ($code:expr,$field:expr,$reason:expr,$f:ident,$($arg:expr),*) => {{
-                            let mut d=junk(); assert_eq!(calld!($f,$($arg),*,&raw mut d),$code); chk(&d,$code,$field,$reason);
-                            assert_eq!(call!($f,$($arg),*),$code);
-                        }};
-                    }
                     detail!(513,"alpha","must be finite and positive",renyi_entropy,4,-1.0,zero.as_ptr(),16,pw,16,pr);
                     detail!(259,"p","the pointer is null",shannon_entropy,null(),3,pr);
                     detail!(2,"","the trace norm is 0",log_negativity,2,2,zero.as_ptr(),16,pw,32,pr);
