@@ -61,10 +61,10 @@ fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
         }
     }
 }
-/// Convert a Choi matrix to the column-stacking superoperator by exact copies.
+/// Convert Choi to a column-stacking superoperator by exact copies, leaving output tails untouched.
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
-/// As elsewhere in this module, `1 <= d` and `d*d <= MAX_DIM`. Input has exactly `d^4` finite entries; output needs at least that many.
+/// `1 <= d`, `d*d <= MAX_DIM`; input has exactly `d^4` finite entries, output at least that many.
 /// # Errors
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `choi`, then short `out`.
 /// # Examples
@@ -86,10 +86,9 @@ pub fn superoperator_from_choi<T: Float>(
     reshuffle(d, choi, out);
     Ok(())
 }
-/// Convert a column-stacking superoperator to a Choi matrix by exact copies.
+/// Convert a column-stacking superoperator to Choi by exact copies, leaving output tails untouched.
 /// # Usage
-/// The inverse of [`superoperator_from_choi`], with the same dimensions and layout.
-/// Input has exactly `d^4` finite entries; output needs at least that many.
+/// Inverse of [`superoperator_from_choi`], with the same input and output requirements.
 /// # Errors
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `superop`, then short `out`.
 /// # Examples
