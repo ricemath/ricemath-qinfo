@@ -11,10 +11,12 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import pytest
 import ricemath_qinfo as q
 
+CHECK = TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 # Exact hex bits from one Rust core fixture_results run; letters index this shared palette.
 HEX_BITS = """
@@ -79,13 +81,10 @@ def test_core_bits() -> None:
             for c in GOLDEN[case_id][precision == "f32"]
         ]
         fmt = "<f" if precision == "f32" else "<d"
-        if [struct.pack(fmt, v) for v in flat] != [
-            struct.pack(fmt, v) for v in want
-        ] or flat != want:
-            pytest.fail(f"{name} {precision} {case}")
+        CHECK.assertEqual([struct.pack(fmt, v) for v in flat], [struct.pack(fmt, v) for v in want])
+        CHECK.assertEqual(flat, want)
         found.add((case_id, precision))
-    if len(found) != 2 * len(GOLDEN):
-        pytest.fail("Missing core cases")
+    CHECK.assertEqual(len(found), 2 * len(GOLDEN))
 
 
 def test_errors_and_example() -> None:
@@ -94,14 +93,14 @@ def test_errors_and_example() -> None:
     line = "partial_trace: " + " ".join(
         f"{z.real:.15g}" for z in q.partial_trace(2, 2, q.Subsystem.A, bell)
     )
-    if line not in (ROOT / "docs/c-api.md").read_text():
-        pytest.fail(line)
+    CHECK.assertIn(line, (ROOT / "docs/c-api.md").read_text())
     for suffix in ("", "_f32"):
         with pytest.raises(q.InvalidInputError) as error:
             getattr(q, "purity" + suffix)(0, ())
         e = error.value
-        if (e.code, e.position, e.field, e.reason) != (257, 0, "d", "must be in 1 ..= MAX_DIM"):
-            pytest.fail(str(e))
+        CHECK.assertEqual(
+            (e.code, e.position, e.field, e.reason), (257, 0, "d", "must be in 1 ..= MAX_DIM")
+        )
         for name, args, field in (
             ("partial_trace", (2, 2, 2, bell), "keep"),
             ("hermitian_eigenvalues", (1, (1j,)), "a"),
@@ -109,8 +108,7 @@ def test_errors_and_example() -> None:
         ):
             with pytest.raises(q.InvalidInputError) as error:
                 getattr(q, name + suffix)(*args)
-            if error.value.field != field:
-                pytest.fail(str(error.value))
+            CHECK.assertEqual(error.value.field, field)
 
 
 def test_package() -> None:
@@ -120,14 +118,11 @@ def test_package() -> None:
     imported = {a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
     for name in q.__all__:
         if name in functions:
-            if list(inspect.signature(getattr(q, name)).parameters) != [
-                a.arg for a in functions[name].args.args
-            ]:
-                pytest.fail(name)
-        elif name not in imported | {"__version__"}:
-            pytest.fail(name)
-    if f'version = "{q.__version__}"' not in (ROOT / "Cargo.toml").read_text():
-        pytest.fail("Version mismatch")
+            actual = list(inspect.signature(getattr(q, name)).parameters)
+            CHECK.assertEqual(actual, [a.arg for a in functions[name].args.args])
+        else:
+            CHECK.assertIn(name, imported | {"__version__"})
+    CHECK.assertIn(f'version = "{q.__version__}"', (ROOT / "Cargo.toml").read_text())
     env = dict(os.environ, RICEMATH_QINFO_LIB=str(ROOT / "target/missing-qinfo-library"))
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_qinfo"],
@@ -136,5 +131,5 @@ def test_package() -> None:
         text=True,
         check=False,
     )
-    if result.returncode == 0 or "LibraryNotFoundError" not in result.stderr:
-        pytest.fail(result.stderr)
+    CHECK.assertNotEqual(result.returncode, 0)
+    CHECK.assertIn("LibraryNotFoundError", result.stderr)
