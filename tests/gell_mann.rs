@@ -23,8 +23,14 @@ fn replay<T: Float>(text: &str) {
         assert_eq!(real[i[1]].to_f64().to_bits(), 1.0_f64.to_bits());
         assert_eq!(matrix[i[1]], Complex::one());
         if let Some(name) = c[5].strip_prefix("InvalidInput:") {
-            assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name), "{line}");
-            assert!(real.iter().all(|v| v.to_f64().to_bits() == 1.0_f64.to_bits()));
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name),
+                "{line}"
+            );
+            assert!(
+                real.iter()
+                    .all(|v| v.to_f64().to_bits() == 1.0_f64.to_bits())
+            );
             assert!(matrix.iter().all(|v| *v == Complex::one()));
             counts[1] += 1;
         } else {
@@ -37,7 +43,10 @@ fn replay<T: Float>(text: &str) {
             let bound = common::num(c[8]) * common::eps::<T>() * common::num(c[7]);
             for ((y, o), x) in y.iter().zip(o).zip(x) {
                 assert!(common::within((y.to_f64() - o).abs(), bound), "{line}: {y}");
-                assert!(common::within((y.to_f64() - x).abs(), bound + (x - o).abs()));
+                assert!(common::within(
+                    (y.to_f64() - x).abs(),
+                    bound + (x - o).abs()
+                ));
             }
             counts[0] += 1;
         }
@@ -52,7 +61,9 @@ fn replay_both_precisions() {
 
 fn identities<T: Float>() {
     for d in [2, 3, 4, 8, 64] {
-        let r: Vec<T> = (0..d * d - 1).map(|i| T::from_usize(i % 7) / T::from_u32(32)).collect();
+        let r: Vec<T> = (0..d * d - 1)
+            .map(|i| T::from_usize(i % 7) / T::from_u32(32))
+            .collect();
         let mut rho = common::zeros(d * d + 1);
         rho[d * d] = Complex::one();
         density_from_gell_mann(d, &r, &mut rho).unwrap();
@@ -66,7 +77,10 @@ fn identities<T: Float>() {
         }
         let norm: f64 = r.iter().map(|v| v.to_f64().powi(2)).sum();
         let p = purity(d, &rho[..d * d]).unwrap().to_f64();
-        assert!(common::within((p - 1.0 / T::from_usize(d).to_f64() - norm / 2.0).abs(), bound));
+        assert!(common::within(
+            (p - 1.0 / T::from_usize(d).to_f64() - norm / 2.0).abs(),
+            bound
+        ));
         if d == 2 {
             let old = bloch_vector(&rho[..4]).unwrap();
             for (a, b) in old.iter().zip(&r) {
