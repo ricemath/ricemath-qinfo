@@ -10,7 +10,7 @@ It needs no JavaScript package or binding generator; the JavaScript wrapper is i
 | 1 | Crate wasm/: call exports, numbers 0 to 13 | done |
 | 2 | Call numbers 14 to 30 | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
-| 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -153,3 +153,15 @@ import { readFileSync } from "node:fs";
 const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_qinfo_wasm.wasm"));
 console.log(m.f64.purity(2, [1, 0, 0, 0, 0, 0, 0, 0]));
 ```
+
+## Tests and proof of equal bits
+
+The WebAssembly step of `tools/gate.sh` builds the release module, then runs `wasm/tests/check-types.mjs`,
+the native `wasm/examples/fixture_results.rs`, and `wasm/tests/replay.mjs`. It explicitly skips without Node or the target.
+Types checks compare value exports, declarations, runtime members, and package metadata. The native example
+compares dispatcher/core bits, fixture errors and fields, eigenvectors, and Kraus counts and operators.
+Node checks the export layer against native bits, plus documented wrapper calls and the version.
+Each tab-separated line contains `R`, precision, function, `file:line`, comma-separated integers, input f64
+bit patterns, status code, result f64 bit patterns, and detail field. Empty lists/fields and error results use `-`;
+bit patterns have 16 hex digits. `END 1010` terminates the stream: 505 rows per fixture file, all 31 functions in
+both precisions. f32 inputs round inside the dispatcher; results widen exactly to f64.
