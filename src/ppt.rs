@@ -244,3 +244,123 @@ pub fn log_negativity<T: Float>(
         Ok(sum.log2())
     }
 }
+
+/// Validate dimensions for realignment, including the Gram matrix dimension.
+fn realign_dims(da: usize, db: usize) -> Result<usize, Error> {
+    check_dim("da", da)?;
+    if da * da > MAX_DIM {
+        return Err(invalid("da", "da squared must be at most MAX_DIM"));
+    }
+    dims(da, db)
+}
+
+/// Realign a bipartite Hermitian matrix into a row-major `da²` by `db²` matrix.
+///
+/// # Usage
+/// Use for CCNR with basis index `i * db + j`.
+/// `out[(i * da + k) * db² + j * db + l] = rho[(i * db + j) * (da * db) + k * db + l]`.
+/// Both dimensions are positive, `da * db <= MAX_DIM` and `da² <= MAX_DIM`.
+/// `rho` has exactly `(da * db)²` finite Hermitian entries; its lower triangle and real
+/// diagonal define the matrix. `out` needs at least `da² * db²` entries; its tail is kept.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names `"da"` or `"db"` for invalid dimensions, `"rho"` for a wrong
+/// length, nonfinite or non-Hermitian input, then `"out"` for a short output, in argument order.
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, ppt::realign};
+/// let mut out = [Complex::zero()];
+/// realign(1, 1, &[Complex::real(1.0_f64)], &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// ```
+///
+/// # See also
+/// [`ccnr_norm`] computes its trace norm; [`partial_transpose`] implements the PPT map.
+pub fn realign<T: Float>(
+    da: usize,
+    db: usize,
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let n = realign_dims(da, db)?;
+    check_hermitian("rho", n, rho)?;
+    check_room("out", out.len(), n * n)?;
+    for i in 0..da {
+        for k in 0..da {
+            for j in 0..db {
+                for l in 0..db {
+                    set(
+                        out,
+                        (i * da + k) * db * db + j * db + l,
+                        herm_at(rho, n, i * db + j, k * db + l),
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Trace norm of the realigned matrix (the computable cross norm, CCNR).
+///
+/// # Usage
+/// Use as a separability test: a trace-1 separable state has norm at most 1.
+/// Dimensions and `rho` follow [`realign`]; trace and positivity of `rho` are not checked.
+/// `work` needs `da² * db² + 2 * da⁴` complex entries, which are overwritten; its tail is kept.
+/// The method forms `R R†`, diagonalizes it, and sums square roots in ascending order.
+/// Eigenvalues at most `8 * da² * eps * max|mu|` count as zero, as in the distance functions.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names `"da"`, `"db"`, or `"rho"` as in [`realign`], then `"work"`
+/// for a short buffer; `"rho"` also reports a Gram eigenvalue below the negative cutoff.
+/// [`Error::NoValue`] means the eigen iteration did not converge.
+///
+/// # Examples
+/// ```
+/// use ricemath_qinfo::{Complex, ppt::ccnr_norm};
+/// let mut work = [Complex::zero(); 3];
+/// let norm = ccnr_norm(1, 1, &[Complex::real(1.0_f64)], &mut work).unwrap();
+/// assert!((norm - 1.0).abs() <= 32.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+/// [`realign`] returns the matrix; [`negativity`] measures the negative PPT spectrum.
+pub fn ccnr_norm<T: Float>(
+    da: usize,
+    db: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let n = realign_dims(da, db)?;
+    check_hermitian("rho", n, rho)?;
+    let (d, width) = (da * da, db * db);
+    check_room("work", work.len(), n * n + 2 * d * d)?;
+    let (r, rest) = work.split_at_mut(n * n);
+    realign(da, db, rho, r)?;
+    let (gram, copy) = rest.split_at_mut(d * d);
+    for i in 0..d {
+        for j in 0..=i {
+            let mut sum = Complex::zero();
+            for k in 0..width {
+                sum = sum + get(r, i * width + k) * get(r, j * width + k).conj();
+            }
+            set(gram, i * d + j, sum);
+        }
+    }
+    let mut buf = [T::ZERO; MAX_DIM];
+    let values = prefix_mut("da", &mut buf, d)?;
+    eigen_lower(d, gram, values, None, copy)?;
+    let top = values.iter().fold(T::ZERO, |m, v| m.max(v.abs()));
+    let c = crate::eigen::cutoff(d, top);
+    let mut sum = T::ZERO;
+    for mu in values {
+        if *mu < -c {
+            return Err(invalid("rho", "Gram matrix has a negative eigenvalue"));
+        }
+        if *mu > c {
+            sum = sum + mu.sqrt();
+        }
+    }
+    Ok(sum)
+}
