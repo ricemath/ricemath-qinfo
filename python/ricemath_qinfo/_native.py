@@ -89,7 +89,7 @@ def load() -> ct.CDLL:
     """Load the override, or the repository release library, and declare every ABI."""
     filename = {"darwin": "libricemath_qinfo_capi.dylib", "win32": "ricemath_qinfo_capi.dll"}
     fallback = Path(__file__).resolve().parents[2] / "target/release" / filename.get(
-        sys.platform, "libricemath_qinfo_capi.so"
+        sys.platform, "libricemath_qinfo_capi.so",
     )
     override = os.environ.get("RICEMATH_QINFO_LIB")
     try:
