@@ -6,24 +6,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 succeeds; otherwise kind + 256 * (position + 1), counting every
- * C argument from position 0, or kind alone if no argument applies. Kinds:
- * 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
- * rm_qinfo_error_kind extracts the kind; rm_qinfo_error_kind_name names it.
- * Matrices are row-major d x d complex arrays; Kraus operators are blocks of
- * d * d entries. d is at most RM_QINFO_MAX_DIM. Buffers carry entry lengths;
- * vec3 inputs/results hold three real values, scalar result/count one value.
- * Pointers must be aligned and valid for their lengths; outputs writable.
- * A null pointer is code 3 even at length 0. Mutable buffers must not overlap
- * another buffer (code 1 at the mutable buffer's position). These null and
- * overlap checks mean pointer arguments other than detail. A null detail is
- * allowed and never gives code 3; otherwise it must be writable, aligned and
- * disjoint from every other argument (not checked), one struct per active call.
- * After an error buffers may hold partial values; result and count are written
- * only on code 0. Entropies are in bits. Enum codes are the RM_QINFO_SUBSYSTEM_*,
- * RM_QINFO_PAULI_* and RM_QINFO_CHANNEL_* defines below.
- * Calls have no shared state and may run concurrently on any thread.
- * Returned strings are static and must not be freed. */
+/* Status: 0 succeeds; else kind + 256 * (position + 1), counting every C argument
+ * from 0, or kind alone. Kinds: 1 invalid_input, 2 no_value, 3 null_pointer,
+ * 4 panic, 5 unknown_error. rm_qinfo_error_kind extracts it; rm_qinfo_error_kind_name names it.
+ * Matrices: row-major d x d complex entries, d <= RM_QINFO_MAX_DIM; Kraus blocks: d * d.
+ * Buffers carry entry lengths; vec3 holds three reals, result/count one scalar.
+ * Pointers must be aligned, valid for their lengths, outputs writable. Null is code 3
+ * even at length 0; mutable overlap with another buffer is code 1 at its position.
+ * Null/overlap checks exclude detail: null detail is allowed, never code 3; otherwise
+ * provide one writable, aligned struct per active call, disjoint from all arguments (unchecked).
+ * Errors may leave partial buffers; result/count are written only on success. Entropies: bits.
+ * Enums: RM_QINFO_SUBSYSTEM_*, RM_QINFO_PAULI_*, RM_QINFO_CHANNEL_* below.
+ * No shared state: concurrent calls on any thread. Returned strings are static; never free. */
 #define RM_QINFO_OK 0
 #define RM_QINFO_INVALID_INPUT 1
 #define RM_QINFO_NO_VALUE 2
