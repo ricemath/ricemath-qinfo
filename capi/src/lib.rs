@@ -1,9 +1,7 @@
-//! Stateless C interface to `ricemath-qinfo`.
-//!
-//! Every function takes caller memory (pointer and length) and returns an `i32` status code: 0 on
-//! success, else `kind + 256 * (k + 1)` (see [`error_code`]). Buffers are caller memory and are
-//! passed to the core without a copy; after an error they may hold partial values, as in the Rust
-//! API. There is no error record, no thread-local and no allocation. Returned strings are static.
+//! Stateless C interface to `ricemath-qinfo`: each function takes caller memory (pointer and length,
+//! passed to the core without a copy) and returns an `i32` code, 0 on success, else
+//! `kind + 256 * (k + 1)` (see [`error_code`]). No error record, thread-local or allocation.
+//! Returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
@@ -67,21 +65,10 @@ pub fn pauli_of(code: i32) -> Option<Pauli> {
 
 /// The qubit channel of a code, or `None` for an unknown code.
 #[must_use]
+#[rustfmt::skip]
 pub fn channel_of(code: i32) -> Option<QubitChannel> {
-    use QubitChannel::{
-        AmplitudeDamping, BitFlip, BitPhaseFlip, Depolarizing, PhaseDamping, PhaseFlip,
-    };
-    at(
-        &[
-            BitFlip,
-            PhaseFlip,
-            BitPhaseFlip,
-            Depolarizing,
-            AmplitudeDamping,
-            PhaseDamping,
-        ],
-        code,
-    )
+    use QubitChannel::{AmplitudeDamping as Ad, BitFlip, BitPhaseFlip as Bp, Depolarizing, PhaseDamping as Pd, PhaseFlip};
+    at(&[BitFlip, PhaseFlip, Bp, Depolarizing, Ad, Pd], code)
 }
 
 /// `kind`, plus `256 * (k + 1)` when `name` is the argument at 0-based position `k` of `inputs`.
@@ -133,7 +120,7 @@ fn precheck(names: &[&str], bufs: &[Buf<'_>]) -> i32 {
     RM_QINFO_OK
 }
 
-/// Rule 5: the core call; a panic gives `RM_QINFO_PANIC` (with `std`; the core does not panic).
+/// Rule 5: the core call; a panic gives `RM_QINFO_PANIC` (with `std`).
 fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32> {
     #[cfg(feature = "std")]
     let r =
@@ -143,36 +130,27 @@ fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32
     r.map_err(|e| error_code(&e, names))
 }
 
-/// A shared slice of caller memory.
-///
-/// # Safety
-/// `p` must be non-null, aligned and valid for reads of `len` entries, and no mutable access may
-/// overlap it for the lifetime `'a`.
+/// A shared slice of caller memory. The caller guarantees: `p` non-null, aligned, valid for `len`
+/// reads, and no mutable access overlaps it.
 unsafe fn view<'a, E>(p: *const E, len: usize) -> &'a [E] {
     // SAFETY: the caller of this function guarantees the pointer and length (see above).
     unsafe { core::slice::from_raw_parts(p, len) }
 }
 
-/// A mutable slice of caller memory.
-///
-/// # Safety
-/// `p` must be non-null, aligned and valid for reads and writes of `len` entries, and no other
-/// access may overlap it for the lifetime `'a`.
+/// A mutable slice of caller memory. The caller guarantees: `p` non-null, aligned, valid for `len`
+/// reads and writes, and no other access overlaps it.
 unsafe fn view_mut<'a, E>(p: *mut E, len: usize) -> &'a mut [E] {
     // SAFETY: the caller of this function guarantees the pointer and length (see above).
     unsafe { core::slice::from_raw_parts_mut(p, len) }
 }
 
-/// Writes one scalar result.
-///
-/// # Safety
-/// `p` must be non-null, aligned and valid for a write of one `E`.
+/// Writes one scalar result. The caller guarantees `p` is non-null, aligned and writable.
 unsafe fn put<E>(p: *mut E, v: E) {
     // SAFETY: the caller of this function guarantees the pointer (see above).
     unsafe { p.write(v) }
 }
 
-/// The size of the entry a pointer points to.
+/// The entry size of a pointer.
 const fn esz<E>(_: *const E) -> usize {
     size_of::<E>()
 }
@@ -231,13 +209,11 @@ macro_rules! export {
     };
     (@fn $t:ty, $doc:literal, $n:ident, [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] $sink:expr, $call:expr) => {
         #[doc = $doc]
-        ///
         /// After an error the output buffers may hold partial values, as in the Rust API; a scalar
         /// `result` is written only on success.
         ///
         /// # Safety
-        /// Each pointer must be null or aligned and valid for its length; mutable buffers must be
-        /// writable.
+        /// Each pointer must be null or aligned and valid for its length; mutable buffers writable.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $n($($p)*) -> i32 {
             let names: &[&str] = &[$($nm)*];
@@ -250,7 +226,6 @@ macro_rules! export {
         }
     };
 }
-
 export!("Eigenvalues of a Hermitian `d` x `d` matrix `a` (row-major), ascending; `work` holds `d * d` entries.",
     rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigenvalues_f32, eigen::hermitian_eigenvalues,
     (dim d, cin a a_len, rout values values_len, cout work work_len) -> unit);
@@ -266,7 +241,6 @@ export!("Density matrix `|ket><ket|` of a ket of length `d`; `out` holds `d * d`
 export!("Purity `tr(rho^2)` of a density matrix.",
     rm_qinfo_purity, rm_qinfo_purity_f32, state::purity,
     (dim d, cin rho rho_len) -> value);
-
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
 #[must_use]
@@ -278,16 +252,15 @@ pub extern "C" fn rm_qinfo_error_kind(code: i32) -> i32 {
 #[unsafe(no_mangle)]
 #[must_use]
 pub extern "C" fn rm_qinfo_error_kind_name(code: i32) -> *const c_char {
-    match code & 255 {
-        RM_QINFO_OK => c"ok",
-        RM_QINFO_INVALID_INPUT => c"invalid_input",
-        RM_QINFO_NO_VALUE => c"no_value",
-        RM_QINFO_NULL_POINTER => c"null_pointer",
-        RM_QINFO_PANIC => c"panic",
-        RM_QINFO_UNKNOWN_ERROR => c"unknown_error",
-        _ => c"unknown",
-    }
-    .as_ptr()
+    let names = [
+        c"ok",
+        c"invalid_input",
+        c"no_value",
+        c"null_pointer",
+        c"panic",
+        c"unknown_error",
+    ];
+    at(&names, code & 255).unwrap_or(c"unknown").as_ptr()
 }
 
 const CORE_VERSION: &core::ffi::CStr = c"0.1.0";
@@ -304,25 +277,20 @@ pub extern "C" fn rm_qinfo_version() -> *const c_char {
 mod tests {
     use core::ffi::CStr;
     use core::ptr::{null, null_mut};
-
     use super::*;
     use ricemath_qinfo::{eigen, state};
-
-    /// Calls a C function with live arrays or with null/short arguments it must reject unread.
     macro_rules! call {
         ($f:expr, $($a:expr),*) => {
             // SAFETY: live arrays with the stated lengths, or arguments rejected before any read.
             unsafe { $f($($a),*) }
         };
     }
-
     macro_rules! suite {
         ($m:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident) => {
             mod $m {
                 use super::*;
                 type T = $t;
                 type C = Complex<T>;
-
                 fn c(re: f32, im: f32) -> C { Complex::new(T::from(re), T::from(im)) }
                 fn same(a: &[C], b: &[C]) {
                     for (x, y) in a.iter().zip(b) {
@@ -331,7 +299,6 @@ mod tests {
                 }
                 fn h() -> [C; 4] { [c(2.0, 0.0), c(1.0, -1.0), c(1.0, 1.0), c(3.0, 0.0)] }
                 fn mm() -> [C; 4] { [c(0.75, 0.0), c(0.0, 0.25), c(0.0, -0.25), c(0.25, 0.0)] }
-
                 #[test]
                 fn bits_equal_core() {
                     let (a, m, k) = (h(), mm(), [c(0.6, 0.0), c(0.0, 0.8)]);
@@ -357,23 +324,19 @@ mod tests {
                     assert_eq!(call!($pu, 2, pm, 4, &raw mut p2), 0);
                     assert_eq!(p1.map(T::to_bits), Ok(p2.to_bits()));
                 }
-
                 #[test]
                 fn codes() {
                     let (a, m, mut p) = (h(), mm(), 7.5);
                     let (pa, pm, rp) = (a.as_ptr(), m.as_ptr(), &raw mut p);
                     let mut bad = m;
                     bad[1] = c(0.0, 0.5);
-                    assert_eq!(call!($pu, 0, pm, 4, rp), 257);
-                    assert_eq!(call!($pu, 2, pm, 3, rp), 513);
-                    assert_eq!(call!($pu, 2, bad.as_ptr(), 4, rp), 513);
-                    assert_eq!(call!($pu, 2, pm, 4, null_mut()), 1027);
-                    assert_eq!(call!($pu, 2, null(), 4, rp), 515);
-                    assert_eq!(call!($pu, 2, null(), 0, rp), 515);
+                    let got = [call!($pu, 0, pm, 4, rp), call!($pu, 2, pm, 3, rp), call!($pu, 2, bad.as_ptr(), 4, rp)];
+                    assert_eq!(got, [257, 513, 513]);
+                    let got = [call!($pu, 2, pm, 4, null_mut()), call!($pu, 2, null(), 4, rp), call!($pu, 2, null(), 0, rp)];
+                    assert_eq!(got, [1027, 515, 515]);
                     let (mut v, mut w) = ([0.0; 2], [C::default(); 4]);
                     let (pv, pw) = (v.as_mut_ptr(), w.as_mut_ptr());
-                    assert_eq!(call!($ev, 2, pa, 4, pv, 2, pw, 3), 1537);
-                    assert_eq!(call!($ev, 2, pa, 4, pv, 1, pw, 4), 1025);
+                    assert_eq!([call!($ev, 2, pa, 4, pv, 2, pw, 3), call!($ev, 2, pa, 4, pv, 1, pw, 4)], [1537, 1025]);
                     let mut d = [c(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(-1.0, 0.0)];
                     let (mut o, mut w8, k) = ([C::default(); 4], [C::default(); 8], [c(0.6, 0.0), c(0.0, 0.8)]);
                     let (po, pw8, pd) = (o.as_mut_ptr(), w8.as_mut_ptr(), d.as_mut_ptr());
@@ -387,13 +350,11 @@ mod tests {
     }
     suite!(f64s, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigen, rm_qinfo_psd_sqrt, rm_qinfo_density_from_ket, rm_qinfo_purity);
     suite!(f32s, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32);
-
     #[test]
     fn layout() {
         assert_eq!((size_of::<Complex<f64>>(), core::mem::offset_of!(Complex<f64>, im)), (16, 8));
         assert_eq!((size_of::<Complex<f32>>(), core::mem::offset_of!(Complex<f32>, im)), (8, 4));
     }
-
     #[test]
     fn converters() {
         for code in [-1, 99] {
@@ -405,18 +366,15 @@ mod tests {
         assert_eq!((channel_of(1), channel_of(2), channel_of(4)), (Some(QubitChannel::PhaseFlip), Some(QubitChannel::BitPhaseFlip), Some(QubitChannel::AmplitudeDamping)));
         assert_eq!(RM_QINFO_MAX_DIM, ricemath_qinfo::MAX_DIM);
     }
-
     fn text(p: *const c_char) -> &'static str {
         // SAFETY: the library returns pointers to static NUL-terminated strings.
         unsafe { CStr::from_ptr(p) }.to_str().unwrap_or("")
     }
-
     #[test]
     fn kinds_and_names() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
         assert_eq!(rm_qinfo_error_kind(1537), 1);
-        let names = ["ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"];
-        for (i, want) in (0..).zip(names) {
+        for (i, want) in (0..).zip(["ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"]) {
             assert_eq!(text(rm_qinfo_error_kind_name(i)), want);
         }
         assert_eq!(text(rm_qinfo_error_kind_name(99)), "unknown");
