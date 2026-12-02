@@ -27,12 +27,7 @@ class Detail(ct.Structure):
     _fields_ = (
         [("code", ct.c_int32), ("set", ct.c_uint32)]
         + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
-        + [
-            ("expected_value", ct.c_double),
-            ("found_value", ct.c_double),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ]
+        + [('expected_value', ct.c_double), ('found_value', ct.c_double), ('field', ct.c_char * 32), ('reason', ct.c_char * 128)]
     )
 
 
@@ -121,12 +116,7 @@ def load() -> ct.CDLL:
         ("error_kind_name", [ct.c_int32], ct.c_char_p),
         ("version", [], ct.c_char_p),
     ):
-        function = getattr(library, "rm_qinfo_" + name)
-        function.argtypes, function.restype = arguments, result
-    return library
-
-
-LIB = load()
+        function = getattr(library,(('error_kind', [ct.c_int32], ct.c_int32), ('error_kind_name', [ct.c_int32], ct.c_char_p), ('version', [], ct.c_char_p))= load()
 
 
 def check(code: int, detail: Detail) -> None:

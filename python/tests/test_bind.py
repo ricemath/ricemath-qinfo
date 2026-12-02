@@ -152,7 +152,7 @@ GOLDEN = {
 def test_core_bits() -> None:
     """Given two inputs per function/precision, return the exact Rust core bits."""
     rows = Path(
-        os.environ.get("RICEMATH_QINFO_RESULTS", ROOT / "target/python/fixture_results.tsv")
+        os.environ.get("RICEMATH_QINFO_RESULTS", ROOT / "target/python/fixture_results.tsv"),
     )
     found = set()
     for line in rows.read_text().splitlines():
@@ -191,7 +191,7 @@ def test_errors_and_example() -> None:
     """Given Bell and invalid inputs, match the documented result and per-call errors."""
     bell = tuple(0.5 if i in (0, 3, 12, 15) else 0 for i in range(16))
     line = "partial_trace: " + " ".join(
-        "%.15g" % z.real for z in q.partial_trace(2, 2, q.Subsystem.A, bell)
+        f"{z.real:.15g}" for z in q.partial_trace(2, 2, q.Subsystem.A, bell)
     )
     if line not in (ROOT / "docs/c-api.md").read_text():
         pytest.fail(line)
