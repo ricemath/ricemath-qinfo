@@ -1,0 +1,191 @@
+# Python
+
+## Status
+
+Python binding parts 1 to 4 are done: package loading and adapters, the complete
+API, fixture replay, and thread checks with a documented example. The package
+`ricemath_qinfo` is in `python/`. It is not published; no wheel is provided.
+
+## Why ctypes
+
+The package is pure Python over the [C library](c-api.md), using `ctypes` and
+the Python standard library only. Users of a built shared library need no
+compiler. Building that library from this checkout requires Rust and Cargo.
+The wrapper packs inputs and owns output, scratch, and error-detail storage
+for each call. The mathematical routines run in the Rust core through C.
+
+## Setup
+
+From the repository root, build the shared library and run the example:
+
+```sh
+cargo build --release -p ricemath-qinfo-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+`PYTHONPATH=python` makes the source package importable. By default, it loads
+the shared library from this checkout's `target/release/` directory:
+`libricemath_qinfo_capi.so` on Linux, `libricemath_qinfo_capi.dylib` on macOS,
+or `ricemath_qinfo_capi.dll` on Windows. To select another built library, set
+`RICEMATH_QINFO_LIB=<path>` as well. This variable selects the library;
+`PYTHONPATH` still needs to make the package importable. For example, on Linux:
+
+```sh
+PYTHONPATH=python RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" python3 python/examples/example.py
+```
+
+There is no NumPy dependency, extension compilation, or package download step.
+
+## API
+
+Import with `import ricemath_qinfo as q`. Each computation has an f64 function
+and an `_f32` twin with the same arguments and return layout. The latter rounds
+inputs to f32 before calling C and returns the f32 results as Python numbers.
+The table lists every computation export and its corresponding C exports.
+Python signatures omit the C lengths, output pointers, work buffers, and detail
+pointer. Inputs accept sequences of Python complex or real numbers.
+
+| Python f64 | Python f32 | C f64 | C f32 |
+|---|---|---|---|
+| `hermitian_eigenvalues` | `hermitian_eigenvalues_f32` | `rm_qinfo_hermitian_eigenvalues` | `rm_qinfo_hermitian_eigenvalues_f32` |
+| `hermitian_eigen` | `hermitian_eigen_f32` | `rm_qinfo_hermitian_eigen` | `rm_qinfo_hermitian_eigen_f32` |
+| `psd_sqrt` | `psd_sqrt_f32` | `rm_qinfo_psd_sqrt` | `rm_qinfo_psd_sqrt_f32` |
+| `density_from_ket` | `density_from_ket_f32` | `rm_qinfo_density_from_ket` | `rm_qinfo_density_from_ket_f32` |
+| `purity` | `purity_f32` | `rm_qinfo_purity` | `rm_qinfo_purity_f32` |
+| `kron` | `kron_f32` | `rm_qinfo_kron` | `rm_qinfo_kron_f32` |
+| `partial_trace` | `partial_trace_f32` | `rm_qinfo_partial_trace` | `rm_qinfo_partial_trace_f32` |
+| `partial_transpose` | `partial_transpose_f32` | `rm_qinfo_partial_transpose` | `rm_qinfo_partial_transpose_f32` |
+| `negativity` | `negativity_f32` | `rm_qinfo_negativity` | `rm_qinfo_negativity_f32` |
+| `log_negativity` | `log_negativity_f32` | `rm_qinfo_log_negativity` | `rm_qinfo_log_negativity_f32` |
+| `shannon_entropy` | `shannon_entropy_f32` | `rm_qinfo_shannon_entropy` | `rm_qinfo_shannon_entropy_f32` |
+| `von_neumann_entropy` | `von_neumann_entropy_f32` | `rm_qinfo_von_neumann_entropy` | `rm_qinfo_von_neumann_entropy_f32` |
+| `renyi_entropy` | `renyi_entropy_f32` | `rm_qinfo_renyi_entropy` | `rm_qinfo_renyi_entropy_f32` |
+| `relative_entropy` | `relative_entropy_f32` | `rm_qinfo_relative_entropy` | `rm_qinfo_relative_entropy_f32` |
+| `fidelity` | `fidelity_f32` | `rm_qinfo_fidelity` | `rm_qinfo_fidelity_f32` |
+| `trace_distance` | `trace_distance_f32` | `rm_qinfo_trace_distance` | `rm_qinfo_trace_distance_f32` |
+| `bures_distance` | `bures_distance_f32` | `rm_qinfo_bures_distance` | `rm_qinfo_bures_distance_f32` |
+| `concurrence` | `concurrence_f32` | `rm_qinfo_concurrence` | `rm_qinfo_concurrence_f32` |
+| `entanglement_of_formation` | `entanglement_of_formation_f32` | `rm_qinfo_entanglement_of_formation` | `rm_qinfo_entanglement_of_formation_f32` |
+| `bloch_vector` | `bloch_vector_f32` | `rm_qinfo_bloch_vector` | `rm_qinfo_bloch_vector_f32` |
+| `density_from_bloch` | `density_from_bloch_f32` | `rm_qinfo_density_from_bloch` | `rm_qinfo_density_from_bloch_f32` |
+| `pauli_expectation` | `pauli_expectation_f32` | `rm_qinfo_pauli_expectation` | `rm_qinfo_pauli_expectation_f32` |
+| `qubit_channel_kraus` | `qubit_channel_kraus_f32` | `rm_qinfo_qubit_channel_kraus` | `rm_qinfo_qubit_channel_kraus_f32` |
+| `apply_kraus` | `apply_kraus_f32` | `rm_qinfo_apply_kraus` | `rm_qinfo_apply_kraus_f32` |
+| `depolarize` | `depolarize_f32` | `rm_qinfo_depolarize` | `rm_qinfo_depolarize_f32` |
+| `choi_from_kraus` | `choi_from_kraus_f32` | `rm_qinfo_choi_from_kraus` | `rm_qinfo_choi_from_kraus_f32` |
+| `superoperator_from_kraus` | `superoperator_from_kraus_f32` | `rm_qinfo_superoperator_from_kraus` | `rm_qinfo_superoperator_from_kraus_f32` |
+| `ptm_from_kraus` | `ptm_from_kraus_f32` | `rm_qinfo_ptm_from_kraus` | `rm_qinfo_ptm_from_kraus_f32` |
+| `kraus_from_choi` | `kraus_from_choi_f32` | `rm_qinfo_kraus_from_choi` | `rm_qinfo_kraus_from_choi_f32` |
+| `haar_state` | `haar_state_f32` | `rm_qinfo_haar_state` | `rm_qinfo_haar_state_f32` |
+| `haar_unitary` | `haar_unitary_f32` | `rm_qinfo_haar_unitary` | `rm_qinfo_haar_unitary_f32` |
+
+The remaining public names are:
+
+| Python name | Meaning |
+|---|---|
+| `Subsystem` | Integer enum: `A` = 0, `B` = 1. Partial trace retains this subsystem; partial transpose transposes it. |
+| `QubitChannel` | Integer enum: `BIT_FLIP` = 0, `PHASE_FLIP` = 1, `BIT_PHASE_FLIP` = 2, `DEPOLARIZING` = 3, `AMPLITUDE_DAMPING` = 4, `PHASE_DAMPING` = 5. |
+| `Eigen` | Frozen result with `values` (ascending real tuple) and `vectors` (row-major complex tuple, eigenvectors in columns). |
+| `QinfoError` | Base exception for a native error; fields described below. |
+| `InvalidInputError` | Kind 1; also a `ValueError`. |
+| `NoValueError` | Kind 2; also an `ArithmeticError`. |
+| `LibraryNotFoundError` | An `OSError` when the selected shared library cannot load; its message identifies the override and repository path. |
+| `__version__` | Version string returned by `rm_qinfo_version`. |
+
+Matrices are flat row-major sequences of `d*d` complex entries, with
+`1 <= d <= 64`. A bipartite index is `i*db + k`, so the first subsystem is
+most significant. Hermitian routines read the lower triangle and real diagonal
+after checking Hermitian input. The core does not enforce unit trace or ket
+normalization. See [the Rust input rules](../README.md#errors-and-input-rules)
+for physical-state checks and spectral cutoffs.
+
+Scalar results are Python floats. Real-vector and complex-matrix results are
+tuples. `hermitian_eigen` returns `Eigen`. Channel and Choi-to-Kraus functions
+return a tuple of operators, each a row-major complex tuple; their count is
+`len(result)`. Functions taking Kraus inputs expect one flat sequence of
+consecutive `d*d` blocks, so concatenate the returned operators before reuse.
+`haar_state` and `haar_unitary` take caller-supplied real standard normal samples
+(respectively `2*d` and `2*d*d`), without an internal random generator.
+`ptm_from_kraus` takes a qubit count, rather than a matrix dimension.
+
+`pauli_expectation` accepts a string of 1 to 6 uppercase characters from
+`IXYZ`, such as `"XZ"`. Its first character acts on the most significant qubit.
+`bloch_vector` returns `(x, y, z)`; `density_from_bloch` takes that real sequence.
+All entropy values and entanglement of formation use bits.
+
+Every `QinfoError` instance has these fields:
+
+| Field | Meaning |
+|---|---|
+| `code` | C status: `kind + 256*(position+1)` for a positioned failure, or kind alone. |
+| `kind` | Low eight bits: 1 invalid input, 2 no value, 3 null pointer, 4 panic, 5 unknown error. |
+| `kind_name` | C name: `invalid_input`, `no_value`, `null_pointer`, `panic`, or `unknown_error`. |
+| `position` | Zero-based C argument position, counting pointers and lengths; -1 when unnamed. |
+| `field` | Core input name, or an empty string for an unnamed field. |
+| `reason` | Explanation copied from this call's detail struct. |
+
+Kinds other than 1 and 2 raise `QinfoError` itself. `LibraryNotFoundError`
+describes loading, not a native status, so it does not have these six fields.
+Python signature or conversion errors can also raise ordinary Python errors
+before entering C.
+
+## Threads
+
+The C library has no state between calls: no thread-local error, mutable static
+storage, or locks. Each Python call allocates separate output, scratch, and
+detail structs. `ctypes.CDLL` releases the Python lock during the C call.
+Concurrent calls therefore use disjoint mutable native storage. Callers must
+not mutate an input sequence while a call packs it.
+
+The error code carries its kind and C argument position; decoding it does not
+consult stored error data. A null detail pointer is supported at the native
+boundary. The Python adapters supply a detail struct for every call so they can
+copy `field` and `reason` into an exception. See [C error details](c-api.md#caller-owned-error-detail).
+
+`python/tests/test_threads_and_example.py::test_threads_equal_serial_bits`
+uses eight workers to run all fixture arguments four times in both precisions.
+Results match serial bits, including signed zero; error class, code, and field
+also match. The test requires completion in under 20 seconds. A second test
+makes different failing calls on two threads with null detail, then decodes
+the first thread's code on the second thread.
+
+## Equal bits
+
+Part 3's `python/tests/test_replay.py` replays all 1010 Rust result rows:
+505 per precision, covering all 31 functions in f64 and f32. It imports no
+oracle library. The Rust stream is generated from the existing fixtures by
+the fixture-results example. The test decodes the input bits, calls the Python
+API, and compares result bits and error codes and fields with the Rust stream.
+f32 results are widened exactly to Python floats for this comparison.
+
+This proves wrapper agreement for the fixture inputs, rather than a universal
+accuracy bound. The independent oracle comparisons and property tests remain
+the core's mathematical validation. The gate runs replay and thread tests
+with `RICEMATH_QINFO_RESULTS` set to the generated stream; a missing stream
+fails the tests instead of skipping them. Runtime code uses only the standard
+library; the development checks use pytest and Ruff when installed.
+
+## Example
+
+[python/examples/example.py](../python/examples/example.py) reduces the Bell
+state, measures the Werner state `0.7 B + 0.075 I`, compares the reduced state
+with the maximally mixed qubit, counts depolarizing Kraus operators, and shows
+an f32 result and a deliberate invalid-dimension error. It imports only
+`ricemath_qinfo` and `sys`, and writes with `sys.stdout.write`. f64 values use
+15 significant digits and f32 uses 6, matching the C example's formats.
+
+`python/tests/test_threads_and_example.py::test_example_matches_documents`
+runs it in a subprocess and checks that its output equals this block and the
+expected output in [the C document](c-api.md#example).
+
+<!-- expected output of python/examples/example.py -->
+```text
+partial_trace: 0.5 0 0 0.5
+von_neumann_entropy (bits): 1
+concurrence: 0.55
+negativity: 0.275
+fidelity: 1
+depolarizing Kraus count: 4
+concurrence_f32: 0.55
+purity error: code=257 kind=1 name=invalid_input position=0 field=d reason=must be in 1 ..= MAX_DIM
+```
