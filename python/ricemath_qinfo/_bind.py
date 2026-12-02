@@ -25,7 +25,6 @@ class Eigen:
     vectors: tuple[complex, ...]
 
 
-# Name, inputs, result (v: values, e: Eigen, m: matrix, r: real), work matrices.
 MAX_DIM = 64
 FUNCTIONS = (
     ("hermitian_eigenvalues", "d a", "v", 1),

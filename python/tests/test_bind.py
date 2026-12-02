@@ -24,7 +24,6 @@ bff522e160000000 bff5b41100000000 bff5b41121c05f80 bfff5f4e728c88e0 bfff5f4e8000
 c003b5279cc443e8 c003b527a0000000
 """
 BITS = HEX_BITS.split()
-ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 CASES = """
 25:8888 30:000 49:888880000000008000000000800000000080 54:000800000008000000080
 66:40000040000000000000000040000040|30000030000000000000000030000030 73:00000000 77:70|60
@@ -65,7 +64,7 @@ def test_core_bits() -> None:
         values = (value,) if isinstance(value, float) else value
         flat = [v for z in values for v in ((z.real, z.imag) if isinstance(z, complex) else (z,))]
         want = [
-            struct.unpack(">d", bytes.fromhex(BITS[ALPHABET.index(c)]))[0]
+            struct.unpack(">d", bytes.fromhex(BITS[int(c, 36)]))[0]
             for c in GOLDEN[case_id][precision == "f32"]
         ]
         fmt = "<f" if precision == "f32" else "<d"
@@ -112,5 +111,4 @@ def test_package() -> None:
     env = dict(os.environ, RICEMATH_QINFO_LIB=str(ROOT / "target/missing-qinfo-library"))
     options = {"env": env, "capture_output": True, "text": True}
     result = subprocess.run([sys.executable, "-c", "import ricemath_qinfo"], check=False, **options)
-    verify(result.returncode != 0)
-    verify("LibraryNotFoundError" in result.stderr)
+    verify(result.returncode != 0 and "LibraryNotFoundError" in result.stderr)
