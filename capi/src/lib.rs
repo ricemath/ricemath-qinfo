@@ -337,7 +337,7 @@ macro_rules! export {
             [$($bf)* (stringify!($a), $a.addr(), $l, size_of::<i32>(), false),]
             [$($cv)*
                 let bad = || c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "must contain 1 to 6 codes, each 0 to 3");
-                if !(1..=6).contains(&$l) { return Err(bad()); }
+                if !(1..=6).contains(&$l) { return Err(c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "must have 1 to 6 entries")); }
                 let mut converted = [Pauli::I; 6];
                 // SAFETY: precheck validated the pointer and size; caller provides readable codes.
                 for (dst, code) in converted.iter_mut().zip(unsafe { view($a, $l) }) {
