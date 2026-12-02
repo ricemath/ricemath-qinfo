@@ -8,3 +8,5 @@ Both conversions and spec are implemented; checking focused replay and lint befo
 Replay count corrected; added non-Hermitian, imaginary-diagonal and excess-vector-length error rows. Clippy passes.
 Focused tests pass in 0.01 seconds: 29 value and 15 error rows per precision, plus route P identities through d=64. Gate started.
 Full standard-feature tests and doctests pass; gate continues through no_std and documentation. Reducing added source to the packet line limit.
+Final source is within the 380-line implementation limit excluding generated data and required worker notes. Regenerated data after generator cleanup; preparing final gate.
+Final focused tests pass in 0.01 seconds; generator is ruff-clean. Final gate is running after all implementation changes.
