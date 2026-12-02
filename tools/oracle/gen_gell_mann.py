@@ -103,7 +103,7 @@ def main() -> None:
         lines = [f"# generator gen_gell_mann.py version 1.0; date {date}; precision 60 digits",
                  (f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
-                 "# O=mpmath, X=numpy matrix traces/sums; ints=d;out_len. Inputs f32, complex re;im.",
+                 "# O=mpmath, X=numpy traces/matrix sums; ints=d;out_len. f32 inputs, re;im pairs.",
                  "# scale=max(1,max(abs(o)),norm(args)); bound=k*eps*scale;",
                  "# abs(y-o)<=bound; abs(y-x)<=bound+abs(x-o).",
                  "# k=next power of two >= max(32,8*mirror_error/(eps*scale)); eps=2^-52 or 2^-23.",

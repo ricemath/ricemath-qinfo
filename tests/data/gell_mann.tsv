@@ -1,9 +1,8 @@
 # generator gen_gell_mann.py version 1.0; date 2026-12-01; precision 60 digits
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O=mpmath matrix traces/sum; X=numpy trace(rho @ L)/matrix sum; ints=d;out_len.
-# Inputs f32; complex re;im pairs, row-major. Errors name InvalidInput.
-# scale=max(1,max(abs(o)),norm(args)); abs(y-o)<=k*eps*scale;
-# abs(y-x)<=k*eps*scale+abs(x-o).
+# O=mpmath, X=numpy traces/matrix sums; ints=d;out_len. f32 inputs, re;im pairs.
+# scale=max(1,max(abs(o)),norm(args)); bound=k*eps*scale;
+# abs(y-o)<=bound; abs(y-x)<=bound+abs(x-o).
 # k=next power of two >= max(32,8*mirror_error/(eps*scale)); eps=2^-52 or 2^-23.
 function	variant	case	ints	args	error	o	scale	k	x
 gell_mann_vector	-	state-0	2;3	1.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0	-	0.0;0.0;1.0	1	32	0.0;0.0;1.0
