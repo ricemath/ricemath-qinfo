@@ -71,7 +71,7 @@ func TestFixtureTables(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			data, err := os.ReadFile(path)
+			data, err := os.ReadFile(path) //nolint:gosec // Path is a fixed repository fixture selected by this test.
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -148,6 +148,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureMissingAndInvalidNumbers(t *testing.T) {
 	if _, ok, err := fixture.Float("-"); ok || err != nil {
 		t.Fatal("missing scalar")
 	}
