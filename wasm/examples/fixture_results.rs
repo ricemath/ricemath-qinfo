@@ -87,24 +87,14 @@ fn evaluate_0<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Values<T> {
             let k = if keep == Subsystem::A { d } else { db };
             output!(k * k, out, q::partial_trace(d, db, keep, &m, &mut out))
         }
-        "partial_transpose" => output!(
-            n * n,
-            out,
-            q::partial_transpose(d, db, subsystem(v)?, &m, &mut out)
-        ),
+        "partial_transpose" => output!(n * n, out, q::partial_transpose(d, db, subsystem(v)?, &m, &mut out)),
         "negativity" => q::negativity(d, db, &m, &mut zeros(2 * n * n)).map(|x| vec![x]),
         "log_negativity" => q::log_negativity(d, db, &m, &mut zeros(2 * n * n)).map(|x| vec![x]),
         "shannon_entropy" => q::shannon_entropy(a).map(|x| vec![x]),
         "concurrence" => q::concurrence(&m, &mut zeros(64)).map(|x| vec![x]),
-        "entanglement_of_formation" => {
-            q::entanglement_of_formation(&m, &mut zeros(64)).map(|x| vec![x])
-        }
+        "entanglement_of_formation" => q::entanglement_of_formation(&m, &mut zeros(64)).map(|x| vec![x]),
         "bloch_vector" => q::bloch_vector(&m).map(|r| r.to_vec()),
-        "density_from_bloch" => output!(
-            4,
-            out,
-            q::density_from_bloch([at(a, 0)?, at(a, 1)?, at(a, 2)?], &mut out)
-        ),
+        "density_from_bloch" => output!(4, out, q::density_from_bloch([at(a, 0)?, at(a, 1)?, at(a, 2)?], &mut out)),
         "pauli_expectation" => q::pauli_expectation(&paulis(v)?, &m).map(|x| vec![x]),
         _ => evaluate_1(f, v, d, a),
     }
@@ -134,35 +124,23 @@ fn evaluate_2<T: Float>(f: &str, v: &str, d: usize, a: &[T]) -> Values<T> {
     let m = cm(a);
     match f {
         "qubit_channel_kraus" => {
-            let mut out = zeros(16);
-            let n = q::qubit_channel_kraus(qubit_channel(v)?, at(a, 0)?, &mut out)?;
-            out.truncate(4 * n);
-            Ok([vec![T::from_usize(n)], flat(&out)].concat())
+            let mut out = zeros(16); let n = q::qubit_channel_kraus(qubit_channel(v)?, at(a, 0)?, &mut out)?;
+            out.truncate(4 * n); Ok([vec![T::from_usize(n)], flat(&out)].concat())
         }
         "apply_kraus" => {
             let (k, r) = split(a, a.len().saturating_sub(2 * d * d));
-            output!(
-                d * d,
-                out,
-                q::apply_kraus(d, &cm(k), &cm(r), &mut out, &mut zeros(d * d))
-            )
+            output!(d * d, out, q::apply_kraus(d, &cm(k), &cm(r), &mut out, &mut zeros(d * d)))
         }
         "depolarize" => {
             let (p, r) = split(a, 1);
             output!(d * d, out, q::depolarize(d, at(p, 0)?, &cm(r), &mut out))
         }
         "choi_from_kraus" => output!(d * d * d * d, out, q::choi_from_kraus(d, &m, &mut out)),
-        "superoperator_from_kraus" => output!(
-            d * d * d * d,
-            out,
-            q::superoperator_from_kraus(d, &m, &mut out)
-        ),
+        "superoperator_from_kraus" => output!(d * d * d * d, out, q::superoperator_from_kraus(d, &m, &mut out)),
         "kraus_from_choi" => {
-            let size = d * d * d * d;
-            let mut out = zeros(size);
+            let size = d * d * d * d; let mut out = zeros(size);
             let n = q::kraus_from_choi(d, &m, &mut out, &mut zeros(2 * size))?;
-            out.truncate(n * d * d);
-            Ok([vec![T::from_usize(n)], flat(&out)].concat())
+            out.truncate(n * d * d); Ok([vec![T::from_usize(n)], flat(&out)].concat())
         }
         "ptm_from_kraus" => {
             let dim = if d < 8 { 1_usize << d } else { 1 };
@@ -179,14 +157,9 @@ fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
         "haar_state" => output!(d, out, q::haar_state(d, a, &mut out)),
         "haar_unitary" => output!(d * d, out, q::haar_unitary(d, a, &mut out)),
         "density_from_ket" => output!(d * d, out, q::density_from_ket(d, &cm(a), &mut out)),
-        "psd_sqrt" => output!(
-            d * d,
-            out,
-            q::psd_sqrt(d, &cm(a), &mut out, &mut zeros(2 * d * d))
-        ),
+        "psd_sqrt" => output!(d * d, out, q::psd_sqrt(d, &cm(a), &mut out, &mut zeros(2 * d * d))),
         "hermitian_eigen" | "hermitian_eigenvalues" => {
-            let mut out = vec![T::ZERO; d];
-            let mut work = zeros(d * d);
+            let mut out = vec![T::ZERO; d]; let mut work = zeros(d * d);
             if f == "hermitian_eigen" {
                 let mut vectors = zeros(d * d);
                 q::hermitian_eigen(d, &cm(a), &mut out, &mut vectors, &mut work)?;
@@ -252,7 +225,7 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         }
         let args = numbers::<f64>(col("args")?)?;
         let a: Vec<T> = args.iter().copied().map(T::from_f64).collect();
-        let core = evaluate_0(f, v, &dims, &a);
+        let outcome = evaluate_0(f, v, &dims, &a);
         let function = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == f.as_bytes()).ok_or("unknown function")?;
         let mut detail = RmQinfoErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
             expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
@@ -260,7 +233,7 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         let code = call::<T>(u32::try_from(function)?, &ints, &args, &mut result, &mut detail);
         let field = detail.field.iter().take_while(|b| **b != 0)
             .map(|b| char::from(b.to_ne_bytes()[0])).collect::<String>();
-        let (kind, name, error, equal) = match core {
+        let (kind, name, error, equal) = match outcome {
             Ok(value) => (0, "", "-".to_string(), bits(&result) == bits(&value.into_iter().map(T::to_f64).collect::<Vec<_>>())),
             Err(Error::InvalidInput { name, .. }) => (1, name, format!("InvalidInput:{name}"), result.is_empty()),
             Err(Error::NoValue { .. }) => (2, "", "NoValue".to_string(), result.is_empty()),
@@ -268,7 +241,7 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         };
         let precision = if T::MANTISSA_DIGITS == 24 { "f32" } else { "f64" };
         let id = format!("{file}:{}", line + 1);
-        if code == 100 || code & 255 != kind || field != name || error != col("error")? || !equal {
+        if (code == 0) != (kind == 0) || code == 100 || code & 255 != kind || field != name || error != col("error")? || !equal {
             writeln!(io::stderr().lock(), "{precision} {f} {id}: code={code}, field={field}, expected={error}, equal bits={equal}")?;
             failed = true;
         }
