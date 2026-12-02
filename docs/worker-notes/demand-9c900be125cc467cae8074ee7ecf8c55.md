@@ -4,3 +4,4 @@ Verify the focused crate tests, WebAssembly imports when available, and the repo
 Base focused test fails because no wasm package exists; wrote native tests first for dispatch, core bits, errors and metadata. Implementing the C buffer adapter next.
 Added the workspace member and C export adapter; the unlocked offline build succeeded and added the wasm lockfile block. Running focused native tests and strict clippy before documenting the ABI.
 Focused native tests (both precisions, errors, metadata) and strict clippy pass; added ABI/status documentation. Building the installed wasm target next, then checking imports and running the full gate.
+Release wasm32 build succeeded; Node reports imports [] and module size 184204 bytes. Full project gate is now running.
