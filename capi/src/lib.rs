@@ -56,13 +56,11 @@ fn at<E: Copy>(table: &[E], code: i32) -> Option<E> {
 pub fn subsystem_of(code: i32) -> Option<Subsystem> {
     at(&[Subsystem::A, Subsystem::B], code)
 }
-
 /// The Pauli operator of a code, or `None` for an unknown code.
 #[must_use]
 pub fn pauli_of(code: i32) -> Option<Pauli> {
     at(&[Pauli::I, Pauli::X, Pauli::Y, Pauli::Z], code)
 }
-
 /// The qubit channel of a code, or `None` for an unknown code.
 #[must_use]
 #[rustfmt::skip]
@@ -71,7 +69,7 @@ pub fn channel_of(code: i32) -> Option<QubitChannel> {
     at(&[BitFlip, PhaseFlip, Bp, Depolarizing, Ad, Pd], code)
 }
 
-/// `kind`, plus `256 * (k + 1)` when `name` is the argument at 0-based position `k` of `inputs`.
+/// `kind`, plus `256 * (k + 1)` when `name` is at position `k` of `inputs`.
 fn code_at(kind: i32, inputs: &[&str], name: Option<&str>) -> i32 {
     name.and_then(|n| inputs.iter().position(|x| *x == n))
         .and_then(|k| i32::try_from(k + 1).ok())
@@ -79,17 +77,15 @@ fn code_at(kind: i32, inputs: &[&str], name: Option<&str>) -> i32 {
         .map_or(kind, |offset| kind + offset)
 }
 
-/// The status code of an error: `kind + 256 * (k + 1)`, where `k` is the position of the error's
-/// input name in `inputs` (the argument names of the C function), or `kind` alone when the error
-/// has no name or the name is not an argument.
+/// The status code of an error: `kind + 256 * (k + 1)`, `k` the position of its input name in
+/// `inputs` (the C argument names), or `kind` alone when there is no such name.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
-    let (kind, name) = match e {
-        Error::InvalidInput { name, .. } => (RM_QINFO_INVALID_INPUT, Some(*name)),
-        Error::NoValue { .. } => (RM_QINFO_NO_VALUE, None),
-        _ => (RM_QINFO_UNKNOWN_ERROR, None),
-    };
-    code_at(kind, inputs, name)
+    match e {
+        Error::InvalidInput { name, .. } => code_at(RM_QINFO_INVALID_INPUT, inputs, Some(name)),
+        Error::NoValue { .. } => RM_QINFO_NO_VALUE,
+        _ => RM_QINFO_UNKNOWN_ERROR,
+    }
 }
 /// One buffer for `precheck`: name, address, entry count, entry size in bytes, mutability.
 type Buf<'a> = (&'a str, usize, usize, usize, bool);
@@ -130,26 +126,21 @@ fn run<R>(names: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32
     r.map_err(|e| error_code(&e, names))
 }
 
-/// A shared slice of caller memory. The caller guarantees: `p` non-null, aligned, valid for `len`
-/// reads, and no mutable access overlaps it.
+/// A shared slice of caller memory; the caller guarantees pointer and length (see `export!`).
 unsafe fn view<'a, E>(p: *const E, len: usize) -> &'a [E] {
     // SAFETY: the caller of this function guarantees the pointer and length (see above).
     unsafe { core::slice::from_raw_parts(p, len) }
 }
-
-/// A mutable slice of caller memory. The caller guarantees: `p` non-null, aligned, valid for `len`
-/// reads and writes, and no other access overlaps it.
+/// A mutable slice of caller memory; the caller guarantees pointer, length and no overlap.
 unsafe fn view_mut<'a, E>(p: *mut E, len: usize) -> &'a mut [E] {
     // SAFETY: the caller of this function guarantees the pointer and length (see above).
     unsafe { core::slice::from_raw_parts_mut(p, len) }
 }
-
 /// Writes one scalar result. The caller guarantees `p` is non-null, aligned and writable.
 unsafe fn put<E>(p: *mut E, v: E) {
     // SAFETY: the caller of this function guarantees the pointer (see above).
     unsafe { p.write(v) }
 }
-
 /// The entry size of a pointer.
 const fn esz<E>(_: *const E) -> usize {
     size_of::<E>()
@@ -247,7 +238,6 @@ export!("Purity `tr(rho^2)` of a density matrix.",
 pub extern "C" fn rm_qinfo_error_kind(code: i32) -> i32 {
     code & 255
 }
-
 /// The static name of the kind of a status code, or `"unknown"`.
 #[unsafe(no_mangle)]
 #[must_use]
