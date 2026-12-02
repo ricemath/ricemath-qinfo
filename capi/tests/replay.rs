@@ -16,6 +16,9 @@ mod common {
         pub(super) fn dim(&self, n: usize) -> usize {
             self.ints.get(n).copied().unwrap_or(0)
         }
+        pub(super) fn arg(&self, n: usize) -> T {
+            self.args.get(n).copied().unwrap()
+        }
         pub(super) fn split(&self, n: usize) -> (&[T], &[T]) {
             self.args.split_at(n.min(self.args.len()))
         }
@@ -401,15 +404,15 @@ replay!(|r| {
     bloch::bloch_vector, rm_qinfo_bloch_vector, rm_qinfo_bloch_vector_f32, (10,2),
         (cin rho = &r.args) -> vec3;
     bloch::density_from_bloch, rm_qinfo_density_from_bloch, rm_qinfo_density_from_bloch_f32, (8,1),
-        (vec3 vector = [*r.args.get(0).unwrap(), *r.args.get(1).unwrap(), *r.args.get(2).unwrap()], cout out = 4) -> unit;
+        (vec3 vector = [r.arg(0), r.arg(1), r.arg(2)], cout out = 4) -> unit;
     bloch::pauli_expectation, rm_qinfo_pauli_expectation, rm_qinfo_pauli_expectation_f32, (21,3),
         (paulis paulis = paulis(r.variant), cin rho = &r.args) -> value;
     channel::qubit_channel_kraus, rm_qinfo_qubit_channel_kraus, rm_qinfo_qubit_channel_kraus_f32, (39,3),
-        (channel channel = channel(r.variant), real p = *r.args.get(0).unwrap(), cout out = 16) -> count;
+        (channel channel = channel(r.variant), real p = r.arg(0), cout out = 16) -> count;
     channel::apply_kraus, rm_qinfo_apply_kraus, rm_qinfo_apply_kraus_f32, (12,3),
         (dim d = r.dim(0), cin kraus = r.split(r.args.len().saturating_sub(2*d*d)).0, cin rho = r.split(r.args.len().saturating_sub(2*d*d)).1, cout out = d*d, cout work = d*d) -> unit;
     channel::depolarize, rm_qinfo_depolarize, rm_qinfo_depolarize_f32, (12,2),
-        (dim d = r.dim(0), real p = *r.args.get(0).unwrap(), cin rho = r.split(1).1, cout out = d*d) -> unit;
+        (dim d = r.dim(0), real p = r.arg(0), cin rho = r.split(1).1, cout out = d*d) -> unit;
     represent::choi_from_kraus, rm_qinfo_choi_from_kraus, rm_qinfo_choi_from_kraus_f32, (12,3),
         (dim d = r.dim(0), cin kraus = &r.args, cout out = d*d*d*d) -> unit;
     represent::superoperator_from_kraus, rm_qinfo_superoperator_from_kraus, rm_qinfo_superoperator_from_kraus_f32, (12,3),
