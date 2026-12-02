@@ -27,19 +27,19 @@ class Eigen:
     vectors: tuple[complex, ...]
 
 
-# Name, public input names, result kind, number of work matrices.
+# Name, inputs, result (v: values, e: Eigen, m: matrix, r: real), work matrices.
 MAX_DIM = 64
 FUNCTIONS = (
-    ("hermitian_eigenvalues", "d a", "values", 1),
-    ("hermitian_eigen", "d a", "eigen", 1),
-    ("psd_sqrt", "d a", "matrix", 2),
-    ("density_from_ket", "d ket", "matrix", 0),
-    ("purity", "d rho", "scalar", 0),
-    ("kron", "da a db b", "matrix", 0),
-    ("partial_trace", "da db keep rho", "matrix", 0),
-    ("partial_transpose", "da db which rho", "matrix", 0),
-    ("negativity", "da db rho", "scalar", 2),
-    ("log_negativity", "da db rho", "scalar", 2),
+    ("hermitian_eigenvalues", "d a", "v", 1),
+    ("hermitian_eigen", "d a", "e", 1),
+    ("psd_sqrt", "d a", "m", 2),
+    ("density_from_ket", "d ket", "m", 0),
+    ("purity", "d rho", "r", 0),
+    ("kron", "da a db b", "m", 0),
+    ("partial_trace", "da db keep rho", "m", 0),
+    ("partial_transpose", "da db which rho", "m", 0),
+    ("negativity", "da db rho", "r", 2),
+    ("log_negativity", "da db rho", "r", 2),
 )
 
 
@@ -60,14 +60,10 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
     """Create a signature-checked adapter with fresh storage for every call."""
     annotations = dict.fromkeys(("d", "da", "db"), int)
     annotations.update(keep=Subsystem | int, which=Subsystem | int)
-    returns = dict(scalar=float, values=tuple[float, ...], eigen=Eigen, matrix=tuple[complex, ...])
-    parameter = inspect.Parameter
-    params = [
-        parameter(
-            k, parameter.POSITIONAL_OR_KEYWORD, annotation=annotations.get(k, Sequence[complex])
-        )
-        for k in parameters.split()
-    ]
+    returns = {"r": float, "v": tuple[float, ...], "e": Eigen, "m": tuple[complex, ...]}
+    param, names = inspect.Parameter, parameters.split()
+    kind = param.POSITIONAL_OR_KEYWORD
+    params = [param(k, kind, annotation=annotations.get(k, Sequence[complex])) for k in names]
     signature = inspect.Signature(params, return_annotation=returns[result])
     entry, real = (ComplexF32, ct.c_float) if suffix else (Complex, ct.c_double)
 
@@ -89,21 +85,19 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
                 array = pack(value, entry)
                 native.extend((array, len(array)))
         values, matrix = (real * (n if valid else 0))(), (entry * size)()
-        if result in {"values", "eigen"}:
+        if result in {"v", "e"}:
             native.extend((values, len(values)))
-        if result in {"matrix", "eigen"}:
+        if result in {"m", "e"}:
             native.extend((matrix, len(matrix)))
         if work:
             scratch = (entry * (work * n * n))()
             native.extend((scratch, len(scratch)))
         scalar, detail = real(), Detail()
-        if result == "scalar":
+        if result == "r":
             native.append(ct.byref(scalar))
         check(getattr(LIB, "rm_qinfo_" + name + suffix)(*native, ct.byref(detail)), detail)
         output = tuple(complex(z.re, z.im) for z in matrix)
-        results = dict(
-            values=tuple(values), eigen=Eigen(tuple(values), output), scalar=scalar.value
-        )
+        results = {"v": tuple(values), "e": Eigen(tuple(values), output), "r": scalar.value}
         return results.get(result, output)
 
     invoke.__name__, invoke.__qualname__ = name + suffix, name + suffix
