@@ -52,15 +52,6 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, prefix_mut, set, set_real};
 use crate::types::MAX_DIM;
 
-fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
-    let block = d * d;
-    for row in 0..block {
-        for col in 0..block {
-            let source = (col % d * d + row % d) * block + col / d * d + row / d;
-            set(out, row * block + col, get(input, source));
-        }
-    }
-}
 /// Convert Choi to a column-stacking superoperator by exact copies, leaving output tails untouched.
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
@@ -83,7 +74,12 @@ pub fn superoperator_from_choi<T: Float>(
     let block = block_len(d)?;
     check_values("choi", choi, block * block)?;
     check_room("out", out.len(), block * block)?;
-    reshuffle(d, choi, out);
+    for row in 0..block {
+        for col in 0..block {
+            let source = (col % d * d + row % d) * block + col / d * d + row / d;
+            set(out, row * block + col, get(input, source));
+        }
+    }
     Ok(())
 }
 /// Convert a column-stacking superoperator to Choi by exact copies, leaving output tails untouched.
@@ -106,9 +102,8 @@ pub fn choi_from_superoperator<T: Float>(
 ) -> Result<(), Error> {
     let block = block_len(d)?;
     check_values("superop", superop, block * block)?;
-    check_room("out", out.len(), block * block)?;
-    reshuffle(d, superop, out);
-    Ok(())
+    // Reshuffling is its own inverse; validate the input under its public argument name.
+    superoperator_from_choi(d, superop, out)
 }
 fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<T, Error> {
     let block = block_len(d)?;
