@@ -165,16 +165,11 @@ fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
     }
 }
 
+#[rustfmt::skip]
 fn numbers<T: core::str::FromStr>(s: &str) -> Result<Vec<T>>
-where
-    T::Err: StdError + 'static,
-{
-    if s == "-" {
-        return Ok(Vec::new());
-    }
-    s.split(';')
-        .map(|v| v.parse().map_err(Into::into))
-        .collect()
+where T::Err: StdError + 'static {
+    if s == "-" { return Ok(Vec::new()); }
+    s.split(';').map(|v| v.parse().map_err(Into::into)).collect()
 }
 fn joined(values: impl Iterator<Item = String>) -> String {
     let s = values.collect::<Vec<_>>().join(",");
