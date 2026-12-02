@@ -2,6 +2,7 @@
 #[cfg(test)]
 mod common;
 
+use common::close;
 use ricemath_qinfo::distance::{hilbert_schmidt_distance as hs, jensen_shannon_divergence as js};
 use ricemath_qinfo::{Complex, Float};
 
@@ -10,12 +11,8 @@ fn properties<T: Float>() {
     let (rho, sigma) = ([one, z, z, z], [z, z, z, one]);
     let mut work = [z; 8];
     for (other, h, j) in [(&rho, T::ZERO, T::ZERO), (&sigma, T::TWO.sqrt(), T::ONE)] {
-        assert!(common::close(hs(2, &rho, other).unwrap(), h, 16.0));
-        assert!(common::close(
-            js(2, &rho, other, &mut work).unwrap(),
-            j,
-            16.0
-        ));
+        assert!(close(hs(2, &rho, other).unwrap(), h, 16.0));
+        assert!(close(js(2, &rho, other, &mut work).unwrap(), j, 16.0));
     }
 }
 
@@ -95,5 +92,5 @@ fn boundaries() {
     }
     let mut w = [Complex::real(7.0); 9];
     js(2, &a, &a, &mut w).unwrap();
-    assert!(common::close(w[8].re, 7.0, 0.0));
+    assert!(close(w[8].re, 7.0, 0.0));
 }
