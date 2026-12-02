@@ -65,7 +65,6 @@ fn reshuffle<T: Float>(d: usize, input: &[Complex<T>], out: &mut [Complex<T>]) {
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
 /// As elsewhere in this module, `1 <= d` and `d*d <= MAX_DIM`. Input has exactly `d^4` finite entries; output needs at least that many.
-/// No Hermitian check; output tails are untouched.
 /// # Errors
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `choi`, then short `out`.
 /// # Examples
@@ -91,7 +90,6 @@ pub fn superoperator_from_choi<T: Float>(
 /// # Usage
 /// The inverse of [`superoperator_from_choi`], with the same dimensions and layout.
 /// Input has exactly `d^4` finite entries; output needs at least that many.
-/// No Hermitian check; output tails are untouched.
 /// # Errors
 /// [`Error::InvalidInput`]: invalid `d`, then wrong length/nonfinite `superop`, then short `out`.
 /// # Examples
