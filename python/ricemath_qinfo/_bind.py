@@ -1,8 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Table-driven Python adapters for eigen, state, composite, and PPT calls."""
 
-from __future__ import annotations
-
 import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
@@ -103,8 +101,7 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
     invoke.__name__, invoke.__qualname__ = name + suffix, name + suffix
     invoke.__doc__ = f"Compute {name}; matrices are row-major, dimensions at most {MAX_DIM}."
     invoke.__signature__ = signature
-    invoke.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
-    invoke.__annotations__["return"] = returns[result]
+    invoke.__annotations__ = {**{p.name: p.annotation for p in params}, "return": returns[result]}
     return invoke
 
 
