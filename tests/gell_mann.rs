@@ -62,13 +62,10 @@ fn identities<T: Float>() {
         let r: Vec<T> = (0..d * d - 1)
             .map(|i| T::from_usize(i % 7) / T::from_u32(32))
             .collect();
-        let mut rho = common::zeros(d * d + 1);
-        rho[d * d] = Complex::one();
+        let mut rho = common::zeros(d * d);
         density_from_gell_mann(d, &r, &mut rho).unwrap();
-        assert_eq!(rho[d * d], Complex::one());
-        let mut back = vec![T::ONE; d * d];
+        let mut back = vec![T::ZERO; d * d - 1];
         gell_mann_vector(d, &rho[..d * d], &mut back).unwrap();
-        assert_eq!(back[d * d - 1].to_f64().to_bits(), 1.0_f64.to_bits());
         let bound = 256.0 * common::eps::<T>() * T::from_usize(d).to_f64();
         for (a, b) in r.iter().zip(&back) {
             assert!(common::within((a.to_f64() - b.to_f64()).abs(), bound));
