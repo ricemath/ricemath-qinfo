@@ -25,6 +25,7 @@ class Eigen:
     vectors: tuple[complex, ...]
 
 
+# Results: v = eigenvalues, e = Eigen, m = matrix, r = real; final column is work matrices.
 MAX_DIM = 64
 FUNCTIONS = (
     ("hermitian_eigenvalues", "d a", "v", 1),
@@ -42,14 +43,8 @@ FUNCTIONS = (
 
 def pack(values: Sequence[complex | float], entry: type) -> ct.Array:
     """Pack a sequence, including an empty sequence, into valid native storage."""
-    items = (
-        (entry(complex(z).real, complex(z).imag) for z in values)
-        if issubclass(
-            entry,
-            ct.Structure,
-        )
-        else values
-    )
+    pairs = issubclass(entry, ct.Structure)
+    items = (entry(complex(z).real, complex(z).imag) for z in values) if pairs else values
     return (entry * len(values))(*items)
 
 
