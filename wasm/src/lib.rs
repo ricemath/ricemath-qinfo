@@ -1,9 +1,9 @@
 //! Numbered WebAssembly calls. One instance per thread; a Rust panic is a trap.
 
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_qinfo::{Complex, Float};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
-use core::cell::RefCell;
 
 /// Function numbers in C header order, including calls reserved for the next part.
 #[rustfmt::skip]
