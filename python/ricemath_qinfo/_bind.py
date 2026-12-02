@@ -111,9 +111,7 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
         return {"values": tuple(values), "eigen": Eigen(tuple(values), output)}.get(result, output)
 
     invoke.__name__, invoke.__qualname__ = name + suffix, name + suffix
-    invoke.__doc__ = (
-        f"Compute {name.replace('_', ' ')}; matrices are row-major, dimension <= MAX_DIM."
-    )
+    invoke.__doc__ = f"Compute {name}; matrices are row-major, dimensions at most {MAX_DIM}."
     invoke.__signature__ = signature
     invoke.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
     invoke.__annotations__["return"] = returns[result]

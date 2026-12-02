@@ -27,7 +27,12 @@ class Detail(ct.Structure):
     _fields_ = (
         [("code", ct.c_int32), ("set", ct.c_uint32)]
         + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
-        + [('expected_value', ct.c_double), ('found_value', ct.c_double), ('field', ct.c_char * 32), ('reason', ct.c_char * 128)]
+        + [
+            ("expected_value", ct.c_double),
+            ("found_value", ct.c_double),
+            ("field", ct.c_char * 32),
+            ("reason", ct.c_char * 128),
+        ]
     )
 
 
@@ -53,52 +58,49 @@ class NoValueError(QinfoError, ArithmeticError):
     """The requested value does not exist (kind 2)."""
 
 
-PROTOTYPES = {
-    "hermitian_eigenvalues": "zCzRzCzE",
-    "hermitian_eigen": "zCzRzCzCzE",
-    "psd_sqrt": "zCzCzCzE",
-    "density_from_ket": "zCzCzE",
-    "purity": "zCzRE",
-    "kron": "zCzzCzCzE",
-    "partial_trace": "zziCzCzE",
-    "partial_transpose": "zziCzCzE",
-    "negativity": "zzCzCzRE",
-    "log_negativity": "zzCzCzRE",
-    "shannon_entropy": "RzRE",
-    "von_neumann_entropy": "zCzCzRE",
-    "renyi_entropy": "zrCzCzRE",
-    "relative_entropy": "zCzCzCzRE",
-    "fidelity": "zCzCzCzRE",
-    "trace_distance": "zCzCzCzRE",
-    "bures_distance": "zCzCzCzRE",
-    "concurrence": "CzCzRE",
-    "entanglement_of_formation": "CzCzRE",
-    "bloch_vector": "CzRE",
-    "density_from_bloch": "RCzE",
-    "pauli_expectation": "IzCzRE",
-    "qubit_channel_kraus": "irCzZE",
-    "apply_kraus": "zCzCzCzCzE",
-    "depolarize": "zrCzCzE",
-    "choi_from_kraus": "zCzCzE",
-    "superoperator_from_kraus": "zCzCzE",
-    "ptm_from_kraus": "zCzRzCzE",
-    "kraus_from_choi": "zCzCzCzZE",
-    "haar_state": "zRzCzE",
-    "haar_unitary": "zRzCzE",
-}
+PROTOTYPES = dict(
+    item.split(":")
+    for item in [
+        "hermitian_eigenvalues:zCzRzCzE",
+        "hermitian_eigen:zCzRzCzCzE",
+        "psd_sqrt:zCzCzCzE",
+        "density_from_ket:zCzCzE",
+        "purity:zCzRE",
+        "kron:zCzzCzCzE",
+        "partial_trace:zziCzCzE",
+        "partial_transpose:zziCzCzE",
+        "negativity:zzCzCzRE",
+        "log_negativity:zzCzCzRE",
+        "shannon_entropy:RzRE",
+        "von_neumann_entropy:zCzCzRE",
+        "renyi_entropy:zrCzCzRE",
+        "relative_entropy:zCzCzCzRE",
+        "fidelity:zCzCzCzRE",
+        "trace_distance:zCzCzCzRE",
+        "bures_distance:zCzCzCzRE",
+        "concurrence:CzCzRE",
+        "entanglement_of_formation:CzCzRE",
+        "bloch_vector:CzRE",
+        "density_from_bloch:RCzE",
+        "pauli_expectation:IzCzRE",
+        "qubit_channel_kraus:irCzZE",
+        "apply_kraus:zCzCzCzCzE",
+        "depolarize:zrCzCzE",
+        "choi_from_kraus:zCzCzE",
+        "superoperator_from_kraus:zCzCzE",
+        "ptm_from_kraus:zCzRzCzE",
+        "kraus_from_choi:zCzCzCzZE",
+        "haar_state:zRzCzE",
+        "haar_unitary:zRzCzE",
+    ]
+)
 
 
 def load() -> ct.CDLL:
     """Load the override, or the repository release library, and declare every ABI."""
     filename = {"darwin": "libricemath_qinfo_capi.dylib", "win32": "ricemath_qinfo_capi.dll"}
-    fallback = (
-        Path(__file__).resolve().parents[2]
-        / "target/release"
-        / filename.get(
-            sys.platform,
-            "libricemath_qinfo_capi.so",
-        )
-    )
+    root = Path(__file__).resolve().parents[2] / "target/release"
+    fallback = root / filename.get(sys.platform, "libricemath_qinfo_capi.so")
     override = os.environ.get("RICEMATH_QINFO_LIB")
     try:
         library = ct.CDLL(str(override or fallback))
@@ -116,7 +118,12 @@ def load() -> ct.CDLL:
         ("error_kind_name", [ct.c_int32], ct.c_char_p),
         ("version", [], ct.c_char_p),
     ):
-        function = getattr(library,(('error_kind', [ct.c_int32], ct.c_int32), ('error_kind_name', [ct.c_int32], ct.c_char_p), ('version', [], ct.c_char_p))= load()
+        function = getattr(library, "rm_qinfo_" + name)
+        function.argtypes, function.restype = arguments, result
+    return library
+
+
+LIB = load()
 
 
 def check(code: int, detail: Detail) -> None:
