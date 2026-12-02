@@ -342,8 +342,7 @@ fn mul_herm<T: Float>(d: usize, x: &[Complex<T>], herm: &[Complex<T>], out: &mut
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, distance::hilbert_schmidt_distance};
-/// let z = Complex::zero();
-/// let o = Complex::real(1.0_f64);
+/// let (z, o) = (Complex::zero(), Complex::real(1.0_f64));
 /// let h = hilbert_schmidt_distance(2, &[o, z, z, z], &[z, z, z, o])?;
 /// assert!((h - 2.0_f64.sqrt()).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
@@ -391,8 +390,7 @@ pub fn hilbert_schmidt_distance<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_qinfo::{Complex, distance::jensen_shannon_divergence};
-/// let z = Complex::zero();
-/// let o = Complex::real(1.0_f64);
+/// let (z, o) = (Complex::zero(), Complex::real(1.0_f64));
 /// let j = jensen_shannon_divergence(2, &[o, z, z, z], &[z, z, z, o], &mut [z; 8])?;
 /// assert!((j - 1.0).abs() < 1e-15);
 /// # Ok::<(), ricemath_qinfo::Error>(())
