@@ -2,9 +2,9 @@
 use core::error::Error as StdError;
 use ricemath_qinfo as q;
 use ricemath_qinfo::{Complex, Error, Float, Pauli, QubitChannel, Subsystem};
-use std::io::{self, Write};
 use ricemath_qinfo_capi::RmQinfoErrorDetail;
-use ricemath_qinfo_wasm::{call, FUNCTION_NAMES};
+use ricemath_qinfo_wasm::{FUNCTION_NAMES, call};
+use std::io::{self, Write};
 type Values<T> = core::result::Result<Vec<T>, Error>;
 type Result<T> = core::result::Result<T, Box<dyn StdError>>;
 fn invalid() -> Error {
@@ -201,16 +201,26 @@ fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
 }
 
 fn numbers<T: core::str::FromStr>(s: &str) -> Result<Vec<T>>
-where T::Err: StdError + 'static {
-    if s == "-" { return Ok(Vec::new()); }
-    s.split(';').map(|v| v.parse().map_err(Into::into)).collect()
+where
+    T::Err: StdError + 'static,
+{
+    if s == "-" {
+        return Ok(Vec::new());
+    }
+    s.split(';')
+        .map(|v| v.parse().map_err(Into::into))
+        .collect()
 }
 fn joined(values: impl Iterator<Item = String>) -> String {
     let s = values.collect::<Vec<_>>().join(",");
     if s.is_empty() { "-".into() } else { s }
 }
-fn bits(values: &[f64]) -> Vec<u64> { values.iter().map(|v| v.to_bits()).collect() }
-fn hex(values: &[f64]) -> String { joined(bits(values).iter().map(|v| format!("{v:016x}"))) }
+fn bits(values: &[f64]) -> Vec<u64> {
+    values.iter().map(|v| v.to_bits()).collect()
+}
+fn hex(values: &[f64]) -> String {
+    joined(bits(values).iter().map(|v| format!("{v:016x}")))
+}
 #[rustfmt::skip]
 fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usize> {
     let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
@@ -233,6 +243,7 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
                 QubitChannel::BitFlip => 0, QubitChannel::PhaseFlip => 1,
                 QubitChannel::BitPhaseFlip => 2, QubitChannel::Depolarizing => 3,
                 QubitChannel::AmplitudeDamping => 4, QubitChannel::PhaseDamping => 5,
+                _ => return Err("unknown channel".into()),
             }),
             "pauli_expectation" => ints = paulis(v)?.iter().map(|p| match p {
                 Pauli::I => 0, Pauli::X => 1, Pauli::Y => 2, Pauli::Z => 3,
@@ -271,8 +282,16 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
 }
 fn main() -> Result<()> {
     let mut out = io::stdout().lock();
-    let wide = replay::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), &mut out);
-    let narrow = replay::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), &mut out);
+    let wide = replay::<f64>(
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        &mut out,
+    );
+    let narrow = replay::<f32>(
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        &mut out,
+    );
     writeln!(out, "END {}", wide? + narrow?)?;
     Ok(())
 }
