@@ -13,7 +13,7 @@ sub single_bits { my ($x) = @_; return unpack 'L<', pack 'f<', $x }
 
 # A real from the 16 hex digits of its 64 bit word, and the digits of a real.
 sub real_from_hex { my ($text) = @_; return unpack 'd<', pack 'Q<', hex $text }
-sub real_hex      { my ($x)    = @_; return sprintf '%016x', double_bits($x) }
+sub real_hex { my ($x) = @_; return sprintf '%016x', double_bits($x) }
 
 # Reads the result file: the rows (array of array refs of the nine fields) and the END count.
 sub read_results {
@@ -77,14 +77,14 @@ my %CALL = (
     purity => sub { my ( $f, $i, $a ) = @_; return $f->( $i->[0], $a ) },
     kron   => sub {
         my ( $f, $i, $a ) = @_;
-        my ( $d, $db ) = @{$i};
-        my ( $x, $y ) = _cut( $a, 2 * $d * $d );
+        my ( $d, $db )    = @{$i};
+        my ( $x, $y )     = _cut( $a, 2 * $d * $d );
         my $o = _z( 2 * ( $d * $db )**2 );
         $f->( $d, $x, $db, $y, $o );
         return @{$o};
     },
     partial_trace => sub {
-        my ( $f, $i, $a ) = @_;
+        my ( $f, $i, $a )     = @_;
         my ( $d, $db, $keep ) = @{$i};
         my $k = $keep ? $db : $d;
         my $o = _z( 2 * $k * $k );
@@ -92,7 +92,7 @@ my %CALL = (
         return @{$o};
     },
     partial_transpose => sub {
-        my ( $f, $i, $a ) = @_;
+        my ( $f, $i,  $a )     = @_;
         my ( $d, $db, $which ) = @{$i};
         my $o = _z( 2 * ( $d * $db )**2 );
         $f->( $d, $db, $which, $a, $o );
@@ -106,8 +106,8 @@ my %CALL = (
         my ( $f, $i, $a ) = @_;
         return $f->( @{$i}[ 0, 1 ], $a, _z( 4 * ( $i->[0] * $i->[1] )**2 ) );
     },
-    shannon_entropy => sub { my ( $f, $i, $a ) = @_; return $f->($a) },
-    concurrence     => sub { my ( $f, $i, $a ) = @_; return $f->( $a, _z(128) ) },
+    shannon_entropy           => sub { my ( $f, $i, $a ) = @_; return $f->($a) },
+    concurrence               => sub { my ( $f, $i, $a ) = @_; return $f->( $a, _z(128) ) },
     entanglement_of_formation => sub { my ( $f, $i, $a ) = @_; return $f->( $a, _z(128) ) },
     bloch_vector              => sub { my ( $f, $i, $a ) = @_; return @{ $f->($a) } },
     density_from_bloch        => sub {
@@ -116,7 +116,7 @@ my %CALL = (
         $f->( [ @{$a}[ 0 .. 2 ] ], $o );
         return @{$o};
     },
-    pauli_expectation => sub { my ( $f, $i, $a ) = @_; return $f->( $i, $a ) },
+    pauli_expectation   => sub { my ( $f, $i, $a ) = @_; return $f->( $i, $a ) },
     von_neumann_entropy => sub {
         my ( $f, $i, $a ) = @_;
         return $f->( $i->[0], $a, _z( 8 * $i->[0]**2 ) );
