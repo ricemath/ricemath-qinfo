@@ -3,3 +3,5 @@ Will implement the packet's lint configuration, checker and gate requirements wi
 Will verify with checker self-tests and tools/gate.sh, retaining Cargo.lock and generated fixtures.
 Initial checker and self-test pass; all requested configuration files and gate steps already exist. Full gate is running. Checking conditional attribute coverage before making a focused checker improvement.
 Reproduced R3 missing allow as the second cfg_attr entry. Implemented scanning of all conditional entries with quoted strings masked, and added regression cases to the required self-test; resolving lint feedback next.
+Checker and expanded self-test now pass, including multiple conditional lint attributes, nested cfg_attr, and quoted parentheses/brackets. Ruff passes without adding any exception; baseline total remains 1. Native fixture replays, validation-report comparison and no_std host tests have passed in the gate.
+Full gate reached Go staticcheck but its default cache is read-only in this sandbox. Re-running the declared gate with XDG_CACHE_HOME directed to target/lint-cache; no repository configuration change is needed. Expanded checker self-test completed in 2.305 seconds.
