@@ -4,8 +4,8 @@ use warnings;
 use Test2::V0;
 use File::Find ();
 use File::Spec ();
-use FindBin ();
-use Carp qw(croak);
+use FindBin    ();
+use Carp       qw(croak);
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -47,7 +47,7 @@ while ( my $line = <$cfh> ) {
 }
 close $cfh or croak "close: $!";
 
-require_ok('Math::RiceMath::Qinfo');
+ok( lives { require Math::RiceMath::Qinfo; }, 'module loads' );
 is( $Math::RiceMath::Qinfo::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 
 done_testing;
