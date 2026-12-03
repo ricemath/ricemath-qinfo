@@ -13,7 +13,6 @@ my $path = $ENV{RICEMATH_QINFO_RESULTS};
 die "RICEMATH_QINFO_RESULTS is not set: it names the file of fixture results\n"
     if !defined $path || $path eq q{};
 
-
 # Given the unset variable, when this file runs in a child process, then it fails and names it.
 {
     local $ENV{RICEMATH_QINFO_RESULTS};
@@ -33,13 +32,14 @@ for my $row ( @{$rows} ) {
     $seen{"$precision:$name"} = 1;
     my ( $status, $got_bits, $got_field ) = call_row($row);
     my @why;
-    push @why, "status $status != $code"              if $status != $code;
-    push @why, "bits $got_bits != $bits"              if $got_bits ne $bits;
-    push @why, "field $got_field != $field"           if $got_field ne $field;
+    push @why,         "status $status != $code"    if $status != $code;
+    push @why,         "bits $got_bits != $bits"    if $got_bits ne $bits;
+    push @why,         "field $got_field != $field" if $got_field ne $field;
     push @differences, "$precision $name $id: " . join q{; }, @why if @why;
 }
-note( "replayed $_ lines: $count{$_}" ) for sort keys %count;
-note( 'difference: ' . $_ ) for grep {defined} @differences[ 0 .. ( @differences > 10 ? 9 : $#differences ) ];
+note("replayed $_ lines: $count{$_}") for sort keys %count;
+note( 'difference: ' . $_ )
+    for grep {defined} @differences[ 0 .. ( @differences > 10 ? 9 : $#differences ) ];
 note( 'differences: ' . scalar @differences );
 is( \@differences, [], 'every R line has the same status, bits and detail field' );
 
@@ -47,7 +47,7 @@ is( \@differences, [], 'every R line has the same status, bits and detail field'
 ok( defined $end, 'the file has an END line' );
 is( scalar @{$rows}, $end, 'the R count equals END' );
 my @missing = grep { !$seen{"f64:$_"} || !$seen{"f32:$_"} } names();
-is( \@missing, [], 'every function has a line in both precisions' );
+is( \@missing,              [], 'every function has a line in both precisions' );
 is( scalar( () = names() ), 31, 'the table has 31 functions' );
 
 done_testing;
