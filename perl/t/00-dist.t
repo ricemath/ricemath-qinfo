@@ -4,6 +4,7 @@ use Test2::V0;
 use File::Find ();
 use File::Spec ();
 use FindBin ();
+use Carp qw(croak);
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -20,31 +21,34 @@ File::Find::find(
     $root
 );
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or die "MANIFEST: $!";
+open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
 my %listed;
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
     $listed{$line} = 1;
 }
-close $fh or die "close: $!";
+close $fh or croak "close: $!";
 
 # Build products of a local make run are not part of the dist.
-my @missing = grep { !$listed{$_} } grep { !m{^(?:blib|pm_to_blib|Makefile(?:\.old)?$|MYMETA)}msx } sort keys %on_disk;
+my @missing = grep { !$listed{$_} }
+    grep { !m{^(?:blib|pm_to_blib|Makefile(?:\.old)?$|MYMETA)}msx } sort keys %on_disk;
 is( \@missing, [], 'every file of perl/ is in MANIFEST' );
 
 my @dangling = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
 is( \@dangling, [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or die "Cargo.toml: $!";
+open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
 my $cargo_version;
 while ( my $line = <$cfh> ) {
     if ( $line =~ m{^version\s*=\s*"([^"]+)"}msx ) { $cargo_version = $1; last; }
 }
-close $cfh or die "close: $!";
+close $cfh or croak "close: $!";
 
 require_ok('Math::RiceMath::Qinfo');
 is( $Math::RiceMath::Qinfo::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 
 done_testing;
+
+1;
