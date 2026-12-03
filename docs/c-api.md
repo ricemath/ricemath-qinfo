@@ -121,6 +121,18 @@ bits. These lengths and conventions follow the Rust module and export docs.
 | represent | `kraus_from_choi` | `d, choi, out, work, count` | `choi, out: d⁴; work: 2d⁴; count: 1` size_t; `d² <= 64` | Operator count; first `count * d²` entries written |
 | haar | `haar_state` | `d, normals, out` | `normals: 2d` real; `out: d` | Haar state |
 | haar | `haar_unitary` | `d, normals, out` | `normals: 2d²` real; `out: d²` | Haar unitary |
+| bloch | `gell_mann_vector` | `d, rho, out` | `rho: d²; out: d² - 1` real | Generalized Bloch coordinates, `2 <= d` |
+| bloch | `density_from_gell_mann` | `d, r, out` | `r: d² - 1` real; `out: d²` | Density matrix from Gell-Mann coordinates |
+| channel | `pauli_channel_kraus` | `px, py, pz, out, count` | `out: 16; count: 1` size_t | Operator count; first `4 * count` entries written |
+| channel | `generalized_amplitude_damping_kraus` | `gamma, p, out, count` | `out: 16; count: 1` size_t | Operator count; first `4 * count` entries written |
+| channel | `process_fidelity` | `d, kraus, target, result` | `kraus: nonempty multiple of d²; target: d²; result: 1` real | Process fidelity |
+| channel | `average_gate_fidelity` | `d, kraus, target, result` | `kraus: nonempty multiple of d²; target: d²; result: 1` real | Average gate fidelity |
+| composite | `partial_trace_multi` | `dims, keep, rho, out, count` | `dims: k` size_t; `keep: k` integer codes 0 or 1, at most 64; `rho: n²; out: m²; count: 1` size_t | Output dimension `m` |
+| composite | `permute_subsystems` | `dims, perm, rho, out` | `dims, perm: k` size_t; `rho, out: n²` | Permuted matrix |
+| concurrence | `concurrence_pure` | `psi, result` | `psi: 4; result: 1` real | Pure-state concurrence |
+| concurrence | `i_concurrence` | `da, db, psi, result` | `psi: da db; result: 1` real | I-concurrence |
+| entropy | `conditional_entropy` | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Conditional entropy, bits |
+| entropy | `mutual_information` | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Mutual information, bits |
 
 Hermitian inputs follow the core's lower-triangle and real-diagonal convention.
 The C layer adds no normalization or physical-state checks beyond the core.
