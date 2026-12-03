@@ -103,7 +103,9 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+ATTR = re.compile(r"#!?\[\s*(allow|expect|cfg_attr)\s*\(")
+LINT_ATTR = re.compile(r"\b(allow|expect)\s*\(")
+STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -171,17 +173,28 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
         faults.append("tools/lint/tsconfig.lint.json: compilerOptions differ from lint standard v1")
 
 
+def attribute_end(masked: str, start: int) -> int:
+    """Find the closing parenthesis, ignoring string contents masked by the caller."""
+    depth = 0
+    for i in range(start, len(masked)):
+        depth += {"(": 1, ")": -1}.get(masked[i], 0)
+        if depth == 0:
+            return i
+    return len(masked)
+
+
 def attributes(text: str) -> list[tuple[str, str]]:
-    """Return (kind, attribute text) of each allow or expect lint attribute."""
+    """Return every allow or expect, including multiple and nested cfg_attr entries."""
+    masked = STRING.sub(lambda m: " " * len(m.group()), text)
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for m in ATTR.finditer(masked):
+        end = attribute_end(masked, m.end() - 1)
+        if m.group(1) != "cfg_attr":
+            out.append((m.group(1), text[m.end() : end]))
+            continue
+        for inner in LINT_ATTR.finditer(masked, m.end(), end):
+            inner_end = attribute_end(masked, inner.end() - 1)
+            out.append((inner.group(1), text[inner.end() : inner_end]))
     return out
 
 
@@ -292,6 +305,17 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
+    samples = [
+        ('#[cfg_attr(test, expect(dead_code, reason = "test"), allow(unused))]',
+         [("expect", 'dead_code, reason = "test"'), ("allow", "unused")]),
+        (('#![cfg_attr(feature = "a]b", cfg_attr(test, expect(dead_code, '
+          'unused, reason = "unbalanced (")))]'),
+         [("expect", 'dead_code, unused, reason = "unbalanced ("')]),
+        ('#[cfg_attr(feature = "allow(unused)", inline)]', []),
+    ]
+    for sample, want in samples:
+        if attributes(sample) != want:
+            out.append(f"self-test: conditional attributes parsed incorrectly: {sample}")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
