@@ -15,14 +15,15 @@ sub read_text {
     return $text;
 }
 
-my $root = File::Spec->catdir( $FindBin::Bin, '..', '..' );
+my $root     = File::Spec->catdir( $FindBin::Bin, '..', '..' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
-ok( -f $doc_path, 'Perl document exists' ) or done_testing && exit 1;
-my $doc = read_text($doc_path);
-my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+ok( -f $doc_path, 'Perl document exists' ) or bail_out('Perl document is missing');
+my $doc      = read_text($doc_path);
+my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($source) = $doc =~ m{^```perl\n(.*?)^```$}gmsx;
 is( $source, read_text($script), 'document Perl block equals the example script' );
-my ($expected) = $doc =~ m{^<!--[ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]-->\n```text\n(.*?)^```$}gmsx;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ m{^\Q$marker\E\n```text\n(.*?)^```$}gmsx;
 ok( defined $expected, 'marked expected output exists' );
 open my $run, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script
     or croak "run example: $!";
@@ -31,6 +32,7 @@ ok( close($run), 'example exits successfully' );
 my @want = split /\n/msx, $expected // q{}, -1;
 my @got  = split /\n/msx, $actual, -1;
 is( scalar @got, scalar @want, 'example output line count' );
+
 for my $i ( 0 .. $#want ) {
     is( $got[$i], $want[$i], 'example output line ' . ( $i + 1 ) );
 }
