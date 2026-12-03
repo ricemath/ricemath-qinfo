@@ -145,6 +145,31 @@ int32_t rm_qinfo_conditional_entropy(size_t da, size_t db, const rm_qinfo_comple
 int32_t rm_qinfo_conditional_entropy_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_mutual_information(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_mutual_information_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
+/* distance */
+int32_t rm_qinfo_hilbert_schmidt_distance(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_hilbert_schmidt_distance_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, float *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_jensen_shannon_divergence(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_jensen_shannon_divergence_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
+/* ppt */
+int32_t rm_qinfo_realign(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_realign_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_ccnr_norm(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_ccnr_norm_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
+/* represent */
+int32_t rm_qinfo_superoperator_from_choi(size_t d, const rm_qinfo_complex *choi, size_t choi_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_superoperator_from_choi_f32(size_t d, const rm_qinfo_complex_f32 *choi, size_t choi_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_choi_from_superoperator(size_t d, const rm_qinfo_complex *superop, size_t superop_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_choi_from_superoperator_f32(size_t d, const rm_qinfo_complex_f32 *superop, size_t superop_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_trace_preserving_defect(size_t d, const rm_qinfo_complex *choi, size_t choi_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_trace_preserving_defect_f32(size_t d, const rm_qinfo_complex_f32 *choi, size_t choi_len, float *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_unital_defect(size_t d, const rm_qinfo_complex *choi, size_t choi_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_unital_defect_f32(size_t d, const rm_qinfo_complex_f32 *choi, size_t choi_len, float *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_stinespring_from_kraus(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_stinespring_from_kraus_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_kraus_from_stinespring(size_t d, size_t n, const rm_qinfo_complex *v, size_t v_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_kraus_from_stinespring_f32(size_t d, size_t n, const rm_qinfo_complex_f32 *v, size_t v_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_complementary_channel(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_complex *work, size_t work_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_complementary_channel_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_complex_f32 *work, size_t work_len, size_t *count, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_error_kind(int32_t code);
 const char * rm_qinfo_error_kind_name(int32_t code);
 const char * rm_qinfo_version(void);
