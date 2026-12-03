@@ -3,7 +3,7 @@ package Math::RiceMath::Qinfo::FFI;
 use strict;
 use warnings;
 use File::Basename qw(dirname);
-use File::Spec ();
+use File::Spec     ();
 use Math::RiceMath::Qinfo::Error;
 
 our $VERSION = '0.1.0';
@@ -15,7 +15,7 @@ my $platypus = undef;
 # The library: RICEMATH_QINFO_LIB, else target/release under the repository root.
 sub library_path {
     my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my @up      = (File::Spec->updir) x 5;
+    my @up      = ( File::Spec->updir ) x 5;
     my $release = File::Spec->catdir( $HERE, @up, 'target', 'release' );
     my $default = File::Spec->catfile( $release, "libricemath_qinfo_capi.$suffix" );
     my $env     = $ENV{RICEMATH_QINFO_LIB};
