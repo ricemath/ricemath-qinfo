@@ -146,6 +146,7 @@ The wrapper `@ricemath/qinfo` is private and not published; see [docs/wasm.md](d
 The package `ricemath_qinfo` in `python/` binds the C library with ctypes (standard library only).
 It exposes the 31 functions in f64 and f32, replayed bit for bit against the fixtures.
 It is not published; see [docs/python.md](docs/python.md) for setup, API details, and a checked example.
+The Perl binding `Math::RiceMath::Qinfo` uses FFI::Platypus and the C library; it is not on CPAN. See [docs/perl.md](docs/perl.md).
 
 ## Citations and licence
 
