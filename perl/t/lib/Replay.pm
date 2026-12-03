@@ -121,6 +121,26 @@ my %CALL = (
         my ( $f, $i, $a ) = @_;
         return $f->( $i->[0], $a, _z( 8 * $i->[0]**2 ) );
     },
+    relative_entropy => sub {
+        my ( $f, $i, $a ) = @_;
+        my ( $rho, $sigma ) = _cut( $a, 2 * $i->[0]**2 );
+        return $f->( $i->[0], $rho, $sigma, _z( 8 * $i->[0]**2 ) );
+    },
+    fidelity => sub {
+        my ( $f, $i, $a ) = @_;
+        my ( $rho, $sigma ) = _cut( $a, 2 * $i->[0]**2 );
+        return $f->( $i->[0], $rho, $sigma, _z( 8 * $i->[0]**2 ) );
+    },
+    trace_distance => sub {
+        my ( $f, $i, $a ) = @_;
+        my ( $rho, $sigma ) = _cut( $a, 2 * $i->[0]**2 );
+        return $f->( $i->[0], $rho, $sigma, _z( 8 * $i->[0]**2 ) );
+    },
+    bures_distance => sub {
+        my ( $f, $i, $a ) = @_;
+        my ( $rho, $sigma ) = _cut( $a, 2 * $i->[0]**2 );
+        return $f->( $i->[0], $rho, $sigma, _z( 8 * $i->[0]**2 ) );
+    },
     renyi_entropy => sub {
         my ( $f, $i, $a ) = @_;
         my ( $alpha, $rho ) = _cut( $a, 1 );
