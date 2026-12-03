@@ -45,7 +45,7 @@ sub platypus {
 sub function {
     my ( $class, $cname, $types ) = @_;
     my @all = ( @{$types}, $DETAIL );
-    return platypus()->function( $cname => \@all => 'int32' );
+    return platypus()->function( $cname => \@all => 'sint32' );
 }
 
 sub new_detail {
