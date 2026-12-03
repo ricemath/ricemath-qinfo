@@ -6,7 +6,7 @@ use Archive::Tar       ();
 use Carp               qw(croak);
 use Cwd                qw(getcwd);
 use File::Copy         qw(copy);
-use File::Find         ();
+use File::Basename     qw(dirname);
 use File::Path         qw(make_path);
 use File::Spec         ();
 use File::Temp         qw(tempdir);
@@ -18,18 +18,18 @@ my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all('make is not installed') if !grep { -f $_ && -x $_ } @candidates;
 my $source = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, '..' ) );
 my $temp   = tempdir( 'qinfo-perl-dist-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
-File::Find::find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            my $rel  = File::Spec->abs2rel( $File::Find::name, $source );
-            my $dest = File::Spec->catfile( $temp, $rel );
-            if ( -d $File::Find::name ) { make_path($dest); }
-            else { copy( $File::Find::name, $dest ) or croak "copy $rel: $!"; }
-            return;
-        },
-    },
-    $source
-);
+
+# Copy distribution sources only, so a local make run cannot leak build products.
+open my $manifest, '<', File::Spec->catfile( $source, 'MANIFEST' )
+    or croak "open MANIFEST: $!";
+while ( my $line = <$manifest> ) {
+    chomp $line;
+    next if $line eq q{};
+    my $dest = File::Spec->catfile( $temp, $line );
+    make_path( dirname($dest) );
+    copy( File::Spec->catfile( $source, $line ), $dest ) or croak "copy $line: $!";
+}
+close $manifest or croak "close MANIFEST: $!";
 my $cwd = getcwd();
 chdir $temp or croak "chdir $temp: $!";
 my ( $missing, $extra ) = fullcheck();
