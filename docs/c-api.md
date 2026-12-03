@@ -134,7 +134,7 @@ bits. These lengths and conventions follow the Rust module and export docs.
 | entropy | `conditional_entropy` | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Conditional entropy, bits |
 | entropy | `mutual_information` | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Mutual information, bits |
 | distance | `hilbert_schmidt_distance` | `d, rho, sigma, result` | `rho, sigma: d²; result: 1` real | Hilbert-Schmidt distance |
-| distance | `jensen_shannon_divergence` | `d, rho, sigma, work, result` | `rho, sigma: d²; work: 5d²; result: 1` real | Jensen-Shannon divergence, bits |
+| distance | `jensen_shannon_divergence` | `d, rho, sigma, work, result` | `rho, sigma: d²; work: 2d²; result: 1` real | Jensen-Shannon divergence, bits |
 | ppt | `realign` | `da, db, rho, out` | `rho, out: n²` | Realigned matrix |
 | ppt | `ccnr_norm` | `da, db, rho, work, result` | `rho: n²; work: 2n²; result: 1` real | CCNR norm |
 | represent | `superoperator_from_choi` | `d, choi, out` | `choi, out: d⁴; d² <= 64` | Superoperator |
