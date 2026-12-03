@@ -99,7 +99,10 @@ fn zero_matrices_are_valid_with_a_zero_cutoff() {
     let r = relative_entropy(2, &zero, &sigma, &mut [z(); 12]).unwrap();
     assert!(r.abs() < 1e-300);
     // A zero Choi matrix gives zero Kraus operators (d = 1 and d = 2).
-    assert_eq!(kraus_from_choi(1, &[z()], &mut [z(); 1], &mut [z(); 2]).unwrap(), 0);
+    assert_eq!(
+        kraus_from_choi(1, &[z()], &mut [z(); 1], &mut [z(); 2]).unwrap(),
+        0
+    );
     let zero16 = vec![z(); 16];
     assert_eq!(
         kraus_from_choi(2, &zero16, &mut [z(); 16], &mut [z(); 32]).unwrap(),

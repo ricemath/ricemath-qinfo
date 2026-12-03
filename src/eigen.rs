@@ -396,6 +396,13 @@ mod tests {
     }
 
     #[test]
+    fn cutoff_is_eight_d_eps_top() {
+        // 8 * 3 = 24 is a power-of-two multiple only after the product, so compare the bits.
+        let want = 24.0 * f64::EPSILON * 2.0;
+        assert_eq!(cutoff(3, 2.0_f64).to_bits(), want.to_bits());
+    }
+
+    #[test]
     fn two_by_two() {
         let a = [c(2.0, 0.0), c(0.0, -1.0), c(0.0, 1.0), c(2.0, 0.0)];
         let (mut vals, mut vecs, mut work) = ([0.0; 2], [c(0.0, 0.0); 4], [c(0.0, 0.0); 4]);
