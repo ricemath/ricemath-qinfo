@@ -1,3 +1,0 @@
-QINFO-MUTANTS-2-PPT-CHANNEL-COMPOSITE-BLOCH-CONCURRENCE: tests for 18 mutants, 9 listed
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
