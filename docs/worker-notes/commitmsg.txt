@@ -1,0 +1,3 @@
+QINFO-PERL-1: perlcritic fixes in perl/t/00-dist.t (croak, end with 1;, wrap long line)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
