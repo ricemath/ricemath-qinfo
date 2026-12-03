@@ -6,12 +6,13 @@ use FindBin ();
 use lib "$FindBin::Bin/lib";
 use Replay qw(read_results call_row names);
 
+eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
+
 # Given RICEMATH_QINFO_RESULTS is unset, this file dies with a message naming the variable.
 my $path = $ENV{RICEMATH_QINFO_RESULTS};
 die "RICEMATH_QINFO_RESULTS is not set: it names the file of fixture results\n"
     if !defined $path || $path eq q{};
 
-eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
 
 # Given the unset variable, when this file runs in a child process, then it fails and names it.
 {
