@@ -112,6 +112,7 @@ export async function load(source) {
     const end = bytes.indexOf(0);
     return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
   };
+  /** @type {string[]} */
   const names = [];
   for (let n = 0; n < x.rm_qinfo_wasm_function_count(); n++) names.push(text(x.rm_qinfo_wasm_function_name(n), 64));
   const kindName = (/** @type {number} */ kind) => text(x.rm_qinfo_wasm_kind_name(kind), 64);
