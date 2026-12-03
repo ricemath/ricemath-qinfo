@@ -17,18 +17,13 @@ static void check(int ok, const char *name) {
 #define SUITE(suffix, T, C, tolerance) \
 static void finite##suffix(const C *a, size_t n) { \
     for (size_t i = 0; i < n; ++i) { CHECK(isfinite(a[i].re) && isfinite(a[i].im)); } } \
-static void smoke##suffix(void) { \
+static void smoke_core##suffix(void) { \
     static const C pure[4] = {{1,0},{0,0},{0,0},{0,0}}; static const C ket[2] = {{1,0},{0,0}}; \
-    static const C diag[4] = {{0.25,0},{0,0},{0,0},{0.75,0}}; static const C zero[16] = {{0,0}}; \
+    static const C diag[4] = {{0.25,0},{0,0},{0,0},{0.75,0}}; \
     static const C bell[16] = {[0]={0.5,0},[3]={0.5,0},[12]={0.5,0},[15]={0.5,0}}; \
-    static const T normals[8] = {(T)0.3,(T)-1.2,(T)0.5,(T)0.8,(T)0.7,(T)-0.2,(T)0.9,(T)0.4}; \
-    static const C ident[4] = {{1,0},{0,0},{0,0},{1,0}}; static const C psi[4] = {{1,0},{0,0},{0,0},{1,0}}; \
-    static const size_t dims[2] = {2,2}; static const size_t perm[2] = {1,0}; static const int32_t keep[2] = {1,0}; static const int32_t bad_keep[2] = {2,0}; \
-    static const T r[3] = {0,0,1}; static const T probabilities[2] = {0.5,0.5}; \
-    static const int32_t paulis[2] = {RM_QINFO_PAULI_Z,RM_QINFO_PAULI_Z}; \
-    C out[16] = {{0,0}}; C work[64] = {{0,0}}; C vectors[4] = {{0,0}}; C reduced[4] = {{0,0}}; C kraus[16] = {{0,0}}; C choi[16] = {{0,0}}; C overlap[4] = {{1,0}}; \
-    T result = 0; T values[2] = {0,0}; T bloch[3] = {0,0,0}; T ptm[16] = {0}; \
-    size_t count = 0; \
+    static const T probabilities[2] = {0.5,0.5}; \
+    C out[16] = {{0,0}}; C work[64] = {{0,0}}; C vectors[4] = {{0,0}}; C reduced[4] = {{0,0}}; \
+    T result = 0; T values[2] = {0,0}; \
     CHECK(sizeof(C) == 2 * sizeof(T)); CHECK(offsetof(C, im) == sizeof(T)); \
     VALUE(purity, 2, pure, 4); CHECK(result == (T)1); \
     CALL(hermitian_eigenvalues, 2, diag, 4, values, 2, work, 4); \
