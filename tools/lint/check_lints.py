@@ -18,11 +18,11 @@ Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else print
 `lint standard v1: ok, <N> baseline exceptions`.
 """
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -243,6 +243,15 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     return out
 
 
+async def ruff_output(cmd: list[str], root: pathlib.Path) -> tuple[str, str]:
+    """Run the resolved Ruff executable directly and capture its UTF-8 output."""
+    process = await asyncio.create_subprocess_exec(
+        *cmd, cwd=root, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await process.communicate()
+    return stdout.decode("utf-8"), stderr.decode("utf-8")
+
+
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
     """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
     ruff = shutil.which("ruff")
@@ -254,11 +263,11 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
         return set()
     cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
            *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    stdout, stderr = asyncio.run(ruff_output(cmd, root))
     try:
-        found = json.loads(done.stdout or "[]")
+        found = json.loads(stdout or "[]")
     except ValueError:
-        faults.append(f"ruff: no JSON output: {done.stderr.strip()[:200]}")
+        faults.append(f"ruff: no JSON output: {stderr.strip()[:200]}")
         return set()
     return {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
             for f in found}
