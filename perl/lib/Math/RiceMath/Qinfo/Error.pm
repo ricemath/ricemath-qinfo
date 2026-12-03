@@ -17,20 +17,20 @@ my %CLASS_OF = (
 );
 
 # Bit of the C "set" mask and the detail field it marks.
-my @SET_BITS = (
-    [ 1,  'expected' ],
-    [ 2,  'found' ],
-    [ 4,  'index' ],
-    [ 8,  'expected_value' ],
-    [ 16, 'found_value' ],
+my %SET_FIELD = (
+    1  => 'expected',
+    2  => 'found',
+    4  => 'index',
+    8  => 'expected_value',
+    16 => 'found_value',
 );
 
-for my $field (
-    qw(status kind kind_name field reason position set
-    expected found index expected_value found_value)
-    )
-{
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors are made in a loop
+my @ACCESSORS = qw(status kind kind_name field reason position set);
+push @ACCESSORS, qw(expected found index expected_value found_value);
+
+for my $field (@ACCESSORS) {
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors are made in a loop
+    no strict 'refs';
     *{ __PACKAGE__ . "::$field" } = sub {
         my ($self) = @_;
         return $self->{$field};
@@ -44,6 +44,7 @@ sub new {
 
 sub throw {
     my ( $class, %fields ) = @_;
+    ## no critic (ErrorHandling::RequireCarping) -- the exception is an object
     die $class->new(%fields);
 }
 
@@ -75,8 +76,8 @@ sub from_detail {
         position  => $status >= 256 ? int( $status / 256 ) - 1 : undef,
         set       => $detail->set,
     );
-    for my $bit (@SET_BITS) {
-        my ( $mask, $name ) = @{$bit};
+    for my $mask ( sort { $a <=> $b } keys %SET_FIELD ) {
+        my $name = $SET_FIELD{$mask};
         $fields{$name} = $detail->$name if $detail->set & $mask;
     }
     my $target = $CLASS_OF{$kind} // $CLASS_OF{5};
