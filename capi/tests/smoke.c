@@ -49,6 +49,18 @@ static void smoke_core##suffix(void) { \
     VALUE(bures_distance, 2, diag, 4, reduced, 4, work, 16); \
     VALUE(concurrence, bell, 16, work, 64); CHECK(fabs((double)result - 1) <= (tolerance)); \
     VALUE(entanglement_of_formation, bell, 16, work, 64); \
+} \
+static void smoke_row##suffix(void) { \
+    static const C pure[4] = {{1,0},{0,0},{0,0},{0,0}}; \
+    static const C bell[16] = {[0]={0.5,0},[3]={0.5,0},[12]={0.5,0},[15]={0.5,0}}; \
+    static const T normals[8] = {(T)0.3,(T)-1.2,(T)0.5,(T)0.8,(T)0.7,(T)-0.2,(T)0.9,(T)0.4}; \
+    static const C ident[4] = {{1,0},{0,0},{0,0},{1,0}}; static const C psi[4] = {{1,0},{0,0},{0,0},{1,0}}; \
+    static const size_t dims[2] = {2,2}; static const size_t perm[2] = {1,0}; static const int32_t keep[2] = {1,0}; \
+    static const T r[3] = {0,0,1}; \
+    static const int32_t paulis[2] = {RM_QINFO_PAULI_Z,RM_QINFO_PAULI_Z}; \
+    C out[16] = {{0,0}}; C work[64] = {{0,0}}; C reduced[4] = {{0,0}}; C kraus[16] = {{0,0}}; C choi[16] = {{0,0}}; \
+    T result = 0; T bloch[3] = {0,0,0}; T ptm[16] = {0}; \
+    size_t count = 0; \
     CALL(bloch_vector, pure, 4, bloch); CHECK(bloch[0] == (T)0 && bloch[1] == (T)0 && bloch[2] == (T)1); \
     CALL(density_from_bloch, r, out, 4); finite##suffix(out, 4); \
     VALUE(pauli_expectation, paulis, 2, bell, 16); \
@@ -75,6 +87,14 @@ static void smoke_core##suffix(void) { \
     VALUE(i_concurrence, 2, 2, psi, 4); CHECK(fabs((double)result - 1) <= (tolerance)); \
     VALUE(conditional_entropy, 2, 2, bell, 16, work, 64); CHECK(fabs((double)result + 1) <= (tolerance)); \
     VALUE(mutual_information, 2, 2, bell, 16, work, 64); CHECK(fabs((double)result - 2) <= (tolerance)); \
+} \
+static void smoke_errors##suffix(void) { \
+    static const C pure[4] = {{1,0},{0,0},{0,0},{0,0}}; static const C zero[16] = {{0,0}}; \
+    static const C bell[16] = {[0]={0.5,0},[3]={0.5,0},[12]={0.5,0},[15]={0.5,0}}; \
+    static const size_t dims[2] = {2,2}; static const size_t perm[2] = {1,0}; static const int32_t bad_keep[2] = {2,0}; \
+    C out[16] = {{0,0}}; C work[64] = {{0,0}}; C reduced[4] = {{0,0}}; C kraus[16] = {{0,0}}; C overlap[4] = {{1,0}}; \
+    T result = 0; size_t count = 0; \
+    CALL(qubit_channel_kraus, RM_QINFO_CHANNEL_DEPOLARIZING, (T)0.25, kraus, 16, &count); \
     CHECK(F(permute_subsystems)(dims, 2, perm, 1, bell, 16, out, 16, NULL) != 0); \
     CHECK(F(partial_trace_multi)(dims, 2, bad_keep, 2, bell, 16, reduced, 4, &count, NULL) == 1 + 256 * 3); \
     result = (T)7.5; CHECK(F(purity)(0, pure, 4, &result, NULL) == 257); CHECK(result == (T)7.5); \
@@ -101,7 +121,8 @@ static void smoke_core##suffix(void) { \
     CHECK(detail.code == 2); CHECK(detail.set == 0); \
     CHECK(strcmp(detail.field, "") == 0); \
     CHECK(strcmp(detail.reason, "the trace norm is 0") == 0); \
-}
+} \
+static void smoke##suffix(void) { smoke_core##suffix(); smoke_row##suffix(); smoke_errors##suffix(); }
 #define F(name) rm_qinfo_##name
 SUITE(_f64, double, rm_qinfo_complex, 1e-12)
 #undef F
