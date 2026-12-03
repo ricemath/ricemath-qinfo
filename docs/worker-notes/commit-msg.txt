@@ -1,0 +1,3 @@
+QINFO-MUTANTS-1: tests for uncaught mutants in entropy, represent and eigen
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
