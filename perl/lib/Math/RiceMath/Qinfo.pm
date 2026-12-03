@@ -93,15 +93,16 @@ sub _types {
 
 # Packs an input array, or makes a zero buffer for an output array; fills the call arguments.
 sub _array {
-    my ( $ctx, $letter, $value ) = @_;
+    my ( $ctx,  $letter,  $value )  = @_;
     my ( $pack, $divisor, $is_out ) = @{ $ARRAY{$letter} };
     $pack = $ctx->{pack} if $pack eq 'R';
     my $count = scalar @{$value};
-    my $buf = $is_out ? "\0" x ( $count * $SIZE{$pack} ) : pack $pack . q{*}, @{$value};
+    my $buf   = $is_out ? "\0" x ( $count * $SIZE{$pack} ) : pack $pack . q{*}, @{$value};
     my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer($buf);
     push @{ $ctx->{keep} }, \$buf;
     push @{ $ctx->{args} }, $ptr;
     push @{ $ctx->{args} }, $count / $divisor if $divisor;
+
     if ($is_out) {
         push @{ $ctx->{post} }, sub { @{$value} = unpack $pack . q{*}, $buf; return 1 };
     }
@@ -111,14 +112,17 @@ sub _array {
 # The result buffer of a call; gives the code that reads it after the call.
 sub _result {
     my ( $ctx, $letter ) = @_;
-    return sub { return 1 } if $letter eq 'u';
+    return sub { return 1 }
+        if $letter eq 'u';
     my $pack  = $letter eq 'k' ? 'J' : $ctx->{pack};
     my $count = $letter eq 't' ? 3   : 1;
     my $buf   = "\0" x ( $count * $SIZE{$pack} );
     my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer($buf);
     push @{ $ctx->{keep} }, \$buf;
     push @{ $ctx->{args} }, $ptr;
-    return sub { return [ unpack $pack . q{*}, $buf ] } if $letter eq 't';
+    return sub { return [ unpack $pack . q{*}, $buf ] }
+
+        if $letter eq 't';
     return sub { return unpack $pack, $buf };
 }
 
@@ -126,8 +130,8 @@ sub _call {
     my ( $spec, @values ) = @_;
     my @letters = @{ $spec->{letters} };
     croak "usage: $spec->{usage}" if @values != @letters;
-    my $function = $spec->{function} //=
-        Math::RiceMath::Qinfo::FFI->function( $spec->{cname}, $spec->{types} );
+    my $function = $spec->{function}
+        //= Math::RiceMath::Qinfo::FFI->function( $spec->{cname}, $spec->{types} );
     my $ctx = { args => [], keep => [], post => [], pack => $spec->{pack} };
     for my $i ( 0 .. $#letters ) {
         if ( $ARRAY{ $letters[$i] } ) { _array( $ctx, $letters[$i], $values[$i] ); next; }
