@@ -59,7 +59,7 @@ while ( my $line = <DATA> ) {
 }
 
 my @names = @Math::RiceMath::Qinfo::EXPORT_OK;
-is( scalar @names, 58, 'EXPORT_OK holds 29 functions and their _f32 twins' );
+is( scalar @names, 108, 'EXPORT_OK holds 54 functions and their _f32 twins' );
 
 my %seen;
 for my $case (@cases) {

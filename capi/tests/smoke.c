@@ -87,6 +87,17 @@ static void smoke_row##suffix(void) { \
     VALUE(i_concurrence, 2, 2, psi, 4); CHECK(fabs((double)result - 1) <= (tolerance)); \
     VALUE(conditional_entropy, 2, 2, bell, 16, work, 64); CHECK(fabs((double)result + 1) <= (tolerance)); \
     VALUE(mutual_information, 2, 2, bell, 16, work, 64); CHECK(fabs((double)result - 2) <= (tolerance)); \
+    VALUE(hilbert_schmidt_distance, 2, pure, 4, pure, 4); CHECK(fabs((double)result) <= (tolerance)); \
+    VALUE(jensen_shannon_divergence, 2, pure, 4, pure, 4, work, 64); CHECK(fabs((double)result) <= (tolerance)); \
+    CALL(realign, 2, 2, bell, 16, out, 16); finite##suffix(out, 16); \
+    VALUE(ccnr_norm, 2, 2, bell, 16, work, 64); CHECK(isfinite(result)); \
+    CALL(superoperator_from_choi, 2, choi, 16, out, 16); finite##suffix(out, 16); \
+    CALL(choi_from_superoperator, 2, choi, 16, out, 16); finite##suffix(out, 16); \
+    VALUE(trace_preserving_defect, 2, choi, 16); CHECK(isfinite(result)); \
+    VALUE(unital_defect, 2, choi, 16); CHECK(isfinite(result)); \
+    CALL(stinespring_from_kraus, 2, kraus, 16, out, 16, &count); CHECK(count == 4); finite##suffix(out, 16); \
+    CALL(kraus_from_stinespring, 2, 4, out, 16, work, 16); finite##suffix(work, 16); \
+    CALL(complementary_channel, 2, kraus, 16, pure, 4, out, 16, work, 16, &count); CHECK(count == 4); finite##suffix(out, 16); \
 } \
 static void smoke_errors##suffix(void) { \
     static const C pure[4] = {{1,0},{0,0},{0,0},{0,0}}; static const C zero[16] = {{0,0}}; \

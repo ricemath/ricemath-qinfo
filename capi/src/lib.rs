@@ -474,6 +474,17 @@ export!("Concurrence of a two-qubit pure state, dimensionless.", rm_qinfo_concur
 export!("I-concurrence of a bipartite pure state, dimensionless.", rm_qinfo_i_concurrence, rm_qinfo_i_concurrence_f32, concurrence::i_concurrence, (dim da, dim db, cin psi psi_len) -> value);
 export!("Conditional entropy of a bipartite matrix, in bits.", rm_qinfo_conditional_entropy, rm_qinfo_conditional_entropy_f32, entropy::conditional_entropy, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
 export!("Mutual information of a bipartite matrix, in bits.", rm_qinfo_mutual_information, rm_qinfo_mutual_information_f32, entropy::mutual_information, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
+export!("Hilbert-Schmidt distance of two matrices, dimensionless.", rm_qinfo_hilbert_schmidt_distance, rm_qinfo_hilbert_schmidt_distance_f32, distance::hilbert_schmidt_distance, (dim d, cin rho rho_len, cin sigma sigma_len) -> value);
+export!("Jensen-Shannon divergence of two matrices, in bits.", rm_qinfo_jensen_shannon_divergence, rm_qinfo_jensen_shannon_divergence_f32, distance::jensen_shannon_divergence, (dim d, cin rho rho_len, cin sigma sigma_len, cout work work_len) -> value);
+export!("Realigned matrix of a bipartite matrix, dimensionless.", rm_qinfo_realign, rm_qinfo_realign_f32, ppt::realign, (dim da, dim db, cin rho rho_len, cout out out_len) -> unit);
+export!("CCNR norm of a bipartite matrix, dimensionless.", rm_qinfo_ccnr_norm, rm_qinfo_ccnr_norm_f32, ppt::ccnr_norm, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
+export!("Superoperator from a Choi matrix, dimensionless; `out` holds `d^4` complex entries.", rm_qinfo_superoperator_from_choi, rm_qinfo_superoperator_from_choi_f32, represent::superoperator_from_choi, (dim d, cin choi choi_len, cout out out_len) -> unit);
+export!("Choi matrix from a superoperator, dimensionless; `out` holds `d^4` complex entries.", rm_qinfo_choi_from_superoperator, rm_qinfo_choi_from_superoperator_f32, represent::choi_from_superoperator, (dim d, cin superop superop_len, cout out out_len) -> unit);
+export!("Trace-preserving defect of a Choi matrix, dimensionless.", rm_qinfo_trace_preserving_defect, rm_qinfo_trace_preserving_defect_f32, represent::trace_preserving_defect, (dim d, cin choi choi_len) -> value);
+export!("Unital defect of a Choi matrix, dimensionless.", rm_qinfo_unital_defect, rm_qinfo_unital_defect_f32, represent::unital_defect, (dim d, cin choi choi_len) -> value);
+export!("Stinespring isometry from Kraus operators, dimensionless; returns the operator count.", rm_qinfo_stinespring_from_kraus, rm_qinfo_stinespring_from_kraus_f32, represent::stinespring_from_kraus, (dim d, cin kraus kraus_len, cout out out_len) -> count);
+export!("Kraus operators from a Stinespring isometry of `n` blocks, dimensionless.", rm_qinfo_kraus_from_stinespring, rm_qinfo_kraus_from_stinespring_f32, represent::kraus_from_stinespring, (dim d, dim n, cin v v_len, cout out out_len) -> unit);
+export!("Complementary channel output matrix, dimensionless; returns the output dimension.", rm_qinfo_complementary_channel, rm_qinfo_complementary_channel_f32, represent::complementary_channel, (dim d, cin kraus kraus_len, cin rho rho_len, cout out out_len, cout work work_len) -> count);
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
 #[must_use]
