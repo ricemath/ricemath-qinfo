@@ -42,7 +42,8 @@ def arguments(text: str, real: str, complex_type: str) -> list[str]:
     """Map the argument kinds of an export macro invocation."""
     templates = {"dim": "size_t {0}", "real": f"{real} {{0}}",
                  "subsystem": "int32_t {0}", "channel": "int32_t {0}",
-                 "vec3": f"const {real} *{{0}}", "paulis": "const int32_t *{0}, size_t {1}"}
+                 "vec3": f"const {real} *{{0}}", "paulis": "const int32_t *{0}, size_t {1}",
+                 "flags": "const int32_t *{0}, size_t {1}", "uin": "const size_t *{0}, size_t {1}"}
     for kind, element in (("cin", f"const {complex_type}"), ("cout", complex_type),
                           ("rin", f"const {real}"), ("rout", real)):
         templates[kind] = f"{element} *{{0}}, size_t {{1}}"

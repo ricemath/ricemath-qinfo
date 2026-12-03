@@ -280,20 +280,21 @@ const fn esz<E>(_: *const E) -> usize {
 #[rustfmt::skip]
 macro_rules! kty {
     (cin, $t:ty) => { *const Complex<$t> }; (cout, $t:ty) => { *mut Complex<$t> };
-    (rin, $t:ty) => { *const $t }; (rout, $t:ty) => { *mut $t };
+    (rin, $t:ty) => { *const $t }; (rout, $t:ty) => { *mut $t }; (uin, $t:ty) => { *const usize };
 }
 #[rustfmt::skip]
 macro_rules! kview {
     (cin, $a:ident, $l:ident) => { view($a, $l) }; (rin, $a:ident, $l:ident) => { view($a, $l) };
+    (uin, $a:ident, $l:ident) => { view($a, $l) };
     (cout, $a:ident, $l:ident) => { view_mut($a, $l) }; (rout, $a:ident, $l:ident) => { view_mut($a, $l) };
 }
 #[rustfmt::skip]
 macro_rules! kmut {
-    (cin) => { false }; (rin) => { false }; (cout) => { true }; (rout) => { true };
+    (cin) => { false }; (rin) => { false }; (uin) => { false }; (cout) => { true }; (rout) => { true };
 }
 
 /// One line of `export!` makes the f64 function and the `_f32` function. Argument kinds: `dim`,
-/// `real`, `subsystem`, `channel`, `vec3`, `paulis`, `cin`, `cout`, `rin`, `rout`;
+/// `real`, `subsystem`, `channel`, `vec3`, `paulis`, `flags`, `cin`, `cout`, `rin`, `rout`, `uin`;
 /// results: `unit`, `value`, `vec3`, `count`. A line has the form
 /// `export!("<doc>", rm_qinfo_<name>, rm_qinfo_<name>_f32, <module>::<name>, (<kind> <arg> [<len>], ...) -> <result>);`
 #[rustfmt::skip]
@@ -342,6 +343,20 @@ macro_rules! export {
                 // SAFETY: precheck validated the pointer and size; caller provides readable codes.
                 for (dst, code) in converted.iter_mut().zip(unsafe { view($a, $l) }) {
                     *dst = pauli_of(*code).ok_or_else(bad)?;
+                }
+                let $a = converted.get(..$l).ok_or_else(bad)?;
+            ] [$($ca)* $a,] $($($rest)*)?);
+    };
+    (@go $t:ty, $doc:literal, $n:ident, $m:ident, $f:ident, $res:ident,
+     [$($p:tt)*] [$($nm:tt)*] [$($bf:tt)*] [$($cv:tt)*] [$($ca:tt)*] flags $a:ident $l:ident $(, $($rest:tt)*)?) => {
+        export!(@go $t, $doc, $n, $m, $f, $res, [$($p)* $a: *const i32, $l: usize,] [$($nm)* stringify!($a), stringify!($l),]
+            [$($bf)* (stringify!($a), $a.addr(), $l, size_of::<i32>(), false),]
+            [$($cv)*
+                let bad = || c_fault(RM_QINFO_INVALID_INPUT, &[$($nm)* stringify!($a)], stringify!($a), "must have at most 64 entries, each 0 or 1");
+                let mut converted = [false; 64];
+                // SAFETY: precheck validated the pointer and size; caller provides readable codes.
+                for (dst, code) in converted.iter_mut().zip(unsafe { view($a, $l) }) {
+                    *dst = match *code { 0 => false, 1 => true, _ => return Err(bad()) };
                 }
                 let $a = converted.get(..$l).ok_or_else(bad)?;
             ] [$($ca)* $a,] $($($rest)*)?);
@@ -447,6 +462,18 @@ export!("Pauli transfer matrix, dimensionless; `out` holds `d^4` real entries fo
 export!("Kraus operators from a Choi matrix, dimensionless; returns the operator count.", rm_qinfo_kraus_from_choi, rm_qinfo_kraus_from_choi_f32, represent::kraus_from_choi, (dim d, cin choi choi_len, cout out out_len, cout work work_len) -> count);
 export!("Haar state from `2 * d` normal samples; `out` holds `d` dimensionless complex amplitudes.", rm_qinfo_haar_state, rm_qinfo_haar_state_f32, haar::haar_state, (dim d, rin normals normals_len, cout out out_len) -> unit);
 export!("Haar unitary from `2 * d * d` normal samples; `out` holds `d * d` dimensionless complex entries.", rm_qinfo_haar_unitary, rm_qinfo_haar_unitary_f32, haar::haar_unitary, (dim d, rin normals normals_len, cout out out_len) -> unit);
+export!("Gell-Mann vector of a `d` x `d` matrix, dimensionless; `out` holds `d * d - 1` real entries.", rm_qinfo_gell_mann_vector, rm_qinfo_gell_mann_vector_f32, bloch::gell_mann_vector, (dim d, cin rho rho_len, rout out out_len) -> unit);
+export!("Density matrix from a Gell-Mann vector `r` of `d * d - 1` coordinates; `out` holds `d * d` entries.", rm_qinfo_density_from_gell_mann, rm_qinfo_density_from_gell_mann_f32, bloch::density_from_gell_mann, (dim d, rin r r_len, cout out out_len) -> unit);
+export!("Pauli channel Kraus operators, dimensionless; returns the operator count.", rm_qinfo_pauli_channel_kraus, rm_qinfo_pauli_channel_kraus_f32, channel::pauli_channel_kraus, (real px, real py, real pz, cout out out_len) -> count);
+export!("Generalized amplitude damping Kraus operators, dimensionless; returns the operator count.", rm_qinfo_generalized_amplitude_damping_kraus, rm_qinfo_generalized_amplitude_damping_kraus_f32, channel::generalized_amplitude_damping_kraus, (real gamma, real p, cout out out_len) -> count);
+export!("Process fidelity of a Kraus channel and a target, dimensionless.", rm_qinfo_process_fidelity, rm_qinfo_process_fidelity_f32, channel::process_fidelity, (dim d, cin kraus kraus_len, cin target target_len) -> value);
+export!("Average gate fidelity of a Kraus channel and a target, dimensionless.", rm_qinfo_average_gate_fidelity, rm_qinfo_average_gate_fidelity_f32, channel::average_gate_fidelity, (dim d, cin kraus kraus_len, cin target target_len) -> value);
+export!("Partial trace over several subsystems, dimensionless; `keep` holds one 0 or 1 code for each subsystem; returns the output dimension.", rm_qinfo_partial_trace_multi, rm_qinfo_partial_trace_multi_f32, composite::partial_trace_multi, (uin dims dims_len, flags keep keep_len, cin rho rho_len, cout out out_len) -> count);
+export!("Permutation of subsystems of a matrix, dimensionless.", rm_qinfo_permute_subsystems, rm_qinfo_permute_subsystems_f32, composite::permute_subsystems, (uin dims dims_len, uin perm perm_len, cin rho rho_len, cout out out_len) -> unit);
+export!("Concurrence of a two-qubit pure state, dimensionless.", rm_qinfo_concurrence_pure, rm_qinfo_concurrence_pure_f32, concurrence::concurrence_pure, (cin psi psi_len) -> value);
+export!("I-concurrence of a bipartite pure state, dimensionless.", rm_qinfo_i_concurrence, rm_qinfo_i_concurrence_f32, concurrence::i_concurrence, (dim da, dim db, cin psi psi_len) -> value);
+export!("Conditional entropy of a bipartite matrix, in bits.", rm_qinfo_conditional_entropy, rm_qinfo_conditional_entropy_f32, entropy::conditional_entropy, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
+export!("Mutual information of a bipartite matrix, in bits.", rm_qinfo_mutual_information, rm_qinfo_mutual_information_f32, entropy::mutual_information, (dim da, dim db, cin rho rho_len, cout work work_len) -> value);
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
 #[must_use]

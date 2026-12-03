@@ -116,6 +116,35 @@ int32_t rm_qinfo_haar_state(size_t d, const double *normals, size_t normals_len,
 int32_t rm_qinfo_haar_state_f32(size_t d, const float *normals, size_t normals_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_haar_unitary(size_t d, const double *normals, size_t normals_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_haar_unitary_f32(size_t d, const float *normals, size_t normals_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+/* bloch */
+int32_t rm_qinfo_gell_mann_vector(size_t d, const rm_qinfo_complex *rho, size_t rho_len, double *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_gell_mann_vector_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, float *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_density_from_gell_mann(size_t d, const double *r, size_t r_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_density_from_gell_mann_f32(size_t d, const float *r, size_t r_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+/* channel */
+int32_t rm_qinfo_pauli_channel_kraus(double px, double py, double pz, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_pauli_channel_kraus_f32(float px, float py, float pz, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_generalized_amplitude_damping_kraus(double gamma, double p, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_generalized_amplitude_damping_kraus_f32(float gamma, float p, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_process_fidelity(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, const rm_qinfo_complex *target, size_t target_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_process_fidelity_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, const rm_qinfo_complex_f32 *target, size_t target_len, float *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_average_gate_fidelity(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, const rm_qinfo_complex *target, size_t target_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_average_gate_fidelity_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, const rm_qinfo_complex_f32 *target, size_t target_len, float *result, rm_qinfo_error_detail *detail);
+/* composite */
+int32_t rm_qinfo_partial_trace_multi(const size_t *dims, size_t dims_len, const int32_t *keep, size_t keep_len, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_partial_trace_multi_f32(const size_t *dims, size_t dims_len, const int32_t *keep, size_t keep_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_permute_subsystems(const size_t *dims, size_t dims_len, const size_t *perm, size_t perm_len, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_permute_subsystems_f32(const size_t *dims, size_t dims_len, const size_t *perm, size_t perm_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);
+/* concurrence */
+int32_t rm_qinfo_concurrence_pure(const rm_qinfo_complex *psi, size_t psi_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_concurrence_pure_f32(const rm_qinfo_complex_f32 *psi, size_t psi_len, float *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_i_concurrence(size_t da, size_t db, const rm_qinfo_complex *psi, size_t psi_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_i_concurrence_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *psi, size_t psi_len, float *result, rm_qinfo_error_detail *detail);
+/* entropy */
+int32_t rm_qinfo_conditional_entropy(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_conditional_entropy_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_mutual_information(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);
+int32_t rm_qinfo_mutual_information_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_error_kind(int32_t code);
 const char * rm_qinfo_error_kind_name(int32_t code);
 const char * rm_qinfo_version(void);
