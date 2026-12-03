@@ -2,7 +2,7 @@
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp                  qw(croak);
 use Math::RiceMath::Qinfo ();
 
 eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
@@ -46,7 +46,7 @@ sub actual_hex {
     for my $out ( @{$outs}[ 0 .. $nouts - 1 ] ) {
         $hex .= bits( $single, @{$out} );
     }
-    $hex .= bits( $single, $got ) if $tag eq 's';
+    $hex .= bits( $single, $got )    if $tag eq 's';
     $hex .= bits( $single, @{$got} ) if $tag eq 't';
     $hex .= sprintf '%x', $got if $tag eq 'k';
     return $hex;
@@ -80,14 +80,13 @@ for my $case (@cases) {
     my ( $name, $tag, $text, $field, $position, $reason ) = @{$case};
     next if $tag ne 'E';
     my ($args) = build_args($text);
-    my $error = dies { Math::RiceMath::Qinfo->can($name)->( @{$args} ) };
-    my $class = 'Math::RiceMath::Qinfo::Error::InvalidInput';
+    my $error  = dies { Math::RiceMath::Qinfo->can($name)->( @{$args} ) };
+    my $class  = 'Math::RiceMath::Qinfo::Error::InvalidInput';
     isa_ok( $error, [$class], "$name throws" );
     my $status = 1 + 256 * ( $position + 1 );
     is( $error->status, $status, "$name: status" );
-    is(
-        [ $error->kind, $error->kind_name, $error->field, $error->position, $error->set ],
-        [ 1, 'invalid_input', $field, $position, 0 ],
+    is( [ $error->kind, $error->kind_name, $error->field, $error->position, $error->set ],
+        [ 1,            'invalid_input',   $field,        $position,        0 ],
         "$name: detail of the C library"
     );
     is( $error->reason, $reason, "$name: reason" );
