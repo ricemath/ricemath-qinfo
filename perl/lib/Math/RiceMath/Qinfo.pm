@@ -145,12 +145,14 @@ for my $row (@TABLE) {
     my ( $name, $letters, $result, $names ) = split /\s+/msx, $row, 4;
     for my $single ( 0, 1 ) {
         my $public = $single ? "${name}_f32" : $name;
+        my @shown  = split /\s+/msx, $names // q{};
+        my $usage  = join q{, }, @shown;
         my %spec   = (
             cname   => "rm_qinfo_$public",
             letters => [ split m{}msx, $letters ],
             result  => $result,
             pack    => $single ? 'f' : 'd',
-            usage   => "$public(" . join( ', ', map { "\$$_" } split /\s+/msx, $names // q{} ) . ')',
+            usage   => "$public($usage)",
             types   => _types( $letters . $result, $single ? 'float' : 'double' ),
         );
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the subs are made from one table
