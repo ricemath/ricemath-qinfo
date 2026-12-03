@@ -7,6 +7,8 @@ use Math::RiceMath::Qinfo ();
 
 eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
 
+# Given valid inputs, each function in this row returns the Rust bits below.
+# Given an invalid dimension, each module throws its C detail in both precisions.
 # The cases are in the DATA section, one for each tab separated line:
 # name, result letter, arguments, bits for double, bits for float, number of output arrays.
 # The bits come from one run of the Rust core function with the same inputs (the float bits from the
@@ -79,18 +81,25 @@ for my $case (@cases) {
 for my $case (@cases) {
     my ( $name, $tag, $text, $field, $position, $reason ) = @{$case};
     next if $tag ne 'E';
-    my ($args) = build_args($text);
-    my $error  = dies { Math::RiceMath::Qinfo->can($name)->( @{$args} ) };
-    my $class  = 'Math::RiceMath::Qinfo::Error::InvalidInput';
-    isa_ok( $error, [$class], "$name throws" );
-    my $status = 1 + 256 * ( $position + 1 );
-    is( $error->status, $status, "$name: status" );
-    is( [ $error->kind, $error->kind_name, $error->field, $error->position, $error->set ],
-        [ 1,            'invalid_input',   $field,        $position,        0 ],
-        "$name: detail of the C library"
-    );
-    is( $error->reason, $reason, "$name: reason" );
-    like( "$error", qr/invalid_input/msx, "$name: message" );
+    for my $single ( 0, 1 ) {
+        my $public = $single ? "${name}_f32" : $name;
+        my ($args) = build_args($text);
+        my $error  = dies { Math::RiceMath::Qinfo->can($public)->( @{$args} ) };
+        my $class  = 'Math::RiceMath::Qinfo::Error::InvalidInput';
+        isa_ok( $error, [$class], "$name throws" );
+        my $status = 1 + 256 * ( $position + 1 );
+        is( $error->status, $status, "$name: status" );
+        is( [ $error->kind, $error->kind_name, $error->field, $error->position, $error->set ],
+            [ 1,            'invalid_input',   $field,        $position,        0 ],
+            "$name: detail of the C library"
+        );
+        is( $error->reason, $reason, "$name: reason" );
+        like( "$error", qr/invalid_input/msx, "$name: message" );
+        is( [ map { $error->$_() } qw(expected found index expected_value found_value) ],
+            [ (undef) x 5 ],
+            "$public: unset C detail fields"
+        );
+    }
 }
 
 like( dies { Math::RiceMath::Qinfo::purity() }, qr/usage:[ ]purity/msx, 'wrong count' );
@@ -161,5 +170,5 @@ purity	s	n2 c:0.5,0,0,0,0,0,0.5,0	3fe0000000000000	3f000000	0
 fidelity	E	n0 c:0,0 c:0,0 o32	d	0	must be in 1 ..= MAX_DIM
 haar_state	E	n0 x:1,0 o4	d	0	must be in 1 ..= MAX_DIM
 negativity	E	n0 n2 c:0,0 o32	da	0	must be in 1 ..= MAX_DIM
-choi_from_kraus	E	n0 c:1,0 o32	d	0	must be in 1 ..= MAX_DIM
+choi_from_kraus	E	n0 c:1,0 o32	d	0	must be at least 1 and d * d must be at most MAX_DIM
 purity	E	n0 c:1,0	d	0	must be in 1 ..= MAX_DIM
