@@ -23,7 +23,7 @@ static void smoke##suffix(void) { \
     static const C bell[16] = {[0]={0.5,0},[3]={0.5,0},[12]={0.5,0},[15]={0.5,0}}; \
     static const T normals[8] = {(T)0.3,(T)-1.2,(T)0.5,(T)0.8,(T)0.7,(T)-0.2,(T)0.9,(T)0.4}; \
     static const C ident[4] = {{1,0},{0,0},{0,0},{1,0}}; static const C psi[4] = {{1,0},{0,0},{0,0},{1,0}}; \
-    static const size_t dims[2] = {2,2}; static const size_t perm[2] = {1,0}; static const int32_t keep[2] = {1,0}; \
+    static const size_t dims[2] = {2,2}; static const size_t perm[2] = {1,0}; static const int32_t keep[2] = {1,0}; static const int32_t bad_keep[2] = {2,0}; \
     static const T r[3] = {0,0,1}; static const T probabilities[2] = {0.5,0.5}; \
     static const int32_t paulis[2] = {RM_QINFO_PAULI_Z,RM_QINFO_PAULI_Z}; \
     C out[16] = {{0,0}}; C work[64] = {{0,0}}; C vectors[4] = {{0,0}}; C reduced[4] = {{0,0}}; C kraus[16] = {{0,0}}; C choi[16] = {{0,0}}; C overlap[4] = {{1,0}}; \
@@ -81,7 +81,7 @@ static void smoke##suffix(void) { \
     VALUE(conditional_entropy, 2, 2, bell, 16, work, 64); CHECK(fabs((double)result + 1) <= (tolerance)); \
     VALUE(mutual_information, 2, 2, bell, 16, work, 64); CHECK(fabs((double)result - 2) <= (tolerance)); \
     CHECK(F(permute_subsystems)(dims, 2, perm, 1, bell, 16, out, 16, NULL) != 0); \
-    CHECK(F(partial_trace_multi)(dims, 2, dims, 2, bell, 16, reduced, 4, &count, NULL) == 1 + 256 * 3); \
+    CHECK(F(partial_trace_multi)(dims, 2, bad_keep, 2, bell, 16, reduced, 4, &count, NULL) == 1 + 256 * 3); \
     result = (T)7.5; CHECK(F(purity)(0, pure, 4, &result, NULL) == 257); CHECK(result == (T)7.5); \
     CHECK(F(purity)(2, pure, 4, NULL, NULL) == 1027); CHECK(F(partial_trace)(2, 2, 2, bell, 16, out, 4, NULL) == 769); \
     CHECK(F(apply_kraus)(2, kraus, 16, overlap, 4, overlap, 4, work, 4, NULL) == 1537); \
