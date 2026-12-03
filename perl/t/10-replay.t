@@ -15,8 +15,9 @@ die "RICEMATH_QINFO_RESULTS is not set: it names the file of fixture results\n"
 
 # Given the unset variable, when this file runs in a child process, then it fails and names it.
 {
-    local $ENV{RICEMATH_QINFO_RESULTS};
+    local $ENV{RICEMATH_QINFO_RESULTS} = undef;
     delete $ENV{RICEMATH_QINFO_RESULTS};
+    ## no critic (InputOutput::ProhibitBacktickOperators) -- the child process output is the thing tested
     my $output = qx{"$^X" @{[ map {"-I$_"} @INC ]} "$0" 2>&1};
     isnt( $? >> 8, 0, 'child without RICEMATH_QINFO_RESULTS fails' );
     like( $output, qr/RICEMATH_QINFO_RESULTS/msx, 'the message names the variable' );

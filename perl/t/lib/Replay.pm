@@ -19,16 +19,17 @@ sub real_hex { my ($x) = @_; return sprintf '%016x', double_bits($x) }
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or die "cannot open $path: $!\n";
+    my @lines = <$fh>;
+    close $fh or die "cannot close $path: $!\n";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         if ( $line =~ m{\AEND\s+(\d+)\z}msx ) { $end = $1; next }
         die "row after END: $line\n" if defined $end;
         my @field = split /\t/msx, $line, -1;
-        die "bad line $.: $line\n" if @field != 9 || $field[0] ne 'R';
+        die "bad line: $line\n" if @field != 9 || $field[0] ne 'R';
         push @rows, \@field;
     }
-    close $fh or die "cannot close $path: $!\n";
     return ( \@rows, $end );
 }
 
@@ -208,7 +209,7 @@ my %CALL = (
 );
 
 # The names of the functions of the table.
-sub names { return sort keys %CALL }
+sub names { my @names = sort keys %CALL; return @names }
 
 # Replays one row through the public sub of its precision. Gives (status, result hex or '-', field).
 sub call_row {
