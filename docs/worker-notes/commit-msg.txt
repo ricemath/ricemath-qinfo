@@ -1,0 +1,3 @@
+QINFO-REFACTORY-1-QINFO: type the names array in wasm/js/qinfo.js
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
