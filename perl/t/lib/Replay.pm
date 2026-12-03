@@ -218,6 +218,6 @@ Replay - helpers of the fixture replay test
 =head1 DESCRIPTION
 
 Reads the file of fixture results and replays each row through the public subs of
-L<Math::RiceMath::Qinfo>. The bit helpers use C<Q<>, C<d<>, C<L<> and C<f<> of C<pack>.
+L<Math::RiceMath::Qinfo>. The bit helpers use the little-endian pack codes C<<< Q< >>>, C<<< d< >>>, C<<< L< >>> and C<<< f< >>>.
 
 =cut
