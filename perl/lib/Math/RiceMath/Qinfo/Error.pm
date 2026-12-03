@@ -51,7 +51,7 @@ sub throw {
 sub message {
     my ($self) = @_;
     my $text = $self->{kind_name} // 'error';
-    $text .= " in $self->{field}" if defined $self->{field} && $self->{field} ne q{};
+    $text .= " in $self->{field}" if defined $self->{field}  && $self->{field} ne q{};
     $text .= ": $self->{reason}"  if defined $self->{reason} && $self->{reason} ne q{};
     return $text;
 }
@@ -66,7 +66,7 @@ sub _text {
 # Throws the class of the C kind; the detail is the record of the failed call.
 sub from_detail {
     my ( $class, $status, $detail ) = @_;
-    my $kind = $status % 256;
+    my $kind   = $status % 256;
     my %fields = (
         status    => $status,
         kind      => $kind,
