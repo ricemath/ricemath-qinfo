@@ -371,7 +371,9 @@ mod tests {
     #[test] fn names_and_metadata() {
         let header = include_str!("../../capi/include/ricemath_qinfo.h");
         let names: Vec<_> = header.lines().filter_map(|l| l.strip_prefix("int32_t rm_qinfo_")).filter_map(|l| l.split_once('(').map(|p| p.0)).filter(|s| !s.ends_with("_f32") && !s.starts_with("error_")).collect();
-        assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names);
+        // C-only exports may extend the header after the numbered functions.
+        assert!(names.len() >= FUNCTION_NAMES.len());
+        assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..FUNCTION_NAMES.len()]);
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C library returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(c::rm_qinfo_version()) }.to_str().unwrap(), q::VERSION);
