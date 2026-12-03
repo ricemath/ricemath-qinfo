@@ -112,7 +112,7 @@ Entropies and entanglement of formation are in bits.
 | `stinespring_from_kraus` | `stinespring_from_kraus_f32` | `d, kraus, out` | Integer count/dimension. The Stinespring isometry of Kraus operators; returns the operator count. |
 | `kraus_from_stinespring` | `kraus_from_stinespring_f32` | `d, n, v, out` | Returns 1. The Kraus operators of a Stinespring isometry of `$n` blocks. |
 | `complementary_channel` | `complementary_channel_f32` | `d, kraus, rho, out, work` | Integer count/dimension. The output matrix of the complementary channel; returns its dimension. |
-| `density_from_ket` | `density_from_ket_f32` | `d, ket, out` | Returns 1. The matrix `|ket`<ket|> of a ket. |
+| `density_from_ket` | `density_from_ket_f32` | `d, ket, out` | Returns 1. The outer product of a ket with its conjugate transpose. |
 | `purity` | `purity_f32` | `d, rho` | Scalar. The purity `tr(rho^2)` of a matrix. |
 
 For dimensions, `1 <= d <= 64`; bipartite basis index is `i*db + k`.
@@ -131,7 +131,7 @@ Kraus completeness. See [the input rules](../README.md#errors-and-input-rules).
 
 Buffer capacities below count **complex entries**, except where marked real;
 multiply complex counts by two when sizing Perl arrays. Let `N=da*db`,
-`D=d*d`, and `n` be the number of Kraus operators.
+`n` be the number of Kraus operators.
 
 | Calls | Output / work capacity |
 |---|---|
