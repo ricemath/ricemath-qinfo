@@ -133,6 +133,17 @@ bits. These lengths and conventions follow the Rust module and export docs.
 | concurrence | `i_concurrence` | `da, db, psi, result` | `psi: da db; result: 1` real | I-concurrence |
 | entropy | `conditional_entropy` | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Conditional entropy, bits |
 | entropy | `mutual_information` | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Mutual information, bits |
+| distance | `hilbert_schmidt_distance` | `d, rho, sigma, result` | `rho, sigma: d²; result: 1` real | Hilbert-Schmidt distance |
+| distance | `jensen_shannon_divergence` | `d, rho, sigma, work, result` | `rho, sigma: d²; work: 5d²; result: 1` real | Jensen-Shannon divergence, bits |
+| ppt | `realign` | `da, db, rho, out` | `rho, out: n²` | Realigned matrix |
+| ppt | `ccnr_norm` | `da, db, rho, work, result` | `rho: n²; work: 2n²; result: 1` real | CCNR norm |
+| represent | `superoperator_from_choi` | `d, choi, out` | `choi, out: d⁴; d² <= 64` | Superoperator |
+| represent | `choi_from_superoperator` | `d, superop, out` | `superop, out: d⁴; d² <= 64` | Choi matrix |
+| represent | `trace_preserving_defect` | `d, choi, result` | `choi: d⁴; result: 1` real | Trace-preserving defect |
+| represent | `unital_defect` | `d, choi, result` | `choi: d⁴; result: 1` real | Unital defect |
+| represent | `stinespring_from_kraus` | `d, kraus, out, count` | `kraus, out: same length, a nonempty multiple of d²; count: 1` size_t | Operator count |
+| represent | `kraus_from_stinespring` | `d, n, v, out` | `v, out: n d²` | Kraus operators |
+| represent | `complementary_channel` | `d, kraus, rho, out, work, count` | `rho: d²; out: n²; work: kraus length; count: 1` size_t | Output dimension `n`, the operator count |
 
 Hermitian inputs follow the core's lower-triangle and real-diagonal convention.
 The C layer adds no normalization or physical-state checks beyond the core.
