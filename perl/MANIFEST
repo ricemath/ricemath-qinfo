@@ -3,4 +3,7 @@
 MANIFEST
 Makefile.PL
 lib/Math/RiceMath/Qinfo.pm
+lib/Math/RiceMath/Qinfo/Error.pm
+lib/Math/RiceMath/Qinfo/FFI.pm
 t/00-dist.t
+t/02-part2.t
