@@ -14,3 +14,4 @@ The gate rerun passed staticcheck/golangci-lint with zero issues using the writa
 Go race tests and benchmark checks passed. Cross builds are still running; all task code, documentation, and focused checks are complete, with no dependency or gate edits needed so far.
 The second gate stopped during Go cross builds with no space left on device. I am checking writable storage options before rerunning; this is an environment failure, and all task-specific checks passed.
 Only /tmp is full; the checkout filesystem has ample space. I will set GOCACHE and GOTMPDIR under target/ for the gate, leaving Perl distribution temporary copies outside the checkout as required.
+- 2026-12-03T17:24:33Z launcher: no commit for 60 s; 579 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-db125d3bb88248f59685d6afbc39dc7e.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
