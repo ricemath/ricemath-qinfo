@@ -93,7 +93,7 @@ for my $case (@cases) {
     like( "$error", qr/invalid_input/msx, "$name: message" );
 }
 
-like( dies { Math::RiceMath::Qinfo::bloch_vector() }, qr/usage: bloch_vector/msx, 'wrong count' );
+like( dies { Math::RiceMath::Qinfo::bloch_vector() }, qr/usage:[ ]bloch_vector/msx, 'wrong count' );
 
 my $path = $INC{'Math/RiceMath/Qinfo.pm'};
 open my $fh, '<', $path or croak "$path: $!";
