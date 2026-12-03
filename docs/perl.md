@@ -238,4 +238,8 @@ eval { purity( 0, [] ); 1 } or do {
 
 <!-- expected output of perl/examples/example.pl -->
 ```text
+pure state purity: 1
+mixed state entropy (bits): 1
+mixed state Bloch vector: 0 0 0
+caught error: invalid_input field=d
 ```
