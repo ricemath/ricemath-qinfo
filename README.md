@@ -136,6 +136,8 @@ The C library `capi/` gives every function to C with the bits of the Rust result
 in f64 and f32, also without `std`. It uses `unsafe` only at the C boundary;
 the Rust crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `qinfo`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` expose the 31 C-library functions in f64 and f32.
