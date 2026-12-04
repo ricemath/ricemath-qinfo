@@ -11,3 +11,4 @@ Archive checks now pass with spaces in the output path, all wrapper names and li
 Confirmed the README diff against the dependency head; reduced it to exactly one added MATLAB bullet, with no other line changes.
 All new MATLAB lint and metric checks pass; README is exactly one added line. Waiting for the CPU-limited full gate compilation and test run.
 Verified scope against the actual starting merge: only the seven named task files plus the mandatory worker note differ; no protected paths changed.
+- 2026-12-04T14:55:41Z launcher: no commit for 60 s; 463 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-1fcee60f383f4222a4182d315fcffcf0.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
