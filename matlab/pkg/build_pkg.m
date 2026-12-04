@@ -48,7 +48,8 @@ function archive = build_pkg(out_dir, mex_file)
     end
     clear close_index;
     archive = fullfile(out_dir, [name '.tar.gz']);
-    tar(archive, {name}, stage);
+    command = ['tar -czf ' shell_quote(archive) ' -C ' shell_quote(stage) ' ' shell_quote(name)];
+    assert(system(command), 0, 'cannot create package archive');
 end
 
 function quoted = shell_quote(value)
