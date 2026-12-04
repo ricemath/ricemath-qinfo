@@ -47,3 +47,45 @@ end
 %!     assert(thrown.message, err.message);
 %!   end
 %! end
+
+% Given success, when err is requested, then it is empty and values keep their shape.
+%!test
+%! [r, err] = ricemath.qinfo.renyi_entropy(eye(2) / 2, [0.5 2; 3 4]);
+%! assert(isempty(err));
+%! assert(size(r), [2 2]);
+%! [values, vectors, err] = ricemath.qinfo.hermitian_eigen(2, diag([1 2]));
+%! assert(isempty(err));
+%! assert(values, [1; 2]);
+%! assert(reshape(vectors, 2, 2).', eye(2));
+%! [text, err] = ricemath.qinfo.version();
+%! assert(ischar(text) && isempty(err));
+%! [kind, err] = ricemath.qinfo.error_kind(513);
+%! assert(kind, 1);
+%! assert(isempty(err));
+
+% Given a C length error, when the third output is requested, then both values are empty.
+%!test
+%! for convert = {@double, @single}
+%!   [r, v, err] = ricemath.qinfo.hermitian_eigen(2, convert{1}([1; 0; 0]));
+%!   assert(isempty(r) && isempty(v));
+%!   assert(err.status, 513);
+%!   assert(err.code, 513);
+%!   assert(err.kind_name, 'invalid_input');
+%!   assert(err.field, 'a');
+%!   assert(err.set, 0);
+%!   try
+%!     [r, v] = ricemath.qinfo.hermitian_eigen(2, convert{1}([1; 0; 0]));
+%!     error('expected invalid input');
+%!   catch thrown
+%!     assert(thrown.identifier, 'ricemath:qinfo:invalid_input');
+%!     assert(thrown.message, err.message);
+%!   end
+%! end
+
+% Given a broadcast with an invalid element, when err is requested, then no partial result escapes.
+%!test
+%! [r, err] = ricemath.qinfo.renyi_entropy(eye(2) / 2, [2 NaN]);
+%! assert(isempty(r));
+%! assert(err.status, 513);
+%! assert(err.field, 'alpha');
+%! assert(err.message, ['invalid input alpha: ' err.reason]);

@@ -22,7 +22,7 @@ function test_replay()
         precision = find(strcmp(fields{2}, {'f64', 'f32'}));
         assert(numel(precision), 1);
         counts(precision) = counts(precision) + 1;
-        seen{end + 1} = fields{3};
+        seen{end + 1} = [fields{2} ':' fields{3}];
         try
             replay_row(fields);
         catch err
@@ -165,9 +165,14 @@ function check_coverage(seen)
                'pauli_channel_kraus', 'permute_subsystems', 'process_fidelity', ...
                'realign', 'stinespring_from_kraus', 'superoperator_from_choi', ...
                'trace_preserving_defect', 'unital_defect'};
-    bound = ricemath_qinfo_call('functions');
+    wide = cellfun(@(n) ['f64:' n], ricemath_qinfo_call('functions'), ...
+                   'UniformOutput', false);
+    narrow = strrep(wide, 'f64:', 'f32:');
+    bound = [wide; narrow];
+    missing = [cellfun(@(n) ['f64:' n], missing(:), 'UniformOutput', false); ...
+               cellfun(@(n) ['f32:' n], missing(:), 'UniformOutput', false)];
     assert(setdiff(bound, seen), sort(missing(:)), 'functions without producer rows');
-    assert(setdiff(seen, bound), cell(0, 1), 'producer functions without bindings');
+    assert(isempty(setdiff(seen, bound)), 'producer functions without bindings');
 end
 
 % Given native results, when replay runs, then status, bits, field and END agree.
