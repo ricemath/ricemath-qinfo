@@ -14,8 +14,7 @@ func haarReplay[T Float](t *testing.T) {
 				n *= n
 			}
 			out := zeros[T](n)
-			e := f(i[0], a, out)
-			return flat(out), e
+			return matrixResult(out, f(i[0], a, out))
 		})
 		total += r.rows
 	}

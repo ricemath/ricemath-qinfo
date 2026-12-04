@@ -24,44 +24,40 @@ func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T
 	return nil
 }
 
-func ptValues[T Float](da, db int, rho, work []Complex[T], values []T) (int, error) {
+func ptSums[T Float](da, db int, rho, work []Complex[T]) (T, T, error) {
+	var values [MaxDim]T
 	n, e := pptDims(da, db)
 	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), 2*n*n)); e != nil {
-		return 0, e
+		return 0, 0, e
 	}
 	for at := range n * n {
 		i, k, j, l := at/n/db, at/n%db, at%n/db, at%n%db
 		work[at] = hermAt(rho, n, i*db+l, j*db+k)
 	}
-	return n, eigenLower(n, work[:n*n], values[:n], nil, work[n*n:])
+	if e := eigenLower(n, work[:n*n], values[:n], nil, work[n*n:]); e != nil {
+		return 0, 0, e
+	}
+	negative, norm := T(0), T(0)
+	for _, x := range values[:n] {
+		if x < 0 {
+			negative += x
+		}
+		norm += abs(x)
+	}
+	return 0 - negative, norm, nil
 }
 
 // Negativity returns dimensionless -sum of negative eigenvalues of rho transposed on B, without cutoff. InvalidInputError checks da, db, product<=MaxDim, Hermitian rho, then work capacity 2*(da*db)²; NoValueError means eigen iteration failed. Trace and positivity are not checked.
 func Negativity[T Float](da, db int, rho, work []Complex[T]) (T, error) {
-	var values [MaxDim]T
-	n, e := ptValues(da, db, rho, work, values[:])
-	if e != nil {
-		return 0, e
-	}
-	sum := T(0)
-	for _, x := range values[:n] {
-		if x < 0 {
-			sum += x
-		}
-	}
-	return 0 - sum, nil
+	n, _, e := ptSums(da, db, rho, work)
+	return n, e
 }
 
 // LogNegativity returns log2(sum |lambda|) in bits for the partial transpose spectrum. InvalidInputError follows Negativity, including work capacity 2*(da*db)²; NoValueError means eigen iteration failed or the trace norm is zero.
 func LogNegativity[T Float](da, db int, rho, work []Complex[T]) (T, error) {
-	var values [MaxDim]T
-	n, e := ptValues(da, db, rho, work, values[:])
+	_, sum, e := ptSums(da, db, rho, work)
 	if e != nil {
 		return 0, e
-	}
-	sum := T(0)
-	for _, x := range values[:n] {
-		sum += abs(x)
 	}
 	if sum <= 0 {
 		return 0, &NoValueError{"the trace norm is 0"}
@@ -70,11 +66,8 @@ func LogNegativity[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 }
 
 func realignDims(da, db int) (int, error) {
-	if e := checkDim("da", da); e != nil {
+	if e := firstError(checkDim("da", da), invalidUnless(da*da <= MaxDim, "da", "da squared must be at most MAX_DIM")); e != nil {
 		return 0, e
-	}
-	if da*da > MaxDim {
-		return 0, &InvalidInputError{"da", "da squared must be at most MAX_DIM"}
 	}
 	return pptDims(da, db)
 }
@@ -113,16 +106,16 @@ func CcnrNorm[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 			gram[i*d+j] = sum
 		}
 	}
-	return spectralRootSum("rho", d, gram, scratch)
+	return spectralRootSum("rho", "Gram matrix has a negative eigenvalue", d, gram, scratch)
 }
 
-func spectralRootSum[T Float](name string, d int, a, work []Complex[T]) (T, error) {
+func spectralRootSum[T Float](name, reason string, d int, a, work []Complex[T]) (T, error) {
 	var values [MaxDim]T
 	if e := eigenLower(d, a, values[:d], nil, work); e != nil {
 		return 0, e
 	}
 	if _, e := trimSpectrum(name, d, values[:d]); e != nil {
-		return 0, e
+		return 0, &InvalidInputError{name, reason}
 	}
 	sum := T(0)
 	for _, x := range values[:d] {
