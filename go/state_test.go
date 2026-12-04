@@ -10,6 +10,7 @@ import (
 
 // Given generated state rows, when both types run, then O/X bounds and named errors hold.
 func TestDensityFromKetPurityReplay(t *testing.T) { stateReplay[float64](t); stateReplay[float32](t) }
+
 func stateReplay[T Float](t *testing.T) {
 	for name, want := range map[string]int{"density_from_ket": 10, "purity": 13} {
 		r := replay(t, replayPath[T](), name, func(_ string, i []int, a []T) ([]T, error) {
@@ -28,6 +29,7 @@ func TestDensityFromKetPurityAndTrace(t *testing.T) {
 	stateProperties[float64](t)
 	stateProperties[float32](t)
 }
+
 func stateProperties[T Float](t *testing.T) {
 	for _, ket := range [][]Complex[T]{{{Re: .5}, {Im: .5}, {Re: -.5}, {Re: .5}}, {{Re: .6}, {Im: .8}}} {
 		d := len(ket)
@@ -65,8 +67,11 @@ func TestDensityFromKetPurityInputChecks(t *testing.T) {
 		name string
 		err  error
 	}{
-		{"d", p0}, {"rho", p1}, {"ket", DensityFromKet(2, []Complex[float64]{{Re: 1}}, nil)},
-		{"out", DensityFromKet(2, []Complex[float64]{{Re: 1}, {}}, out[:3])}, {"d", DensityFromKet(0, nil, out)},
+		{"d", p0},
+		{"rho", p1},
+		{"ket", DensityFromKet(2, []Complex[float64]{{Re: 1}}, nil)},
+		{"out", DensityFromKet(2, []Complex[float64]{{Re: 1}, {}}, out[:3])},
+		{"d", DensityFromKet(0, nil, out)},
 	} {
 		requireProperty(t, matchesError("InvalidInput:"+row.name, row.err), row)
 	}
