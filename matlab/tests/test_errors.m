@@ -20,6 +20,7 @@ end
 %!   [r, err] = ricemath.qinfo.purity(rho);
 %!   assert(isempty(r));
 %!   assert(err.status, 513);
+%!   assert(err.code, err.status);
 %!   assert(err.kind_name, 'invalid_input');
 %!   assert(err.message, message);
 %!   assert(err.field, 'rho');
@@ -35,10 +36,14 @@ end
 %!   [r, err] = ricemath.qinfo.relative_entropy(rho, sigma);
 %!   assert(isempty(r));
 %!   assert(err.status, 2);
+%!   assert(err.code, err.status);
 %!   assert(err.kind_name, 'no_value');
 %!   assert(err.field, '');
 %!   assert(err.set, 0);
-%!   assert(err.message, ['no value: ' err.reason]);
+%!   assert(err.reason, 'rho lies outside the support of sigma');
+%!   assert(err.message, 'no value: rho lies outside the support of sigma');
+%!   assert(sort(fieldnames(err)), ...
+%!          sort({'status'; 'code'; 'kind_name'; 'field'; 'reason'; 'set'; 'message'}));
 %!   try
 %!     ricemath.qinfo.relative_entropy(rho, sigma);
 %!     error('expected no value');
