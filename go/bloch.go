@@ -55,6 +55,7 @@ func PauliExpectation[T Float](paulis []Pauli, rho []Complex[T]) (T, error) {
 	}
 	return sum.Re, nil
 }
+
 func pauliImage[T Float](paulis []Pauli, k int) (int, Complex[T]) {
 	pi, phi := 0, ComplexOne[T]()
 	for q, p := range paulis {
@@ -66,6 +67,7 @@ func pauliImage[T Float](paulis []Pauli, k int) (int, Complex[T]) {
 	}
 	return pi, phi
 }
+
 func pauliAct[T Float](p Pauli, bit int) (int, Complex[T]) {
 	switch p {
 	case PauliI:
@@ -157,6 +159,7 @@ func DensityFromGellMann[T Float](d int, r []T, out []Complex[T]) error {
 	}
 	return nil
 }
+
 func checkGellMannDim(d int) error {
 	if d < 2 || d > MaxDim {
 		return &InvalidInputError{"d", "must be in 2 ..= MAX_DIM"}

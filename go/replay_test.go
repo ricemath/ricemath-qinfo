@@ -18,6 +18,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func nums(s string) []float64 {
 	if s == "-" {
 		return nil
@@ -29,6 +30,7 @@ func nums(s string) []float64 {
 	}
 	return a
 }
+
 func ints(s string) []int {
 	if s == "-" {
 		return nil
@@ -44,6 +46,7 @@ func ints(s string) []int {
 	}
 	return a
 }
+
 func args[T Float](s string) []T {
 	n := nums(s)
 	a := make([]T, len(n))
@@ -65,6 +68,7 @@ func cm[T Float](a []T) []Complex[T] {
 	}
 	return z
 }
+
 func flat[T Float](a []Complex[T]) []T {
 	r := make([]T, 2*len(a))
 	for i, z := range a {
@@ -85,6 +89,7 @@ func subsystem(s string) Subsystem {
 		panic("not a subsystem: " + s)
 	}
 }
+
 func qubitChannel(s string) QubitChannel {
 	for _, v := range []QubitChannel{QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelBitPhaseFlip, QubitChannelDepolarizing, QubitChannelAmplitudeDamping, QubitChannelPhaseDamping} {
 		if v.String() == s {
@@ -93,6 +98,7 @@ func qubitChannel(s string) QubitChannel {
 	}
 	panic("not a qubit channel: " + s)
 }
+
 func paulis(s string) []Pauli {
 	if s == "-" {
 		return nil
@@ -134,7 +140,8 @@ func choiOf[T Float](d int, kraus []Complex[T], count int) []T {
 	}
 	return append([]T{T(count)}, flat(j)...)
 }
-func close[T Float](a, b T, k float64) bool {
+
+func closeTo[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
@@ -205,10 +212,7 @@ func replay[T Float](t replayLogger, path, function string, f func(string, []int
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, err))
 			continue
 		}
-		values := make([]float64, len(y))
-		for i, v := range y {
-			values[i] = float64(v)
-		}
+		values := widen(y)
 		o := nums(row[col("o")])
 		unit := eps[T]() * num(row[col("scale")])
 		bound := num(row[col("k")]) * unit
@@ -232,6 +236,7 @@ func replay[T Float](t replayLogger, path, function string, f func(string, []int
 	t.Logf("%s %s: %+v", path, function, r)
 	return r
 }
+
 func matchesError(want string, err error) bool {
 	if strings.HasPrefix(want, "InvalidInput:") {
 		var bad *InvalidInputError
@@ -239,15 +244,18 @@ func matchesError(want string, err error) bool {
 	}
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
+
 func replayPath[T Float]() string {
 	if is32[T]() {
 		return "../tests/fixtures/values_f32.tsv"
 	}
 	return "../tests/fixtures/values.tsv"
 }
+
 func replayMatrixVector[T Float](t replayLogger, name string, f func([]Complex[T]) ([3]T, error)) report {
 	return replay(t, replayPath[T](), name, func(_ string, _ []int, a []T) ([]T, error) { r, err := f(cm(a)); return r[:], err })
 }
+
 func replayVectorMatrix[T Float](t replayLogger, name string, f func([3]T, []Complex[T]) error) report {
 	return replay(t, replayPath[T](), name, func(_ string, _ []int, a []T) ([]T, error) {
 		out := zeros[T](4)
@@ -255,9 +263,19 @@ func replayVectorMatrix[T Float](t replayLogger, name string, f func([3]T, []Com
 		return flat(out), err
 	})
 }
+
 func replayPauli[T Float](t replayLogger, f func([]Pauli, []Complex[T]) (T, error)) report {
 	return replay(t, replayPath[T](), "pauli_expectation", func(v string, _ []int, a []T) ([]T, error) { r, err := f(paulis(v), cm(a)); return []T{r}, err })
 }
+
 func replayDimension[T Float](t replayLogger, path, name string, f func(int, int, []T) ([]T, error)) report {
 	return replay(t, path, name, func(_ string, i []int, a []T) ([]T, error) { return f(i[0], i[1], a) })
+}
+
+func widen[T Float](a []T) []float64 {
+	r := make([]float64, len(a))
+	for i, v := range a {
+		r[i] = float64(v)
+	}
+	return r
 }
