@@ -348,4 +348,47 @@ else
 fi
 echo "Excel steps: $((SECONDS - E_START)) s"
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_ready() {
+  have "$XLL_CC" || return 1
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "SKIPPED: Rust target $XLL_TARGET is not installed; XLL"; return 1; }
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+XLL_START=$SECONDS
+step "XLL: capi static library (windows-gnu)"
+if xll_ready; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-qinfo-capi
+fi
+step "XLL: cross build with -Werror"
+if xll_ready; then
+  mkdir -p target/xll
+  XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-qinfo-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+  NATIVE=$(printf '%s\n' "$XLL_NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -1)
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_qinfo_capi.a"
+  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_qinfo.xll
+  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+step "XLL: clang-tidy and cppcheck"
+if xll_ready; then
+  XLL_SYS=$($XLL_CC -print-sysroot)
+  XLL_WIN_INC="${XLL_SYS}/usr/x86_64-w64-mingw32/include"
+  if [ ! -d "$XLL_WIN_INC" ]; then XLL_WIN_INC=/usr/x86_64-w64-mingw32/include; fi
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_WIN_INC"
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+fi
+step "XLL: UDF harness under wine"
+if xll_ready && have wine; then
+  cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/xll/fixture_results.tsv
+  XLL_WINE_START=$SECONDS
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_qinfo.xll target/xll/fixture_results.tsv tests/fixtures
+  echo "XLL wine harness: $((SECONDS - XLL_WINE_START)) s"
+fi
+echo "XLL steps: $((SECONDS - XLL_START)) s"
+
 printf '\nGATE GREEN\n'
