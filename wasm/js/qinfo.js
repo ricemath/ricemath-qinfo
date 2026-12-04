@@ -30,6 +30,18 @@ const CHANNELS = ["BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "Ampli
 // Argument kinds: i integer, v list of floats, f float, s subsystem "A"/"B", c channel name, p Pauli string.
 // Result kinds: n number, a Float64Array, b three numbers, e eigen pair, k Kraus operators.
 const TABLE = [
+  ["densityFromGellMann", "density_from_gell_mann", "iv", "a"],
+  ["pauliChannelKraus", "pauli_channel_kraus", "fff", "k"],
+  ["generalizedAmplitudeDampingKraus", "generalized_amplitude_damping_kraus", "ff", "k"],
+  ["processFidelity", "process_fidelity", "ivv", "n"],
+  ["averageGateFidelity", "average_gate_fidelity", "ivv", "n"],
+  ["partialTraceMulti", "partial_trace_multi", "llv", "a"],
+  ["permuteSubsystems", "permute_subsystems", "llv", "a"],
+  ["concurrencePure", "concurrence_pure", "v", "n"],
+  ["iConcurrence", "i_concurrence", "iiv", "n"],
+  ["conditionalEntropy", "conditional_entropy", "iiv", "n"],
+  ["mutualInformation", "mutual_information", "iiv", "n"],
+
   ["hermitianEigenvalues", "hermitian_eigenvalues", "iv", "a"],
   ["hermitianEigen", "hermitian_eigen", "iv", "e"],
   ["psdSqrt", "psd_sqrt", "iv", "a"],
@@ -76,6 +88,11 @@ function shape(kinds, values) {
     const k = kinds[n];
     const v = values[n];
     if (k === "i") ints.push(/** @type {number} */ (v));
+    else if (k === "l") {
+      const list = Array.from(/** @type {ArrayLike<number>} */ (v));
+      if (n === 0) ints.push(list.length);
+      ints.push(...list);
+    }
     else if (k === "f") args.push(/** @type {number} */ (v));
     else if (k === "v") args = args.concat(Array.from(/** @type {ArrayLike<number>} */ (v)));
     else if (k === "s") {

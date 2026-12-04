@@ -7,7 +7,7 @@ use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
 /// Function numbers in C header order, covering all C functions.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 32] = [
+pub const FUNCTION_NAMES: [&CStr; 43] = [
     c"hermitian_eigenvalues", c"hermitian_eigen", c"psd_sqrt",
     c"density_from_ket", c"purity", c"kron",
     c"partial_trace", c"partial_transpose", c"negativity",
@@ -19,6 +19,9 @@ pub const FUNCTION_NAMES: [&CStr; 32] = [
     c"depolarize", c"choi_from_kraus", c"superoperator_from_kraus",
     c"ptm_from_kraus", c"kraus_from_choi", c"haar_state",
     c"haar_unitary", c"gell_mann_vector",
+    c"density_from_gell_mann", c"pauli_channel_kraus", c"generalized_amplitude_damping_kraus",
+    c"process_fidelity", c"average_gate_fidelity", c"partial_trace_multi", c"permute_subsystems",
+    c"concurrence_pure", c"i_concurrence", c"conditional_entropy", c"mutual_information",
 ];
 /// Malformed numbered call.
 pub const RM_QINFO_WASM_BAD_CALL: i32 = 100;
@@ -53,7 +56,8 @@ fn bad(detail: &mut RmQinfoErrorDetail, reason: &str) -> i32 {
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
     out.clear();
-    if function > 31 { return bad(detail, "unknown function"); }
+    if (32..=42).contains(&function) { return extra::<T>(function, ints, args, out, detail); }
+    if function > 42 { return bad(detail, "unknown function"); }
     let count = match function { 10 | 17..=20 => 0, 21 => ints.len(), 5 | 8 | 9 => 2, 6 | 7 => 3, _ => 1 };
     if ints.len() != count { return bad(detail, "wrong integer count"); }
     let dims = match function { 5..=9 => 2, 21 | 22 => 0, _ => count };
@@ -67,6 +71,64 @@ fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
         .filter_map(|z| z.first().zip(z.get(1)))
         .map(|(re, im)| Complex::new(T::from_f64(*re), T::from_f64(*im)))
         .collect()
+}
+
+// Later core functions have no C export; keep their numbering after the original table.
+#[rustfmt::skip]
+fn extra<T: Float>(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
+    use ricemath_qinfo::{bloch, channel, composite, concurrence, entropy};
+    let count = match f { 33 | 34 | 39 => 0, 40..=42 => 2, 37 | 38 => ints.len(), _ => 1 };
+    if ints.len() != count || ints.iter().any(|v| *v < 0) { return bad(detail, "invalid integer arguments"); }
+    let i: Vec<usize> = ints.iter().map(|v| usize::try_from(*v).unwrap_or(0)).collect();
+    let d = i.first().copied().unwrap_or(0); let db = i.get(1).copied().unwrap_or(0);
+    if matches!(f, 37 | 38) && (d > 64 || i.len() != 1 + 2 * d) { return bad(detail, "invalid subsystem lists"); }
+    let real: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
+    let a = cm::<T>(args);
+    let mut matrix = vec![Complex::<T>::zero(); 64 * 64];
+    let mut work = vec![Complex::<T>::zero(); 3 * 64 * 64];
+    let scalar = |n| real.get(n).copied().unwrap_or(T::NAN);
+    let outcome = match f {
+        32 => bloch::density_from_gell_mann(d, &real, &mut matrix).map(|()| (None, d * d, false)),
+        33 => channel::pauli_channel_kraus(scalar(0), scalar(1), scalar(2), &mut matrix).map(|n| (None, 4 * n, true)),
+        34 => channel::generalized_amplitude_damping_kraus(scalar(0), scalar(1), &mut matrix).map(|n| (None, 4 * n, true)),
+        35 | 36 => {
+            let split = args.len().saturating_sub(2 * d.saturating_mul(d));
+            let (k, target) = args.split_at(split);
+            let (k, target) = (cm::<T>(k), cm::<T>(target));
+            (if f == 35 { channel::process_fidelity(d, &k, &target) } else { channel::average_gate_fidelity(d, &k, &target) }).map(|v| (Some(v), 0, false))
+        }
+        37 | 38 => {
+            let (dims, sel) = i.get(1..).unwrap_or_default().split_at(d);
+            if f == 37 {
+                let keep: Vec<bool> = sel.iter().map(|v| *v == 1).collect();
+                composite::partial_trace_multi(dims, &keep, &a, &mut matrix).map(|n| (None, n * n, false))
+            } else { composite::permute_subsystems(dims, sel, &a, &mut matrix).map(|()| (None, a.len(), false)) }
+        }
+        39 => concurrence::concurrence_pure(&a).map(|v| (Some(v), 0, false)),
+        40 => concurrence::i_concurrence(d, db, &a).map(|v| (Some(v), 0, false)),
+        41 => entropy::conditional_entropy(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
+        _ => entropy::mutual_information(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
+    };
+    *detail = zero_detail();
+    match outcome {
+        Ok((value, len, count)) => {
+            if let Some(v) = value { out.push(v.to_f64()); }
+            if count { out.push(4.0); }
+            out.extend(matrix.iter().take(len).flat_map(|z| [z.re.to_f64(), z.im.to_f64()]));
+            0
+        }
+        Err(error) => {
+            let (code, field, reason) = match error {
+                ricemath_qinfo::Error::InvalidInput { name, reason } => (1, name, reason),
+                ricemath_qinfo::Error::NoValue { reason } => (2, "", reason),
+                _ => (5, "", "unknown error"),
+            };
+            detail.code = code;
+            for (o, b) in detail.field.iter_mut().zip(field.bytes()) { *o = c_char::from_ne_bytes([b]); }
+            for (o, b) in detail.reason.iter_mut().zip(reason.bytes()) { *o = c_char::from_ne_bytes([b]); }
+            code
+        }
+    }
 }
 
 // Each instantiation calls the corresponding concrete C exports, with identical layouts.
