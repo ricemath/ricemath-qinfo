@@ -40,3 +40,75 @@ func entropyReplay[T Float](t *testing.T) {
 		t.Fatal(total)
 	}
 }
+
+// Given pure and mixed states, when entropy runs, then extremal values and Renyi order hold.
+func TestConditionalEntropyMutualInformationProperties(t *testing.T) {
+	entropyProperties[float64](t)
+	entropyProperties[float32](t)
+}
+
+func entropyProperties[T Float](t *testing.T) {
+	for _, d := range []int{2, 3, 8} {
+		pure, mixed, w := zeros[T](d*d), zeros[T](d*d), zeros[T](3*d*d)
+		for i := range pure {
+			pure[i] = ComplexReal(T(1) / T(d))
+		}
+		for i := range d {
+			mixed[i*d+i] = ComplexReal(T(1) / T(d))
+		}
+		for _, rho := range [][]Complex[T]{pure, mixed} {
+			want := T(0)
+			if &rho[0] == &mixed[0] {
+				want = log2(T(d))
+			}
+			h, e := VonNeumannEntropy(d, rho, w)
+			mustOK(t, e)
+			requireProperty(t, closeTo(h, want, 64), h, want)
+			for _, alpha := range []T{.5, 1, 2, 4} {
+				r, e := RenyiEntropy(d, alpha, rho, w)
+				mustOK(t, e)
+				requireProperty(t, closeTo(r, want, 64), r, want)
+			}
+		}
+	}
+	states := [][]Complex[T]{{{.75, 0}, {0, 0}, {0, 0}, {.25, 0}}, {{.5, 0}, {.25, 0}, {.25, 0}, {.5, 0}}, {{.5, 0}, {0, 0}, {0, 0}, {.5, 0}}}
+	w := zeros[T](12)
+	for i, rho := range states {
+		previous := T(10)
+		for _, alpha := range []T{.5, 1, 2, 4} {
+			r, e := RenyiEntropy(2, alpha, rho, w)
+			mustOK(t, e)
+			requireProperty(t, r <= previous+64*epsilon[T](), "Renyi monotonicity")
+			previous = r
+		}
+		r, e := RenyiEntropy(2, T(1), rho, w)
+		mustOK(t, e)
+		h, e := VonNeumannEntropy(2, rho, w)
+		mustOK(t, e)
+		requireProperty(t, closeTo(r, h, 0), "alpha one")
+		r, e = RelativeEntropy(2, rho, rho, w)
+		mustOK(t, e)
+		requireProperty(t, closeTo(r, T(0), 64), "relative self")
+		r, e = RelativeEntropy(2, rho, states[(i+1)%3], w)
+		mustOK(t, e)
+		requireProperty(t, r >= -64*epsilon[T](), "relative nonnegative")
+	}
+	rho, work := zeros[T](16), zeros[T](49)
+	for _, i := range []int{0, 3, 12, 15} {
+		rho[i] = ComplexReal(T(.5))
+	}
+	work[48] = ComplexOne[T]()
+	h, e := ConditionalEntropy(2, 2, rho, work)
+	mustOK(t, e)
+	m, e := MutualInformation(2, 2, rho, work)
+	mustOK(t, e)
+	requireProperty(t, closeTo(h, T(-1), 64) && closeTo(m, T(2), 64), "Bell entropies")
+	requireProperty(t, closeTo(work[48].Re, T(1), 0), "scratch tail")
+	clear(rho)
+	for _, i := range []int{0, 5, 10, 15} {
+		rho[i] = ComplexReal(T(.25))
+	}
+	m, e = MutualInformation(2, 2, rho, work)
+	mustOK(t, e)
+	requireProperty(t, closeTo(m, T(0), 64), "product mutual information")
+}
