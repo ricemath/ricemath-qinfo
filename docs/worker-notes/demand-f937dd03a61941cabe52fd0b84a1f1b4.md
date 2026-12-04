@@ -3,3 +3,4 @@ I will add tests for the listed boundary, element-size and error-kind survivors 
 I will verify the mutations with the available tool or temporary manual changes, restore production code, and run the project gate.
 The named integration tests, private regressions and report already exist on the base; I will preserve them and verify their claims, adding exact-capacity detail-text coverage in the permitted test module. The mutation command initially needed its target parent directory created; it is now running.
 Added two private regression tests for the actual 32-byte field and 128-byte reason arrays, including exact ASCII capacity and UTF-8 truncation. The first mutation run and focused tests are in progress.
+All five private mutation regression tests pass in 0.00 seconds, including both additions, and focused C API clippy passes. The integration run is waiting on the shared cargo build lock; the full mutation sweep remains active.
