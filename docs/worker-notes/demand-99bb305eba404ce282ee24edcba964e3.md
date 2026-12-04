@@ -3,3 +3,4 @@ Read the repository plan and Excel conventions, then write failing Node tests be
 Keep changes within the named Excel files, plus this required worker record, and run the project gate.
 Validate metadata, manifest resource paths and complete function registration without adding dependencies.
 - 2026-12-04T16:57:34Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-99bb305eba404ce282ee24edcba964e3.md, excel/tests/addin.test.ts.
+The five new tests failed on the base as expected; implemented generation, manifest validation/build, and registration for all 54 exports. Next run formatting, type/lint checks and the gate.
