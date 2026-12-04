@@ -88,14 +88,10 @@ func blochProperties[T Float](t *testing.T) {
 		out[4] = ComplexOne[T]()
 		mustOK(t, DensityFromBloch(r, out))
 		back, err := BlochVector(out[:4])
-		if err != nil {
-			t.Fatal(err)
-		}
+		mustOK(t, err)
 		for i, p := range []Pauli{PauliX, PauliY, PauliZ} {
 			got, err := PauliExpectation([]Pauli{p}, out[:4])
-			if err != nil {
-				t.Fatal(err)
-			}
+			mustOK(t, err)
 			if math.Float64bits(float64(back[i])) != math.Float64bits(float64(r[i])) || math.Float64bits(float64(got)) != math.Float64bits(float64(r[i])) {
 				t.Fatalf("round trip / Pauli letter %v", r)
 			}
@@ -195,9 +191,7 @@ func gellMannProperties[T Float](t *testing.T) {
 		}
 		if d == 2 {
 			old, err := BlochVector(rho)
-			if err != nil {
-				t.Fatal(err)
-			}
+			mustOK(t, err)
 			for i, a := range old {
 				if !within(math.Abs(float64(a)-float64(r[i])), bound) {
 					t.Fatal("qubit vector convention")
