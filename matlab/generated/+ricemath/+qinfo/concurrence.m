@@ -1,0 +1,9 @@
+function result = concurrence(rho)
+% CONCURRENCE  Call rm_qinfo_concurrence of the C library.
+%   result = ricemath.qinfo.concurrence(rho)
+%   Inputs: rho; a double or single array (matrices are d x d, unitless).
+%   Output: result, in the class of the inputs.
+%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_qinfo_call('concurrence', rho);
+end

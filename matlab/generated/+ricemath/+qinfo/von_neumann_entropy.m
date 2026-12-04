@@ -1,0 +1,9 @@
+function result = von_neumann_entropy(rho)
+% VON_NEUMANN_ENTROPY  Call rm_qinfo_von_neumann_entropy of the C library.
+%   result = ricemath.qinfo.von_neumann_entropy(rho)
+%   Inputs: rho; a double or single array (matrices are d x d, unitless).
+%   Output: result, in the class of the inputs (bits).
+%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_qinfo_call('von_neumann_entropy', rho);
+end

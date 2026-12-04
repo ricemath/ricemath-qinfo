@@ -1,0 +1,9 @@
+function result = relative_entropy(rho, sigma)
+% RELATIVE_ENTROPY  Call rm_qinfo_relative_entropy of the C library.
+%   result = ricemath.qinfo.relative_entropy(rho, sigma)
+%   Inputs: rho, sigma; a double or single array (matrices are d x d, unitless).
+%   Output: result, in the class of the inputs (bits).
+%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_qinfo_call('relative_entropy', rho, sigma);
+end

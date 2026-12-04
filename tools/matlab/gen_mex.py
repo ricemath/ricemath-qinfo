@@ -77,27 +77,6 @@ def describe(name, params):
             "o": 0, "oc": outc, "ov": outv, "ocount": "d*d" if outc else ("d" if outv else "1")}
 
 
-def call_text(params, sp):
-    args = []
-    slot = 0
-    for ctype, pname in params:
-        if pname == "d":
-            args.append("d")
-        elif pname == "detail":
-            args.append("det")
-        elif pname.endswith("_len"):
-            args.append(["alen", "blen"][slot - 1] if not pname.startswith(("out", "work", "values")) else pname)
-        elif ctype.startswith("const rm_qinfo_complex") or ctype.startswith("const double"):
-            args.append(["a", "b"][slot])
-            slot += 1
-        elif ctype == "double":
-            args.append("s")
-        elif pname in ("out", "work", "values", "result"):
-            args.append(pname if pname in ("out", "work") else "res")
-    del sp
-    return args
-
-
 def thunk(name, params, d):
     lines = []
     for sp in (0, 1):
@@ -177,10 +156,10 @@ def wrapper_text(name, params, desc):
     unit = " (bits)" if "entropy" in name else ""
     return "\n".join([
         "function result = %s(%s)" % (name, args),
-        "% %s  Call rm_qinfo_%s of the C library." % (name.upper(), name),
-        "%   result = ricemath.qinfo.%s(%s)" % (name, args),
-        "%   Inputs: %s; a double or single array (matrices are d x d, unitless)." % ", ".join(ins + s),
-        "%   Output: result, in the class of the inputs%s." % unit,
+        "%% %s  Call rm_qinfo_%s of the C library." % (name.upper(), name),
+        "%%   result = ricemath.qinfo.%s(%s)" % (name, args),
+        "%%   Inputs: %s; a double or single array (matrices are d x d, unitless)." % ", ".join(ins + s),
+        "%%   Output: result, in the class of the inputs%s." % unit,
         "%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.",
         COPYRIGHT,
         "result = ricemath_qinfo_call('%s'%s);" % (name, "".join(", " + a for a in ins + s)),
