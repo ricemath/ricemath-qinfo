@@ -12,3 +12,4 @@ Verified structured mutation outcomes: both precheck >= mutations, esz returning
 Second mutation sweep passed its unmutated baseline and is testing 64 mutations with a 20-second per-test timeout. The gate is still running no_std host compilation; no new failure has appeared.
 Both validation processes remain active without a new failure: second mutation sweep after its baseline, and gate no_std host compilation. Production code and existing integration tests remain unchanged.
 The second sweep reproduced only the known copy_text timeout so far. Gate no_std host tests and rustdoc have passed; it has moved to the microcontroller target build.
+Gate passed the microcontroller core and C static-library builds, C smoke test (898 checks), generated header check and static/shared C documentation examples. It is compiling the WebAssembly wrapper; second mutation sweep remains active.
