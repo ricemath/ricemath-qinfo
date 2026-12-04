@@ -252,3 +252,36 @@ func gateProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
+// Given the same channel inputs, when both precisions run, then Kraus operators and actions agree.
+func TestApplyKrausDepolarizeF32AgreesWithF64(t *testing.T) {
+	rho := cm([]float64{0.5, 0, 0.125, -0.25, 0.125, 0.25, 0.5, 0})
+	rho32 := cm([]float32{0.5, 0, 0.125, -0.25, 0.125, 0.25, 0.5, 0})
+	for c := QubitChannelBitFlip; c <= QubitChannelPhaseDamping; c++ {
+		for _, p := range []float32{0, 0.3, 1} {
+			k, k32 := zeros[float64](16), zeros[float32](16)
+			n, e := QubitChannelKraus(c, float64(p), k)
+			mustOK(t, e)
+			n32, e := QubitChannelKraus(c, p, k32)
+			mustOK(t, e)
+			if n != n32 {
+				t.Fatal("count differs between precisions")
+			}
+			channelCrossPrecision(t, k32, k)
+			channelCrossPrecision(t, channelAction(t, k32[:4*n], rho32), channelAction(t, k[:4*n], rho))
+			a, b := zeros[float64](4), zeros[float32](4)
+			mustOK(t, Depolarize(2, float64(p), rho, a))
+			mustOK(t, Depolarize(2, p, rho32, b))
+			channelCrossPrecision(t, b, a)
+		}
+	}
+}
+
+func channelCrossPrecision(t *testing.T, narrow []Complex[float32], wide []Complex[float64]) {
+	t.Helper()
+	want := zeros[float32](len(wide))
+	for i, v := range wide {
+		want[i] = NewComplex(float32(v.Re), float32(v.Im))
+	}
+	channelNear(t, narrow, want, 64)
+}
