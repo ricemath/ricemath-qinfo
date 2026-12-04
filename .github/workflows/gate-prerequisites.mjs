@@ -170,3 +170,34 @@ exit 0`);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(readFileSync(count, 'utf8').trim(), '1');
 });
+
+function releaseCheck({ citation = readFileSync('CITATION.cff', 'utf8'), zenodo = readFileSync('.zenodo.json', 'utf8') } = {}) {
+  const cwd = mkdtempSync(join(root, 'release-'));
+  writeFileSync(join(cwd, 'CITATION.cff'), citation);
+  writeFileSync(join(cwd, '.zenodo.json'), zenodo);
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, 'gate must validate release files');
+  const end = source.indexOf('\nstep ', start + 1);
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end < 0 ? undefined : end)}`], {
+    cwd, encoding: 'utf8', timeout: 5000,
+  });
+}
+
+test('release files pass with empty owner fields', () => {
+  const result = releaseCheck();
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('release files reject a filled DOI in CITATION.cff', () => {
+  const result = releaseCheck({ citation: `${readFileSync('CITATION.cff', 'utf8')}\ndoi: "10.0000/example"\n` });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
+test('release files reject a filled DOI in .zenodo.json', () => {
+  const zenodo = JSON.parse(readFileSync('.zenodo.json', 'utf8'));
+  zenodo.doi = '10.0000/example';
+  const result = releaseCheck({ zenodo: JSON.stringify(zenodo) });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
