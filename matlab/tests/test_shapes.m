@@ -38,13 +38,13 @@ end
 %!   'psd_sqrt', {[1 0 0 0]}, 'BAAA', 'AAAA', 1;
 %!   'purity', {[1 0 0 0]}, 'B', 'A', 1;
 %!   'bloch_vector', {[1 0 0 0]}, 'AAB', 'AAA', 1;
-%!   'density_from_bloch', {[0 0 1]}, 'BAAA', 'AAAA', 1;
+%!   'density_from_bloch', {[0 0 1]}, 'BAAA', 'ADAA', 1;
 %!   'concurrence', {pure}, 'A', 'A', 1;
 %!   'entanglement_of_formation', {pure}, 'A', 'A', 1;
 %!   'shannon_entropy', {[1]}, 'A', 'A', 1;
 %!   'von_neumann_entropy', {[1 0 0 0]}, 'A', 'A', 1;
-%!   'renyi_entropy', {[1 0 0 0], 2}, 'A', 'A', 1;
-%!   'relative_entropy', {[1 0 0 0], [1 0 0 0]}, 'A', 'A', 1;
+%!   'renyi_entropy', {[1 0 0 0], 2}, 'D', 'A', 1;
+%!   'relative_entropy', {[1 0 0 0], [1 0 0 0]}, 'D', 'A', 1;
 %!   'fidelity', {[1 0 0 0], [1 0 0 0]}, 'B', 'A', 1;
 %!   'trace_distance', {[1 0 0 0], [1 0 0 0]}, 'A', 'A', 1;
 %!   'bures_distance', {[1 0 0 0], [1 0 0 0]}, 'A', 'A', 1;
@@ -90,6 +90,8 @@ end
 %!   'complementary_channel', {2, [1 0 0 1], [1 0 0 0]}, 'B', 'A', 3;
 %!   'error_kind', {257}, 'B', 'A', 0;
 %! };
+%! h32 = {'00000000'; '3F800000'; '3F000000'; '80000000'};
+%! assert(numel(ricemath_qinfo_call('functions')), rows(cases));
 %! for k = 1:rows(cases)
 %!   fn = str2func(['ricemath.qinfo.' cases{k, 1}]);
 %!   args = cases{k, 2};
@@ -103,7 +105,10 @@ end
 %!   if ~strcmp(cases{k, 1}, 'error_kind')
 %!     r32 = fn(cellfun(@single, args, 'UniformOutput', false){:});
 %!     assert(class(r32), 'single');
-%!     assert(r32, single(r), single(1e-6));
+%!     rbits32 = reshape(dec2hex(typecast(real(r32(:)), 'uint32'), 8).', 1, []);
+%!     assert(rbits32, strjoin(h32(cases{k, 3} - 'A' + 1), ''));
+%!     ibits32 = reshape(dec2hex(typecast(imag(r32(:)), 'uint32'), 8).', 1, []);
+%!     assert(ibits32, strjoin(h32(expected - 'A' + 1), ''));
 %!   end
 %!   j = cases{k, 5};
 %!   if j > 0
