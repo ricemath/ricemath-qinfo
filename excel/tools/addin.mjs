@@ -1,17 +1,10 @@
 import { spawnSync } from "node:child_process";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const read = (path) => readFileSync(resolve(root, path), "utf8");
+const read = (path) => fs.readFileSync(resolve(root, path), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -19,7 +12,8 @@ const files = ["excel/src/functions.html", "excel/generated/functions.json", "ex
 const metadataPath = "excel/generated/functions.json";
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(resolve(root, "excel/src"))
+  for (const file of fs
+    .readdirSync(resolve(root, "excel/src"))
     .sort()
     .filter((p) => p.endsWith(".ts"))) {
     const source = read(`excel/src/${file}`);
@@ -70,10 +64,8 @@ function metadata() {
         },
       });
     }
-    if (
-      (source.match(/@customfunction\b/g) ?? []).length !==
-      functions.filter((f) => source.includes(`@customfunction ${f.id}\n`)).length
-    )
+    const count = functions.filter((f) => source.includes(`@customfunction ${f.id}\n`)).length;
+    if ((source.match(/@customfunction\b/g) ?? []).length !== count)
       fail(`${file}: unsupported custom function declaration`);
   }
   return `${JSON.stringify({ functions }, null, 2)}\n`;
@@ -81,11 +73,11 @@ function metadata() {
 function functionsJson(check) {
   const expected = metadata();
   if (!check) {
-    mkdirSync(resolve(root, "excel/generated"), { recursive: true });
-    writeFileSync(resolve(root, metadataPath), expected);
+    fs.mkdirSync(resolve(root, "excel/generated"), { recursive: true });
+    fs.writeFileSync(resolve(root, metadataPath), expected);
     return;
   }
-  const actual = existsSync(resolve(root, metadataPath)) ? read(metadataPath) : "";
+  const actual = fs.existsSync(resolve(root, metadataPath)) ? read(metadataPath) : "";
   const lines = expected.split("\n"),
     old = actual.split("\n");
   let id = "metadata";
@@ -134,21 +126,17 @@ function checkManifest() {
   const version = JSON.parse(read("excel/package.json")).version;
   if (!xml.includes(`<Version>${version}.0</Version>`))
     fail("Manifest Version differs from package.json");
-  const resources = [
-    ...xml.matchAll(
-      /(?:DefaultValue|SourceLocation)="(https:[^"]+)"|<SourceLocation DefaultValue="(https:[^"]+)"/g,
-    ),
-  ];
+  const resources = [...xml.matchAll(/(?:DefaultValue|SourceLocation)="([a-z]+:\/\/[^"]+)"/g)];
   if (!resources.length) fail("Missing manifest resources");
   for (const match of resources) {
-    const url = new URL(match[1] ?? match[2]);
+    const url = new URL(match[1]);
     const path = url.pathname.slice(1);
     if (
       url.origin !== "https://localhost:3000" ||
       url.search ||
       url.hash ||
       !files.includes(path) ||
-      !existsSync(resolve(root, path))
+      !fs.existsSync(resolve(root, path))
     )
       fail(`Missing build resource: ${url.href}`);
   }
@@ -161,28 +149,19 @@ function build(out) {
   functionsJson(true);
   if (!out) fail("build requires an output directory");
   const dest = resolve(out);
-  const compiled = spawnSync(
-    "tsc",
-    [
-      "-p",
-      resolve(root, "excel/tsconfig.json"),
-      "--rootDir",
-      root,
-      "--outDir",
-      dest,
-      "--noEmitOnError",
-    ],
-    { stdio: "inherit" },
-  );
+  const config = resolve(root, "excel/tsconfig.json");
+  const args = ["-p", config, "--rootDir", root, "--outDir", dest, "--noEmitOnError"];
+  const compiled = spawnSync("tsc", args, { stdio: "inherit" });
   if (compiled.error || compiled.status !== 0) fail("TypeScript build failed");
   for (const path of [...files, "wasm/js/qinfo.js"]) {
     const target = resolve(dest, path);
-    mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(resolve(root, path), target);
+    fs.mkdirSync(dirname(target), { recursive: true });
+    fs.copyFileSync(resolve(root, path), target);
   }
-  copyFileSync(resolve(root, "excel/manifest.xml"), resolve(dest, "manifest.xml"));
+  fs.copyFileSync(resolve(root, "excel/manifest.xml"), resolve(dest, "manifest.xml"));
   const wasm = resolve(root, "target/wasm/ricemath_qinfo_wasm.wasm");
-  if (existsSync(wasm)) copyFileSync(wasm, resolve(dest, "excel/src/ricemath_qinfo_wasm.wasm"));
+  if (fs.existsSync(wasm))
+    fs.copyFileSync(wasm, resolve(dest, "excel/src/ricemath_qinfo_wasm.wasm"));
   else console.log("SKIPPED: wasm module is not built");
 }
 try {
