@@ -8,6 +8,7 @@ func checkUnit[T Float](name string, p T) error {
 }
 
 func checkKraus[T Float](d int, k []Complex[T]) error {
+	if e := checkDim("d", d); e != nil { return e }
 	if len(k) == 0 || len(k)%(d*d) != 0 {
 		return &InvalidInputError{"kraus", "must contain a nonempty multiple of d*d entries"}
 	}
@@ -86,15 +87,12 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 	clear(out[:4*n])
 	a, b := sqrt(1-p), sqrt(p)
 	switch channel {
-	case QubitChannelBitFlip:
+	case QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelBitPhaseFlip:
 		out[0], out[3] = ComplexReal(a), ComplexReal(a)
-		out[5], out[6] = ComplexReal(b), ComplexReal(b)
-	case QubitChannelPhaseFlip:
-		out[0], out[3] = ComplexReal(a), ComplexReal(a)
-		out[4], out[7] = ComplexReal(b), ComplexReal(-b)
-	case QubitChannelBitPhaseFlip:
-		out[0], out[3] = ComplexReal(a), ComplexReal(a)
-		out[5], out[6] = NewComplex(T(0), -b), NewComplex(T(0), b)
+		i, j, x, y := 5, 6, ComplexReal(b), ComplexReal(b)
+		if channel == QubitChannelPhaseFlip { i, j, y = 4, 7, ComplexReal(-b) }
+		if channel == QubitChannelBitPhaseFlip { x, y = NewComplex(T(0), -b), NewComplex(T(0), b) }
+		out[i], out[j] = x, y
 
 	case QubitChannelDepolarizing:
 		c, q := sqrt(1-T(T(0.75)*p)), sqrt(T(T(0.25)*p))
@@ -117,9 +115,6 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 // blocks, exactly d*d finite rho entries, then out and work capacities d*d.
 // Hermiticity and completeness are unrestricted; buffers must be disjoint.
 func ApplyKraus[T Float](d int, kraus []Complex[T], rho []Complex[T], out []Complex[T], work []Complex[T]) error {
-	if e := checkDim("d", d); e != nil {
-		return e
-	}
 	if e := checkKraus(d, kraus); e != nil {
 		return e
 	}
@@ -179,14 +174,9 @@ func Depolarize[T Float](d int, p T, rho []Complex[T], out []Complex[T]) error {
 		trace = trace.Add(rho[i*d+i])
 	}
 	f := trace.Scale(p / T(d))
-	for i := range d {
-		for j := range d {
-			v := rho[i*d+j].Scale(1 - p)
-			if i == j {
-				v = v.Add(f)
-			}
-			out[i*d+j] = v
-		}
+	for at := range d*d {
+		out[at] = rho[at].Scale(1-p)
+		if at/d == at%d { out[at] = out[at].Add(f) }
 	}
 	return nil
 }
@@ -195,9 +185,6 @@ func Depolarize[T Float](d int, p T, rho []Complex[T], out []Complex[T]) error {
 // InvalidInputError checks d in 1..MaxDim, nonempty complete finite kraus
 // blocks, then exactly d*d finite target entries; unitarity is unrestricted.
 func ProcessFidelity[T Float](d int, kraus []Complex[T], target []Complex[T]) (T, error) {
-	if e := checkDim("d", d); e != nil {
-		return 0, e
-	}
 	if e := checkKraus(d, kraus); e != nil {
 		return 0, e
 	}
