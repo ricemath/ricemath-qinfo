@@ -1,5 +1,7 @@
 // Given native dispatcher/core results, the WASM export layer must produce identical bits.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { load, QinfoError } from '../js/qinfo.js';
 const module = await WebAssembly.compile(await readFile(process.argv[2]));
@@ -11,6 +13,12 @@ const bits = value => { view.setFloat64(0, value, true); return view.getBigUint6
 const list = s => s === '-' ? [] : s.split(',');
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
+if (input.trimEnd().endsWith('END 1010')) {
+  const binary = fileURLToPath(new URL('../../target/debug/examples/fixture_results', import.meta.url));
+  const extra = execFileSync(binary, ['--extended'], { encoding: 'utf8', timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
+  assert.ok(extra.startsWith(input.replace(/END 1010\s*$/, '')), 'original rows preserved');
+  input = extra;
+}
 const counts = { f64: 0, f32: 0 }, seen = new Set(), differences = [];
 let end;
 for (const line of input.trimEnd().split('\n')) {
@@ -38,16 +46,17 @@ for (const line of input.trimEnd().split('\n')) {
   }
 }
 assert.equal(counts.f64 + counts.f32, end, 'END count');
-assert.equal(end, 1010, 'total rows');
-assert.equal(counts.f64, 505); assert.equal(counts.f32, 505);
-for (const precision of Object.keys(counts)) for (const name of m.functionNames.slice(0, 31)) assert.ok(seen.has(`${precision}:${name}`), `missing ${precision} ${name}`);
+const extended = seen.has('f64:conditional_entropy');
+assert.equal(end, extended ? 2098 : 1010, 'total rows');
+assert.equal(counts.f64, extended ? 1049 : 505); assert.equal(counts.f32, counts.f64);
+for (const precision of Object.keys(counts)) for (const name of extended ? m.functionNames : m.functionNames.slice(0, 31)) assert.ok(seen.has(`${precision}:${name}`), `missing ${precision} ${name}`);
 if (differences.length) { console.error(differences.slice(0, 20).join('\n')); process.exit(1); }
 // Inputs and printed concurrence from capi/examples/example.c.
 const bell = Array(32).fill(0);
 for (const i of [0, 3, 12, 15]) bell[2 * i] = 0.5;
 const mixed = [0.5, 0, 0, 0, 0, 0, 0.5, 0];
 const werner = bell.map((v, i) => i % 2 === 0 ? 0.7 * v + (i % 10 === 0 ? 0.075 : 0) : 0);
-// The original fixture stream covers the first 31 functions. New bindings have separate proofs.
+// Every function is covered by native core/dispatcher and wasm bit comparisons.
 assert.deepEqual(m.f64.gellMannVector(2, mixed), m.f64.call('gell_mann_vector', [2], mixed));
 let checks = 0;
 for (const f of [m.f64, m.f32]) {

@@ -7,7 +7,7 @@ use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
 /// Function numbers in C header order, covering all C functions.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 32] = [
+pub const FUNCTION_NAMES: [&CStr; 43] = [
     c"hermitian_eigenvalues", c"hermitian_eigen", c"psd_sqrt",
     c"density_from_ket", c"purity", c"kron",
     c"partial_trace", c"partial_transpose", c"negativity",
@@ -19,6 +19,9 @@ pub const FUNCTION_NAMES: [&CStr; 32] = [
     c"depolarize", c"choi_from_kraus", c"superoperator_from_kraus",
     c"ptm_from_kraus", c"kraus_from_choi", c"haar_state",
     c"haar_unitary", c"gell_mann_vector",
+    c"density_from_gell_mann", c"pauli_channel_kraus", c"generalized_amplitude_damping_kraus",
+    c"process_fidelity", c"average_gate_fidelity", c"partial_trace_multi", c"permute_subsystems",
+    c"concurrence_pure", c"i_concurrence", c"conditional_entropy", c"mutual_information",
 ];
 /// Malformed numbered call.
 pub const RM_QINFO_WASM_BAD_CALL: i32 = 100;
@@ -53,7 +56,8 @@ fn bad(detail: &mut RmQinfoErrorDetail, reason: &str) -> i32 {
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
     out.clear();
-    if function > 31 { return bad(detail, "unknown function"); }
+    if (32..=42).contains(&function) { return extra::<T>(function, ints, args, out, detail); }
+    if function > 42 { return bad(detail, "unknown function"); }
     let count = match function { 10 | 17..=20 => 0, 21 => ints.len(), 5 | 8 | 9 => 2, 6 | 7 => 3, _ => 1 };
     if ints.len() != count { return bad(detail, "wrong integer count"); }
     let dims = match function { 5..=9 => 2, 21 | 22 => 0, _ => count };
@@ -67,6 +71,64 @@ fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
         .filter_map(|z| z.first().zip(z.get(1)))
         .map(|(re, im)| Complex::new(T::from_f64(*re), T::from_f64(*im)))
         .collect()
+}
+
+// Later core functions have no C export; keep their numbering after the original table.
+#[rustfmt::skip]
+fn extra<T: Float>(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
+    use ricemath_qinfo::{bloch, channel, composite, concurrence, entropy};
+    let count = match f { 33 | 34 | 39 => 0, 35 | 36 | 40..=42 => 2, 37 | 38 => ints.len(), _ => 1 };
+    if ints.len() != count || ints.iter().any(|v| *v < 0) { return bad(detail, "invalid integer arguments"); }
+    let i: Vec<usize> = ints.iter().map(|v| usize::try_from(*v).unwrap_or(0)).collect();
+    let d = i.first().copied().unwrap_or(0); let db = i.get(1).copied().unwrap_or(0);
+    if matches!(f, 37 | 38) && (d > 64 || i.len() < 1 + d) { return bad(detail, "invalid subsystem lists"); }
+    let real: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
+    let a = cm::<T>(args);
+    let mut matrix = vec![Complex::<T>::zero(); 64 * 64];
+    let mut work = vec![Complex::<T>::zero(); 3 * 64 * 64];
+    let scalar = |n| real.get(n).copied().unwrap_or(T::NAN);
+    let outcome = match f {
+        32 => bloch::density_from_gell_mann(d, &real, &mut matrix).map(|()| (None, d * d, false)),
+        33 => channel::pauli_channel_kraus(scalar(0), scalar(1), scalar(2), &mut matrix).map(|n| (None, 4 * n, true)),
+        34 => channel::generalized_amplitude_damping_kraus(scalar(0), scalar(1), &mut matrix).map(|n| (None, 4 * n, true)),
+        35 | 36 => {
+            let split = (2 * db).min(args.len());
+            let (k, target) = args.split_at(split);
+            let (k, target) = (cm::<T>(k), cm::<T>(target));
+            (if f == 35 { channel::process_fidelity(d, &k, &target) } else { channel::average_gate_fidelity(d, &k, &target) }).map(|v| (Some(v), 0, false))
+        }
+        37 | 38 => {
+            let (dims, sel) = i.get(1..).unwrap_or_default().split_at(d);
+            if f == 37 {
+                let keep: Vec<bool> = sel.iter().map(|v| *v == 1).collect();
+                composite::partial_trace_multi(dims, &keep, &a, &mut matrix).map(|n| (None, n * n, false))
+            } else { composite::permute_subsystems(dims, sel, &a, &mut matrix).map(|()| (None, a.len(), false)) }
+        }
+        39 => concurrence::concurrence_pure(&a).map(|v| (Some(v), 0, false)),
+        40 => concurrence::i_concurrence(d, db, &a).map(|v| (Some(v), 0, false)),
+        41 => entropy::conditional_entropy(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
+        _ => entropy::mutual_information(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
+    };
+    *detail = zero_detail();
+    match outcome {
+        Ok((value, len, count)) => {
+            if let Some(v) = value { out.push(v.to_f64()); }
+            if count { out.push(4.0); }
+            out.extend(matrix.iter().take(len).flat_map(|z| [z.re.to_f64(), z.im.to_f64()]));
+            0
+        }
+        Err(error) => {
+            let (code, field, reason) = match error {
+                ricemath_qinfo::Error::InvalidInput { name, reason } => (1, name, reason),
+                ricemath_qinfo::Error::NoValue { reason } => (2, "", reason),
+                _ => (5, "", "unknown error"),
+            };
+            detail.code = code;
+            for (o, b) in detail.field.iter_mut().zip(field.bytes()) { *o = c_char::from_ne_bytes([b]); }
+            for (o, b) in detail.reason.iter_mut().zip(reason.bytes()) { *o = c_char::from_ne_bytes([b]); }
+            code
+        }
+    }
 }
 
 // Each instantiation calls the corresponding concrete C exports, with identical layouts.
@@ -198,7 +260,7 @@ exports! {
     rm_qinfo_wasm_result_ptr() -> u32, "Address of the last result list.", STATE.with(|s| addr(s.borrow().out.as_ptr()));
     rm_qinfo_wasm_result_len() -> u32, "Length of the last result list in f64 values.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_qinfo_wasm_detail_ptr() -> u32, "Address of the last call's 208-byte C error detail.", STATE.with(|s| addr(core::ptr::from_ref(&s.borrow().detail)));
-    rm_qinfo_wasm_function_count() -> u32, "Count of bound functions.", 32;
+    rm_qinfo_wasm_function_count() -> u32, "Count of bound functions.", u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0);
     rm_qinfo_wasm_function_name(function: u32) -> u32, "Address of a static NUL-terminated function name, or zero.",
         usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| addr(s.as_ptr()));
     rm_qinfo_wasm_kind_name(code: i32) -> u32, "Address of the static NUL-terminated error kind name.", addr(kind_name(code));
@@ -347,7 +409,7 @@ mod tests {
         // SAFETY: all pointers refer to live disjoint values; the empty input has length zero.
         unsafe { c::rm_qinfo_purity(0, [].as_ptr(), 0, &raw mut value, &raw mut direct); }
         assert_eq!(d, direct); assert_eq!(text(&d.field), "d"); assert_eq!(out.len(), 0);
-        for (f, ints, reason) in [(32, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension")] {
+        for (f, ints, reason) in [(43, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension")] {
             out.push(1.0); assert_eq!(call::<f64>(f, &ints, &[], &mut out, &mut d), 100);
             assert_eq!(out.len(), 0); assert_eq!(text(&d.reason), reason);
             let mut expected = zero_detail(); expected.code = 100;
@@ -373,11 +435,11 @@ mod tests {
         let header = include_str!("../../capi/include/ricemath_qinfo.h");
         let names: Vec<_> = header.lines().filter_map(|l| l.strip_prefix("int32_t rm_qinfo_")).filter_map(|l| l.split_once('(').map(|p| p.0)).filter(|s| !s.ends_with("_f32") && !s.starts_with("error_")).collect();
         // C-only exports may extend the header after the numbered functions.
-        assert!(names.len() >= FUNCTION_NAMES.len());
-        assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..FUNCTION_NAMES.len()]);
+        assert!(names.len() >= 32);
+        assert_eq!(FUNCTION_NAMES.iter().take(32).map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..32]);
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C library returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(c::rm_qinfo_version()) }.to_str().unwrap(), q::VERSION);
-        assert_eq!(rm_qinfo_wasm_function_count(), 32); assert_eq!(rm_qinfo_wasm_function_name(32), 0);
+        assert_eq!(rm_qinfo_wasm_function_count(), 43); assert_eq!(rm_qinfo_wasm_function_name(43), 0);
     }
 }
