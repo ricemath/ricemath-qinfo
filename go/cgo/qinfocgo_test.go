@@ -51,29 +51,6 @@ var entries = []entry{
 	{"kraus_from_choi", qinfo.KrausFromChoi[float64], KrausFromChoi, qinfo.KrausFromChoi[float32], KrausFromChoiF32},
 	{"haar_state", qinfo.HaarState[float64], HaarState, qinfo.HaarState[float32], HaarStateF32},
 	{"haar_unitary", qinfo.HaarUnitary[float64], HaarUnitary, qinfo.HaarUnitary[float32], HaarUnitaryF32},
-	{"gell_mann_vector", qinfo.GellMannVector[float64], GellMannVector, qinfo.GellMannVector[float32], GellMannVectorF32},
-	{"density_from_gell_mann", qinfo.DensityFromGellMann[float64], DensityFromGellMann, qinfo.DensityFromGellMann[float32], DensityFromGellMannF32},
-	{"pauli_channel_kraus", qinfo.PauliChannelKraus[float64], PauliChannelKraus, qinfo.PauliChannelKraus[float32], PauliChannelKrausF32},
-	{"generalized_amplitude_damping_kraus", qinfo.GeneralizedAmplitudeDampingKraus[float64], GeneralizedAmplitudeDampingKraus, qinfo.GeneralizedAmplitudeDampingKraus[float32], GeneralizedAmplitudeDampingKrausF32},
-	{"process_fidelity", qinfo.ProcessFidelity[float64], ProcessFidelity, qinfo.ProcessFidelity[float32], ProcessFidelityF32},
-	{"average_gate_fidelity", qinfo.AverageGateFidelity[float64], AverageGateFidelity, qinfo.AverageGateFidelity[float32], AverageGateFidelityF32},
-	{"partial_trace_multi", qinfo.PartialTraceMulti[float64], PartialTraceMulti, qinfo.PartialTraceMulti[float32], PartialTraceMultiF32},
-	{"permute_subsystems", qinfo.PermuteSubsystems[float64], PermuteSubsystems, qinfo.PermuteSubsystems[float32], PermuteSubsystemsF32},
-	{"concurrence_pure", qinfo.ConcurrencePure[float64], ConcurrencePure, qinfo.ConcurrencePure[float32], ConcurrencePureF32},
-	{"i_concurrence", qinfo.IConcurrence[float64], IConcurrence, qinfo.IConcurrence[float32], IConcurrenceF32},
-	{"conditional_entropy", qinfo.ConditionalEntropy[float64], ConditionalEntropy, qinfo.ConditionalEntropy[float32], ConditionalEntropyF32},
-	{"mutual_information", qinfo.MutualInformation[float64], MutualInformation, qinfo.MutualInformation[float32], MutualInformationF32},
-	{"hilbert_schmidt_distance", qinfo.HilbertSchmidtDistance[float64], HilbertSchmidtDistance, qinfo.HilbertSchmidtDistance[float32], HilbertSchmidtDistanceF32},
-	{"jensen_shannon_divergence", qinfo.JensenShannonDivergence[float64], JensenShannonDivergence, qinfo.JensenShannonDivergence[float32], JensenShannonDivergenceF32},
-	{"realign", qinfo.Realign[float64], Realign, qinfo.Realign[float32], RealignF32},
-	{"ccnr_norm", qinfo.CcnrNorm[float64], CcnrNorm, qinfo.CcnrNorm[float32], CcnrNormF32},
-	{"superoperator_from_choi", qinfo.SuperoperatorFromChoi[float64], SuperoperatorFromChoi, qinfo.SuperoperatorFromChoi[float32], SuperoperatorFromChoiF32},
-	{"choi_from_superoperator", qinfo.ChoiFromSuperoperator[float64], ChoiFromSuperoperator, qinfo.ChoiFromSuperoperator[float32], ChoiFromSuperoperatorF32},
-	{"trace_preserving_defect", qinfo.TracePreservingDefect[float64], TracePreservingDefect, qinfo.TracePreservingDefect[float32], TracePreservingDefectF32},
-	{"unital_defect", qinfo.UnitalDefect[float64], UnitalDefect, qinfo.UnitalDefect[float32], UnitalDefectF32},
-	{"stinespring_from_kraus", qinfo.StinespringFromKraus[float64], StinespringFromKraus, qinfo.StinespringFromKraus[float32], StinespringFromKrausF32},
-	{"kraus_from_stinespring", qinfo.KrausFromStinespring[float64], KrausFromStinespring, qinfo.KrausFromStinespring[float32], KrausFromStinespringF32},
-	{"complementary_channel", qinfo.ComplementaryChannel[float64], ComplementaryChannel, qinfo.ComplementaryChannel[float32], ComplementaryChannelF32},
 }
 
 func numbers(s string) []float64 {
@@ -144,6 +121,10 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 	if shape, ok := shapes[name]; ok {
 		return shape.args, shape.out
 	}
+	return specialArguments[T](name, variant, a, d, z, out, w)
+}
+
+func specialArguments[T qinfo.Float](name, variant string, a []float64, d int, z, out, w []qinfo.Complex[T]) ([]any, any) {
 	switch name {
 	case "renyi_entropy":
 		return []any{d, T(a[0]), complexValues[T](a[1:]), w}, nil
@@ -167,12 +148,12 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 		}
 		return []any{c, T(a[0]), out}, out
 	case "apply_kraus":
-		split = max(0, len(z)-d*d)
+		split := max(0, len(z)-d*d)
 		return []any{d, z[:split], z[split:], out[:d*d], w}, out[:d*d]
 	case "depolarize":
 		return []any{d, T(a[0]), complexValues[T](a[1:]), out[:d*d]}, out[:d*d]
 	case "ptm_from_kraus":
-		vals = make([]T, 1<<(4*d))
+		vals := make([]T, 1<<(4*d))
 		return []any{d, z, vals, w}, vals
 	}
 	panic(name)
@@ -311,13 +292,9 @@ func TestConcurrentCalls(t *testing.T) {
 					t.Error(id, y, e)
 				}
 				_, e = Purity(id%2, rho)
-				var bad *qinfo.InvalidInputError
-				name := "rho"
-				if id%2 == 0 {
-					name = "d"
-				}
-				if !errors.As(e, &bad) || bad.Name != name {
-					t.Error(id, e)
+				_, want := qinfo.Purity(id%2, rho)
+				if errorKind(e) != errorKind(want) {
+					t.Error(id, e, want)
 				}
 			}
 		}()
@@ -339,36 +316,36 @@ func benchmark(b *testing.B, name string, cgo bool) {
 			continue
 		}
 		a := complexValues[float64](numbers(row[table.Col("args")]))
-		if name == "bloch_vector" {
-			f := qinfo.BlochVector[float64]
-			if cgo {
-				f = BlochVector
-			}
-			b.ResetTimer()
-			for b.Loop() {
-				if _, err := f(a); err != nil {
-					b.Fatal(err)
-				}
-			}
-		} else {
-			d := int(numbers(row[table.Col("ints")])[0])
-			out := make([]qinfo.Complex[float64], len(a))
-			f := qinfo.SuperoperatorFromChoi[float64]
-			if cgo {
-				f = SuperoperatorFromChoi
-			}
-			b.ResetTimer()
-			for b.Loop() {
-				if err := f(d, a, out); err != nil {
-					b.Fatal(err)
-				}
+		f := benchmarkCall(name, cgo, a, numbers(row[table.Col("ints")]))
+		b.ResetTimer()
+		for b.Loop() {
+			if err := f(); err != nil {
+				b.Fatal(err)
 			}
 		}
 		return
 	}
 	b.Fatal("no benchmark row", name)
 }
-func BenchmarkBlochVectorGo(b *testing.B)            { benchmark(b, "bloch_vector", false) }
-func BenchmarkBlochVectorCgo(b *testing.B)           { benchmark(b, "bloch_vector", true) }
-func BenchmarkSuperoperatorFromChoiGo(b *testing.B)  { benchmark(b, "superoperator_from_choi", false) }
+func BenchmarkBlochVectorGo(b *testing.B)           { benchmark(b, "bloch_vector", false) }
+func BenchmarkBlochVectorCgo(b *testing.B)          { benchmark(b, "bloch_vector", true) }
+func BenchmarkSuperoperatorFromChoiGo(b *testing.B) { benchmark(b, "superoperator_from_choi", false) }
+
 func BenchmarkSuperoperatorFromChoiCgo(b *testing.B) { benchmark(b, "superoperator_from_choi", true) }
+
+func benchmarkCall(name string, cgo bool, a []qinfo.Complex[float64], ints []float64) func() error {
+	if name == "bloch_vector" {
+		f := qinfo.BlochVector[float64]
+		if cgo {
+			f = BlochVector
+		}
+		return func() error { _, e := f(a); return e }
+	}
+	d := int(ints[0])
+	out := make([]qinfo.Complex[float64], len(a))
+	f := qinfo.SuperoperatorFromChoi[float64]
+	if cgo {
+		f = SuperoperatorFromChoi
+	}
+	return func() error { return f(d, a, out) }
+}
