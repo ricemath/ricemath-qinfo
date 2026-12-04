@@ -72,8 +72,11 @@ await test("Given native results, when replayed through custom functions, then b
     assert.equal(source.function, name, id);
     const invoke = (): number | number[][] =>
       fn(...argumentsFor(name, list(ints).map(Number), list(args).map(fromBits)));
-    if (Number(code)) assert.throws(invoke, /#NUM!:/, id);
-    else {
+    if (Number(code)) {
+      const kind = Number(code) & 255;
+      const expected = kind === 1 || kind === 2 ? /^#NUM!:/ : /^#VALUE!:/;
+      assert.throws(invoke, expected, id);
+    } else {
       const value = invoke();
       assert.deepEqual(bits(typeof value === "number" ? [value] : value.flat()), list(output), id);
     }
@@ -89,4 +92,21 @@ await test("Given native results, when replayed through custom functions, then b
   ])
     assert.ok(seen.has(name), `missing replay ${name}`);
   console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
+});
+
+await test("Given invalid integers and enums, when called, then Excel reports NUM", (): void => {
+  for (const [name, args] of [
+    ["qubit_channel_kraus", [-1, 0.5]],
+    ["qubit_channel_kraus", [6, 0.5]],
+    ["density_from_gell_mann", [2.5, [[]]]],
+    ["partial_trace", [2, 2, 0.5, [[]]]],
+    ["partial_trace_multi", [[[2, NaN]], [[1, 0]], [[]]]],
+    ["partial_trace_multi", [[[2, 2]], [[1, 2]], [[]]]],
+    ["permute_subsystems", [[[2, 2]], [[0, 1.5]], [[]]]],
+    ["hermitian_eigen", [Infinity, [[]]]],
+  ] as const) {
+    const fn = bound[name];
+    assert.ok(fn);
+    assert.throws((): unknown => fn(...(args as (number | number[][])[])), /#NUM!:/);
+  }
 });
