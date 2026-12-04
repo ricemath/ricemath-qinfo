@@ -13,3 +13,4 @@ I recorded a scope question in NEEDS_OWNER.json: the likely XLL repair requires 
 Go race tests passed in 2.770 seconds; the gate is still compiling its cross-platform Go builds. I am waiting for the complete gate result before closing the scope question.
 - 2026-12-04T14:01:30Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-10dabe7a62ec4d599a72d69bcaf40f2d.md, go/docs_test.go, go/example_test.go, matlab/src/mex_core.c, matlab/tests/test_part1.m, tools/gate.sh, tools/matlab/gen_mex.py.
 The rerun has passed Go cross builds, all 667 Perl checks, and MATLAB style/lint/metric checks. The remaining gate checks are MATLAB C/Octave and Excel; Windows-target checks will be skipped because the target is absent.
+MATLAB/Octave tests passed (12/12 part-one checks and 7/7 shape checks). Excel strict TypeScript checking has passed; the gate is now checking Excel eslint and formatting.
