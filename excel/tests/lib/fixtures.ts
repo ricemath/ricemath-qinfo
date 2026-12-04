@@ -35,14 +35,9 @@ export async function results(): Promise<string[][]> {
   const lines = text.trimEnd().split("\n");
   assert.equal(lines.pop(), "END 2098", "complete extended native stream");
   assert.equal(lines.length, 2098);
-  return lines
-    .map((line: string): string[] => {
-      const row = line.split("\t");
-      assert.equal(row[0], "R");
-      assert.equal(row.length, 9);
-      return row;
-    })
-    .filter((row: string[]): boolean => row[1] === "f64");
+  const rows = lines.map((line: string): string[] => line.split("\t"));
+  assert.ok(rows.every((row: string[]): boolean => row[0] === "R" && row.length === 9));
+  return rows.filter((row: string[]): boolean => row[1] === "f64");
 }
 export async function fixture(id: string): Promise<string> {
   const [name = "", line = "0"] = id.split(":");
