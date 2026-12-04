@@ -25,3 +25,71 @@ func haarReplay[T Float](t *testing.T) {
 		requireProperty(t, r.rows == want && r.errorRows == 3, r)
 	}
 }
+
+// Given full-rank samples, when Haar runs, then norm, orthonormal columns, first column and phase conventions hold.
+func TestHaarStateHaarUnitaryProperties(t *testing.T) {
+	haarProperties[float64](t)
+	haarProperties[float32](t)
+}
+func haarGrid[T Float](d int) []T {
+	a := make([]T, 2*d*d)
+	for k := range a {
+		a[k] = T(k%7 + 1)
+		if k%2 == 1 {
+			a[k] *= -.5
+		}
+	}
+	for i := range d {
+		a[2*(i*d+i)] += T(16 * d)
+	}
+	return a
+}
+func haarProperties[T Float](t *testing.T) {
+	for _, d := range []int{1, 2, 3, 8} {
+		a, u, psi, first := haarGrid[T](d), zeros[T](d*d+1), zeros[T](d+1), make([]T, 2*d)
+		u[d*d], psi[d] = NewComplex(T(17), T(-19)), NewComplex(T(17), T(-19))
+		mustOK(t, HaarUnitary(d, a, u))
+		for i := range d {
+			first[2*i], first[2*i+1] = a[2*i*d], a[2*i*d+1]
+		}
+		mustOK(t, HaarState(d, first, psi))
+		norm := T(0)
+		for i := range d {
+			requireProperty(t, closeTo(u[i*d].Re, psi[i].Re, 0) && closeTo(u[i*d].Im, psi[i].Im, 0), "first column")
+			norm += psi[i].NormSqr()
+		}
+		requireProperty(t, closeTo(norm, T(1), 16) && closeTo(u[d*d].Re, T(17), 0) && closeTo(psi[d].Im, T(-19), 0), "norm/tail")
+		for j := range d {
+			for k := range d {
+				ip := ComplexZero[T]()
+				for i := range d {
+					ip = ip.Add(u[i*d+j].Conj().Mul(u[i*d+k]))
+				}
+				want := T(0)
+				if j == k {
+					want = 1
+				}
+				requireProperty(t, closeTo(ip.Re, want, float64(64*d)) && closeTo(ip.Im, T(0), float64(64*d)), "orthonormal", d, j, k)
+			}
+		}
+		for j := range d {
+			r := ComplexZero[T]()
+			for i := range d {
+				r = r.Add(u[i*d+j].Conj().Mul(normalSample(a, i*d+j)))
+			}
+			requireProperty(t, r.Re > 0 && abs(r.Im) <= T(64*d)*epsilon[T]()*fmax(r.Re, 1), "phase")
+		}
+	}
+	requireProperty(t, matchesError("NoValue", HaarState(2, make([]T, 4), zeros[T](2))), "zero state")
+	for _, a := range [][]T{make([]T, 8), {1, 0, 2, 0, 0, 0, 0, 0}} {
+		requireProperty(t, matchesError("NoValue", HaarUnitary(2, a, zeros[T](4))), "dependent unitary")
+	}
+	for _, f := range []func(int, []T, []Complex[T]) error{HaarState[T], HaarUnitary[T]} {
+		expectInput(t, f(0, nil, nil), "d")
+		expectInput(t, f(1, nil, nil), "normals")
+		expectInput(t, f(1, []T{1, 0}, nil), "out")
+	}
+	a, u := []T{-2, 0, 0, 0, 0, 0, -3, 0}, zeros[T](4)
+	mustOK(t, HaarUnitary(2, a, u))
+	requireProperty(t, closeTo(u[0].Re, T(-1), 0) && closeTo(u[3].Re, T(-1), 0), "negative diagonal phase")
+}
