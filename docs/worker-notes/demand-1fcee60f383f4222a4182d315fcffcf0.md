@@ -10,3 +10,4 @@ Added archive metadata/content and checkout-output rejection checks; a path-with
 Archive checks now pass with spaces in the output path, all wrapper names and licences included, staging removed, and checkout destinations rejected before creation; full gate remains running.
 Confirmed the README diff against the dependency head; reduced it to exactly one added MATLAB bullet, with no other line changes.
 All new MATLAB lint and metric checks pass; README is exactly one added line. Waiting for the CPU-limited full gate compilation and test run.
+Verified scope against the actual starting merge: only the seven named task files plus the mandatory worker note differ; no protected paths changed.
