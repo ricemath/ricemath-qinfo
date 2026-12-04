@@ -21,7 +21,7 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, const double *b, XLOPER12
 static XLOPER12 *replay_call(HMODULE dll, const char *name, const double *ints, size_t ni, const double *args, size_t na) {
     double b[3] = {0}; XLOPER12 q[3] = {0}; static XLOPER12 storage[3][8192]; size_t offset = 0; size_t split = 0;
     for (size_t i = 0; i < ni && i < 3; ++i) { b[i] = ints[i]; }
-    if (strcmp(name, "pauli_expectation") == 0) { double codes[64]; for (size_t i = 0; i < ni; ++i) { codes[i] = ints[i]; } q[0] = cells(codes, ni, storage[0]); q[1] = cells(args, na, storage[1]); return invoke(dll, name, b, q); }
+    if (strcmp(name, "pauli_expectation") == 0) { q[0] = cells(ints, ni, storage[0]); q[1] = cells(args, na, storage[1]); return invoke(dll, name, b, q); }
     if (strcmp(name, "renyi_entropy") == 0 || strcmp(name, "depolarize") == 0) { if (na == 0) { return NULL; } b[1] = args[0]; offset = 1; }
     if (strcmp(name, "qubit_channel_kraus") == 0) { if (na == 0) { return NULL; } b[1] = args[0]; return invoke(dll, name, b, q); }
     size_t d = integer_replay(b[0]);
