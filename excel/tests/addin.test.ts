@@ -28,9 +28,15 @@ await test("Given generated metadata, when checked, then all 54 functions have t
   };
   assert.equal(data.functions.length, 54);
   const bloch = data.functions.find((fn) => fn.id === "BLOCH_VECTOR");
-  assert.deepEqual(bloch?.parameters.map((p) => [p.name, p.dimensionality]), [["rho", "matrix"]]);
+  assert.deepEqual(
+    bloch?.parameters.map((p) => [p.name, p.dimensionality]),
+    [["rho", "matrix"]],
+  );
   const kron = data.functions.find((fn) => fn.id === "KRON");
-  assert.deepEqual(kron?.parameters.map((p) => p.dimensionality), ["scalar", "matrix", "scalar", "matrix"]);
+  assert.deepEqual(
+    kron?.parameters.map((p) => p.dimensionality),
+    ["scalar", "matrix", "scalar", "matrix"],
+  );
 });
 await test("Given changed param text, when checked, then the first difference names its function", (): void => {
   const dir = sandbox();
@@ -42,7 +48,10 @@ await test("Given changed param text, when checked, then the first difference na
 await test("Given missing documentation, when generated, then the function is named", (): void => {
   for (const [from, to] of [
     ["Return the three Bloch coordinates of a qubit matrix.", ""],
-    ["@param rho Dimensionless finite Hermitian 2 by 2 matrix, interleaved real/imaginary entries.", "@param rho"],
+    [
+      "@param rho Dimensionless finite Hermitian 2 by 2 matrix, interleaved real/imaginary entries.",
+      "@param rho",
+    ],
   ]) {
     assert.ok(from !== undefined && to !== undefined);
     const dir = sandbox();

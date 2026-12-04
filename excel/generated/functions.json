@@ -1,0 +1,1384 @@
+{
+  "functions": [
+    {
+      "id": "BLOCH_VECTOR",
+      "name": "BLOCH_VECTOR",
+      "description": "Return the three Bloch coordinates of a qubit matrix.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian 2 by 2 matrix, interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DENSITY_FROM_BLOCH",
+      "name": "DENSITY_FROM_BLOCH",
+      "description": "Build a qubit matrix from Cartesian Bloch coordinates.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Three finite dimensionless coordinates (x, y, z); norm is not restricted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PAULI_EXPECTATION",
+      "name": "PAULI_EXPECTATION",
+      "description": "Return the expectation of a Pauli string, first entry most significant.",
+      "parameters": [
+        {
+          "name": "paulis",
+          "description": "One to six dimensionless enum codes: I=0, X=1, Y=2, Z=3.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian 2^n by 2^n matrix, interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GELL_MANN_VECTOR",
+      "name": "GELL_MANN_VECTOR",
+      "description": "Return generalized Bloch coordinates in symmetric, antisymmetric, then diagonal order.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer dimension, 2 through 64 inclusive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian d by d matrix, interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DENSITY_FROM_GELL_MANN",
+      "name": "DENSITY_FROM_GELL_MANN",
+      "description": "Build a matrix from generalized Bloch coordinates.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 2 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Exactly d*d-1 finite dimensionless coordinates; norm unrestricted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PAULI_CHANNEL_KRAUS",
+      "name": "PAULI_CHANNEL_KRAUS",
+      "description": "Build the four Pauli channel operators.",
+      "parameters": [
+        {
+          "name": "px",
+          "description": "Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "py",
+          "description": "Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pz",
+          "description": "Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GENERALIZED_AMPLITUDE_DAMPING_KRAUS",
+      "name": "GENERALIZED_AMPLITUDE_DAMPING_KRAUS",
+      "description": "Build the four generalized amplitude damping operators.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Dimensionless finite probability in [0,1]",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUBIT_CHANNEL_KRAUS",
+      "name": "QUBIT_CHANNEL_KRAUS",
+      "description": "Build the operators of a qubit channel.",
+      "parameters": [
+        {
+          "name": "channel",
+          "description": "Dimensionless code: BitFlip=0, PhaseFlip=1, BitPhaseFlip=2, Depolarizing=3, AmplitudeDamping=4, PhaseDamping=5",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_KRAUS",
+      "name": "APPLY_KRAUS",
+      "description": "Apply consecutive Kraus operator blocks.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEPOLARIZE",
+      "name": "DEPOLARIZE",
+      "description": "Mix a matrix with its trace times the identity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0,1]",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROCESS_FIDELITY",
+      "name": "PROCESS_FIDELITY",
+      "description": "Return process fidelity against a target gate.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "target",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AVERAGE_GATE_FIDELITY",
+      "name": "AVERAGE_GATE_FIDELITY",
+      "description": "Return average gate fidelity against a target gate.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "target",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KRON",
+      "name": "KRON",
+      "description": "Return the Kronecker product.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "db",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARTIAL_TRACE",
+      "name": "PARTIAL_TRACE",
+      "description": "Trace out one bipartite subsystem.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "keep",
+          "description": "Dimensionless subsystem code A=0, B=1",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARTIAL_TRACE_MULTI",
+      "name": "PARTIAL_TRACE_MULTI",
+      "description": "Trace out the subsystems whose keep flags are zero.",
+      "parameters": [
+        {
+          "name": "dims",
+          "description": "Dimensionless positive integer dimensions, product at most 64",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "keep",
+          "description": "Dimensionless flags 0=trace out, 1=keep",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PERMUTE_SUBSYSTEMS",
+      "name": "PERMUTE_SUBSYSTEMS",
+      "description": "Reorder subsystems with output s taken from input perm[s].",
+      "parameters": [
+        {
+          "name": "dims",
+          "description": "Dimensionless positive integer dimensions, product at most 64",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "perm",
+          "description": "Dimensionless permutation of 0 through dims.length-1",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite row-major interleaved real/imaginary entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITIAN_EIGENVALUES",
+      "name": "HERMITIAN_EIGENVALUES",
+      "description": "Return ascending Hermitian eigenvalues.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless finite Hermitian d by d matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITIAN_EIGEN",
+      "name": "HERMITIAN_EIGEN",
+      "description": "Return ascending eigenvalues followed by column eigenvectors.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless finite Hermitian d by d matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PSD_SQRT",
+      "name": "PSD_SQRT",
+      "description": "Return the positive semidefinite matrix square root.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONCURRENCE_PURE",
+      "name": "CONCURRENCE_PURE",
+      "description": "Return pure two-qubit concurrence with automatic normalization.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Finite dimensionless ket with positive norm; four complex entries for two qubits.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "I_CONCURRENCE",
+      "name": "I_CONCURRENCE",
+      "description": "Return pure bipartite I-concurrence with automatic normalization.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi",
+          "description": "Exactly da*db finite dimensionless complex amplitudes with positive norm.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONCURRENCE",
+      "name": "CONCURRENCE",
+      "description": "Return mixed two-qubit concurrence.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTANGLEMENT_OF_FORMATION",
+      "name": "ENTANGLEMENT_OF_FORMATION",
+      "description": "Return two-qubit entanglement of formation.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHANNON_ENTROPY",
+      "name": "SHANNON_ENTROPY",
+      "description": "Return Shannon entropy without checking normalization.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Nonempty finite nonnegative dimensionless probabilities; sum unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VON_NEUMANN_ENTROPY",
+      "name": "VON_NEUMANN_ENTROPY",
+      "description": "Return von Neumann entropy with the eigenvalue cutoff.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RENYI_ENTROPY",
+      "name": "RENYI_ENTROPY",
+      "description": "Return Renyi entropy with the eigenvalue cutoff.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Dimensionless finite positive order; 1 selects von Neumann entropy",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RELATIVE_ENTROPY",
+      "name": "RELATIVE_ENTROPY",
+      "description": "Return directed relative entropy in bits.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian PSD d by d matrix; trace unchecked",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONDITIONAL_ENTROPY",
+      "name": "CONDITIONAL_ENTROPY",
+      "description": "Return S(AB) minus S(B).",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MUTUAL_INFORMATION",
+      "name": "MUTUAL_INFORMATION",
+      "description": "Return S(A) plus S(B) minus S(AB).",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Dimensionless integer 1 through 64; dimension products at most 64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIDELITY",
+      "name": "FIDELITY",
+      "description": "Return squared quantum fidelity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRACE_DISTANCE",
+      "name": "TRACE_DISTANCE",
+      "description": "Return half the trace norm of the difference.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian d by d matrices; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite Hermitian d by d matrices; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BURES_DISTANCE",
+      "name": "BURES_DISTANCE",
+      "description": "Return the Bures distance.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HILBERT_SCHMIDT_DISTANCE",
+      "name": "HILBERT_SCHMIDT_DISTANCE",
+      "description": "Return the Hilbert-Schmidt distance.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian d by d matrices; positivity and traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite Hermitian d by d matrices; positivity and traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JENSEN_SHANNON_DIVERGENCE",
+      "name": "JENSEN_SHANNON_DIVERGENCE",
+      "description": "Return quantum Jensen-Shannon divergence.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAAR_STATE",
+      "name": "HAAR_STATE",
+      "description": "Normalize caller-supplied standard normal samples into a ket.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "normals",
+          "description": "Exactly 2*d finite independent standard normals with nonzero norm. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAAR_UNITARY",
+      "name": "HAAR_UNITARY",
+      "description": "Build a Haar unitary from caller-supplied standard normals.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "normals",
+          "description": "Exactly 2*d*d finite independent standard normals; columns independent. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARTIAL_TRANSPOSE",
+      "name": "PARTIAL_TRANSPOSE",
+      "description": "Transpose one bipartite subsystem.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Positive integer dimensions with da*db<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Positive integer dimensions with da*db<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "which",
+          "description": "Enum A=0, B=1",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite (da*db) squared complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEGATIVITY",
+      "name": "NEGATIVITY",
+      "description": "Return the sum of negative partial-transpose eigenvalue magnitudes.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Positive integer dimensions with da*db<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Positive integer dimensions with da*db<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian bipartite matrix; trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG_NEGATIVITY",
+      "name": "LOG_NEGATIVITY",
+      "description": "Return the base-two logarithm of the partial-transpose trace norm.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Positive integer dimensions with da*db<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Positive integer dimensions with da*db<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian bipartite matrix with nonzero trace norm. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REALIGN",
+      "name": "REALIGN",
+      "description": "Realign a bipartite Hermitian matrix.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Positive integers with da*db<=64 and da*da<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Positive integers with da*db<=64 and da*da<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian bipartite matrix. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CCNR_NORM",
+      "name": "CCNR_NORM",
+      "description": "Return the trace norm of the realigned matrix.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Positive integers with da*db<=64 and da*da<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "db",
+          "description": "Positive integers with da*db<=64 and da*da<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Finite Hermitian bipartite matrix; positivity and trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUPEROPERATOR_FROM_CHOI",
+      "name": "SUPEROPERATOR_FROM_CHOI",
+      "description": "Reshuffle Choi into a column-stacking superoperator.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..8",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "choi",
+          "description": "Exactly d^4 finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHOI_FROM_SUPEROPERATOR",
+      "name": "CHOI_FROM_SUPEROPERATOR",
+      "description": "Reshuffle a column-stacking superoperator into Choi.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..8",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "superop",
+          "description": "Exactly d^4 finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRACE_PRESERVING_DEFECT",
+      "name": "TRACE_PRESERVING_DEFECT",
+      "description": "Return the maximum entry magnitude of output partial trace minus identity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..8",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "choi",
+          "description": "Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNITAL_DEFECT",
+      "name": "UNITAL_DEFECT",
+      "description": "Return the maximum entry magnitude of input partial trace minus identity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..8",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "choi",
+          "description": "Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHOI_FROM_KRAUS",
+      "name": "CHOI_FROM_KRAUS",
+      "description": "Build the unnormalized Choi matrix.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..8",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUPEROPERATOR_FROM_KRAUS",
+      "name": "SUPEROPERATOR_FROM_KRAUS",
+      "description": "Build the column-stacking superoperator.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..8",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PTM_FROM_KRAUS",
+      "name": "PTM_FROM_KRAUS",
+      "description": "Build the Pauli transfer matrix in I, X, Y, Z order.",
+      "parameters": [
+        {
+          "name": "n_qubits",
+          "description": "Integer 1..3",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "Nonempty finite complex (2^n_qubits) squared blocks. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KRAUS_FROM_CHOI",
+      "name": "KRAUS_FROM_CHOI",
+      "description": "Recover Kraus blocks from a Hermitian PSD Choi matrix.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..8",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "choi",
+          "description": "Exactly d^4 finite Hermitian PSD complex entries; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STINESPRING_FROM_KRAUS",
+      "name": "STINESPRING_FROM_KRAUS",
+      "description": "Pack Kraus blocks into a system-major dilation matrix.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "n nonempty finite d*d blocks with d*n<=64; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KRAUS_FROM_STINESPRING",
+      "name": "KRAUS_FROM_STINESPRING",
+      "description": "Extract Kraus blocks from a system-major dilation.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Positive integers with d*n<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Positive integers with d*n<=64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Exactly n*d*d finite complex entries; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPLEMENTARY_CHANNEL",
+      "name": "COMPLEMENTARY_CHANNEL",
+      "description": "Compute the environment output for supplied Kraus blocks.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kraus",
+          "description": "n nonempty finite d*d blocks with d*n<=64",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Exactly d*d finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DENSITY_FROM_KET",
+      "name": "DENSITY_FROM_KET",
+      "description": "Form the outer product of a ket without normalization.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ket",
+          "description": "Exactly d finite complex amplitudes; zero is accepted. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PURITY",
+      "name": "PURITY",
+      "description": "Return Tr(rho squared) without checking trace or positivity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer 1..64",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Exactly d*d finite Hermitian complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
