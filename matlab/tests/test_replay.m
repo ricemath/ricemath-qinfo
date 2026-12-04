@@ -72,7 +72,12 @@ function replay_row(fields)
             result = reshape([real(result).'; imag(result).'], [], 1);
         end
         if counted
-            result = [count; result];
+            if strcmp(fields{3}, 'hermitian_eigen')
+                z = double(count(:));
+                result = [result; reshape([real(z).'; imag(z).'], [], 1)];
+            else
+                result = [count; result];
+            end
         end
         expected = decode_list(fields{8}, true);
         assert(typecast(result(:), 'uint64'), typecast(expected(:), 'uint64'), 'result bits');
@@ -95,7 +100,7 @@ end
 function [inputs, cplx, counted] = wrapper_inputs(name, ints, args)
     % Adapt the native dispatcher's explicit metadata to the public MATLAB signatures.
     cplx = false;
-    counted = any(strcmp(name, {'qubit_channel_kraus', 'kraus_from_choi'}));
+    counted = any(strcmp(name, {'qubit_channel_kraus', 'kraus_from_choi', 'hermitian_eigen'}));
     inputs = {complex_args(args)};
     switch name
         case 'shannon_entropy'
@@ -131,10 +136,10 @@ function [inputs, cplx, counted] = wrapper_inputs(name, ints, args)
         case 'depolarize'
             inputs = {ints(1), args(1), complex_args(args(2:end))};
             cplx = true;
-        case {'density_from_ket', 'choi_from_kraus', 'superoperator_from_kraus', ...
+        case {'hermitian_eigen', 'density_from_ket', 'choi_from_kraus', 'superoperator_from_kraus', ...
               'kraus_from_choi', 'ptm_from_kraus'}
             inputs = {ints(1), complex_args(args)};
-            cplx = ~strcmp(name, 'ptm_from_kraus');
+            cplx = ~any(strcmp(name, {'ptm_from_kraus', 'hermitian_eigen'}));
         case {'haar_state', 'haar_unitary'}
             inputs = {ints(1), args};
             cplx = true;
@@ -153,7 +158,7 @@ function check_coverage(seen)
     missing = {'average_gate_fidelity', 'ccnr_norm', 'choi_from_superoperator', ...
                'complementary_channel', 'concurrence_pure', 'conditional_entropy', ...
                'density_from_gell_mann', 'error_kind', 'gell_mann_vector', ...
-               'generalized_amplitude_damping_kraus', 'hermitian_eigen', ...
+               'generalized_amplitude_damping_kraus', ...
                'hilbert_schmidt_distance', 'i_concurrence', 'jensen_shannon_divergence', ...
                'kraus_from_stinespring', 'mutual_information', 'partial_trace_multi', ...
                'pauli_channel_kraus', 'permute_subsystems', 'process_fidelity', ...

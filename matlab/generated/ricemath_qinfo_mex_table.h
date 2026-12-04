@@ -358,7 +358,6 @@ static void slice_hermitian_eigen(int nlhs, mxArray **plhs, const mxArray **args
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t a_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *a = slice_pack(args[1], 0, 1, 0);
         size_t olen = d;
@@ -382,7 +381,6 @@ static void slice_hermitian_eigen(int nlhs, mxArray **plhs, const mxArray **args
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t a_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *a = slice_pack(args[1], 1, 1, 0);
         size_t olen = d;
@@ -410,7 +408,6 @@ static void slice_density_from_ket(int nlhs, mxArray **plhs, const mxArray **arg
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t ket_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *ket = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d;
@@ -429,7 +426,6 @@ static void slice_density_from_ket(int nlhs, mxArray **plhs, const mxArray **arg
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t ket_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *ket = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d;
@@ -452,11 +448,9 @@ static void slice_kron(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(4, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t a_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *a = slice_pack(args[1], 0, 1, 0);
         size_t db = (size_t)slice_number(args[2], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t b_len = mxGetNumberOfElements(args[3]);
         rm_qinfo_complex *b = slice_pack(args[3], 0, 1, 0);
         size_t olen = da*da*db*db;
@@ -476,11 +470,9 @@ static void slice_kron(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(4, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t a_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *a = slice_pack(args[1], 1, 1, 0);
         size_t db = (size_t)slice_number(args[2], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t b_len = mxGetNumberOfElements(args[3]);
         rm_qinfo_complex_f32 *b = slice_pack(args[3], 1, 1, 0);
         size_t olen = da*da*db*db;
@@ -504,9 +496,7 @@ static void slice_partial_trace(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(4, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         int32_t keep = (int32_t)slice_number(args[2], 2147483647.0);
         size_t rho_len = mxGetNumberOfElements(args[3]);
         rm_qinfo_complex *rho = slice_pack(args[3], 0, 1, 0);
@@ -526,9 +516,7 @@ static void slice_partial_trace(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(4, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         int32_t keep = (int32_t)slice_number(args[2], 2147483647.0);
         size_t rho_len = mxGetNumberOfElements(args[3]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[3], 1, 1, 0);
@@ -552,9 +540,7 @@ static void slice_partial_transpose(int nlhs, mxArray **plhs, const mxArray **ar
 {
     if (slice_single(4, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         int32_t which = (int32_t)slice_number(args[2], 2147483647.0);
         size_t rho_len = mxGetNumberOfElements(args[3]);
         rm_qinfo_complex *rho = slice_pack(args[3], 0, 1, 0);
@@ -574,9 +560,7 @@ static void slice_partial_transpose(int nlhs, mxArray **plhs, const mxArray **ar
     }
     if (slice_single(4, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         int32_t which = (int32_t)slice_number(args[2], 2147483647.0);
         size_t rho_len = mxGetNumberOfElements(args[3]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[3], 1, 1, 0);
@@ -600,9 +584,7 @@ static void slice_negativity(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
@@ -623,9 +605,7 @@ static void slice_negativity(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(3, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
@@ -650,9 +630,7 @@ static void slice_log_negativity(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
@@ -673,9 +651,7 @@ static void slice_log_negativity(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(3, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
@@ -782,7 +758,6 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t rho_len = mxGetNumberOfElements(args[2]);
@@ -806,7 +781,6 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t rho_len = mxGetNumberOfElements(args[2]);
@@ -834,7 +808,6 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         double p = slice_number(args[1], -1.0);
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
@@ -854,7 +827,6 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         float p = (float)slice_number(args[1], -1.0);
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
@@ -878,7 +850,6 @@ static void slice_choi_from_kraus(int nlhs, mxArray **plhs, const mxArray **args
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
@@ -897,7 +868,6 @@ static void slice_choi_from_kraus(int nlhs, mxArray **plhs, const mxArray **args
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
@@ -920,7 +890,6 @@ static void slice_superoperator_from_kraus(int nlhs, mxArray **plhs, const mxArr
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
@@ -939,7 +908,6 @@ static void slice_superoperator_from_kraus(int nlhs, mxArray **plhs, const mxArr
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
@@ -962,10 +930,9 @@ static void slice_ptm_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(2, args) == 0) {
         size_t n_qubits = (size_t)slice_number(args[0], 64.0);
-        if (n_qubits == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
-        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }
+        if (n_qubits > 6U) { ARG_ERR("n_qubits exceeds 6"); }
         size_t d = (size_t)1U << n_qubits;
         size_t olen = d*d*d*d;
         size_t wlen = 3*d*d;
@@ -985,10 +952,9 @@ static void slice_ptm_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(2, args) == 1) {
         size_t n_qubits = (size_t)slice_number(args[0], 64.0);
-        if (n_qubits == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
-        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }
+        if (n_qubits > 6U) { ARG_ERR("n_qubits exceeds 6"); }
         size_t d = (size_t)1U << n_qubits;
         size_t olen = d*d*d*d;
         size_t wlen = 3*d*d;
@@ -1012,7 +978,6 @@ static void slice_kraus_from_choi(int nlhs, mxArray **plhs, const mxArray **args
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
@@ -1034,7 +999,6 @@ static void slice_kraus_from_choi(int nlhs, mxArray **plhs, const mxArray **args
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
@@ -1060,7 +1024,6 @@ static void slice_haar_state(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t normals_len = mxGetNumberOfElements(args[1]);
         double *normals = slice_pack(args[1], 0, 0, 0);
         size_t olen = d;
@@ -1079,7 +1042,6 @@ static void slice_haar_state(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t normals_len = mxGetNumberOfElements(args[1]);
         float *normals = slice_pack(args[1], 1, 0, 0);
         size_t olen = d;
@@ -1102,7 +1064,6 @@ static void slice_haar_unitary(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t normals_len = mxGetNumberOfElements(args[1]);
         double *normals = slice_pack(args[1], 0, 0, 0);
         size_t olen = d*d;
@@ -1121,7 +1082,6 @@ static void slice_haar_unitary(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t normals_len = mxGetNumberOfElements(args[1]);
         float *normals = slice_pack(args[1], 1, 0, 0);
         size_t olen = d*d;
@@ -1144,7 +1104,6 @@ static void slice_gell_mann_vector(int nlhs, mxArray **plhs, const mxArray **arg
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *rho = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d-1;
@@ -1163,7 +1122,6 @@ static void slice_gell_mann_vector(int nlhs, mxArray **plhs, const mxArray **arg
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d-1;
@@ -1186,7 +1144,6 @@ static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t r_len = mxGetNumberOfElements(args[1]);
         double *r = slice_pack(args[1], 0, 0, 0);
         size_t olen = d*d;
@@ -1205,7 +1162,6 @@ static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t r_len = mxGetNumberOfElements(args[1]);
         float *r = slice_pack(args[1], 1, 0, 0);
         size_t olen = d*d;
@@ -1306,7 +1262,6 @@ static void slice_process_fidelity(int nlhs, mxArray **plhs, const mxArray **arg
 {
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t target_len = mxGetNumberOfElements(args[2]);
@@ -1328,7 +1283,6 @@ static void slice_process_fidelity(int nlhs, mxArray **plhs, const mxArray **arg
     }
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t target_len = mxGetNumberOfElements(args[2]);
@@ -1354,7 +1308,6 @@ static void slice_average_gate_fidelity(int nlhs, mxArray **plhs, const mxArray 
 {
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t target_len = mxGetNumberOfElements(args[2]);
@@ -1376,7 +1329,6 @@ static void slice_average_gate_fidelity(int nlhs, mxArray **plhs, const mxArray 
     }
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t target_len = mxGetNumberOfElements(args[2]);
@@ -1542,9 +1494,7 @@ static void slice_i_concurrence(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t psi_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *psi = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
@@ -1563,9 +1513,7 @@ static void slice_i_concurrence(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(3, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t psi_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *psi = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
@@ -1588,9 +1536,7 @@ static void slice_conditional_entropy(int nlhs, mxArray **plhs, const mxArray **
 {
     if (slice_single(3, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
@@ -1611,9 +1557,7 @@ static void slice_conditional_entropy(int nlhs, mxArray **plhs, const mxArray **
     }
     if (slice_single(3, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
@@ -1638,9 +1582,7 @@ static void slice_mutual_information(int nlhs, mxArray **plhs, const mxArray **a
 {
     if (slice_single(3, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
@@ -1661,9 +1603,7 @@ static void slice_mutual_information(int nlhs, mxArray **plhs, const mxArray **a
     }
     if (slice_single(3, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
@@ -1688,7 +1628,6 @@ static void slice_jensen_shannon_divergence(int nlhs, mxArray **plhs, const mxAr
 {
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *rho = slice_pack(args[1], 0, 1, 0);
         size_t sigma_len = mxGetNumberOfElements(args[2]);
@@ -1712,7 +1651,6 @@ static void slice_jensen_shannon_divergence(int nlhs, mxArray **plhs, const mxAr
     }
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[1], 1, 1, 0);
         size_t sigma_len = mxGetNumberOfElements(args[2]);
@@ -1740,9 +1678,7 @@ static void slice_realign(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = da*da*db*db;
@@ -1761,9 +1697,7 @@ static void slice_realign(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(3, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = da*da*db*db;
@@ -1786,9 +1720,7 @@ static void slice_ccnr_norm(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
@@ -1809,9 +1741,7 @@ static void slice_ccnr_norm(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(3, args) == 1) {
         size_t da = (size_t)slice_number(args[0], 64.0);
-        if (da == 0U) { ARG_ERR("dimension must be positive"); }
         size_t db = (size_t)slice_number(args[1], 64.0);
-        if (db == 0U) { ARG_ERR("dimension must be positive"); }
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
@@ -1836,7 +1766,6 @@ static void slice_superoperator_from_choi(int nlhs, mxArray **plhs, const mxArra
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
@@ -1855,7 +1784,6 @@ static void slice_superoperator_from_choi(int nlhs, mxArray **plhs, const mxArra
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
@@ -1878,7 +1806,6 @@ static void slice_choi_from_superoperator(int nlhs, mxArray **plhs, const mxArra
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t superop_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *superop = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
@@ -1897,7 +1824,6 @@ static void slice_choi_from_superoperator(int nlhs, mxArray **plhs, const mxArra
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t superop_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *superop = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
@@ -1920,7 +1846,6 @@ static void slice_trace_preserving_defect(int nlhs, mxArray **plhs, const mxArra
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = 1;
@@ -1939,7 +1864,6 @@ static void slice_trace_preserving_defect(int nlhs, mxArray **plhs, const mxArra
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = 1;
@@ -1962,7 +1886,6 @@ static void slice_unital_defect(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = 1;
@@ -1981,7 +1904,6 @@ static void slice_unital_defect(int nlhs, mxArray **plhs, const mxArray **args)
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t choi_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = 1;
@@ -2004,7 +1926,6 @@ static void slice_stinespring_from_kraus(int nlhs, mxArray **plhs, const mxArray
 {
     if (slice_single(2, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t olen = kraus_len;
@@ -2024,7 +1945,6 @@ static void slice_stinespring_from_kraus(int nlhs, mxArray **plhs, const mxArray
     }
     if (slice_single(2, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t olen = kraus_len;
@@ -2048,9 +1968,7 @@ static void slice_kraus_from_stinespring(int nlhs, mxArray **plhs, const mxArray
 {
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t n = (size_t)slice_number(args[1], 64.0);
-        if (n == 0U) { ARG_ERR("dimension must be positive"); }
         size_t v_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *v = slice_pack(args[2], 0, 1, 0);
         size_t olen = n*d*d;
@@ -2069,9 +1987,7 @@ static void slice_kraus_from_stinespring(int nlhs, mxArray **plhs, const mxArray
     }
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t n = (size_t)slice_number(args[1], 64.0);
-        if (n == 0U) { ARG_ERR("dimension must be positive"); }
         size_t v_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *v = slice_pack(args[2], 1, 1, 0);
         size_t olen = n*d*d;
@@ -2094,7 +2010,6 @@ static void slice_complementary_channel(int nlhs, mxArray **plhs, const mxArray 
 {
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t rho_len = mxGetNumberOfElements(args[2]);
@@ -2119,7 +2034,6 @@ static void slice_complementary_channel(int nlhs, mxArray **plhs, const mxArray 
     }
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
-        if (d == 0U) { ARG_ERR("dimension must be positive"); }
         size_t kraus_len = mxGetNumberOfElements(args[1]);
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t rho_len = mxGetNumberOfElements(args[2]);

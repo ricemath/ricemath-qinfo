@@ -244,8 +244,6 @@ def slice_load(ins: Params, sp: int) -> list[str]:
             base = real if typ == "double" else typ
             cast = "" if base == "double" else f"({base})"
             code += [f"        {base} {n} = {cast}slice_number(args[{i}], {limit});"]
-            if typ == "size_t":
-                code += [f'        if ({n} == 0U) {{ ARG_ERR("dimension must be positive"); }}']
         else:
             integer = typ in ("const size_t *", "const int32_t *")
             base = (typ.removeprefix("const ").removesuffix(" *") if integer
@@ -272,7 +270,7 @@ def slice_thunk(name: str, params: Params) -> str:
         code += slice_load(ins, sp)
         names = {n for _, n in params}
         if "n_qubits" in names:
-            code += ['        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }',
+            code += ['        if (n_qubits > 6U) { ARG_ERR("n_qubits exceeds 6"); }',
                      "        size_t d = (size_t)1U << n_qubits;"]
         olen, wlen = CAPACITY.get(name, ("1", "0"))
         wlen = "olen" if wlen == olen else wlen
