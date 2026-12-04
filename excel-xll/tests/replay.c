@@ -19,9 +19,9 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, const double *b, XLOPER12
     for (size_t i = 0; i < sizeof(procedures)/sizeof(*procedures); ++i) { if (strcmp(name, procedures[i]) == 0) { ++replay_seen[i]; return invokers[i](address, b, q); } } return NULL;
 }
 static XLOPER12 *replay_call(HMODULE dll, const char *name, const double *ints, size_t ni, const double *args, size_t na) {
-    double b[3] = {0}; XLOPER12 q[3] = {0}; static XLOPER12 storage[3][8192]; double codes[64]; size_t offset = 0; size_t split = 0;
+    double b[3] = {0}; XLOPER12 q[3] = {0}; static XLOPER12 storage[3][8192]; size_t offset = 0; size_t split = 0;
     for (size_t i = 0; i < ni && i < 3; ++i) { b[i] = ints[i]; }
-    if (strcmp(name, "pauli_expectation") == 0) { for (size_t i = 0; i < ni; ++i) { codes[i] = ints[i]; } q[0] = cells(codes, ni, storage[0]); q[1] = cells(args, na, storage[1]); return invoke(dll, name, b, q); }
+    if (strcmp(name, "pauli_expectation") == 0) { double codes[64]; for (size_t i = 0; i < ni; ++i) { codes[i] = ints[i]; } q[0] = cells(codes, ni, storage[0]); q[1] = cells(args, na, storage[1]); return invoke(dll, name, b, q); }
     if (strcmp(name, "renyi_entropy") == 0 || strcmp(name, "depolarize") == 0) { if (na == 0) { return NULL; } b[1] = args[0]; offset = 1; }
     if (strcmp(name, "qubit_channel_kraus") == 0) { if (na == 0) { return NULL; } b[1] = args[0]; return invoke(dll, name, b, q); }
     size_t d = integer_replay(b[0]);
@@ -39,7 +39,7 @@ static int replay_equal(const XLOPER12 *actual, int32_t code, const double *expe
 static size_t parse_values(char *text, double *values, size_t capacity, int hexadecimal) {
     if (strcmp(text, "-") == 0) { return 0; }
     size_t count = 0; char *context = NULL;
-    for (char *token = strtok_s(text, ",", &context); token != NULL; token = strtok_s(NULL, ",", &context)) {
+    for (const char *token = strtok_s(text, ",", &context); token != NULL; token = strtok_s(NULL, ",", &context)) {
         if (count == capacity) { return capacity + 1; }
         char *end = NULL;
         if (hexadecimal != 0) { uint64_t raw = strtoull(token, &end, 16); memcpy(&values[count], &raw, sizeof(raw)); }
@@ -47,6 +47,7 @@ static size_t parse_values(char *text, double *values, size_t capacity, int hexa
         if (end == token || *end != '\0') { return capacity + 1; } ++count;
     } return count;
 }
+static void record_difference(int equal, unsigned *count, const char *name, const char *id) { if (equal == 0) { if ((*count)++ < 10) { (void)printf("difference %s %s\n", name, id); } } }
 static int replay_counts(int ended, unsigned total, unsigned expected, unsigned rows, unsigned skipped) { return ended != 0 && total == expected && rows == 505 && skipped == 0; }
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)printf("missing results file: %s\n", path); return 0; }
@@ -62,9 +63,9 @@ static int replay(HMODULE dll, const char *path) {
         double ints[64]; double args[8192]; double expected[8257];
         size_t ni = parse_values(fields[4], ints, 64, 0); size_t na = parse_values(fields[5], args, 8192, 1); size_t ne = parse_values(fields[7], expected, 8257, 1);
         if (ni > 64 || na > 8192 || ne > 8257) { ++differences; continue; }
-        XLOPER12 *actual = replay_call(dll, fields[2], ints, ni, args, na);
+        const XLOPER12 *actual = replay_call(dll, fields[2], ints, ni, args, na);
         int32_t code = (int32_t)strtol(fields[6], NULL, 10); int equal = replay_equal(actual, code, expected, ne);
-        if (equal == 0 && differences++ < 10) { (void)printf("difference %s %s\n", fields[2], fields[3]); } ++rows;
+        record_difference(equal, &differences, fields[2], fields[3]); ++rows;
     }
     check(ferror(file) == 0); check(fclose(file) == 0);
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", rows, skipped, differences);
