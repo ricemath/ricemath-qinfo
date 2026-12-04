@@ -103,7 +103,7 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 	}
 	z := complexValues[T](a)
 	out := make([]qinfo.Complex[T], max(16, max(d*d*d*d, d*d*db*db)))
-	w := make([]qinfo.Complex[T], max(64,4*max(d*d*d*d,d*d*db*db)))
+	w := make([]qinfo.Complex[T], max(64, 4*max(d*d*d*d, d*d*db*db)))
 	vals := make([]T, d)
 	realArgs := make([]T, len(a))
 	for i, v := range a {
