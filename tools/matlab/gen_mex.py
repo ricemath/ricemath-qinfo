@@ -287,8 +287,9 @@ def slice_thunk(name: str, params: Params) -> str:
                 "olen" if n in {"out_len", "values_len"} else "wlen" if n == "work_len" else
                 "d*d" if n == "vectors_len" else n for _, n in params]
         suffix = "_f32" if sp else ""
+        outputs = 2 if {"count", "vectors"} & names else 1
         code += [f"        int32_t status = rm_qinfo_{name}{suffix}({', '.join(call)});",
-                 f"        if (return_status(status, &det, nlhs, plhs, {2 if {'count', 'vectors'} & names else 1})) {{ return; }}"]
+                 f"        if (return_status(status, &det, nlhs, plhs, {outputs})) {{ return; }}"]
         primary = next(n for _, n in params if n in {"out", "result", "values"})
         typ = next(t for t, n in params if n == primary)
         trims = {"qubit_channel_kraus": "count*4U", "pauli_channel_kraus": "count*4U",
