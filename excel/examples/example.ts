@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { load } from "../../wasm/js/qinfo.js";
-import { setEngine } from "../src/engine.ts";
+import { call, engine, setEngine } from "../src/engine.ts";
 import { bloch_vector, depolarize, fidelity, purity, shannon_entropy } from "../src/functions.ts";
 
 const path = process.argv[2];
@@ -30,7 +30,7 @@ cell("=QINFO.FIDELITY(2,{0.5,0,0,0,0,0,0.5,0},{0.5,0,0,0,0,0,0.5,0})", (): numbe
 );
 cell("=QINFO.DEPOLARIZE(2,0.25,{0.5,0,0,0,0,0,0.5,0})", (): number[][] => depolarize(2, 0.25, rho));
 cell("=QINFO.PURITY(0,{0.5,0,0,0,0,0,0.5,0})", (): number => purity(0, rho));
-// Simulate a nonnumeric scalar reaching the binding from the host.
-cell('=QINFO.DEPOLARIZE(2,"bad",{0.5,0,0,0,0,0,0.5,0})', (): number[][] =>
-  depolarize(2, "bad" as unknown as number, rho),
+// Exercise the error mapper with an unknown dispatcher function.
+cell("Engine bad-call mapping (not a worksheet formula)", (): number[][] =>
+  call((): number[][] => [Array.from(engine().f64.call("unknown", [], []))]),
 );
