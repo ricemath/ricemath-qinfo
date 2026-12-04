@@ -21,3 +21,5 @@ Final generator consistency and whitespace checks pass. Gate is completing Go cr
 Gate continues; all completed source, fixture, Rust, C, WASM, Python, and Go checks have passed.
 Go cross-builds and Perl lint passed; full gate is running binding tests and MATLAB validation.
 MATLAB gate passed all 24 blocks: errors 6/6, part1 9/9, replay 2/2, shapes 7/7; 1010 equal native rows; MATLAB step 8 s. Remaining gate stages: Excel and XLL.
+Full gate passed MATLAB (1010 rows, 8 s) and Excel, then failed XLL misc-include-cleaner on size_t in excel-xll/src/xll.c and excel-xll/tests/harness.c, outside authorized task paths.
+Stopped with a concrete owner question in NEEDS_OWNER.json: only the out-of-scope XLL include diagnostics prevent GATE GREEN. MATLAB work is written and validated; 1010 rows replayed exactly, MATLAB step 8 s. No XLL source or gate configuration was changed.
