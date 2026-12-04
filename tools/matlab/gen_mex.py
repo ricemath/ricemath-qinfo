@@ -181,7 +181,8 @@ def wrapper_text(name: str, desc: dict) -> str:
         f"%   result = ricemath.qinfo.{name}({args})",
         f"%   Inputs: {args}; a double or single array (matrices are d x d, unitless).",
         f"%   Output: result, in the class of the inputs{unit}; buffers are C-order columns.",
-        "%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.",
+        "%   Optional final err output returns C status and detail; [] means success.",
+        "%   Without err, C failures throw ricemath:qinfo:<kind>.",
         COPYRIGHT,
         f"[varargout{{1:max(nargout, 1)}}] = ricemath_qinfo_call('{name}'{calls});",
         "end", ""])
@@ -190,13 +191,13 @@ def wrapper_text(name: str, desc: dict) -> str:
 def version_text() -> str:
     """Return the text of the version wrapper."""
     lines = [
-        "function text = version()",
+        "function varargout = version()",
         "% VERSION  Version text of the ricemath-qinfo core behind the C library.",
         "%   text = ricemath.qinfo.version()",
         "%   Output: text, a character row vector.",
         "%   Errors: none.",
         COPYRIGHT,
-        "text = ricemath_qinfo_call('version');",
+        "[varargout{1:max(nargout, 1)}] = ricemath_qinfo_call('version');",
         "end", ""]
     return "\n".join(lines)
 
@@ -315,7 +316,8 @@ def slice_wrapper(name: str, params: Params) -> str:
         f"% {name.upper()}  C-order arguments, with dimensions and enum codes explicit.",
         "%   Real slices use vectors; complex matrices use square arrays or C-order vectors.",
         "%   Buffer outputs are columns in C order; optional output is count or eigenvectors.",
-        "%   Precision follows single inputs; errors use ricemath:qinfo:<kind>.", COPYRIGHT,
+        "%   Precision follows single inputs; optional final err returns C status and detail.",
+        "%   Without err, C failures throw ricemath:qinfo:<kind>.", COPYRIGHT,
         f"[varargout{{1:max(nargout, 1)}}] = ricemath_qinfo_call('{name}', {args});", "end", ""])
 
 

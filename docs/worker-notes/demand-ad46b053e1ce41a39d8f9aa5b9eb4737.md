@@ -6,3 +6,5 @@ Implemented generated multi-output forwarding and gateway status transport; buil
 Error-form tests pass in both precisions. Added native replay adapters and explicit coverage gaps; checking exact bits next.
 Replay now exercises all 1010 producer rows; resolving adapter and signed-zero differences before the full gate.
 Removed shape prechecks that masked C status; retained hard allocation bounds. Focused replay is narrowing remaining differences.
+All 1010 rows match exactly. Coverage now checks each precision; added success, multi-output, and broadcast-error cases.
+Full gate reached lint standard v1 and flagged a generated Python line length; fixing it without lint waivers.

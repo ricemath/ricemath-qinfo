@@ -4,7 +4,7 @@ function varargout = ricemath_qinfo_call(name, varargin)
     % Copyright (c) 2026 Kevin J. Rice
     fixed = {'version', 'functions', 'error_kind'};
     if any(strcmp(name, fixed))
-        varargout{1} = ricemath_qinfo_mex(name, varargin{:});
+        varargout = {ricemath_qinfo_mex(name, varargin{:}), []};
         return
     end
     multiple = {'hermitian_eigen', 'qubit_channel_kraus', 'kraus_from_choi', ...
