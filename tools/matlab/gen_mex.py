@@ -175,6 +175,15 @@ def cfg_text():
 def render():
     bound, skipped = bind_all()
     files = {TABLE: table_text(bound), OUT / "miss_hit.cfg": cfg_text()}
+    files[WRAP / "version.m"] = "\n".join([
+        "function text = version()",
+        "% VERSION  Version text of the ricemath-qinfo core behind the C library.",
+        "%   text = ricemath.qinfo.version()",
+        "%   Output: text, a character row vector.",
+        "%   Errors: none.",
+        COPYRIGHT,
+        "text = ricemath_qinfo_call('version');",
+        "end", ""])
     for n, p, d in bound:
         files[WRAP / (n + ".m")] = wrapper_text(n, p, d)
     return files, bound, skipped

@@ -240,7 +240,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         const fn_desc *f = find_fn(name);
         if (f == NULL) {
             ARG_ERR("unknown function name");
+        } else {
+            run_call(f, nlhs, plhs, nrhs, prhs);
         }
-        run_call(f, nlhs, plhs, nrhs, prhs);
     }
 }
