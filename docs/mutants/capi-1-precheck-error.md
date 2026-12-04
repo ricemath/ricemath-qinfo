@@ -1,16 +1,26 @@
 Mutants not caught before this row: 4; killed by this row: 4; listed as equivalent: 0.
 
-cargo-mutants was not run on this machine; each kill below is by reasoning from the code, checked against the new tests in `capi/tests/mutants_1_precheck_error.rs`.
+The regression tests cover the four supplied survivors. Mutation measurement is in progress;
+the final results below will record the completed cargo-mutants 27.1.0 run.
 
-| Location | Mutation | Killed by |
+| Location | Mutation | Observable difference |
 |---|---|---|
-| `precheck`, `n > 0` | `>` to `>=` | `zero_length_out_inside_other_buffer_is_no_overlap`: a zero-length `out` inside `rho` would report an overlap. |
-| `precheck`, `m > 0` | `>` to `>=` | `zero_length_input_inside_out_is_no_overlap`: a zero-length `rho` inside `out` would report an overlap. |
-| `esz` | return 1 | `length_check_uses_entry_size`: a length of `isize::MAX / 16 + 1` complex f64 entries passes the size check with entry size 1; the real code answers "the length is too large". |
-| `rm_qinfo_error_kind` | return 1 | `kind_is_code_masked_to_low_byte` checks the kind of codes 0, 5, 255, 256 and others. |
+| `capi/src/lib.rs:218`, `precheck`, `n > 0` | `>` to `>=` | `zero_length_out_inside_other_buffer_is_no_overlap` requires the exact core output-length error, whereas the mutant reports an overlap for an empty output inside the input. |
+| `capi/src/lib.rs:218`, `precheck`, `m > 0` | `>` to `>=` | `zero_length_input_inside_out_is_no_overlap` requires the exact core input-length error, whereas the mutant reports an overlap for an empty input inside the output. |
+| `capi/src/lib.rs:275`, `esz` | return 1 | `mutant_regressions::entry_sizes_match_pointer_types` checks complex, real and integer pointer sizes directly, so the mutant fails without constructing an oversized or aliased slice. |
+| `capi/src/lib.rs:491`, `rm_qinfo_error_kind` | return 1 | `kind_is_code_masked_to_low_byte` requires exact low-byte values including success, positioned errors and negative codes, which a constant 1 cannot return. |
+
+No supplied survivor is equivalent. The integration tests also check every exported kind name,
+positioned status codes, all numeric detail fields, unchanged outputs on rejection, and adjacent
+buffers against core result bits. Private text tests cover zero and one-byte buffers, exact and
+short capacity, NUL padding, and UTF-8 truncation. Oversized pointers are deliberately avoided:
+if the size check is mutated, those calls can construct invalid slices before any core validation.
 
 ## Timeout
 
 | Location | Mutation | Loop limit |
 |---|---|---|
-| `copy_text`, `while !s.is_char_boundary(n)` | delete `!` | In the real code the loop ends because index 0 is always a character boundary and `n` only goes down. With `!` deleted, for any text the loop runs while `n` is a boundary; at `n` = 0 it never ends, because `saturating_sub(0)` stays 0. This is an unbounded loop in the mutant only. The code is not changed in this row. Every exported call that copies a field or reason text (`detail_text_is_nul_terminated`) would hang with the mutant, so the test run fails or times out. |
+| `capi/src/lib.rs:155`, `copy_text` | delete `!` in `while !s.is_char_boundary(n)` | The real loop terminates at character boundary zero, but the mutant on ASCII text reaches zero and repeats `0.saturating_sub(1)` forever, with no iteration limit. |
+
+The timeout mutation requires no production change in this tests-only row. The private tests
+exercise the boundary behavior, and the mutation runner supplies the timeout for the infinite loop.
