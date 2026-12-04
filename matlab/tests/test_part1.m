@@ -1,9 +1,9 @@
 function test_part1()
-% TEST_PART1  Octave tests of the MEX gateway and the ricemath.qinfo wrappers (part 1).
-%   test_part1()  runs the blocks below through test().
-%   Errors: the first failed block.
-% Copyright (c) 2026 Kevin J. Rice
-test('test_part1');
+    % TEST_PART1  Octave tests of the MEX gateway and the ricemath.qinfo wrappers (part 1).
+    %   test_part1()  runs the blocks below through test().
+    %   Errors: the first failed block.
+    % Copyright (c) 2026 Kevin J. Rice
+    test('test_part1');
 end
 
 %!function bits = hex_bits(x)
