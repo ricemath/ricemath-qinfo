@@ -78,8 +78,9 @@ export function gell_mann_vector(d: number, rho: number[][]): number[][] {
 type Range = number[][];
 type Inputs<T> = { [P in keyof T]: T[P] extends number ? number : Range };
 type Methods = ReturnType<typeof engine>["f64"];
+type Output<K extends keyof Methods> = ReturnType<Methods[K]> extends number ? number : Range;
 function bind<K extends keyof Methods>(name: K, kinds: string) {
-  return (...args: Inputs<Parameters<Methods[K]>>): number | Range =>
+  return (...args: Inputs<Parameters<Methods[K]>>): Output<K> =>
     call((): number | Range => {
       const values = args.map((v: number | Range, i: number) => {
         const kind = kinds.charAt(i);
@@ -103,7 +104,7 @@ function bind<K extends keyof Methods>(name: K, kinds: string) {
       if ("count" in value) return [[value.count, ...Array.from(value.operators)]];
       if ("vectors" in value) return [[...Array.from(value.values), ...Array.from(value.vectors)]];
       return column(value);
-    });
+    }) as Output<K>;
 }
 /** Build a matrix from generalized Bloch coordinates.
  * @customfunction DENSITY_FROM_GELL_MANN
