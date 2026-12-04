@@ -11,3 +11,4 @@ Mutation measurement and the full gate are still running; no production code has
 First mutation run completed: 64 tested, 55 caught, 8 unviable, 1 expected timeout, and no MISSED mutants.
 The corrected eight-test regression suite passes in 0.03 seconds; the overlapping gate used the earlier test build, so it must be rerun.
 Second mutation run passed its unmutated baseline; formatting and diff whitespace checks pass.
+Structured mutation outcomes confirm all four supplied survivors are caught; added null checks before reading exported kind-name pointers.

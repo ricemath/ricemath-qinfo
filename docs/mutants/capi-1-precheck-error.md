@@ -8,8 +8,8 @@ survivors were caught. The timeout is the supplied `copy_text` mutation describe
 |---|---|---|
 | `capi/src/lib.rs:218`, `precheck`, `n > 0` | `>` to `>=` | `zero_length_out_inside_other_buffer_is_no_overlap` requires the exact core output-length error, whereas the mutant reports an overlap for an empty output inside the input. |
 | `capi/src/lib.rs:218`, `precheck`, `m > 0` | `>` to `>=` | `zero_length_input_inside_out_is_no_overlap` requires the exact core input-length error, whereas the mutant reports an overlap for an empty input inside the output. |
-| `capi/src/lib.rs:275`, `esz` | return 1 | `mutant_regressions::entry_sizes_match_pointer_types` checks complex, real and integer pointer sizes directly, so the mutant fails without constructing an oversized or aliased slice. |
-| `capi/src/lib.rs:491`, `rm_qinfo_error_kind` | return 1 | `kind_is_code_masked_to_low_byte` requires exact low-byte values including success, positioned errors and negative codes, which a constant 1 cannot return. |
+| `capi/src/lib.rs:276`, `esz` | return 1 | `mutant_regressions::entry_sizes_match_pointer_types` checks complex, real and integer pointer sizes directly, so the mutant fails without constructing an oversized or aliased slice. |
+| `capi/src/lib.rs:492`, `rm_qinfo_error_kind` | return 1 | `kind_is_code_masked_to_low_byte` requires exact low-byte values including success, positioned errors and negative codes, which a constant 1 cannot return. |
 
 No supplied survivor is equivalent. The integration tests also check every exported kind name,
 positioned status codes, all numeric detail fields, unchanged outputs on rejection in both
