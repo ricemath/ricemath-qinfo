@@ -224,7 +224,7 @@ func replay[T Float](t replayLogger, path, function string, f func(string, []int
 		if row[col("x")] != "-" {
 			r.xRows++
 			x := nums(row[col("x")])
-			if !within(maxDiff(values, x), bound+maxDiff(x, o)) {
+			if !routeXWithin(values, x, o, bound, strings.Contains(path, "/data/")) {
 				failures = append(failures, at+": route X failed")
 			}
 		}
@@ -278,4 +278,20 @@ func widen[T Float](a []T) []float64 {
 		r[i] = float64(v)
 	}
 	return r
+}
+
+// Gell-Mann's separate table checks each X component; the main table uses maxima.
+func routeXWithin(y, x, o []float64, bound float64, components bool) bool {
+	if !components {
+		return within(maxDiff(y, x), bound+maxDiff(x, o))
+	}
+	if len(y) != len(o) || len(x) != len(o) {
+		return false
+	}
+	for i, v := range y {
+		if !within(math.Abs(v-x[i]), bound+math.Abs(x[i]-o[i])) {
+			return false
+		}
+	}
+	return true
 }
