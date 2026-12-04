@@ -1,9 +1,6 @@
 package qinfo
 
 import (
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"io/fs"
 	"os"
 	"regexp"
@@ -14,9 +11,7 @@ import (
 func docsRead(t *testing.T, directory, name string) string {
 	t.Helper()
 	data, err := fs.ReadFile(os.DirFS(directory), name)
-	if err != nil {
-		t.Fatal(err)
-	}
+	mustOK(t, err)
 	return string(data)
 }
 
@@ -24,40 +19,19 @@ func docsRead(t *testing.T, directory, name string) string {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := docsRead(t, "../docs", "go.md")
 	source := docsRead(t, ".", "example_test.go")
-	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
-	if err != nil {
-		t.Fatal(err)
+	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)\t// docs:end\s*// Output:\n((?:\t//[^\n]*\n)+)`).FindAllStringSubmatch(source, -1)
+	if len(marked) != 2 {
+		t.Fatalf("got %d marked examples with output, want 2", len(marked))
 	}
 	var outputs []string
-	marked := 0
-	for _, decl := range file.Decls {
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Body == nil {
-			continue
-		}
-		body := source[fn.Body.Lbrace : fn.Body.Rbrace-1]
-		if !strings.Contains(body, "// docs:start") {
-			continue
-		}
-		marked++
-		code, rest, found := strings.Cut(strings.SplitN(body, "// docs:start\n", 2)[1], "\t// docs:end")
-		if !found {
-			t.Fatalf("%s: missing docs:end", fn.Name.Name)
-		}
-		code = strings.TrimSuffix(strings.TrimPrefix(strings.ReplaceAll(code, "\n\t", "\n"), "\t"), "\n")
+	for _, snippet := range marked {
+		code := strings.TrimSuffix(strings.TrimPrefix(strings.ReplaceAll(snippet[1], "\n\t", "\n"), "\t"), "\n")
 		if !strings.Contains(doc, "```go\n"+code+"\n```") {
-			t.Errorf("docs/go.md: missing exact go block for %s", fn.Name.Name)
+			t.Errorf("docs/go.md: missing exact go block: %s", code)
 		}
-		_, output, found := strings.Cut(rest, "// Output:\n")
-		if !found {
-			t.Fatalf("%s: missing Output", fn.Name.Name)
-		}
-		for _, line := range strings.Split(strings.TrimSpace(output), "\n") {
+		for _, line := range strings.Split(strings.TrimSpace(snippet[2]), "\n") {
 			outputs = append(outputs, strings.TrimPrefix(strings.TrimSpace(line), "// "))
 		}
-	}
-	if marked != 2 {
-		t.Fatalf("got %d marked examples, want 2", marked)
 	}
 	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
 	before, after, found := strings.Cut(doc, marker)
