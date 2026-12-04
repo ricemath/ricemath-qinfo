@@ -16,3 +16,4 @@ Gate passed the microcontroller core and C static-library builds, C smoke test (
 Second sweep completed identically: 64 tested, 55 caught, 8 unviable, 1 known timeout, zero missed. The four named survivors are caught again. Gate also passed WebAssembly 1010-row bit replay and Python binding tests and has reached Go checks.
 Gate stopped at Go staticcheck because its default cache is outside writable roots. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target/, after the completed second mutation sweep.
 Rechecked second-run outcomes for each requested mutation: all four are CaughtMutant. Gate retry uses only target-local cache directories and has passed its initial checks again.
+Target-local caches resolved the gate failure: staticcheck and golangci-lint now report 0 issues. The retry has repeated Rust/no_std/C/wasm/Python checks successfully and is running Go race tests and benchmarks.
