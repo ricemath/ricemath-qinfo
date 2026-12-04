@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include "mex.h"
-#include "ricemath_qinfo_mex_table.h"
+#include "ricemath_qinfo.h"
 
 #define ARG_ERR(msg) mexErrMsgIdAndTxt("ricemath:qinfo:invalid_input", "%s", (msg))
 
@@ -43,14 +43,15 @@ static void *pack(const mxArray *m, int sp, int cplx, size_t side)
     size_t es = sp ? sizeof(float) : sizeof(double);
     void *buf = mxCalloc(n * (cplx ? 2U : 1U) + 1U, es);
     const void *re = mxGetData(m);
+    int source_sp = mxIsSingle(m);
     const void *im = mxIsComplex(m) ? mxGetImagData(m) : NULL;
     for (size_t k = 0; k < n; k++) {
         size_t src = (side > 0U) ? ((k % side) * side + k / side) : k;
         if (cplx) {
-            put_elem(buf, sp, 2U * k, get_elem(re, sp, src));
-            put_elem(buf, sp, 2U * k + 1U, im ? get_elem(im, sp, src) : 0.0);
+            put_elem(buf, sp, 2U * k, get_elem(re, source_sp, src));
+            put_elem(buf, sp, 2U * k + 1U, im ? get_elem(im, source_sp, src) : 0.0);
         } else {
-            put_elem(buf, sp, k, get_elem(re, sp, src));
+            put_elem(buf, sp, k, get_elem(re, source_sp, src));
         }
     }
     return buf;
@@ -66,6 +67,76 @@ static void raise_status(int32_t status, const rm_qinfo_error_detail *det)
     msg[sizeof(det->reason)] = '\0';
     mexErrMsgIdAndTxt(id, "%s", (msg[0] != '\0') ? msg : kind);
 }
+
+/* Slice dispatch uses independent typed copies, including integer metadata. */
+static double slice_number(const mxArray *a, double limit)
+{
+    if (mxIsSparse(a) || mxIsComplex(a) || mxGetNumberOfElements(a) != 1U ||
+        !(mxIsDouble(a) || mxIsSingle(a))) { ARG_ERR("expected a real scalar"); }
+    double v = mxGetScalar(a);
+    if (limit >= 0.0 && (!isfinite(v) || v < 0.0 || v > limit || floor(v) != v)) {
+        ARG_ERR("integer scalar is out of range");
+    }
+    return v;
+}
+
+static int slice_single(int n, const mxArray **args)
+{
+    int single = 0;
+    for (int i = 0; i < n; i++) {
+        if (mxIsSparse(args[i]) || !(mxIsDouble(args[i]) || mxIsSingle(args[i])) ||
+            mxGetNumberOfElements(args[i]) > 1048576U) { ARG_ERR("expected a dense numeric array"); }
+        single = single || mxIsSingle(args[i]);
+    }
+    return single;
+}
+
+static void *slice_pack(const mxArray *a, int sp, int cplx, int integer)
+{
+    size_t n = mxGetNumberOfElements(a);
+    if ((!cplx && mxIsComplex(a)) || (!cplx && mxGetM(a) > 1U && mxGetN(a) > 1U)) {
+        ARG_ERR("expected a real vector");
+    }
+    size_t es = integer == 2 ? sizeof(size_t) : integer == 1 ? sizeof(int32_t) :
+                sp ? sizeof(float) : sizeof(double);
+    void *buf = mxCalloc(n * (cplx ? 2U : 1U) + 1U, es);
+    int source_sp = mxIsSingle(a);
+    const void *im = mxIsComplex(a) ? mxGetImagData(a) : NULL;
+    size_t side = cplx && mxGetM(a) == mxGetN(a) ? (size_t)mxGetM(a) : 0U;
+    for (size_t k = 0; k < n; k++) {
+        size_t src = side > 0U ? (k % side) * side + k / side : k;
+        double v = get_elem(mxGetData(a), source_sp, src);
+        if (integer) {
+            if (!isfinite(v) || v < 0.0 || v > 64.0 || floor(v) != v) {
+                ARG_ERR("integer slice entry is out of range");
+            }
+            if (integer == 2) { ((size_t *)buf)[k] = (size_t)v; }
+            else { ((int32_t *)buf)[k] = (int32_t)v; }
+        } else {
+            put_elem(buf, sp, cplx ? 2U*k : k, v);
+            if (cplx) { put_elem(buf, sp, 2U*k+1U, im ? get_elem(im, source_sp, src) : 0.0); }
+        }
+    }
+    return buf;
+}
+
+static mxArray *slice_result(const void *out, int sp, int cplx, size_t n)
+{
+    mxArray *r = mxCreateNumericMatrix((mwSize)n, 1, sp ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+                                      cplx ? mxCOMPLEX : mxREAL);
+    for (size_t k = 0; k < n; k++) {
+        put_elem(mxGetData(r), sp, k, get_elem(out, sp, cplx ? 2U*k : k));
+        if (cplx) { put_elem(mxGetImagData(r), sp, k, get_elem(out, sp, 2U*k+1U)); }
+    }
+    return r;
+}
+
+typedef struct {
+    const char *name;
+    void (*call)(int, mxArray **, const mxArray **);
+    int nin;
+} slice_desc;
+#include "ricemath_qinfo_mex_table.h"
 
 static const fn_desc *find_fn(const char *name)
 {
@@ -86,7 +157,7 @@ static int any_single(int nrhs, const mxArray *prhs[])
 {
     int sp = 0;
     for (int i = 1; i < nrhs; i++) {
-        if (!is_real_float(prhs[i])) {
+        if (mxIsSparse(prhs[i]) || !is_real_float(prhs[i])) {
             ARG_ERR("arguments must be double or single arrays");
         }
         sp = sp || mxIsSingle(prhs[i]);
@@ -135,7 +206,7 @@ static void load_inputs(const fn_desc *f, job_t *job, const mxArray *prhs[])
     for (int i = 0; i < f->nin; i++) {
         size_t n = mxGetNumberOfElements(prhs[i + 1]);
         int cplx = (i > 0) || !f->a_real;
-        size_t side = cplx ? isqrt_exact(n) : 0U;
+        size_t side = cplx && mxGetM(prhs[i + 1]) == mxGetN(prhs[i + 1]) ? isqrt_exact(n) : 0U;
         job->in[i] = pack(prhs[i + 1], job->sp, cplx, side);
         job->ilen[i] = n;
     }
@@ -201,7 +272,7 @@ static void run_call(const fn_desc *f, int nlhs, mxArray *plhs[], int nrhs, cons
     for (size_t e = 0; e < reps; e++) {
         rm_qinfo_error_detail det;
         memset(&det, 0, sizeof det);
-        double s = (sarg != NULL) ? get_elem(mxGetData(sarg), job.sp, e) : 0.0;
+        double s = (sarg != NULL) ? get_elem(mxGetData(sarg), mxIsSingle(sarg), e) : 0.0;
         int32_t st = f->call(job.sp, job.d, job.in, job.ilen, s, out, job.nout, work, wlen, &det);
         if (st != 0) {
             raise_status(st, &det);
@@ -219,7 +290,10 @@ static void run_call(const fn_desc *f, int nlhs, mxArray *plhs[], int nrhs, cons
 
 static void list_functions(mxArray *plhs[])
 {
-    mxArray *cells = mxCreateCellMatrix((mwSize)FN_COUNT, 1);
+    mxArray *cells = mxCreateCellMatrix((mwSize)(FN_COUNT + SLICE_COUNT), 1);
+    for (size_t i = 0; i < (size_t)SLICE_COUNT; i++) {
+        mxSetCell(cells, (mwIndex)(FN_COUNT + i), mxCreateString(SLICE_TABLE[i].name));
+    }
     for (size_t i = 0; i < (size_t)FN_COUNT; i++) {
         mxSetCell(cells, (mwIndex)i, mxCreateString(FN_TABLE[i].name));
     }
@@ -231,6 +305,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     char name[96];
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
         ARG_ERR("the first argument must be a function name");
+    }
+    for (size_t i = 0; i < (size_t)SLICE_COUNT; i++) {
+        if (strcmp(name, SLICE_TABLE[i].name) == 0) {
+            if (nrhs != SLICE_TABLE[i].nin + 1 || nlhs > 2) { ARG_ERR("wrong argument count"); }
+            SLICE_TABLE[i].call(nlhs, plhs, prhs + 1);
+            return;
+        }
     }
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_qinfo_version());
