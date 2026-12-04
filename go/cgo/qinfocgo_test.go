@@ -102,8 +102,8 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 		db = int(ints[1])
 	}
 	z := complexValues[T](a)
-	out := make([]qinfo.Complex[T], max(16, max(d*d*d*d, d*d*db*db)))
-	w := make([]qinfo.Complex[T], max(64, 4*max(d*d*d*d, d*d*db*db)))
+	size := max(16, max(d*d*d*d, d*d*db*db))
+	out, w := make([]qinfo.Complex[T], size), make([]qinfo.Complex[T], 4*size)
 	vals := make([]T, d)
 	realArgs := make([]T, len(a))
 	for i, v := range a {
@@ -112,43 +112,70 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 	split := min(len(z), d*d)
 	r, s := z[:split], z[split:]
 	sub := qinfo.SubsystemA
+	n := d
 	if variant == "B" {
 		sub = qinfo.SubsystemB
+		n = db
+	}
+	shapes := map[string]struct {
+		args []any
+		out  any
+	}{
+		"hermitian_eigenvalues": {[]any{d, z, vals, w}, vals},
+		"hermitian_eigen":       {[]any{d, z, vals, out, w}, vals},
+		"psd_sqrt":              {[]any{d, z, out[:d*d], w}, out[:d*d]},
+		"density_from_ket":      {[]any{d, z, out[:d*d]}, out[:d*d]},
+		"purity":                {[]any{d, z}, nil},
+		"kron":                  {[]any{d, r, db, s, out[:d*d*db*db]}, out[:d*d*db*db]},
+		"partial_trace":         {[]any{d, db, sub, z, out[:n*n]}, out[:n*n]},
+		"partial_transpose":     {[]any{d, db, sub, z, out[:d*d*db*db]}, out[:d*d*db*db]},
+		"negativity":            {[]any{d, db, z, w}, nil}, "log_negativity": {[]any{d, db, z, w}, nil},
+		"shannon_entropy": {[]any{realArgs}, nil}, "von_neumann_entropy": {[]any{d, z, w}, nil},
+		"relative_entropy": {[]any{d, r, s, w}, nil}, "fidelity": {[]any{d, r, s, w}, nil},
+		"trace_distance": {[]any{d, r, s, w}, nil}, "bures_distance": {[]any{d, r, s, w}, nil},
+		"concurrence": {[]any{z, w}, nil}, "entanglement_of_formation": {[]any{z, w}, nil},
+		"bloch_vector":             {[]any{z}, nil},
+		"choi_from_kraus":          {[]any{d, z, out[:d*d*d*d]}, out[:d*d*d*d]},
+		"superoperator_from_kraus": {[]any{d, z, out[:d*d*d*d]}, out[:d*d*d*d]},
+		"superoperator_from_choi":  {[]any{d, z, out[:d*d*d*d]}, out[:d*d*d*d]},
+		"kraus_from_choi":          {[]any{d, z, out, w}, out},
+		"haar_state":               {[]any{d, realArgs, out[:d]}, out[:d]}, "haar_unitary": {[]any{d, realArgs, out[:d*d]}, out[:d*d]},
+	}
+	if shape, ok := shapes[name]; ok {
+		return shape.args, shape.out
 	}
 	switch name {
-	case "hermitian_eigenvalues":
-		return []any{d, z, vals, w}, vals
-	case "hermitian_eigen":
-		return []any{d, z, vals, out, w}, vals
-	case "psd_sqrt":
-		return []any{d, z, out[:d*d], w}, out[:d*d]
-	case "density_from_ket":
-		return []any{d, z, out[:d*d]}, out[:d*d]
-	case "purity":
-		return []any{d, z}, nil
-	case "kron":
-		return []any{d, r, db, s, out[:d*d*db*db]}, out[:d*d*db*db]
-	case "partial_trace":
-		n := d
-		if sub == qinfo.SubsystemB {
-			n = db
-		}
-		return []any{d, db, sub, z, out[:n*n]}, out[:n*n]
-	case "partial_transpose":
-		return []any{d, db, sub, z, out[:d*d*db*db]}, out[:d*d*db*db]
-	case "negativity", "log_negativity":
-		return []any{d, db, z, w}, nil
-	case "shannon_entropy":
-		return []any{realArgs}, nil
-	case "von_neumann_entropy":
-		return []any{d, z, w}, nil
 	case "renyi_entropy":
 		return []any{d, T(a[0]), complexValues[T](a[1:]), w}, nil
-	case "relative_entropy", "fidelity", "trace_distance", "bures_distance":
-		return []any{d, r, s, w}, nil
-
+	case "density_from_bloch":
+		return []any{[3]T{T(a[0]), T(a[1]), T(a[2])}, out[:4]}, out[:4]
+	case "pauli_expectation":
+		p := make([]qinfo.Pauli, len(variant))
+		for i, c := range variant {
+			p[i] = qinfo.Pauli(strings.IndexRune("IXYZ", c))
+		}
+		if variant == "-" {
+			p = nil
+		}
+		return []any{p, z}, nil
+	case "qubit_channel_kraus":
+		c := qinfo.QubitChannelBitFlip
+		for ; c <= qinfo.QubitChannelPhaseDamping; c++ {
+			if c.String() == variant {
+				break
+			}
+		}
+		return []any{c, T(a[0]), out}, out
+	case "apply_kraus":
+		split = max(0, len(z)-d*d)
+		return []any{d, z[:split], z[split:], out[:d*d], w}, out[:d*d]
+	case "depolarize":
+		return []any{d, T(a[0]), complexValues[T](a[1:]), out[:d*d]}, out[:d*d]
+	case "ptm_from_kraus":
+		vals = make([]T, 1<<(4*d))
+		return []any{d, z, vals, w}, vals
 	}
-	return channelArguments[T](name, variant, ints, a)
+	panic(name)
 }
 
 func invokeFixture[T qinfo.Float](e entry, f any, variant string, ints, a []float64) ([]float64, error) {
@@ -337,63 +364,4 @@ func BenchmarkSuperoperatorFromChoiGo(b *testing.B) {
 
 func BenchmarkSuperoperatorFromChoiCgo(b *testing.B) {
 	benchmark(b, "superoperator_from_choi", SuperoperatorFromChoi)
-}
-
-func channelArguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, any) {
-	d := 0
-	if len(ints) > 0 {
-		d = int(ints[0])
-	}
-	z := complexValues[T](a)
-	out := make([]qinfo.Complex[T], max(16, d*d*d*d))
-	w := make([]qinfo.Complex[T], max(64, 4*d*d*d*d))
-	var vals []T
-	realArgs := make([]T, len(a))
-	for i, v := range a {
-		realArgs[i] = T(v)
-	}
-	var split int
-
-	switch name {
-	case "concurrence", "entanglement_of_formation":
-		return []any{z, w}, nil
-	case "bloch_vector":
-		return []any{z}, nil
-	case "density_from_bloch":
-		return []any{[3]T{T(a[0]), T(a[1]), T(a[2])}, out[:4]}, out[:4]
-	case "pauli_expectation":
-		p := make([]qinfo.Pauli, len(variant))
-		for i, c := range variant {
-			p[i] = qinfo.Pauli(strings.IndexRune("IXYZ", c))
-		}
-		if variant == "-" {
-			p = nil
-		}
-		return []any{p, z}, nil
-	case "qubit_channel_kraus":
-		c := qinfo.QubitChannelBitFlip
-		for ; c <= qinfo.QubitChannelPhaseDamping; c++ {
-			if c.String() == variant {
-				break
-			}
-		}
-		return []any{c, T(a[0]), out}, out
-	case "apply_kraus":
-		split = max(0, len(z)-d*d)
-		return []any{d, z[:split], z[split:], out[:d*d], w}, out[:d*d]
-	case "depolarize":
-		return []any{d, T(a[0]), complexValues[T](a[1:]), out[:d*d]}, out[:d*d]
-	case "choi_from_kraus", "superoperator_from_kraus", "superoperator_from_choi":
-		return []any{d, z, out[:d*d*d*d]}, out[:d*d*d*d]
-	case "ptm_from_kraus":
-		vals = make([]T, 1<<(4*d))
-		return []any{d, z, vals, w}, vals
-	case "kraus_from_choi":
-		return []any{d, z, out, w}, out
-	case "haar_state":
-		return []any{d, realArgs, out[:d]}, out[:d]
-	case "haar_unitary":
-		return []any{d, realArgs, out[:d*d]}, out[:d*d]
-	}
-	panic(name)
 }
