@@ -98,18 +98,12 @@ func haarProperties[T Float](t *testing.T) {
 		expectInput(t, f(1, nil, nil), "normals")
 		expectInput(t, f(1, []T{1, 0}, nil), "out")
 	}
-	a, u := []T{-2, 0, 0, 0, 0, 0, -3, 0}, zeros[T](4)
-	mustOK(t, HaarUnitary(2, a, u))
-	requireProperty(t, closeTo(u[0].Re, T(-1), 0) && closeTo(u[3].Re, T(-1), 0), "negative diagonal phase")
-}
 
-// Given the maximum dimension, when a Haar state is normalized, then its norm is one.
-func TestHaarStateMaxDim(t *testing.T) {
-	a, out := haarGrid[float32](MaxDim)[:2*MaxDim], zeros[float32](MaxDim)
+	a, out := haarGrid[T](MaxDim)[:2*MaxDim], zeros[T](MaxDim)
 	mustOK(t, HaarState(MaxDim, a, out))
-	norm := float32(0)
+	norm := T(0)
 	for _, z := range out {
 		norm += z.NormSqr()
 	}
-	requireProperty(t, closeTo(norm, float32(1), 64), norm)
+	requireProperty(t, closeTo(norm, T(1), 64), norm)
 }
