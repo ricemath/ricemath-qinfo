@@ -92,3 +92,40 @@ end
 %!     assert(err.identifier, 'ricemath:qinfo:invalid_input');
 %!   end
 %! end
+
+% Given caller buffers, when multiple outputs are requested, then counts trim the data.
+%!test
+%! [ops, count] = ricemath.qinfo.qubit_channel_kraus(0, 0);
+%! assert(count, 2);
+%! assert(size(ops), [8 1]);
+%! [values, vectors] = ricemath.qinfo.hermitian_eigen(2, diag([1 2]));
+%! assert(values, [1; 2]);
+%! assert(reshape(vectors, 2, 2).', eye(2));
+%! [reduced, dim] = ricemath.qinfo.partial_trace_multi([2 2], [1 0], diag([1 0 0 0]));
+%! assert(dim, 2);
+%! assert(reduced, [1; 0; 0; 0]);
+
+% Given complex square input and mixed precision, when packed, then C order and values survive.
+%!test
+%! ket = [1; 1i] / sqrt(2);
+%! rho = ricemath.qinfo.density_from_ket(2, ket);
+%! assert(rho, [0.5; -0.5i; 0.5i; 0.5], 1e-15);
+%! assert(ricemath.qinfo.bloch_vector(reshape(rho, 2, 2).'), [0; 1; 0], 1e-15);
+%! out = ricemath.qinfo.apply_kraus(2, single([1 0 0 1]), reshape(rho, 2, 2).');
+%! assert(class(out), 'single');
+%! assert(out, single(rho));
+
+% Given malformed metadata or storage, when called, then reject before borrowing the C buffers.
+%!test
+%! calls = {@() ricemath.qinfo.density_from_ket(2.5, [1 0]), ...
+%!          @() ricemath.qinfo.haar_state(2, [1i 0 0 0]), ...
+%!          @() ricemath.qinfo.partial_trace_multi([2 2], [0.5 1], eye(4)), ...
+%!          @() ricemath.qinfo.density_from_ket(2, sparse([1 0]))};
+%! for k = 1:numel(calls)
+%!   try
+%!     calls{k}();
+%!     error('expected invalid input');
+%!   catch err
+%!     assert(err.identifier, 'ricemath:qinfo:invalid_input');
+%!   end
+%! end
