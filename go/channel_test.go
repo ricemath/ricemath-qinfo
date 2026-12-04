@@ -91,13 +91,8 @@ func replayPauliChannels[T Float](t *testing.T) {
 func flatAfter[T Float](out []Complex[T], err error) ([]T, error) { return flat(out), err }
 func nearMatrix[T Float](t *testing.T, a, b []Complex[T], k float64) {
 	t.Helper()
-	if len(a) != len(b) {
-		t.Fatal("lengths")
-	}
-	for i, z := range a {
-		if !closeTo(z.Re, b[i].Re, k) || !closeTo(z.Im, b[i].Im, k) {
-			t.Fatalf("entry %d: %v want %v", i, z, b[i])
-		}
+	if !within(maxDiff(widen(flat(a)), widen(flat(b))), k*eps[T]()) {
+		t.Fatalf("matrices differ: %v want %v", a, b)
 	}
 }
 
