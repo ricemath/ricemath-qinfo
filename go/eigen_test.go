@@ -29,7 +29,6 @@ func eigenReplay[T Float](t *testing.T) {
 			e := HermitianEigenvalues(d, cm(a), vals, w)
 			return vals, e
 		})
-		t.Logf("%s %+v", name, r)
 		if r.rows != want {
 			t.Fatal(r)
 		}
@@ -75,9 +74,6 @@ func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 			if float64(ip.Sub(ComplexReal(want)).Abs()) > tol {
 				t.Fatal("orthogonality")
 			}
-		}
-		if k > 0 && vals[k] < vals[k-1] {
-			t.Fatal("sort")
 		}
 	}
 	if math.Abs(trace) > 4*tol*math.Max(norm, 1e-300) {

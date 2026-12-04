@@ -34,7 +34,6 @@ func entropyReplay[T Float](t *testing.T) {
 				return []T{y}, e
 			})
 			total += r.rows
-			t.Logf("%s %s %+v", path, name, r)
 		}
 	}
 	if total != 136 {
