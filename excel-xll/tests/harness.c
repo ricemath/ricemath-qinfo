@@ -12,6 +12,10 @@
 #include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <windows.h>
+#include <winnt.h>
+#include <processthreadsapi.h>
+#include <synchapi.h>
+#include <handleapi.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
