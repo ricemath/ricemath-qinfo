@@ -82,7 +82,7 @@ func fidelitySum[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 		}
 		middle[at] = sum
 	}
-	return spectralRootSum("sigma", d, middle, work[3*dd:])
+	return spectralRootSum("sigma", "has a negative eigenvalue", d, middle, work[3*dd:])
 }
 
 // HilbertSchmidtDistance returns dimensionless sqrt(sum |rho_ij-sigma_ij|²), with scaled squares. InvalidInputError checks d, then finite Hermitian rho and sigma; positivity is not checked.

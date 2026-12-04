@@ -23,16 +23,13 @@ func pptReplay[T Float](t *testing.T) {
 				}
 				out := zeros[T](nw)
 				if name == "partial_transpose" {
-					e := PartialTranspose(i[0], i[1], subsystem(v), cm(a), out)
-					return flat(out[:n*n]), e
+					return matrixResult(out[:n*n], PartialTranspose(i[0], i[1], subsystem(v), cm(a), out))
 				}
 				if name == "realign" {
-					e := Realign(i[0], i[1], cm(a), out)
-					return flat(out[:min(n*n, len(out))]), e
+					return matrixResult(out[:min(n*n, len(out))], Realign(i[0], i[1], cm(a), out))
 				}
 				f := map[string]func(int, int, []Complex[T], []Complex[T]) (T, error){"negativity": Negativity[T], "log_negativity": LogNegativity[T], "ccnr_norm": CcnrNorm[T]}[name]
-				y, e := f(i[0], i[1], cm(a), out)
-				return []T{y}, e
+				return scalarResult(f(i[0], i[1], cm(a), out))
 			})
 			total += r.rows
 		}

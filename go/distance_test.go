@@ -25,11 +25,13 @@ func distanceReplay[T Float](t *testing.T) {
 					n, nw = i[1], i[2]
 				}
 				left, right := split(a, 2*n)
-				y, e := f(i[0], cm(left), cm(right), zeros[T](nw))
-				return []T{y}, e
+				return scalarResult(f(i[0], cm(left), cm(right), zeros[T](nw)))
 			})
 			total += r.rows
 		}
 		requireProperty(t, total == want, total, want)
 	}
 }
+
+func scalarResult[T Float](y T, e error) ([]T, error)              { return []T{y}, e }
+func matrixResult[T Float](out []Complex[T], e error) ([]T, error) { return flat(out), e }
