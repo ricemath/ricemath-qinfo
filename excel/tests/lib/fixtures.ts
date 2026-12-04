@@ -4,8 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const view = new DataView(new ArrayBuffer(8));
-export const list = (text: string, separator = ","): string[] =>
-  text === "-" ? [] : text.split(separator);
+export const list = (text: string): string[] => (text === "-" ? [] : text.split(","));
 export function bits(values: number[]): string[] {
   return values.map((value: number): string => {
     view.setFloat64(0, value);
