@@ -233,36 +233,49 @@ def slice_inputs(params: Params) -> Params:
     return [(t, n) for t, n in params if n not in OUTPUTS and not n.endswith("_len")]
 
 
+def slice_load(ins: Params, sp: int) -> list[str]:
+    """Generate typed scalar and slice input copies."""
+    code = []
+    real = "float" if sp else "double"
+    cplx = "rm_qinfo_complex_f32" if sp else "rm_qinfo_complex"
+    for i, (typ, n) in enumerate(ins):
+        if "*" not in typ:
+            limit = {"size_t": "64.0", "int32_t": "2147483647.0"}.get(typ, "-1.0")
+            code += [f"        {typ} {n} = ({typ})slice_number(args[{i}], {limit});"]
+            if typ == "size_t":
+                code += [f'        if ({n} == 0U) {{ ARG_ERR("dimension must be positive"); }}']
+        else:
+            integer = typ in ("const size_t *", "const int32_t *")
+            base = (typ.removeprefix("const ").removesuffix(" *") if integer
+                    else cplx if "complex" in typ else real)
+            code += [f"        size_t {n}_len = mxGetNumberOfElements(args[{i}]);",
+                     (f"        {base} *{n} = slice_pack(args[{i}], {sp}, "
+                     f"{int('complex' in typ)}, {2 if 'size_t' in typ else 1 if integer else 0});")]
+    return code
+
+
 def slice_thunk(name: str, params: Params) -> str:
     """Generate a checked MEX call with typed storage for both precisions."""
     ins = slice_inputs(params)
     code = [f"static void slice_{name}(int nlhs, mxArray **plhs, const mxArray **args)", "{"]
     if name == "error_kind":
-        return "\n".join(code + [
-            "    plhs[0] = mxCreateDoubleScalar((double)rm_qinfo_error_kind((int32_t)slice_number(args[0], 2147483647.0)));",
+        return "\n".join([*code,
+            "    int32_t code = (int32_t)slice_number(args[0], 2147483647.0);",
+            "    plhs[0] = mxCreateDoubleScalar((double)rm_qinfo_error_kind(code));",
             "    (void)nlhs;", "}"])
     for sp in (0, 1):
         real = "float" if sp else "double"
         cplx = "rm_qinfo_complex_f32" if sp else "rm_qinfo_complex"
         code += [f"    if (slice_single({len(ins)}, args) == {sp}) {{"]
-        for i, (typ, n) in enumerate(ins):
-            if "*" not in typ:
-                limit = "64.0" if typ == "size_t" else "2147483647.0" if typ == "int32_t" else "-1.0"
-                code += [f"        {typ} {n} = ({typ})slice_number(args[{i}], {limit});"]
-                if typ == "size_t":
-                    code += [f'        if ({n} == 0U) {{ ARG_ERR("dimension must be positive"); }}']
-            else:
-                integer = typ in ("const size_t *", "const int32_t *")
-                base = typ.removeprefix("const ").removesuffix(" *") if integer else cplx if "complex" in typ else real
-                code += [f"        size_t {n}_len = mxGetNumberOfElements(args[{i}]);",
-                         f"        {base} *{n} = slice_pack(args[{i}], {sp}, {int('complex' in typ)}, {2 if 'size_t' in typ else 1 if integer else 0});"]
+        code += slice_load(ins, sp)
         names = {n for _, n in params}
         if "n_qubits" in names:
             code += ['        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }',
                      "        size_t d = (size_t)1U << n_qubits;"]
         olen, wlen = CAPACITY.get(name, ("1", "0"))
         code += [f"        size_t olen = {olen};", f"        size_t wlen = {wlen};",
-                 '        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }',
+                 "        if (olen > 1048576U || wlen > 2097152U) {",
+                 '            ARG_ERR("buffer size exceeds limit"); }',
                  "        size_t count = 0U;", "        rm_qinfo_error_detail det = {0};"]
         for typ, n in params:
             if n in OUTPUTS and n not in {"detail", "count"}:
@@ -277,17 +290,21 @@ def slice_thunk(name: str, params: Params) -> str:
                  "        if (status != 0) { raise_status(status, &det); }"]
         primary = next(n for _, n in params if n in {"out", "result", "values"})
         typ = next(t for t, n in params if n == primary)
-        trim = "count*4U" if name.endswith("channel_kraus") or name == "generalized_amplitude_damping_kraus" else "count*d*d" if name == "kraus_from_choi" else "count*count" if name == "partial_trace_multi" else "olen"
-        code += [f"        plhs[0] = slice_result({primary}, {sp}, {int('complex' in typ)}, {trim});"]
+        trims = {"qubit_channel_kraus": "count*4U", "pauli_channel_kraus": "count*4U",
+                 "generalized_amplitude_damping_kraus": "count*4U",
+                 "kraus_from_choi": "count*d*d", "partial_trace_multi": "count*count"}
+        trim = trims.get(name, "olen")
+        code += [(f"        plhs[0] = slice_result({primary}, {sp}, "
+                 f"{int('complex' in typ)}, {trim});")]
         if "vectors" in names:
             code += [f"        if (nlhs > 1) {{ plhs[1] = slice_result(vectors, {sp}, 1, d*d); }}"]
         elif "count" in names:
             code += ["        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }"]
         for typ, n in params:
-            if "*" in typ and n != "detail" and n != "count":
+            if "*" in typ and n not in {"detail", "count"}:
                 code += [f"        mxFree({n});"]
         code += ["        (void)count;", "        (void)wlen;", "    }"]
-    return "\n".join(code + ["    (void)nlhs;", "}"])
+    return "\n".join([*code,"    (void)nlhs;", "}"])
 
 
 def slice_wrapper(name: str, params: Params) -> str:
@@ -296,7 +313,7 @@ def slice_wrapper(name: str, params: Params) -> str:
     return "\n".join([
         f"function varargout = {name}({args})",
         f"% {name.upper()}  C-order arguments, with dimensions and enum codes explicit.",
-        "%   Real slices use real vectors; complex matrices may be square arrays or C-order vectors.",
+        "%   Real slices use vectors; complex matrices use square arrays or C-order vectors.",
         "%   Buffer outputs are columns in C order; optional output is count or eigenvectors.",
         "%   Precision follows single inputs; errors use ricemath:qinfo:<kind>.", COPYRIGHT,
         f"[varargout{{1:max(nargout, 1)}}] = ricemath_qinfo_call('{name}', {args});", "end", ""])
