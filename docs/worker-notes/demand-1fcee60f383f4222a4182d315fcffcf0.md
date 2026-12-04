@@ -15,3 +15,4 @@ Verified scope against the actual starting merge: only the seven named task file
 The standard Rust test suite and doctests passed; the gate has moved to the no_std host test build.
 The no_std tests and doctests also passed; gate is now checking documentation and downstream bindings.
 C smoke tests, embedded builds, WebAssembly bit replay, and Python binding tests passed; gate is proceeding through Go and the remaining bindings.
+Gate stopped because staticcheck tried to cache outside the writable sandbox; rerunning with XDG_CACHE_HOME in the permitted temporary directory, without changing project files.
