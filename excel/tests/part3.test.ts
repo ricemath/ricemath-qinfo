@@ -24,11 +24,11 @@ await test("Given two valid inputs per function, when bound, then wrapper bits a
       choi = q.f64.choiFromKraus(2, k);
     for (const name of names) {
       const camel = name.replace(/_([a-z])/g, (_: string, c: string): string => c.toUpperCase());
-      const wrapper = q.f64[camel as keyof typeof q.f64] as (
+      const wrapper = (q.f64 as unknown as Record<string, unknown>)[camel] as (
         ...args: (number | string | number[])[]
       ) => number | ArrayLike<number> | { count: number; operators: Float64Array };
       let args: (number | string | number[])[] = [2, Array.from(rho)];
-      if (name.includes("distance") || name === "fidelity" || name === "jensen_shannon_divergence")
+      if (name.includes("distance") || ["fidelity", "jensen_shannon_divergence"].includes(name))
         args.push(Array.from(rho));
       if (
         ["partial_transpose", "negativity", "log_negativity", "realign", "ccnr_norm"].includes(name)
@@ -43,22 +43,13 @@ await test("Given two valid inputs per function, when bound, then wrapper bits a
       if (name.endsWith("defect")) args = [2, Array.from(choi)];
       if (name === "kraus_from_stinespring") args = [2, 1, k];
       if (name === "complementary_channel") args.push(Array.from(rho));
-      if (name === "density_from_ket" || name === "haar_state") args = [2, ket];
+      if (["density_from_ket", "haar_state"].includes(name)) args = [2, ket];
       if (name === "haar_unitary") args = [2, k];
       const fn = bound[name];
       assert.ok(fn, `missing custom function ${camel}`);
       const expected = wrapper(...args);
-      const actual = fn(
-        ...args.map((a: number | string | number[]): Value =>
-          typeof a === "string" ? 1 : typeof a === "number" ? a : [a.slice(0, 2), a.slice(2)],
-        ),
-      );
-      const flat =
-        typeof expected === "number"
-          ? [expected]
-          : "count" in expected
-            ? [expected.count, ...expected.operators]
-            : Array.from(expected);
+      const actual = fn(...args.map(excelArgument));
+      const flat = outputValues(expected);
       assert.deepEqual(
         bits(typeof actual === "number" ? [actual] : actual.flat()),
         bits(flat),
@@ -81,3 +72,16 @@ await test("Given invalid inputs in each module, when called, then Excel returns
     assert.throws((): unknown => fn(1.5, 1.5, [[0]]), /#NUM!:/, name);
   }
 });
+
+function excelArgument(a: number | string | number[]): Value {
+  return typeof a === "string" ? 1 : typeof a === "number" ? a : [a.slice(0, 2), a.slice(2)];
+}
+function outputValues(
+  value: number | ArrayLike<number> | { count: number; operators: Float64Array },
+): number[] {
+  return typeof value === "number"
+    ? [value]
+    : "count" in value
+      ? [value.count, ...value.operators]
+      : Array.from(value);
+}
