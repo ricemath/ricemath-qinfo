@@ -312,21 +312,28 @@ static void list_functions(mxArray *plhs[])
     plhs[0] = cells;
 }
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+static const char *command_name(int nlhs, int nrhs, const mxArray *prhs[],
+                                char *buffer, size_t length)
 {
-    char command_name[96];
     if (nrhs < 1 || !mxIsChar(prhs[0]) ||
-        mxGetString(prhs[0], command_name, sizeof command_name) != 0) {
+        mxGetString(prhs[0], buffer, length) != 0) {
         ARG_ERR("the first argument must be a function name");
     }
     /* The public helper opts into detail outputs; direct MEX calls keep their arity. */
-    int detailed = strncmp(command_name, "status:", 7) == 0;
-    const char *name = command_name + (detailed ? 7 : 0);
+    int detailed = strncmp(buffer, "status:", 7) == 0;
+    const char *name = buffer + (detailed ? 7 : 0);
     int command = strcmp(name, "version") == 0 || strcmp(name, "functions") == 0;
     int max_outputs = command || find_fn(name) != NULL ? 1 : 2;
     if ((command && nrhs != 1) || nlhs > max_outputs + (detailed && !command)) {
         ARG_ERR("wrong argument count");
     }
+    return name;
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    char buffer[96];
+    const char *name = command_name(nlhs, nrhs, prhs, buffer, sizeof buffer);
     for (size_t i = 0; i < (size_t)SLICE_COUNT; i++) {
         if (strcmp(name, SLICE_TABLE[i].name) == 0) {
             if (nrhs != SLICE_TABLE[i].nin + 1) { ARG_ERR("wrong argument count"); }
