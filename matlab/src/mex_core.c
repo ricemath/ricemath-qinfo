@@ -214,17 +214,15 @@ static void load_inputs(const fn_desc *f, job_t *job, const mxArray *prhs[])
     }
 }
 
-/* Copy the C-order output of one call into the result array (column-major). */
+/* Return caller buffers as columns, preserving the C entry order. */
 static void store_matrix(const mxArray *res, const job_t *job, const void *out, int cplx)
 {
-    size_t side = cplx ? isqrt_exact(job->nout) : 0U;
     void *re = mxGetData(res);
     void *im = cplx ? mxGetImagData(res) : NULL;
     for (size_t k = 0; k < job->nout; k++) {
-        size_t dst = (side > 0U) ? ((k % side) * side + k / side) : k;
-        put_elem(re, job->sp, dst, get_elem(out, job->sp, cplx ? 2U * k : k));
+        put_elem(re, job->sp, k, get_elem(out, job->sp, cplx ? 2U * k : k));
         if (im != NULL) {
-            put_elem(im, job->sp, dst, get_elem(out, job->sp, 2U * k + 1U));
+            put_elem(im, job->sp, k, get_elem(out, job->sp, 2U * k + 1U));
         }
     }
 }
@@ -234,8 +232,7 @@ static mxArray *make_result(const fn_desc *f, const job_t *job, const mxArray *s
     mxClassID cls = job->sp ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     mxComplexity cx = f->out_cplx ? mxCOMPLEX : mxREAL;
     if (f->out_cplx) {
-        size_t side = isqrt_exact(job->nout);
-        return mxCreateNumericMatrix((mwSize)side, (mwSize)side, cls, cx);
+        return mxCreateNumericMatrix((mwSize)job->nout, 1, cls, cx);
     }
     if (job->nout > 1U) {
         return mxCreateNumericMatrix((mwSize)job->nout, 1, cls, cx);
