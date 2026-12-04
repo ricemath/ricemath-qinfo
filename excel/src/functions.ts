@@ -76,11 +76,7 @@ function bind<K extends keyof Methods>(
       );
       const fn = engine().f64[name] as (
         ...parameters: typeof values
-      ) =>
-        | number
-        | ArrayLike<number>
-        | { count: number; operators: ArrayLike<number> }
-        | { values: ArrayLike<number>; vectors: ArrayLike<number> };
+      ) => ReturnType<Methods[keyof Methods]>;
       const value = fn(...values);
       if (typeof value === "number") return value;
       if ("count" in value) return [[value.count, ...Array.from(value.operators)]];

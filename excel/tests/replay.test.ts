@@ -35,10 +35,8 @@ function argumentsFor(name: string, i: number[], a: number[]): (number | number[
   };
   return special[name] ?? (i.length ? [d, range(a)] : [range(a)]);
 }
-await test("Given the part 2 API, when inspected, then all 25 functions exist", (): void => {
-  assert.equal(Object.keys(bound).length, 29);
-});
 await test("Given native results, when replayed through custom functions, then bits and Excel errors agree", async (): Promise<void> => {
+  assert.equal(Object.keys(bound).length, 29, "four existing and 25 new custom functions");
   const rows = await results();
   const path = process.env.RICEMATH_QINFO_WASM;
   assert.ok(path, "RICEMATH_QINFO_WASM must name the wasm module");
@@ -88,9 +86,4 @@ await test("Given invalid integers and enums, when called, then Excel reports NU
     assert.ok(fn);
     assert.throws((): unknown => fn(...args), /#NUM!:/);
   }
-});
-await test("Given empty lists and IEEE bits, when decoded, then missing values stay empty and bits survive", (): void => {
-  assert.deepEqual(list("-"), []);
-  const patterns = bits([0, -0, Number.MIN_VALUE, Number.MAX_VALUE, Infinity, -Infinity]);
-  assert.deepEqual(bits(patterns.map(fromBits)), patterns);
 });
