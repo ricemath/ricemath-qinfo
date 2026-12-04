@@ -34,8 +34,7 @@ func TestDensityFromKetPurityAndTrace(t *testing.T) {
 func stateProperties[T Float](t *testing.T) {
 	for _, ket := range [][]Complex[T]{{{Re: .5}, {Im: .5}, {Re: -.5}, {Re: .5}}, {{Re: .6}, {Im: .8}}} {
 		d := len(ket)
-		out := zeros[T](d*d + 1)
-		out[d*d] = ComplexOne[T]()
+		out := append(zeros[T](d*d), ComplexOne[T]())
 		mustOK(t, DensityFromKet(d, ket, out))
 		p, e := Purity(d, out[:d*d])
 		mustOK(t, e)
@@ -61,13 +60,18 @@ func stateProperties[T Float](t *testing.T) {
 
 // Given multiple invalid arguments, when checked, then the first argument is named.
 func TestDensityFromKetPurityInputChecks(t *testing.T) {
-	out := zeros[float64](4)
-	_, p0 := Purity(0, []Complex[float64]{{Re: math.NaN()}})
-	_, p1 := Purity(1, []Complex[float64]{{Re: 1, Im: .5}})
+	stateInputChecks[float64](t)
+	stateInputChecks[float32](t)
+}
+
+func stateInputChecks[T Float](t *testing.T) {
+	out := zeros[T](4)
+	_, p0 := Purity(0, []Complex[T]{{Re: T(math.NaN())}})
+	_, p1 := Purity(1, []Complex[T]{{Re: 1, Im: .5}})
 	for name, checks := range map[string][]error{
 		"d": {p0, DensityFromKet(0, nil, out)}, "rho": {p1},
-		"ket": {DensityFromKet(2, []Complex[float64]{{Re: 1}}, nil)},
-		"out": {DensityFromKet(2, []Complex[float64]{{Re: 1}, {}}, out[:3])},
+		"ket": {DensityFromKet(2, []Complex[T]{{Re: 1}}, nil)},
+		"out": {DensityFromKet(2, []Complex[T]{{Re: 1}, {}}, out[:3])},
 	} {
 		for _, e := range checks {
 			requireProperty(t, matchesError("InvalidInput:"+name, e), name, e)
