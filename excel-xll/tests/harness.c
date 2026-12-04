@@ -1,4 +1,5 @@
 #include <stddef.h>
+/* Give cross-target analysis the compiler header that defines size_t. */
 #ifdef __clang__
 #include <__stddef_size_t.h>
 #endif
@@ -62,8 +63,7 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
     check(result->val.array.rows == 1 && result->val.array.columns == (int32_t)n);
     for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(bits(result->val.array.lparray[i].val.num) == bits(expected[i])); }
 }
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 4) { return 1; }
     wchar_t path[1024];

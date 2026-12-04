@@ -1,4 +1,5 @@
 #include <stddef.h>
+/* Give cross-target analysis the compiler header that defines size_t. */
 #ifdef __clang__
 #include <__stddef_size_t.h>
 #endif
