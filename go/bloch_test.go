@@ -86,9 +86,7 @@ func blochProperties[T Float](t *testing.T) {
 	for _, r := range [][3]T{{0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {0, 1, 0}, {-0.5, 0.5, 0.5}} {
 		out := zeros[T](5)
 		out[4] = ComplexOne[T]()
-		if err := DensityFromBloch(r, out); err != nil {
-			t.Fatal(err)
-		}
+		mustOK(t, DensityFromBloch(r, out))
 		back, err := BlochVector(out[:4])
 		if err != nil {
 			t.Fatal(err)
@@ -178,13 +176,9 @@ func gellMannProperties[T Float](t *testing.T) {
 			r[i] = T(i%7) / 32
 		}
 		rho := zeros[T](d * d)
-		if err := DensityFromGellMann(d, r, rho); err != nil {
-			t.Fatal(err)
-		}
+		mustOK(t, DensityFromGellMann(d, r, rho))
 		back := make([]T, len(r))
-		if err := GellMannVector(d, rho, back); err != nil {
-			t.Fatal(err)
-		}
+		mustOK(t, GellMannVector(d, rho, back))
 		bound := 256 * eps[T]() * float64(d)
 		for i, a := range r {
 			if !within(math.Abs(float64(a)-float64(back[i])), bound) {
@@ -193,9 +187,7 @@ func gellMannProperties[T Float](t *testing.T) {
 		}
 		// Purity is left to the row that ports the state functions.
 		again := zeros[T](d * d)
-		if err := DensityFromGellMann(d, back, again); err != nil {
-			t.Fatal(err)
-		}
+		mustOK(t, DensityFromGellMann(d, back, again))
 		for i, a := range again {
 			if !within(float64(a.Sub(rho[i]).Abs()), bound) {
 				t.Fatalf("matrix round trip d=%d", d)
@@ -211,9 +203,7 @@ func gellMannProperties[T Float](t *testing.T) {
 					t.Fatal("qubit vector convention")
 				}
 			}
-			if err := DensityFromBloch([3]T{r[0], r[1], r[2]}, again); err != nil {
-				t.Fatal(err)
-			}
+			mustOK(t, DensityFromBloch([3]T{r[0], r[1], r[2]}, again))
 			for i, a := range again {
 				if !within(float64(a.Sub(rho[i]).Abs()), bound) {
 					t.Fatal("qubit matrix convention")
@@ -237,5 +227,12 @@ func TestReplayHelpers(t *testing.T) {
 	replay(sink, replayPath[float64](), "missing", func(string, []int, []float64) ([]float64, error) { return nil, nil })
 	if len(sink.messages) != 1 || !strings.HasPrefix(sink.messages[0], "failed rows") {
 		t.Fatal("missing rows must fail")
+	}
+}
+
+func mustOK(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
 	}
 }
