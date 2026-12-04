@@ -17,3 +17,4 @@ Checked TypeScript parses compact JSDoc tags; kept descriptions and complete par
 Full Rust workspace tests passed; no_std gate step is compiling. Rerunning final focused replay against the completed native stream.
 Expanded wasm replay passed all 2098 rows in both precisions; corrected Excel error assertions to match Error string formatting.
 Native results retain fixture inputs and internal-buffer semantics; extended replay has all 43 function names in both precisions.
+Verified extended wasm bits and seven focused Node tests; base-stream fallback preserves supplied rows and appends only new fixture results.
