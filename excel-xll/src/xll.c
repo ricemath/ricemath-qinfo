@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_qinfo.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <math.h>
 #include <float.h>
 #include <string.h>
@@ -19,12 +22,12 @@ static XLOPER12 *answer(int32_t status, const double *values, size_t n) {
     return &result;
 }
 static int read_slice(XLOPER12 *input, double *values, size_t capacity, size_t *length) {
-    XLOPER12 coerced = {0}, type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
+    XLOPER12 coerced = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || callback == NULL || callback(xlCoerce, 2, args, &coerced) != xlretSuccess) { return 0; }
     int valid = 0;
     if ((coerced.xltype & 0x0fffU) == xltypeMulti && coerced.val.array.rows > 0 && coerced.val.array.columns > 0 && coerced.val.array.lparray != NULL) {
-        size_t rows = (size_t)coerced.val.array.rows, columns = (size_t)coerced.val.array.columns;
+        size_t rows = (size_t)coerced.val.array.rows; size_t columns = (size_t)coerced.val.array.columns;
         if (rows <= capacity / columns) {
             *length = rows * columns; valid = 1;
             for (size_t i = 0; i < *length; ++i) {
@@ -48,14 +51,14 @@ static XLOPER12 *vector(XLOPER12 *rho) {
     int32_t status = rm_qinfo_bloch_vector(matrix, n, values, NULL); return answer(status, values, 3);
 }
 static XLOPER12 *density(XLOPER12 *r) {
-    double values[3], flat[8]; size_t n = 0; rm_qinfo_complex matrix[4];
+    double values[3]; double flat[8]; size_t n = 0; rm_qinfo_complex matrix[4];
     if (!read_slice(r, values, 3, &n) || n != 3) { return error(RM_QINFO_INVALID_INPUT); }
     int32_t status = rm_qinfo_density_from_bloch(values, matrix, 4, NULL);
     if (status != 0) { return error(status); }
     for (size_t i = 0; i < 4; ++i) { flat[2*i] = matrix[i].re; flat[2*i+1] = matrix[i].im; } return answer(0, flat, 8);
 }
 static XLOPER12 *pauli(XLOPER12 *paulis, XLOPER12 *rho) {
-    double values[6], value = 0; int32_t codes[6]; size_t n = 0, m = 0; rm_qinfo_complex matrix[4096];
+    double values[6]; double value = 0; int32_t codes[6]; size_t n = 0; size_t m = 0; rm_qinfo_complex matrix[4096];
     if (!read_slice(paulis, values, 6, &n) || !read_matrix(rho, matrix, &m)) { return error(RM_QINFO_INVALID_INPUT); }
     for (size_t i = 0; i < n && i < 6; ++i) {
         if (values[i] < 0 || values[i] > 3 || floor(values[i]) != values[i]) { return error(RM_QINFO_INVALID_INPUT); } codes[i] = (int32_t)values[i];
@@ -65,7 +68,7 @@ static XLOPER12 *pauli(XLOPER12 *paulis, XLOPER12 *rho) {
 static XLOPER12 *gell(double d, XLOPER12 *rho) {
     rm_qinfo_complex matrix[4096]; double values[4095]; size_t n = 0;
     if (!(d >= -DBL_MAX && d <= DBL_MAX) || d < 2 || d > 64 || floor(d) != d || !read_matrix(rho, matrix, &n)) { return error(RM_QINFO_INVALID_INPUT); }
-    size_t dimension = (size_t)d, count = dimension * dimension - 1;
+    size_t dimension = (size_t)d; size_t count = dimension * dimension - 1;
     int32_t status = rm_qinfo_gell_mann_vector(dimension, matrix, n, values, count, NULL); return answer(status, values, count);
 }
 #define ARGS_vector XLOPER12 *a
@@ -88,7 +91,7 @@ static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
 #define TYPE_pauli "QQQ$"
 #define TYPE_gell "QBQ$"
 static int register_udf(XLOPER12 *module, const char *proc, const char *type, const char *name, const char *help) {
-    XLOPER12 values[9] = {0}, registered = {0}; XCHAR strings[9][256];
+    XLOPER12 values[9] = {0}; XLOPER12 registered = {0}; XCHAR strings[9][256];
     const char *texts[] = {proc, type, name, "", "", "ricemath qinfo", "", "", help};
     XLOPER12 *args[10]; args[0] = module;
     for (size_t i = 0; i < 9; ++i) { text(&values[i], strings[i], texts[i]); args[i+1] = &values[i]; }
@@ -97,7 +100,7 @@ static int register_udf(XLOPER12 *module, const char *proc, const char *type, co
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
-    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); memcpy(&callback, &address, sizeof(callback));
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0}; if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
