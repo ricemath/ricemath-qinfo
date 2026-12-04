@@ -1,7 +1,8 @@
 Mutants not caught before this row: 4; killed by this row: 4; listed as equivalent: 0.
 
-The regression tests cover the four supplied survivors. Mutation measurement is in progress;
-the final results below will record the completed cargo-mutants 27.1.0 run.
+The regression tests cover the four supplied survivors. The first cargo-mutants 27.1.0 run
+tested 64 mutants: 55 caught, 8 unviable, 1 timeout and no missed mutants. The four supplied
+survivors were caught. The timeout is the supplied `copy_text` mutation described below.
 
 | Location | Mutation | Observable difference |
 |---|---|---|
@@ -11,7 +12,8 @@ the final results below will record the completed cargo-mutants 27.1.0 run.
 | `capi/src/lib.rs:491`, `rm_qinfo_error_kind` | return 1 | `kind_is_code_masked_to_low_byte` requires exact low-byte values including success, positioned errors and negative codes, which a constant 1 cannot return. |
 
 No supplied survivor is equivalent. The integration tests also check every exported kind name,
-positioned status codes, all numeric detail fields, unchanged outputs on rejection, and adjacent
+positioned status codes, all numeric detail fields, unchanged outputs on rejection in both
+precisions, NUL padding throughout both detail text arrays, and adjacent
 buffers against core result bits. Private text tests cover zero and one-byte buffers, exact and
 short capacity, NUL padding, and UTF-8 truncation. Oversized pointers are deliberately avoided:
 if the size check is mutated, those calls can construct invalid slices before any core validation.

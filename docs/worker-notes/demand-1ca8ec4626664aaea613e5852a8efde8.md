@@ -8,3 +8,5 @@ Added f32 empty-buffer boundary coverage with nonzero output sentinels and check
 The new f32 test first used a non-Hermitian sentinel, which correctly triggered input validation before output length; changed it to a Hermitian nonzero sentinel.
 The supplied copy_text negation mutant timed out at the runner limit of 20 seconds, confirming the documented unbounded loop.
 Mutation measurement and the full gate are still running; no production code has changed, and the f32 sentinel correction is ready for verification.
+First mutation run completed: 64 tested, 55 caught, 8 unviable, 1 expected timeout, and no MISSED mutants.
+The corrected eight-test regression suite passes in 0.03 seconds; the overlapping gate used the earlier test build, so it must be rerun.
