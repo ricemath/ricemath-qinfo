@@ -72,6 +72,7 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
 #include XLL_TEST_SOURCE(docs.c)
 #undef XLL_TEST_SOURCE
 typedef struct { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); const XLOPER12 *parent; } ThreadCheck;
+// cppcheck-suppress constParameterCallback ; CreateThread requires a void * callback parameter, so const void * would violate its ABI.
 static DWORD WINAPI thread_result(void *argument) {
     const ThreadCheck *test = argument;
     const double mixed[] = {0.5, 0, 0, 0, 0, 0, 0.5, 0};
