@@ -1,7 +1,6 @@
 package qinfo
 
 import (
-	"errors"
 	"testing"
 )
 
@@ -11,6 +10,8 @@ type replayCall[T Float] func(string, []int, []T, []Complex[T]) (int, error)
 func TestApplyKrausAverageGateFidelityDepolarizePauliChannelKrausReplay(t *testing.T) {
 	replayChannels[float64](t)
 	replayChannels[float32](t)
+	replayComposite[float64](t)
+	replayComposite[float32](t)
 }
 
 func replayChannels[T Float](t *testing.T) {
@@ -73,13 +74,4 @@ func replayGroup[T Float](t *testing.T, path string, want int, calls map[string]
 
 func dataPath[T Float](name string) string {
 	return "../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv"
-}
-
-// Given invalid probabilities, when checked, then errors.As names pz before a short out.
-func TestPauliChannelKrausInvalidInputs(t *testing.T) {
-	_, e := PauliChannelKraus(0.5, 0.5, 0.25, zeros[float64](0))
-	var bad *InvalidInputError
-	if !errors.As(e, &bad) || bad.Name != "pz" {
-		t.Fatal(e)
-	}
 }

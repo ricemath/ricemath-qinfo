@@ -6,12 +6,6 @@ import (
 	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 )
 
-// Given reference tables, when composite APIs run, then all O/X bounds and named errors hold.
-func TestKronPartialTraceMultiReplay(t *testing.T) {
-	replayComposite[float64](t)
-	replayComposite[float32](t)
-}
-
 func replayComposite[T Float](t *testing.T) {
 	replayGroup(t, replayPath[T](), 30, map[string]replayCall[T]{
 		"kron": func(_ string, i []int, a []T, o []Complex[T]) (int, error) {

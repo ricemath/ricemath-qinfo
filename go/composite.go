@@ -32,16 +32,13 @@ func PartialTrace[T Float](da int, db int, keep Subsystem, rho []Complex[T], out
 
 func checkDims(dims []int) (int, error) {
 	n := 1
-	if len(dims) == 0 {
-		return 0, &InvalidInputError{"dims", "must be in 1 ..= MAX_DIM"}
-	}
 	for _, d := range dims {
 		if d < 1 || d > MaxDim || n > MaxDim/d {
 			return 0, &InvalidInputError{"dims", "must be in 1 ..= MAX_DIM"}
 		}
 		n *= d
 	}
-	return n, nil
+	return n, invalidUnless(len(dims) > 0, "dims", "must be in 1 ..= MAX_DIM")
 }
 
 func mergeIndex(dims []int, keep []bool, kept, traced int) int {
@@ -78,17 +75,16 @@ func PartialTraceMulti[T Float](dims []int, keep []bool, rho []Complex[T], out [
 	if e := checkRoom("out", len(out), kept*kept); e != nil {
 		return 0, e
 	}
-	for a := range kept {
-		for b := range kept {
-			sum := rho[mergeIndex(dims, keep, a, 0)*n+mergeIndex(dims, keep, b, 0)]
-			if !all {
-				sum = ComplexZero[T]().Add(sum)
-			}
-			for c := 1; c < n/kept; c++ {
-				sum = sum.Add(rho[mergeIndex(dims, keep, a, c)*n+mergeIndex(dims, keep, b, c)])
-			}
-			out[a*kept+b] = sum
+	if all {
+		copy(out, rho)
+		return kept, nil
+	}
+	for at := range kept * kept {
+		sum := ComplexZero[T]()
+		for c := range n / kept {
+			sum = sum.Add(rho[mergeIndex(dims, keep, at/kept, c)*n+mergeIndex(dims, keep, at%kept, c)])
 		}
+		out[at] = sum
 	}
 	return kept, nil
 }
