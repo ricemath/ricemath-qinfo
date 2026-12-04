@@ -8,6 +8,7 @@
 #include <errhandlingapi.h>
 #include <windows.h>
 #include <stddef.h>
+#include <crtdefs.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -43,7 +44,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     return xlretSuccess;
 }
 static FARPROC symbol(HMODULE module, const char *name) {
-    FARPROC address = GetProcAddress(module, name); check(address != NULL); return address;
+    FARPROC address = GetProcAddress(module, name); if (address == NULL) { (void)printf("missing export: %s\n", name); } check(address != NULL); return address;
 }
 static XLOPER12 cells(const double *values, size_t n, XLOPER12 *storage) {
     for (size_t i = 0; i < n; ++i) { storage[i].xltype = xltypeNum; storage[i].val.num = values[i]; }
