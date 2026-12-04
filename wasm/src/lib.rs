@@ -7,7 +7,7 @@ use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
 /// Function numbers in C header order, covering all C functions.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 31] = [
+pub const FUNCTION_NAMES: [&CStr; 32] = [
     c"hermitian_eigenvalues", c"hermitian_eigen", c"psd_sqrt",
     c"density_from_ket", c"purity", c"kron",
     c"partial_trace", c"partial_transpose", c"negativity",
@@ -18,7 +18,7 @@ pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"pauli_expectation", c"qubit_channel_kraus", c"apply_kraus",
     c"depolarize", c"choi_from_kraus", c"superoperator_from_kraus",
     c"ptm_from_kraus", c"kraus_from_choi", c"haar_state",
-    c"haar_unitary",
+    c"haar_unitary", c"gell_mann_vector",
 ];
 /// Malformed numbered call.
 pub const RM_QINFO_WASM_BAD_CALL: i32 = 100;
@@ -53,7 +53,7 @@ fn bad(detail: &mut RmQinfoErrorDetail, reason: &str) -> i32 {
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
     out.clear();
-    if function > 30 { return bad(detail, "unknown function"); }
+    if function > 31 { return bad(detail, "unknown function"); }
     let count = match function { 10 | 17..=20 => 0, 21 => ints.len(), 5 | 8 | 9 => 2, 6 | 7 => 3, _ => 1 };
     if ints.len() != count { return bad(detail, "wrong integer count"); }
     let dims = match function { 5..=9 => 2, 21 | 22 => 0, _ => count };
@@ -72,7 +72,7 @@ fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
 // Each instantiation calls the corresponding concrete C exports, with identical layouts.
 #[rustfmt::skip]
 macro_rules! dispatch {
-    ($name:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident, $kr:ident, $tr:ident, $pt:ident, $ne:ident, $ln:ident, $sh:ident, $vn:ident, $re:ident, $rl:ident, $fi:ident, $td:ident, $bu:ident, $co:ident, $ef:ident, $bv:ident, $df:ident, $pe:ident, $qc:ident, $ak:ident, $de:ident, $ch:ident, $su:ident, $pm:ident, $kc:ident, $hs:ident, $hu:ident) => {
+    ($name:ident, $t:ty, $ev:ident, $ee:ident, $sq:ident, $dk:ident, $pu:ident, $kr:ident, $tr:ident, $pt:ident, $ne:ident, $ln:ident, $sh:ident, $vn:ident, $re:ident, $rl:ident, $fi:ident, $td:ident, $bu:ident, $co:ident, $ef:ident, $bv:ident, $df:ident, $pe:ident, $qc:ident, $ak:ident, $de:ident, $ch:ident, $su:ident, $pm:ident, $kc:ident, $hs:ident, $hu:ident, $gm:ident) => {
         fn $name(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
             let d = usize::try_from(ints.first().copied().unwrap_or(0)).unwrap_or(0);
             let db = usize::try_from(ints.get(1).copied().unwrap_or(0)).unwrap_or(0);
@@ -92,7 +92,7 @@ macro_rules! dispatch {
             let work_len = match f { 0 | 1 | 11 | 12 | 23 => n, 2 | 15 => 2 * n, 8 | 9 => 2 * total, 13 | 27 => 3 * n, 14 | 16 => 4 * n, 17 | 18 => 64, 28 => 2 * n * n, _ => 0 };
             let mut matrix = vec![Complex::<$t>::zero(); output_len];
             let mut work = vec![Complex::<$t>::zero(); work_len];
-            let mut values = vec![<$t>::ZERO; if valid { match f { 0 | 1 => d, 19 => 3, 27 => n * n, _ => 0 } } else { 0 }];
+            let mut values = vec![<$t>::ZERO; if valid { match f { 0 | 1 => d, 19 => 3, 27 => n * n, 31 => n.saturating_sub(1), _ => 0 } } else { 0 }];
             let mut value = <$t>::ZERO; let mut count = 0_usize;
             // SAFETY: vectors own aligned valid buffers of the stated lengths, and every mutable
             // buffer and detail is disjoint. Inputs remain alive throughout the C call.
@@ -128,6 +128,7 @@ macro_rules! dispatch {
                 28 => c::$kc(d, a.as_ptr(), a.len(), matrix.as_mut_ptr(), matrix.len(), work.as_mut_ptr(), work.len(), &raw mut count, detail),
                 29 => c::$hs(d, real.as_ptr(), real.len(), matrix.as_mut_ptr(), matrix.len(), detail),
                 30 => c::$hu(d, real.as_ptr(), real.len(), matrix.as_mut_ptr(), matrix.len(), detail),
+                31 => c::$gm(d, a.as_ptr(), a.len(), values.as_mut_ptr(), values.len(), detail),
                 _ => return bad(detail, "unknown function"),
             } };
             if code == 0 {
@@ -144,9 +145,9 @@ macro_rules! dispatch {
     };
 }
 #[rustfmt::skip]
-dispatch!(dispatch64, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigen, rm_qinfo_psd_sqrt, rm_qinfo_density_from_ket, rm_qinfo_purity, rm_qinfo_kron, rm_qinfo_partial_trace, rm_qinfo_partial_transpose, rm_qinfo_negativity, rm_qinfo_log_negativity, rm_qinfo_shannon_entropy, rm_qinfo_von_neumann_entropy, rm_qinfo_renyi_entropy, rm_qinfo_relative_entropy, rm_qinfo_fidelity, rm_qinfo_trace_distance, rm_qinfo_bures_distance, rm_qinfo_concurrence, rm_qinfo_entanglement_of_formation, rm_qinfo_bloch_vector, rm_qinfo_density_from_bloch, rm_qinfo_pauli_expectation, rm_qinfo_qubit_channel_kraus, rm_qinfo_apply_kraus, rm_qinfo_depolarize, rm_qinfo_choi_from_kraus, rm_qinfo_superoperator_from_kraus, rm_qinfo_ptm_from_kraus, rm_qinfo_kraus_from_choi, rm_qinfo_haar_state, rm_qinfo_haar_unitary);
+dispatch!(dispatch64, f64, rm_qinfo_hermitian_eigenvalues, rm_qinfo_hermitian_eigen, rm_qinfo_psd_sqrt, rm_qinfo_density_from_ket, rm_qinfo_purity, rm_qinfo_kron, rm_qinfo_partial_trace, rm_qinfo_partial_transpose, rm_qinfo_negativity, rm_qinfo_log_negativity, rm_qinfo_shannon_entropy, rm_qinfo_von_neumann_entropy, rm_qinfo_renyi_entropy, rm_qinfo_relative_entropy, rm_qinfo_fidelity, rm_qinfo_trace_distance, rm_qinfo_bures_distance, rm_qinfo_concurrence, rm_qinfo_entanglement_of_formation, rm_qinfo_bloch_vector, rm_qinfo_density_from_bloch, rm_qinfo_pauli_expectation, rm_qinfo_qubit_channel_kraus, rm_qinfo_apply_kraus, rm_qinfo_depolarize, rm_qinfo_choi_from_kraus, rm_qinfo_superoperator_from_kraus, rm_qinfo_ptm_from_kraus, rm_qinfo_kraus_from_choi, rm_qinfo_haar_state, rm_qinfo_haar_unitary, rm_qinfo_gell_mann_vector);
 #[rustfmt::skip]
-dispatch!(dispatch32, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32, rm_qinfo_kron_f32, rm_qinfo_partial_trace_f32, rm_qinfo_partial_transpose_f32, rm_qinfo_negativity_f32, rm_qinfo_log_negativity_f32, rm_qinfo_shannon_entropy_f32, rm_qinfo_von_neumann_entropy_f32, rm_qinfo_renyi_entropy_f32, rm_qinfo_relative_entropy_f32, rm_qinfo_fidelity_f32, rm_qinfo_trace_distance_f32, rm_qinfo_bures_distance_f32, rm_qinfo_concurrence_f32, rm_qinfo_entanglement_of_formation_f32, rm_qinfo_bloch_vector_f32, rm_qinfo_density_from_bloch_f32, rm_qinfo_pauli_expectation_f32, rm_qinfo_qubit_channel_kraus_f32, rm_qinfo_apply_kraus_f32, rm_qinfo_depolarize_f32, rm_qinfo_choi_from_kraus_f32, rm_qinfo_superoperator_from_kraus_f32, rm_qinfo_ptm_from_kraus_f32, rm_qinfo_kraus_from_choi_f32, rm_qinfo_haar_state_f32, rm_qinfo_haar_unitary_f32);
+dispatch!(dispatch32, f32, rm_qinfo_hermitian_eigenvalues_f32, rm_qinfo_hermitian_eigen_f32, rm_qinfo_psd_sqrt_f32, rm_qinfo_density_from_ket_f32, rm_qinfo_purity_f32, rm_qinfo_kron_f32, rm_qinfo_partial_trace_f32, rm_qinfo_partial_transpose_f32, rm_qinfo_negativity_f32, rm_qinfo_log_negativity_f32, rm_qinfo_shannon_entropy_f32, rm_qinfo_von_neumann_entropy_f32, rm_qinfo_renyi_entropy_f32, rm_qinfo_relative_entropy_f32, rm_qinfo_fidelity_f32, rm_qinfo_trace_distance_f32, rm_qinfo_bures_distance_f32, rm_qinfo_concurrence_f32, rm_qinfo_entanglement_of_formation_f32, rm_qinfo_bloch_vector_f32, rm_qinfo_density_from_bloch_f32, rm_qinfo_pauli_expectation_f32, rm_qinfo_qubit_channel_kraus_f32, rm_qinfo_apply_kraus_f32, rm_qinfo_depolarize_f32, rm_qinfo_choi_from_kraus_f32, rm_qinfo_superoperator_from_kraus_f32, rm_qinfo_ptm_from_kraus_f32, rm_qinfo_kraus_from_choi_f32, rm_qinfo_haar_state_f32, rm_qinfo_haar_unitary_f32, rm_qinfo_gell_mann_vector_f32);
 
 struct State {
     ints: Vec<i32>,
