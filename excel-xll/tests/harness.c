@@ -64,6 +64,28 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
     for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(bits(result->val.array.lparray[i].val.num) == bits(expected[i])); }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit; share its ABI helpers with replay.
+typedef struct { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); const XLOPER12 *parent; } ThreadCheck;
+static DWORD WINAPI thread_result(void *argument) {
+    const ThreadCheck *test = argument;
+    const double mixed[] = {0.5, 0, 0, 0, 0, 0, 0.5, 0};
+    XLOPER12 storage[8]; XLOPER12 input = cells(mixed, 8, storage);
+    const XLOPER12 *value = test->fn(2, &input);
+    return value != test->parent && value->xltype == xltypeNum && bits(value->val.num) == bits(0.5) ? 0 : 1;
+}
+/* Given concurrent callers, each thread retains its own returned XLOPER12. */
+static void thread_checks(HMODULE dll) {
+    ThreadCheck test = {0}; FARPROC address = symbol(dll, "xll_purity");
+    memcpy((void *)&test.fn, (const void *)&address, sizeof(address));
+    if (test.fn == NULL) { return; }
+    const double pure[] = {1, 0, 0, 0, 0, 0, 0, 0};
+    XLOPER12 storage[8]; XLOPER12 input = cells(pure, 8, storage);
+    test.parent = test.fn(2, &input);
+    HANDLE worker = CreateThread(NULL, 0, thread_result, &test, 0, NULL);
+    check(worker != NULL); if (worker == NULL) { return; }
+    DWORD code = 1; check(WaitForSingleObject(worker, INFINITE) == WAIT_OBJECT_0);
+    check(GetExitCodeThread(worker, &code) != 0 && code == 0); check(CloseHandle(worker) != 0);
+    equal_result(test.parent, pure, 1);
+}
 int main(int argc, char **argv) {
     if (argc < 4) { return 1; }
     wchar_t path[1024];
@@ -94,7 +116,7 @@ int main(int argc, char **argv) {
     c.val.array.lparray[0].val.num = 4; expect_num(two(&c, &a)); c.val.array.lparray[0].val.num = 1.5; expect_num(two(&c, &a));
     address = symbol(dll, "xll_gell_mann_vector"); memcpy((void *)&dim, (const void *)&address, sizeof(address)); if (dim == NULL) { return 1; }
     check(rm_qinfo_gell_mann_vector(2, rho, 4, expected, 3, NULL) == 0); equal_result(dim(2, &a), expected, 3); expect_num(dim(1.5, &a));
-    valid_checks(dll); check(replay(dll, argv[2]));
+    thread_checks(dll); valid_checks(dll); check(replay(dll, argv[2]));
     int (WINAPI *close_addin)(void); address = symbol(dll, "xlAutoClose"); memcpy((void *)&close_addin, (const void *)&address, sizeof(address));
     if (close_addin == NULL) { return 1; } check(close_addin() == 1);
     check(frees > 0); check(FreeLibrary(dll) != 0);
