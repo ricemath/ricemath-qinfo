@@ -1,6 +1,6 @@
 /* MEX gateway over the ricemath-qinfo C library. The table of calls is generated. */
 #include <math.h>
-#include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -58,15 +58,30 @@ static void *pack(const mxArray *m, int sp, int cplx, size_t side)
     return buf;
 }
 
-static void raise_status(int32_t status, const rm_qinfo_error_detail *det)
+/* The helper requests all value outputs followed by the optional error. */
+static int return_status(int32_t status, const rm_qinfo_error_detail *det,
+                         int nlhs, mxArray **plhs, int outputs)
 {
-    char id[96];
-    char msg[sizeof(det->reason) + 1U];
-    const char *kind = rm_qinfo_error_kind_name(status);
-    (void)snprintf(id, sizeof id, "ricemath:qinfo:%s", kind);
-    memcpy(msg, det->reason, sizeof(det->reason));
-    msg[sizeof(det->reason)] = '\0';
-    mexErrMsgIdAndTxt(id, "%s", (msg[0] != '\0') ? msg : kind);
+    if (nlhs > outputs) {
+        mxArray *err = mxCreateDoubleMatrix(0, 0, mxREAL);
+        if (status != 0) {
+            const char *fields[] = {"status", "code", "kind_name", "field", "reason", "set"};
+            mxDestroyArray(err);
+            err = mxCreateStructMatrix(1, 1, 6, fields);
+            mxSetField(err, 0, "status", mxCreateDoubleScalar((double)status));
+            mxSetField(err, 0, "code", mxCreateDoubleScalar((double)det->code));
+            mxSetField(err, 0, "kind_name", mxCreateString(rm_qinfo_error_kind_name(status)));
+            mxSetField(err, 0, "field", mxCreateString(det->field));
+            mxSetField(err, 0, "reason", mxCreateString(det->reason));
+            mxSetField(err, 0, "set", mxCreateDoubleScalar((double)det->set));
+        }
+        plhs[outputs] = err;
+    }
+    if (status == 0) { return 0; }
+    for (int i = 0; i < outputs && i < nlhs; i++) {
+        plhs[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return 1;
 }
 
 /* Slice dispatch uses independent typed copies, including integer metadata. */
@@ -183,19 +198,14 @@ static void check_sizes(const fn_desc *f, job_t *job, const mxArray *prhs[])
     } else if (f->rule == 2) {
         job->d = na;
     }
-    if (f->rule != 0 && job->d == 0U) {
-        ARG_ERR("the first argument has the wrong number of elements");
+    if (f->rule == 1 && job->d == 0U && na > 0U) {
+        job->d = (size_t)ceil(sqrt((double)na));
     }
-    size_t want = (f->a_fixed > 0U) ? f->a_fixed : na;
-    if (f->rule == 1) {
-        want = job->d * job->d;
+    /* The fixed Bloch input has no length parameter in the C ABI. */
+    if (f->rule == 0 && f->out_cplx && na != f->a_fixed) {
+        ARG_ERR("the Bloch vector must have three entries");
     }
-    if (na != want) {
-        ARG_ERR("the first argument has the wrong number of elements");
-    }
-    if (f->nin == 2 && mxGetNumberOfElements(prhs[2]) != want) {
-        ARG_ERR("the two matrices must have the same size");
-    }
+    if (job->d > 64U || na > 1048576U) { ARG_ERR("input size exceeds limit"); }
     job->nout = out_count(f, job->d);
 }
 
@@ -274,7 +284,9 @@ static void run_call(const fn_desc *f, int nlhs, mxArray *plhs[], int nrhs, cons
         double s = (sarg != NULL) ? get_elem(mxGetData(sarg), mxIsSingle(sarg), e) : 0.0;
         int32_t st = f->call(job.sp, job.d, job.in, job.ilen, s, out, job.nout, work, wlen, &det);
         if (st != 0) {
-            raise_status(st, &det);
+            (void)return_status(st, &det, nlhs, plhs, 1);
+            mxDestroyArray(res);
+            return;
         }
         if (job.nout == 1U && !f->out_cplx) {
             put_elem(mxGetData(res), job.sp, e, get_elem(out, job.sp, 0U));
@@ -284,7 +296,8 @@ static void run_call(const fn_desc *f, int nlhs, mxArray *plhs[], int nrhs, cons
         store_matrix(res, &job, out, f->out_cplx);
     }
     plhs[0] = res;
-    (void)nlhs;
+    rm_qinfo_error_detail success = {0};
+    (void)return_status(0, &success, nlhs, plhs, 1);
 }
 
 static void list_functions(mxArray *plhs[])
@@ -299,19 +312,31 @@ static void list_functions(mxArray *plhs[])
     plhs[0] = cells;
 }
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+static const char *command_name(int nlhs, int nrhs, const mxArray *prhs[],
+                                char *buffer, size_t length)
 {
-    char name[96];
-    if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
+    if (nrhs < 1 || !mxIsChar(prhs[0]) ||
+        mxGetString(prhs[0], buffer, (mwSize)length) != 0) {
         ARG_ERR("the first argument must be a function name");
     }
+    /* The public helper opts into detail outputs; direct MEX calls keep their arity. */
+    int detailed = strncmp(buffer, "status:", 7) == 0;
+    const char *name = buffer + (detailed ? 7 : 0);
     int command = strcmp(name, "version") == 0 || strcmp(name, "functions") == 0;
-    if ((command && nrhs != 1) || nlhs > (command || find_fn(name) != NULL ? 1 : 2)) {
+    int max_outputs = command || find_fn(name) != NULL ? 1 : 2;
+    if ((command && nrhs != 1) || nlhs > max_outputs + (detailed && !command)) {
         ARG_ERR("wrong argument count");
     }
+    return name;
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    char buffer[96];
+    const char *name = command_name(nlhs, nrhs, prhs, buffer, sizeof buffer);
     for (size_t i = 0; i < (size_t)SLICE_COUNT; i++) {
         if (strcmp(name, SLICE_TABLE[i].name) == 0) {
-            if (nrhs != SLICE_TABLE[i].nin + 1 || nlhs > 2) { ARG_ERR("wrong argument count"); }
+            if (nrhs != SLICE_TABLE[i].nin + 1) { ARG_ERR("wrong argument count"); }
             SLICE_TABLE[i].call(nlhs, plhs, prhs + 1);
             return;
         }

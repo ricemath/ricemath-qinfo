@@ -176,27 +176,28 @@ def wrapper_text(name: str, desc: dict) -> str:
     unit = " (bits)" if "entropy" in name else ""
     calls = "".join(", " + a for a in names)
     return "\n".join([
-        f"function result = {name}({args})",
+        f"function varargout = {name}({args})",
         f"% {name.upper()}  Call rm_qinfo_{name} of the C library.",
         f"%   result = ricemath.qinfo.{name}({args})",
         f"%   Inputs: {args}; a double or single array (matrices are d x d, unitless).",
         f"%   Output: result, in the class of the inputs{unit}; buffers are C-order columns.",
-        "%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.",
+        "%   Optional final err output returns C status and detail; [] means success.",
+        "%   Without err, C failures throw ricemath:qinfo:<kind>.",
         COPYRIGHT,
-        f"result = ricemath_qinfo_call('{name}'{calls});",
+        f"[varargout{{1:max(nargout, 1)}}] = ricemath_qinfo_call('{name}'{calls});",
         "end", ""])
 
 
 def version_text() -> str:
     """Return the text of the version wrapper."""
     lines = [
-        "function text = version()",
+        "function varargout = version()",
         "% VERSION  Version text of the ricemath-qinfo core behind the C library.",
         "%   text = ricemath.qinfo.version()",
         "%   Output: text, a character row vector.",
         "%   Errors: none.",
         COPYRIGHT,
-        "text = ricemath_qinfo_call('version');",
+        "[varargout{1:max(nargout, 1)}] = ricemath_qinfo_call('version');",
         "end", ""]
     return "\n".join(lines)
 
@@ -244,8 +245,6 @@ def slice_load(ins: Params, sp: int) -> list[str]:
             base = real if typ == "double" else typ
             cast = "" if base == "double" else f"({base})"
             code += [f"        {base} {n} = {cast}slice_number(args[{i}], {limit});"]
-            if typ == "size_t":
-                code += [f'        if ({n} == 0U) {{ ARG_ERR("dimension must be positive"); }}']
         else:
             integer = typ in ("const size_t *", "const int32_t *")
             base = (typ.removeprefix("const ").removesuffix(" *") if integer
@@ -272,7 +271,7 @@ def slice_thunk(name: str, params: Params) -> str:
         code += slice_load(ins, sp)
         names = {n for _, n in params}
         if "n_qubits" in names:
-            code += ['        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }',
+            code += ['        if (n_qubits > 6U) { ARG_ERR("n_qubits exceeds 6"); }',
                      "        size_t d = (size_t)1U << n_qubits;"]
         olen, wlen = CAPACITY.get(name, ("1", "0"))
         wlen = "olen" if wlen == olen else wlen
@@ -288,8 +287,9 @@ def slice_thunk(name: str, params: Params) -> str:
                 "olen" if n in {"out_len", "values_len"} else "wlen" if n == "work_len" else
                 "d*d" if n == "vectors_len" else n for _, n in params]
         suffix = "_f32" if sp else ""
+        outputs = 2 if {"count", "vectors"} & names else 1
         code += [f"        int32_t status = rm_qinfo_{name}{suffix}({', '.join(call)});",
-                 "        if (status != 0) { raise_status(status, &det); }"]
+                 f"        if (return_status(status, &det, nlhs, plhs, {outputs})) {{ return; }}"]
         primary = next(n for _, n in params if n in {"out", "result", "values"})
         typ = next(t for t, n in params if n == primary)
         trims = {"qubit_channel_kraus": "count*4U", "pauli_channel_kraus": "count*4U",
@@ -317,7 +317,8 @@ def slice_wrapper(name: str, params: Params) -> str:
         f"% {name.upper()}  C-order arguments, with dimensions and enum codes explicit.",
         "%   Real slices use vectors; complex matrices use square arrays or C-order vectors.",
         "%   Buffer outputs are columns in C order; optional output is count or eigenvectors.",
-        "%   Precision follows single inputs; errors use ricemath:qinfo:<kind>.", COPYRIGHT,
+        "%   Precision follows single inputs; optional final err returns C status and detail.",
+        "%   Without err, C failures throw ricemath:qinfo:<kind>.", COPYRIGHT,
         f"[varargout{{1:max(nargout, 1)}}] = ricemath_qinfo_call('{name}', {args});", "end", ""])
 
 
