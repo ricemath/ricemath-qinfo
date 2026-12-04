@@ -192,7 +192,7 @@ func pauliProperties[T Float](t *testing.T) {
 	for _, p := range []T{0, 0.1, 0.3, 1} {
 		for _, c := range []struct {
 			px, pz T
-			kind QubitChannel
+			kind   QubitChannel
 		}{{p, 0, QubitChannelBitFlip}, {0, p, QubitChannelPhaseFlip}} {
 			_, e := PauliChannelKraus(c.px, T(0), c.pz, k)
 			mustOK(t, e)
@@ -211,7 +211,7 @@ func pauliProperties[T Float](t *testing.T) {
 			_, e := GeneralizedAmplitudeDampingKraus(gamma, p, k)
 			mustOK(t, e)
 			completeChannel(t, k)
-			fixed := []Complex[T]{ComplexReal(p), {}, {}, ComplexReal(1-p)}
+			fixed := []Complex[T]{ComplexReal(p), {}, {}, ComplexReal(1 - p)}
 			channelNear(t, channelAction(t, k, fixed), fixed, 16)
 		}
 	}
@@ -284,4 +284,42 @@ func channelCrossPrecision(t *testing.T, narrow []Complex[float32], wide []Compl
 		want[i] = NewComplex(float32(v.Re), float32(v.Im))
 	}
 	channelNear(t, narrow, want, 64)
+}
+
+// Given invalid probabilities, when PauliChannelKraus runs, then errors.As names the first Rust argument.
+func TestPauliChannelKrausValidationOrder(t *testing.T) {
+	pauliValidation[float64](t)
+	pauliValidation[float32](t)
+}
+
+func pauliValidation[T Float](t *testing.T) {
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	for _, c := range []struct {
+		px, py, pz T
+		name       string
+	}{
+		{nan, nan, nan, "px"},
+		{inf, 0, 0, "px"},
+		{-1, -1, -1, "px"},
+		{0, nan, nan, "py"},
+		{0, inf, 0, "py"},
+		{0, -1, -1, "py"},
+		{0, 0, nan, "pz"},
+		{0, 0, inf, "pz"},
+		{0, 0, -1, "pz"},
+		{2, 0, 0, "px"},
+		{0, 2, 0, "py"},
+		{0, 0, 2, "pz"},
+		{0.5, 0.5, 0.25, "pz"},
+	} {
+		out := []Complex[T]{NewComplex(T(7), T(-3))}
+		n, e := PauliChannelKraus(c.px, c.py, c.pz, out)
+		channelError(t, e, c.name)
+		if n != 0 {
+			t.Fatal("invalid call returned operators", n)
+		}
+		channelBits(t, out, []Complex[T]{NewComplex(T(7), T(-3))})
+	}
+	_, e := PauliChannelKraus(T(0), T(0), T(0), zeros[T](15))
+	channelError(t, e, "out")
 }
