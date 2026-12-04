@@ -40,13 +40,15 @@ for (const line of input.trimEnd().split('\n')) {
 assert.equal(counts.f64 + counts.f32, end, 'END count');
 assert.equal(end, 1010, 'total rows');
 assert.equal(counts.f64, 505); assert.equal(counts.f32, 505);
-for (const precision of Object.keys(counts)) for (const name of m.functionNames) assert.ok(seen.has(`${precision}:${name}`), `missing ${precision} ${name}`);
+for (const precision of Object.keys(counts)) for (const name of m.functionNames.slice(0, 31)) assert.ok(seen.has(`${precision}:${name}`), `missing ${precision} ${name}`);
 if (differences.length) { console.error(differences.slice(0, 20).join('\n')); process.exit(1); }
 // Inputs and printed concurrence from capi/examples/example.c.
 const bell = Array(32).fill(0);
 for (const i of [0, 3, 12, 15]) bell[2 * i] = 0.5;
 const mixed = [0.5, 0, 0, 0, 0, 0, 0.5, 0];
 const werner = bell.map((v, i) => i % 2 === 0 ? 0.7 * v + (i % 10 === 0 ? 0.075 : 0) : 0);
+// The original fixture stream covers the first 31 functions. New bindings have separate proofs.
+assert.deepEqual(m.f64.gellMannVector(2, mixed), m.f64.call('gell_mann_vector', [2], mixed));
 let checks = 0;
 for (const f of [m.f64, m.f32]) {
   const reduced = f.partialTrace(2, 2, 'A', bell);

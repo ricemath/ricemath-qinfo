@@ -46,6 +46,7 @@ export interface Functions {
   krausFromChoi(d: number, choi: Matrix): Kraus;
   haarState(d: number, normals: Matrix): Float64Array;
   haarUnitary(d: number, normals: Matrix): Float64Array;
+  gellMannVector(d: number, rho: Matrix): Float64Array;
 }
 export interface Qinfo {
   version: string;
