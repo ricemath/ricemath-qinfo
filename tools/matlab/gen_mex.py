@@ -112,7 +112,9 @@ def thunk(name, params, d):
     del d
     return ("static int32_t call_%s(int sp, size_t d, const void *const *in, const size_t *ilen,\n"
             "                       double s, void *out, size_t olen, void *work, size_t wlen,\n"
-            "                       rm_qinfo_error_detail *det)\n{\n%s\n    return RM_QINFO_UNKNOWN_ERROR;\n}\n"
+            "                       rm_qinfo_error_detail *det)\n{\n"
+            "    (void)d;\n    (void)in;\n    (void)ilen;\n    (void)s;\n    (void)out;\n"
+            "    (void)olen;\n    (void)work;\n    (void)wlen;\n%s\n    return RM_QINFO_UNKNOWN_ERROR;\n}\n"
             % (name, "\n".join(lines)))
 
 
