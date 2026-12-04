@@ -5,3 +5,4 @@ Confirmed existing tests fail against one-output wrappers; gateway must return s
 Implemented generated multi-output forwarding and gateway status transport; building the baseline failing error tests next.
 Error-form tests pass in both precisions. Added native replay adapters and explicit coverage gaps; checking exact bits next.
 Replay now exercises all 1010 producer rows; resolving adapter and signed-zero differences before the full gate.
+Removed shape prechecks that masked C status; retained hard allocation bounds. Focused replay is narrowing remaining differences.
