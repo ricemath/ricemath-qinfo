@@ -91,7 +91,7 @@ export function density_from_gell_mann(d: number, r: number[][]): number[][] {
  * @param px Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
  * @param py Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
  * @param pz Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
- * @returns One row: count, then consecutive row-major interleaved real/imaginary operators.
+ * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
  */
 export function pauli_channel_kraus(px: number, py: number, pz: number): number[][] {
   return call((): number[][] => {
@@ -103,7 +103,7 @@ export function pauli_channel_kraus(px: number, py: number, pz: number): number[
  * @customfunction GENERALIZED_AMPLITUDE_DAMPING_KRAUS
  * @param gamma Dimensionless finite probability in [0,1].
  * @param p Dimensionless finite probability in [0,1].
- * @returns One row: count, then consecutive row-major interleaved real/imaginary operators.
+ * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
  */
 export function generalized_amplitude_damping_kraus(gamma: number, p: number): number[][] {
   return call((): number[][] => {
@@ -115,7 +115,7 @@ export function generalized_amplitude_damping_kraus(gamma: number, p: number): n
  * @customfunction QUBIT_CHANNEL_KRAUS
  * @param channel Dimensionless code: BitFlip=0, PhaseFlip=1, BitPhaseFlip=2, Depolarizing=3, AmplitudeDamping=4, PhaseDamping=5.
  * @param p Dimensionless finite probability in [0,1].
- * @returns One row: count, then consecutive row-major interleaved real/imaginary operators.
+ * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
  */
 export function qubit_channel_kraus(channel: number, p: number): number[][] {
   return call((): number[][] => {
@@ -257,7 +257,7 @@ export function permute_subsystems(
  * @customfunction HERMITIAN_EIGENVALUES
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
  * @param a Dimensionless finite Hermitian d by d matrix; trace unchecked.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+ * @returns Ascending dimensionless eigenvalues as a column.
  */
 export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
   return call((): number[][] =>
@@ -268,7 +268,7 @@ export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
  * @customfunction HERMITIAN_EIGEN
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
  * @param a Dimensionless finite Hermitian d by d matrix; trace unchecked.
- * @returns One row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns).
+ * @returns Dimensionless row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns).
  */
 export function hermitian_eigen(d: number, a: number[][]): number[][] {
   return call((): number[][] => {
