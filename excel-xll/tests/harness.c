@@ -68,7 +68,10 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
     for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(bits(result->val.array.lparray[i].val.num) == bits(expected[i])); }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit; share its ABI helpers with replay.
-#include "docs.c"
+/* This source fragment shares the replay invokers in the gate's single translation unit. */
+#define XLL_DOCUMENT_CHECKS "docs.c"
+#include XLL_DOCUMENT_CHECKS
+#undef XLL_DOCUMENT_CHECKS
 typedef struct { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); const XLOPER12 *parent; } ThreadCheck;
 static DWORD WINAPI thread_result(void *argument) {
     const ThreadCheck *test = argument;
