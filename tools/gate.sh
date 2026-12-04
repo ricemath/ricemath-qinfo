@@ -179,8 +179,22 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-# Wait for the shared linter lock instead of failing when another gate holds it.
-(cd go && golangci-lint run --allow-serial-runners ./...)
+# Another gate may hold the linter lock and exit 3. The serial flag waits inside
+# one process; if that process still loses the race, wait and try again.
+gcl_status=3
+for _gcl_attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
+  set +e
+  (cd go && golangci-lint run --allow-serial-runners ./...)
+  gcl_status=$?
+  set -e
+  if [ "$gcl_status" -ne 3 ]; then
+    break
+  fi
+  sleep 2
+done
+if [ "$gcl_status" -ne 0 ]; then
+  exit "$gcl_status"
+fi
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -317,8 +331,11 @@ XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" 
 NATIVE=$(printf '%s\n' "$XLL_NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_qinfo_capi.a"
-$XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_qinfo.xll
-$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+# windows-gnu pulls in libgcc_s_seh-1.dll. Wine looks up that DLL beside the
+# add-in, not in the compiler library directory, and LoadLibrary then returns
+# 126. Link libgcc into the image so the add-in has no extra runtime DLL.
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_qinfo.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
 XLL_SYS=$($XLL_CC -print-sysroot)
 XLL_WIN_INC="${XLL_SYS}/usr/x86_64-w64-mingw32/include"
@@ -328,6 +345,13 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/xll/fixture_results.tsv
 XLL_WINE_START=$SECONDS
+# wineserver needs a writable runtime directory. A missing /run/user entry
+# makes wine exit before the harness starts.
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -w "$XDG_RUNTIME_DIR" ]; then
+  XDG_RUNTIME_DIR="$PWD/target/xll/run"
+  mkdir -p "$XDG_RUNTIME_DIR"
+  export XDG_RUNTIME_DIR
+fi
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_qinfo.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL wine harness: $((SECONDS - XLL_WINE_START)) s"
 echo "XLL steps: $((SECONDS - XLL_START)) s"
