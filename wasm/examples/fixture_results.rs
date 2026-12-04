@@ -112,6 +112,9 @@ fn evaluate_0<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Values<T> {
         "i_concurrence" => q::concurrence::i_concurrence(d, db, &m).map(|v| vec![v]),
         "conditional_entropy" => q::entropy::conditional_entropy(d, db, &m, &mut zeros(12288)).map(|v| vec![v]),
         "mutual_information" => q::entropy::mutual_information(d, db, &m, &mut zeros(12288)).map(|v| vec![v]),
+        "hilbert_schmidt_distance" | "jensen_shannon_divergence" | "realign" | "ccnr_norm" |
+        "superoperator_from_choi" | "choi_from_superoperator" | "trace_preserving_defect" | "unital_defect" |
+        "stinespring_from_kraus" | "kraus_from_stinespring" | "complementary_channel" => evaluate_extra(f, i, a),
         _ => evaluate_1(f, v, d, a),
     }
 }
@@ -189,6 +192,32 @@ fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
 }
 
 #[rustfmt::skip]
+fn evaluate_extra<T: Float>(f: &str, i: &[usize], a: &[T]) -> Values<T> {
+    let d = i.first().copied().unwrap_or(0).min(65);
+    let db = i.get(1).copied().unwrap_or(0).min(65);
+    let m = cm(a); let mut out = zeros(4096); let mut work = zeros(12288);
+    let len = match f {
+        "hilbert_schmidt_distance" | "jensen_shannon_divergence" => {
+            let (r, s) = split(a, 2*d*d); let (r, s) = (cm(r), cm(s));
+            return (if f == "hilbert_schmidt_distance" { q::distance::hilbert_schmidt_distance(d, &r, &s) }
+                else { q::distance::jensen_shannon_divergence(d, &r, &s, &mut work) }).map(|v| vec![v]);
+        }
+        "realign" => { q::ppt::realign(d, db, &m, &mut out)?; m.len() }
+        "ccnr_norm" => return q::ppt::ccnr_norm(d, db, &m, &mut work).map(|v| vec![v]),
+        "superoperator_from_choi" => { q::represent::superoperator_from_choi(d, &m, &mut out)?; m.len() }
+        "choi_from_superoperator" => { q::represent::choi_from_superoperator(d, &m, &mut out)?; m.len() }
+        "trace_preserving_defect" => return q::represent::trace_preserving_defect(d, &m).map(|v| vec![v]),
+        "unital_defect" => return q::represent::unital_defect(d, &m).map(|v| vec![v]),
+        "stinespring_from_kraus" => { q::represent::stinespring_from_kraus(d, &m, &mut out)?; m.len() }
+        "kraus_from_stinespring" => { q::represent::kraus_from_stinespring(d, db, &m, &mut out)?; m.len() }
+        _ => {
+            let (k, r) = split(a, 2*i.get(2).copied().unwrap_or(0));
+            q::represent::complementary_channel(d, &cm(k), &cm(r), &mut out, &mut work)?.pow(2)
+        }
+    };
+    out.truncate(len); Ok(flat(&out))
+}
+#[rustfmt::skip]
 fn numbers<T: core::str::FromStr>(s: &str) -> Result<Vec<T>>
 where T::Err: StdError + 'static {
     if s == "-" { return Ok(Vec::new()); }
@@ -219,11 +248,14 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         };
         let f = col("function")?; let v = col("variant")?;
         let dims = numbers::<usize>(col("ints")?)?;
-        let mut ints = numbers::<i32>(col("ints")?)?;
+        let mut ints: Vec<i32> = dims.iter().map(|v| i32::try_from(*v).unwrap_or(65)).collect();
         let extended = file != "values.tsv" && file != "values_f32.tsv";
         match f {
                 "gell_mann_vector" | "density_from_gell_mann" => ints.truncate(1),
-                "conditional_entropy" | "mutual_information" => ints.truncate(2),
+                "conditional_entropy" | "mutual_information" | "realign" | "ccnr_norm" | "kraus_from_stinespring" => ints.truncate(2),
+                "hilbert_schmidt_distance" | "jensen_shannon_divergence" | "superoperator_from_choi" |
+                "choi_from_superoperator" | "trace_preserving_defect" | "unital_defect" | "stinespring_from_kraus" => ints.truncate(1),
+                "complementary_channel" => { ints = vec![*ints.first().unwrap_or(&0), *ints.get(2).unwrap_or(&0)]; }
                 _ => (),
         }
         match f {
@@ -293,7 +325,8 @@ fn main() -> Result<()> {
             "pauli_channels",
             "gate_fidelity",
             "multipartite",
-            "pure_concurrence"
+            "pure_concurrence",
+            "hs_jensen_shannon", "realignment", "choi_superop", "stinespring"
         );
     }
     writeln!(out, "END {count}")?;
