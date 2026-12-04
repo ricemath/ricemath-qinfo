@@ -109,8 +109,7 @@ end
 %!   [status, output] = system([command " --check"]);
 %!   assert(status, 1);
 %!   assert(~isempty(strfind(output, "--- ")));
-%!   assert(~isempty(strfind(output, "-%% test edit")) || ...
-%!          ~isempty(strfind(output, "-% test edit")));
+%!   assert(~isempty(strfind(output, "-% test edit")));
 %!   assert(system(command), 0);
 %!   stale = fullfile(scratch, "matlab", "generated", "stale.h");
 %!   fid = fopen(stale, "w");
