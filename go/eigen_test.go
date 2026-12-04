@@ -29,9 +29,7 @@ func eigenReplay[T Float](t *testing.T) {
 			e := HermitianEigenvalues(d, cm(a), vals, w)
 			return vals, e
 		})
-		if r.rows != want {
-			t.Fatal(r)
-		}
+		requireProperty(t, !(r.rows != want), r)
 	}
 	table, e := fixture.Read(replayPath[T]())
 	mustOK(t, e)
@@ -64,21 +62,15 @@ func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 				av = av.Add(a[i*d+j].Mul(v[j*d+k]))
 				ip = ip.Add(v[j*d+i].Conj().Mul(v[j*d+k]))
 			}
-			if float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()) > tol*norm+tol*math.Ldexp(1, -126) {
-				t.Fatal("eigen residual")
-			}
+			requireProperty(t, !(float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()) > tol*norm+tol*math.Ldexp(1, -126)), "eigen residual")
 			want := T(0)
 			if i == k {
 				want = 1
 			}
-			if float64(ip.Sub(ComplexReal(want)).Abs()) > tol {
-				t.Fatal("orthogonality")
-			}
+			requireProperty(t, !(float64(ip.Sub(ComplexReal(want)).Abs()) > tol), "orthogonality")
 		}
 	}
-	if math.Abs(trace) > 4*tol*math.Max(norm, 1e-300) {
-		t.Fatal("trace")
-	}
+	requireProperty(t, !(math.Abs(trace) > 4*tol*math.Max(norm, 1e-300)), "trace")
 }
 
 func expectInput(t *testing.T, e error, name string) {
@@ -134,22 +126,23 @@ func sqrtIdentities[T Float](t *testing.T) {
 		for i := range 2 {
 			for j := range 2 {
 				s := out[i*2].Mul(out[j]).Add(out[i*2+1].Mul(out[2+j]))
-				if float64(s.Sub(a[i*2+j]).Abs()) > 64*eps[T]() {
-					t.Fatal("square root")
-				}
+				requireProperty(t, !(float64(s.Sub(a[i*2+j]).Abs()) > 64*eps[T]()), "square root")
 			}
 		}
-		if !closeTo(out[4].Re, T(1), 0) {
-			t.Fatal("tail")
-		}
+		requireProperty(t, closeTo(out[4].Re, T(1), 0), "tail")
 	}
 	values := make([]T, 2)
 	mustOK(t, HermitianEigenvalues(1, []Complex[T]{{-2.5, 0}}, values, zeros[T](1)))
-	if !closeTo(values[0], T(-2.5), 0) {
-		t.Fatal(values)
-	}
+	requireProperty(t, closeTo(values[0], T(-2.5), 0), values)
 	a := []Complex[T]{{1, 0}, {0, 0}, {0, 0}, {-epsilon[T](), 0}}
 	mustOK(t, PsdSqrt(2, a, zeros[T](4), zeros[T](8)))
 	a[3].Re = -.0625
 	expectInput(t, PsdSqrt(2, a, zeros[T](4), zeros[T](8)), "a")
+}
+
+func requireProperty(t *testing.T, condition bool, message ...any) {
+	t.Helper()
+	if !condition {
+		t.Fatal(message...)
+	}
 }

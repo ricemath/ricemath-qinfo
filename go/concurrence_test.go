@@ -30,9 +30,7 @@ func concurrenceReplay[T Float](t *testing.T) {
 			total += r.rows
 		}
 	}
-	if total != 65 {
-		t.Fatal(total)
-	}
+	requireProperty(t, !(total != 65), total)
 }
 
 // Given Bell, product and Werner states, when concurrence is evaluated, then identities, monotonicity and argument order hold.
@@ -57,14 +55,10 @@ func concurrenceProperties[T Float](t *testing.T) {
 		c, e := Concurrence(rho, zeros[T](64))
 		mustOK(t, e)
 		want := fmax(T((T(3*p)-1)*.5), 0)
-		if !closeTo(c, want, 64) {
-			t.Fatal(c, want)
-		}
+		requireProperty(t, closeTo(c, want, 64), c, want)
 		formation, e := EntanglementOfFormation(rho, zeros[T](64))
 		mustOK(t, e)
-		if formation < previous {
-			t.Fatal("monotonicity")
-		}
+		requireProperty(t, !(formation < previous), "monotonicity")
 		previous = formation
 	}
 }
@@ -75,24 +69,18 @@ func pureConcurrenceProperties[T Float](t *testing.T) {
 	mustOK(t, e)
 	ic, e := IConcurrence(2, 2, psi)
 	mustOK(t, e)
-	if !closeTo(c, T(1), 64) || !closeTo(c, ic, 64) {
-		t.Fatal("Bell")
-	}
+	requireProperty(t, !(!closeTo(c, T(1), 64) || !closeTo(c, ic, 64)), "Bell")
 	for i := range psi {
 		psi[i] = psi[i].Mul(NewComplex(T(0), T(2)))
 	}
 	c, e = ConcurrencePure(psi)
 	mustOK(t, e)
-	if !closeTo(c, T(1), 64) {
-		t.Fatal("phase and scale")
-	}
+	requireProperty(t, closeTo(c, T(1), 64), "phase and scale")
 	product := zeros[T](6)
 	product[1] = ComplexOne[T]()
 	c, e = IConcurrence(2, 3, product)
 	mustOK(t, e)
-	if !closeTo(c, T(0), 64) {
-		t.Fatal("product")
-	}
+	requireProperty(t, closeTo(c, T(0), 64), "product")
 	for _, f := range []func([]Complex[T], []Complex[T]) (T, error){Concurrence[T], EntanglementOfFormation[T]} {
 		rho := zeros[T](16)
 		rho[0] = ComplexOne[T]()
