@@ -2,9 +2,7 @@ package qinfo
 
 import "errors"
 
-// Fidelity returns dimensionless (Tr sqrt(sqrt(rho) sigma sqrt(rho)))².
-// InvalidInputError checks d, Hermitian rho, sigma, then work capacity 4*d²;
-// negative spectra name rho or sigma. NoValueError means eigen iteration failed.
+// Fidelity returns dimensionless (Tr sqrt(sqrt(rho) sigma sqrt(rho)))². InvalidInputError checks d, Hermitian rho, sigma, then work capacity 4*d²; negative spectra name rho or sigma. NoValueError means eigen iteration failed.
 func Fidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	if e := prepareDistance(d, rho, sigma, work, 4); e != nil {
 		return 0, e
@@ -13,18 +11,14 @@ func Fidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	return T(s * s), e
 }
 
-// TraceDistance returns dimensionless Tr|rho-sigma|/2, without checking positivity.
-// InvalidInputError checks d, Hermitian rho, sigma, then work capacity 2*d²;
-// NoValueError means eigen iteration failed.
+// TraceDistance returns dimensionless Tr|rho-sigma|/2, without checking positivity. InvalidInputError checks d, Hermitian rho, sigma, then work capacity 2*d²; NoValueError means eigen iteration failed.
 func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	if e := prepareDistance(d, rho, sigma, work, 2); e != nil {
 		return 0, e
 	}
 	diff, scratch := work[:d*d], work[d*d:]
-	for i := range d {
-		for j := range d {
-			diff[i*d+j] = hermAt(rho, d, i, j).Sub(hermAt(sigma, d, i, j))
-		}
+	for at := range d*d {
+		diff[at] = hermAt(rho, d, at/d, at%d).Sub(hermAt(sigma, d, at/d, at%d))
 	}
 	var values [MaxDim]T
 	if e := eigenLower(d, diff, values[:d], nil, scratch); e != nil {
@@ -37,8 +31,7 @@ func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	return T(sum * .5), nil
 }
 
-// BuresDistance returns dimensionless sqrt(max(Tr rho+Tr sigma-2 sqrt(F),0)).
-// InvalidInputError and NoValueError follow Fidelity, including work capacity 4*d².
+// BuresDistance returns dimensionless sqrt(max(Tr rho+Tr sigma-2 sqrt(F),0)). InvalidInputError and NoValueError follow Fidelity, including work capacity 4*d².
 func BuresDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	if e := prepareDistance(d, rho, sigma, work, 4); e != nil {
 		return 0, e
@@ -75,68 +68,44 @@ func fidelitySum[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	if e := PsdSqrt(d, rho, s, work[dd:3*dd]); e != nil {
 		return 0, renameInput(e, "a", "rho")
 	}
-	for i := range d {
-		for j := range d {
-			sum := ComplexZero[T]()
-			for k := range d {
-				sum = sum.Add(s[i*d+k].Mul(hermAt(sigma, d, k, j)))
-			}
-			t[i*d+j] = sum
+	for at := range dd {
+		sum := ComplexZero[T]()
+		for k := range d {
+			sum = sum.Add(s[at/d*d+k].Mul(hermAt(sigma, d, k, at%d)))
 		}
+		t[at] = sum
 	}
-	for i := range d {
-		for j := range d {
-			sum := ComplexZero[T]()
-			for k := range d {
-				sum = sum.Add(t[i*d+k].Mul(s[k*d+j]))
-			}
-			middle[i*d+j] = sum
+	for at := range dd {
+		sum := ComplexZero[T]()
+		for k := range d {
+			sum = sum.Add(t[at/d*d+k].Mul(s[k*d+at%d]))
 		}
+		middle[at] = sum
 	}
-	var values [MaxDim]T
-	if e := eigenLower(d, middle, values[:d], nil, work[3*dd:]); e != nil {
-		return 0, e
-	}
-	if _, e := trimSpectrum("sigma", d, values[:d]); e != nil {
-		return 0, e
-	}
-	sum := T(0)
-	for _, x := range values[:d] {
-		if x > 0 {
-			sum += sqrt(x)
-		}
-	}
-	return sum, nil
+	return spectralRootSum("sigma", d, middle, work[3*dd:])
 }
 
-// HilbertSchmidtDistance returns dimensionless sqrt(sum |rho_ij-sigma_ij|²), with scaled squares.
-// InvalidInputError checks d, then finite Hermitian rho and sigma; positivity is not checked.
+// HilbertSchmidtDistance returns dimensionless sqrt(sum |rho_ij-sigma_ij|²), with scaled squares. InvalidInputError checks d, then finite Hermitian rho and sigma; positivity is not checked.
 func HilbertSchmidtDistance[T Float](d int, rho, sigma []Complex[T]) (T, error) {
 	if e := prepareDistance(d, rho, sigma, nil, 0); e != nil {
 		return 0, e
 	}
 	scale := T(0)
-	for i := range d {
-		for j := range d {
-			scale = fmax(scale, hermAt(rho, d, i, j).Sub(hermAt(sigma, d, i, j)).Abs())
-		}
+	for at := range d*d {
+		scale = fmax(scale, hermAt(rho, d, at/d, at%d).Sub(hermAt(sigma, d, at/d, at%d)).Abs())
 	}
 	if scale == 0 || !isFinite(scale) {
 		return scale, nil
 	}
 	sum := T(0)
-	for i := range d {
-		for j := range d {
-			z := hermAt(rho, d, i, j).Sub(hermAt(sigma, d, i, j))
-			sum += NewComplex(z.Re/scale, z.Im/scale).NormSqr()
-		}
+	for at := range d*d {
+		z := hermAt(rho, d, at/d, at%d).Sub(hermAt(sigma, d, at/d, at%d))
+		sum += NewComplex(z.Re/scale, z.Im/scale).NormSqr()
 	}
 	return T(scale * sqrt(sum)), nil
 }
 
-// JensenShannonDivergence returns max(S((rho+sigma)/2)-(S(rho)+S(sigma))/2,0), in bits.
-// InvalidInputError checks d, Hermitian rho, sigma, work capacity 2*d², then positivity
-// of rho and sigma. NoValueError means an entropy eigen iteration failed.
+// JensenShannonDivergence returns max(S((rho+sigma)/2)-(S(rho)+S(sigma))/2,0), in bits. InvalidInputError checks d, Hermitian rho, sigma, work capacity 2*d², then positivity of rho and sigma. NoValueError means an entropy eigen iteration failed.
 func JensenShannonDivergence[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	if e := prepareDistance(d, rho, sigma, work, 2); e != nil {
 		return 0, e
@@ -150,10 +119,8 @@ func JensenShannonDivergence[T Float](d int, rho, sigma, work []Complex[T]) (T, 
 	if e != nil {
 		return 0, renameInput(e, "rho", "sigma")
 	}
-	for i := range d {
-		for j := range d {
-			middle[i*d+j] = hermAt(rho, d, i, j).Scale(.5).Add(hermAt(sigma, d, i, j).Scale(.5))
-		}
+	for at := range d*d {
+		middle[at] = hermAt(rho, d, at/d, at%d).Scale(.5).Add(hermAt(sigma, d, at/d, at%d).Scale(.5))
 	}
 	m, e := VonNeumannEntropy(d, middle, scratch)
 	if e != nil {
