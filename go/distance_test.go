@@ -86,7 +86,7 @@ func distanceProperties[T Float](t *testing.T) {
 		want := s[3].Re
 		requireProperty(t, closeTo(h, T(want*sqrt(T(2))), 16) && closeTo(js, want, 16), "HS/JS")
 	}
-	distanceErrors(t, states[0], w)
+	distanceErrors(t, states[3], w)
 }
 func distanceErrors[T Float](t *testing.T, r, w []Complex[T]) {
 	bad := []Complex[T]{{1, 0}, {0, 0}, {0, 0}, {-.125, 0}}
