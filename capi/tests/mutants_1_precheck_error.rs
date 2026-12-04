@@ -4,17 +4,17 @@ use core::ffi::CStr;
 use ricemath_qinfo::{Complex, Error, ppt};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
-fn zero_detail() -> RmQinfoErrorDetail {
+fn sentinel_detail() -> RmQinfoErrorDetail {
     RmQinfoErrorDetail {
         code: -1,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
+        set: u32::MAX,
+        expected: u64::MAX,
+        found: u64::MAX,
+        index: u64::MAX,
+        expected_value: f64::NAN,
+        found_value: f64::NAN,
+        field: [1; 32],
+        reason: [1; 128],
     }
 }
 
@@ -82,7 +82,7 @@ fn kind_names_are_exact() {
 #[test]
 fn zero_length_out_inside_other_buffer_is_no_overlap() {
     let rho = [Complex::new(0.0_f64, 0.0); 16];
-    let mut d = zero_detail();
+    let mut d = sentinel_detail();
     // SAFETY: the pointers are non-null; `out_len` is 0 so nothing is written through `out`.
     let code = unsafe {
         c::rm_qinfo_realign(
@@ -103,7 +103,7 @@ fn zero_length_out_inside_other_buffer_is_no_overlap() {
 #[test]
 fn zero_length_input_inside_out_is_no_overlap() {
     let mut out = [Complex::new(0.0_f64, 0.0); 16];
-    let mut d = zero_detail();
+    let mut d = sentinel_detail();
     let rho = out.as_ptr().wrapping_add(4);
     // SAFETY: the pointers are non-null; `rho_len` is 0 so nothing is read through `rho`.
     let code = unsafe { c::rm_qinfo_realign(2, 2, rho, 0, out.as_mut_ptr(), 16, &raw mut d) };
@@ -119,7 +119,7 @@ fn zero_length_input_inside_out_is_no_overlap() {
 #[test]
 fn real_overlap_is_found() {
     let mut buf = [Complex::new(0.0_f64, 0.0); 16];
-    let mut d = zero_detail();
+    let mut d = sentinel_detail();
     let p = buf.as_mut_ptr();
     // SAFETY: the precheck rejects the call before any access.
     let code = unsafe { c::rm_qinfo_realign(2, 2, p, 16, p, 16, &raw mut d) };
@@ -133,7 +133,7 @@ fn real_overlap_is_found() {
 /// Copied text is NUL-terminated after the field name.
 #[test]
 fn detail_text_is_nul_terminated() {
-    let mut d = zero_detail();
+    let mut d = sentinel_detail();
     let mut r = 0.0_f64;
     // SAFETY: a null pointer is rejected by the precheck before any access.
     let code = unsafe {
@@ -181,7 +181,7 @@ fn adjacent_buffers_match_core_output_bits() {
     let (rho, out) = buffers.split_at_mut(1);
     let mut expected = [Complex::zero(); 1];
     ppt::realign(1, 1, rho, &mut expected).unwrap();
-    let mut d = zero_detail();
+    let mut d = sentinel_detail();
     // SAFETY: the adjacent input and output slices are live and disjoint.
     let code =
         unsafe { c::rm_qinfo_realign(1, 1, rho.as_ptr(), 1, out.as_mut_ptr(), 1, &raw mut d) };
