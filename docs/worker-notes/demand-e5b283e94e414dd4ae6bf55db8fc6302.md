@@ -6,3 +6,4 @@ Confirmed 11 missing wrapper members; the packet's scope expansion covers wasm a
 Built the base wasm module and confirmed part3 tests fail specifically on missing fidelity. Added 25 Excel bindings and 11 missing wrapper/dispatch members; next extend fixture adapters.
 Extended native replay to the four requested fixture pairs; expected complete stream is 2584 rows (1292 per precision). Excel now requires every named wrapper member and replays every f64 row.
 Part 3 direct wrapper comparisons pass for both inputs of all 25 functions. Running the complete gate with the installed JavaScript lint tools on PATH.
+All 9 Node tests pass; 1292 Excel rows and 2584 wasm rows match native bits. Corrected rustfmt and three test lint findings; validating lint again while the full gate runs.

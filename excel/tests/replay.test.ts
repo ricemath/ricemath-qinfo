@@ -54,6 +54,17 @@ await test("Given native results, when replayed through custom functions, then b
   const q = await load(await readFile(path));
   setEngine(q);
   requireBindings(Object.keys(q.f64), bound);
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = Array.from(
+    source.matchAll(/@customfunction (\w+)/g),
+    (m: RegExpExecArray): string => m[1] ?? "",
+  );
+  assert.deepEqual(
+    ids.sort(),
+    Object.keys(bound)
+      .map((name: string): string => name.toUpperCase())
+      .sort(),
+  );
   let replayed = 0;
   const seen = new Set<string>();
   for (const row of rows) {
@@ -113,8 +124,7 @@ function requireBindings(members: string[], bindings: Record<string, Binding>): 
   }
 }
 await test("Given an unbound wrapper member, when coverage is checked, then its name is reported", (): void => {
-  assert.throws(
-    (): void => requireBindings(["call", "traceDistance"], {}),
-    /missing custom function traceDistance/,
-  );
+  assert.throws((): void => {
+    requireBindings(["call", "traceDistance"], {});
+  }, /missing custom function traceDistance/);
 });

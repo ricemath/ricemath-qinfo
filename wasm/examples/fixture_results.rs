@@ -251,9 +251,8 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         let mut ints: Vec<i32> = dims.iter().map(|v| i32::try_from(*v).unwrap_or(65)).collect();
         let extended = file != "values.tsv" && file != "values_f32.tsv";
         match f {
-                "gell_mann_vector" | "density_from_gell_mann" => ints.truncate(1),
                 "conditional_entropy" | "mutual_information" | "realign" | "ccnr_norm" | "kraus_from_stinespring" => ints.truncate(2),
-                "hilbert_schmidt_distance" | "jensen_shannon_divergence" | "superoperator_from_choi" |
+                "gell_mann_vector" | "density_from_gell_mann" | "hilbert_schmidt_distance" | "jensen_shannon_divergence" | "superoperator_from_choi" |
                 "choi_from_superoperator" | "trace_preserving_defect" | "unital_defect" | "stinespring_from_kraus" => ints.truncate(1),
                 "complementary_channel" => { ints = vec![*ints.first().unwrap_or(&0), *ints.get(2).unwrap_or(&0)]; }
                 _ => (),
