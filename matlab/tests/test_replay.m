@@ -136,7 +136,8 @@ function [inputs, cplx, counted] = wrapper_inputs(name, ints, args)
         case 'depolarize'
             inputs = {ints(1), args(1), complex_args(args(2:end))};
             cplx = true;
-        case {'hermitian_eigen', 'density_from_ket', 'choi_from_kraus', 'superoperator_from_kraus', ...
+        case {'hermitian_eigen', 'density_from_ket', 'choi_from_kraus', ...
+              'superoperator_from_kraus', ...
               'kraus_from_choi', 'ptm_from_kraus'}
             inputs = {ints(1), complex_args(args)};
             cplx = ~any(strcmp(name, {'ptm_from_kraus', 'hermitian_eigen'}));
@@ -150,7 +151,7 @@ end
 
 function values = complex_args(args)
     % Keep complex entries in C order as a column.
-    values = complex(args(1:2:end), args(2:2:end));
+    values = complex(args(1:2:2 * floor(numel(args) / 2)), args(2:2:end));
 end
 
 function check_coverage(seen)
