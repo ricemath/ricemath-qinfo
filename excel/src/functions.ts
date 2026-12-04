@@ -39,6 +39,7 @@ function bind<K extends keyof Methods>(name: K, kinds: string): (...args: Args<K
       const values = args.map((v: number | Range, i: number): Value => {
         const kind = kinds.charAt(i);
         if (typeof v === "number") {
+          if (kind === "q") return integer(v, "n_qubits", 1, 3);
           if (kind === "g") return integer(v, "d", 2, 64);
           if (kind === "c") return channels[integer(v, "channel", 0, 5)] ?? "BitFlip";
           if (kind === "s") return integer(v, "keep", 0, 1) === 0 ? "A" : "B";
@@ -191,3 +192,153 @@ export const conditional_entropy = bind("conditionalEntropy", "ddv");
  * @param args da Dimensionless integer 1 through 64; dimension products at most 64.; db Dimensionless integer 1 through 64; dimension products at most 64.; rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
  * @returns Bits. */
 export const mutual_information = bind("mutualInformation", "ddv");
+
+/** Return squared quantum fidelity.
+ * @customfunction FIDELITY
+ * @param args Dimensionless inputs; d Integer 1..64; rho, sigma Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const fidelity = bind("fidelity", "dvv");
+
+/** Return half the trace norm of the difference.
+ * @customfunction TRACE_DISTANCE
+ * @param args Dimensionless inputs; d Integer 1..64; rho, sigma Finite Hermitian d by d matrices; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const trace_distance = bind("traceDistance", "dvv");
+
+/** Return the Bures distance.
+ * @customfunction BURES_DISTANCE
+ * @param args Dimensionless inputs; d Integer 1..64; rho, sigma Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const bures_distance = bind("buresDistance", "dvv");
+
+/** Return the Hilbert-Schmidt distance.
+ * @customfunction HILBERT_SCHMIDT_DISTANCE
+ * @param args Dimensionless inputs; d Integer 1..64; rho, sigma Finite Hermitian d by d matrices; positivity and traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const hilbert_schmidt_distance = bind("hilbertSchmidtDistance", "dvv");
+
+/** Return quantum Jensen-Shannon divergence.
+ * @customfunction JENSEN_SHANNON_DIVERGENCE
+ * @param args Dimensionless inputs; d Integer 1..64; rho, sigma Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Bits. */
+export const jensen_shannon_divergence = bind("jensenShannonDivergence", "dvv");
+
+/** Normalize caller-supplied standard normal samples into a ket.
+ * @customfunction HAAR_STATE
+ * @param args Dimensionless inputs; d Integer 1..64; normals Exactly 2*d finite independent standard normals with nonzero norm. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex ket column. */
+export const haar_state = bind("haarState", "dv");
+
+/** Build a Haar unitary from caller-supplied standard normals.
+ * @customfunction HAAR_UNITARY
+ * @param args Dimensionless inputs; d Integer 1..64; normals Exactly 2*d*d finite independent standard normals; columns independent. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex matrix column. */
+export const haar_unitary = bind("haarUnitary", "dv");
+
+/** Transpose one bipartite subsystem.
+ * @customfunction PARTIAL_TRANSPOSE
+ * @param args Dimensionless inputs; da, db Positive integer dimensions with da*db<=64; which Enum A=0, B=1; rho Finite (da*db) squared complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex matrix column. */
+export const partial_transpose = bind("partialTranspose", "ddsv");
+
+/** Return the sum of negative partial-transpose eigenvalue magnitudes.
+ * @customfunction NEGATIVITY
+ * @param args Dimensionless inputs; da, db Positive integer dimensions with da*db<=64; rho Finite Hermitian bipartite matrix; trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const negativity = bind("negativity", "ddv");
+
+/** Return the base-two logarithm of the partial-transpose trace norm.
+ * @customfunction LOG_NEGATIVITY
+ * @param args Dimensionless inputs; da, db Positive integer dimensions with da*db<=64; rho Finite Hermitian bipartite matrix with nonzero trace norm. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Bits. */
+export const log_negativity = bind("logNegativity", "ddv");
+
+/** Realign a bipartite Hermitian matrix.
+ * @customfunction REALIGN
+ * @param args Dimensionless inputs; da, db Positive integers with da*db<=64 and da*da<=64; rho Finite Hermitian bipartite matrix. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex matrix column, da*da by db*db. */
+export const realign = bind("realign", "ddv");
+
+/** Return the trace norm of the realigned matrix.
+ * @customfunction CCNR_NORM
+ * @param args Dimensionless inputs; da, db Positive integers with da*db<=64 and da*da<=64; rho Finite Hermitian bipartite matrix; positivity and trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const ccnr_norm = bind("ccnrNorm", "ddv");
+
+/** Reshuffle Choi into a column-stacking superoperator.
+ * @customfunction SUPEROPERATOR_FROM_CHOI
+ * @param args Dimensionless inputs; d Integer 1..8; choi Exactly d^4 finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex matrix column. */
+export const superoperator_from_choi = bind("superoperatorFromChoi", "dv");
+
+/** Reshuffle a column-stacking superoperator into Choi.
+ * @customfunction CHOI_FROM_SUPEROPERATOR
+ * @param args Dimensionless inputs; d Integer 1..8; superop Exactly d^4 finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex matrix column. */
+export const choi_from_superoperator = bind("choiFromSuperoperator", "dv");
+
+/** Return the maximum entry magnitude of output partial trace minus identity.
+ * @customfunction TRACE_PRESERVING_DEFECT
+ * @param args Dimensionless inputs; d Integer 1..8; choi Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const trace_preserving_defect = bind("tracePreservingDefect", "dv");
+
+/** Return the maximum entry magnitude of input partial trace minus identity.
+ * @customfunction UNITAL_DEFECT
+ * @param args Dimensionless inputs; d Integer 1..8; choi Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const unital_defect = bind("unitalDefect", "dv");
+
+/** Build the unnormalized Choi matrix.
+ * @customfunction CHOI_FROM_KRAUS
+ * @param args Dimensionless inputs; d Integer 1..8; kraus Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex matrix column. */
+export const choi_from_kraus = bind("choiFromKraus", "dv");
+
+/** Build the column-stacking superoperator.
+ * @customfunction SUPEROPERATOR_FROM_KRAUS
+ * @param args Dimensionless inputs; d Integer 1..8; kraus Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex matrix column. */
+export const superoperator_from_kraus = bind("superoperatorFromKraus", "dv");
+
+/** Build the Pauli transfer matrix in I, X, Y, Z order.
+ * @customfunction PTM_FROM_KRAUS
+ * @param args Dimensionless inputs; n_qubits Integer 1..3; kraus Nonempty finite complex (2^n_qubits) squared blocks. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless real matrix column. */
+export const ptm_from_kraus = bind("ptmFromKraus", "qv");
+
+/** Recover Kraus blocks from a Hermitian PSD Choi matrix.
+ * @customfunction KRAUS_FROM_CHOI
+ * @param args Dimensionless inputs; d Integer 1..8; choi Exactly d^4 finite Hermitian PSD complex entries; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless row: count, operators in consecutive row-major complex blocks. */
+export const kraus_from_choi = bind("krausFromChoi", "dv");
+
+/** Pack Kraus blocks into a system-major dilation matrix.
+ * @customfunction STINESPRING_FROM_KRAUS
+ * @param args Dimensionless inputs; d Integer 1..64; kraus n nonempty finite d*d blocks with d*n<=64; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex dilation column, (d*n) by d. */
+export const stinespring_from_kraus = bind("stinespringFromKraus", "dv");
+
+/** Extract Kraus blocks from a system-major dilation.
+ * @customfunction KRAUS_FROM_STINESPRING
+ * @param args Dimensionless inputs; d, n Positive integers with d*n<=64; v Exactly n*d*d finite complex entries; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless column of consecutive complex Kraus blocks. */
+export const kraus_from_stinespring = bind("krausFromStinespring", "ddv");
+
+/** Compute the environment output for supplied Kraus blocks.
+ * @customfunction COMPLEMENTARY_CHANNEL
+ * @param args Dimensionless inputs; d Integer 1..64; kraus n nonempty finite d*d blocks with d*n<=64; rho Exactly d*d finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex environment matrix column, n by n. */
+export const complementary_channel = bind("complementaryChannel", "dvv");
+
+/** Form the outer product of a ket without normalization.
+ * @customfunction DENSITY_FROM_KET
+ * @param args Dimensionless inputs; d Integer 1..64; ket Exactly d finite complex amplitudes; zero is accepted. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless complex density matrix column. */
+export const density_from_ket = bind("densityFromKet", "dv");
+
+/** Return Tr(rho squared) without checking trace or positivity.
+ * @customfunction PURITY
+ * @param args Dimensionless inputs; d Integer 1..64; rho Exactly d*d finite Hermitian complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts.
+ * @returns Dimensionless value. */
+export const purity = bind("purity", "dv");
