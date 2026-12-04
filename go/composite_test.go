@@ -1,9 +1,10 @@
 package qinfo
 
 import (
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 )
 
 // Given the reference tables, when composite APIs run, then O/X bounds and named errors hold.
@@ -11,9 +12,9 @@ func TestKronPartialTraceMultiReplay(t *testing.T) {
 	compositeReplay[float64](t)
 	compositeReplay[float32](t)
 }
+
 func compositeReplay[T Float](t *testing.T) {
 	t.Helper()
-	count := 0
 	for j, name := range []string{"kron", "partial_trace"} {
 		r := replay(t, replayPath[T](), name, func(v string, i []int, a []T) ([]T, error) {
 			da, db := i[0], i[1]
@@ -33,17 +34,9 @@ func compositeReplay[T Float](t *testing.T) {
 		if r.rows != []int{9, 21}[j] || r.errorRows != 3 {
 			t.Fatalf("counts %+v", r)
 		}
-		count += r.rows
 	}
-	if count != 30 {
-		t.Fatal(count)
-	}
-	path := "../tests/data/multipartite"
-	if is32[T]() {
-		path += "_f32"
-	}
-	path += ".tsv"
-	count = 0
+	path := dataPath[T]("multipartite")
+	count := 0
 	for _, name := range []string{"partial_trace_multi", "permute_subsystems"} {
 		r := replayCases(t, path, name, func(_ string, caseName string, i []int, a []T) ([]T, error) {
 			n := i[0]
@@ -61,11 +54,7 @@ func compositeReplay[T Float](t *testing.T) {
 				return flat(out[:k*k]), e
 			}
 			e := PermuteSubsystems(dims, tail, cm(a), out)
-			d := 1
-			for _, v := range dims {
-				d *= v
-			}
-			return flat(out[:min(4096, d*d)]), e
+			return flat(out[:len(a)/2]), e
 		})
 		count += r.rows
 	}
@@ -94,6 +83,7 @@ func TestPartialTraceMultiProperties(t *testing.T) {
 	compositeProperties[float64](t)
 	compositeProperties[float32](t)
 }
+
 func compositeProperties[T Float](t *testing.T) {
 	t.Helper()
 	rho := zeros[T](144)
@@ -134,6 +124,7 @@ func compositeProperties[T Float](t *testing.T) {
 		sameBits(t, out, identityMatrix[T](n))
 	}
 }
+
 func matrixTrace[T Float](d int, a []Complex[T]) Complex[T] {
 	z := ComplexZero[T]()
 	for i := range d {
@@ -141,6 +132,7 @@ func matrixTrace[T Float](d int, a []Complex[T]) Complex[T] {
 	}
 	return z
 }
+
 func identityMatrix[T Float](d int) []Complex[T] {
 	a := zeros[T](d * d)
 	for i := range d {
@@ -148,6 +140,7 @@ func identityMatrix[T Float](d int) []Complex[T] {
 	}
 	return a
 }
+
 func sameBits[T Float](t *testing.T, a, b []Complex[T]) {
 	t.Helper()
 	if len(a) != len(b) {

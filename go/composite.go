@@ -30,13 +30,9 @@ func Kron[T Float](da int, a []Complex[T], db int, b []Complex[T], out []Complex
 	if e := checkRoom("out", len(out), n*n); e != nil {
 		return e
 	}
-	for i := range da {
-		for k := range db {
-			for j := range da {
-				for l := range db {
-					out[(i*db+k)*n+j*db+l] = a[i*da+j].Mul(b[k*db+l])
-				}
-			}
+	for row := range n {
+		for col := range n {
+			out[row*n+col] = a[(row/db)*da+col/db].Mul(b[(row%db)*db+col%db])
 		}
 	}
 	return nil
@@ -103,6 +99,7 @@ func checkDims(dims []int) (int, error) {
 	}
 	return n, nil
 }
+
 func mergeIndex(dims []int, keep []bool, kept, traced int) int {
 	index, stride := 0, 1
 	for s := len(dims) - 1; s >= 0; s-- {
@@ -188,6 +185,7 @@ func PermuteSubsystems[T Float](dims []int, perm []int, rho []Complex[T], out []
 	}
 	return nil
 }
+
 func validPermutation(dims, perm []int) bool {
 	if len(perm) != len(dims) {
 		return false
@@ -206,6 +204,7 @@ func validPermutation(dims, perm []int) bool {
 	}
 	return true
 }
+
 func permutationSource(dims, perm []int, index int) int {
 	from := 0
 	for s := len(perm) - 1; s >= 0; s-- {

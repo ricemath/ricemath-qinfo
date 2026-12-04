@@ -6,17 +6,19 @@ func checkUnit[T Float](name string, p T) error {
 	}
 	return nil
 }
+
 func checkKraus[T Float](d int, k []Complex[T]) error {
 	if len(k) == 0 || len(k)%(d*d) != 0 {
 		return &InvalidInputError{"kraus", "must contain a nonempty multiple of d*d entries"}
 	}
 	return checkValues("kraus", k, len(k))
 }
-func fourKraus[T Float](out []Complex[T], real [16]T) (int, error) {
+
+func fourKraus[T Float](out []Complex[T], entries [16]T) (int, error) {
 	if e := checkRoom("out", len(out), 16); e != nil {
 		return 0, e
 	}
-	for i, v := range real {
+	for i, v := range entries {
 		out[i] = ComplexReal(v)
 	}
 	return 4, nil
@@ -87,10 +89,10 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 	switch channel {
 	case QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelBitPhaseFlip:
 		out[0], out[3] = ComplexReal(a), ComplexReal(a)
-		switch channel {
-		case QubitChannelPhaseFlip:
+		switch {
+		case channel == QubitChannelPhaseFlip:
 			out[4], out[7] = ComplexReal(b), ComplexReal(-b)
-		case QubitChannelBitPhaseFlip:
+		case channel == QubitChannelBitPhaseFlip:
 			out[5], out[6] = NewComplex(T(0), -b), NewComplex(T(0), b)
 		default:
 			out[5], out[6] = ComplexReal(b), ComplexReal(b)
@@ -137,24 +139,23 @@ func ApplyKraus[T Float](d int, kraus []Complex[T], rho []Complex[T], out []Comp
 	}
 	return nil
 }
+
 func applyKrausBlock[T Float](d int, k, rho, out, work []Complex[T]) {
-	for i := range d {
-		for j := range d {
-			sum := ComplexZero[T]()
-			for l := range d {
-				sum = sum.Add(k[i*d+l].Mul(rho[l*d+j]))
-			}
-			work[i*d+j] = sum
+	for at := range d * d {
+		i, j := at/d, at%d
+		sum := ComplexZero[T]()
+		for l := range d {
+			sum = sum.Add(k[i*d+l].Mul(rho[l*d+j]))
 		}
+		work[at] = sum
 	}
-	for i := range d {
-		for j := range d {
-			sum := ComplexZero[T]()
-			for l := range d {
-				sum = sum.Add(work[i*d+l].Mul(k[j*d+l].Conj()))
-			}
-			out[i*d+j] = out[i*d+j].Add(sum)
+	for at := range d * d {
+		i, j := at/d, at%d
+		sum := ComplexZero[T]()
+		for l := range d {
+			sum = sum.Add(work[i*d+l].Mul(k[j*d+l].Conj()))
 		}
+		out[at] = out[at].Add(sum)
 	}
 }
 
@@ -207,10 +208,8 @@ func ProcessFidelity[T Float](d int, kraus []Complex[T], target []Complex[T]) (T
 	sum := T(0)
 	for m := 0; m < len(kraus); m += d * d {
 		trace := ComplexZero[T]()
-		for i := range d {
-			for j := range d {
-				trace = trace.Add(target[i*d+j].Conj().Mul(kraus[m+i*d+j]))
-			}
+		for at := range d * d {
+			trace = trace.Add(target[at].Conj().Mul(kraus[m+at]))
 		}
 		sum += trace.NormSqr()
 	}
