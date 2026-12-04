@@ -225,4 +225,8 @@ state and entropy module results with `%.12g` (12 significant digits):
 
 <!-- expected output of the XLL harness example -->
 ```text
+QINFO.BLOCH_VECTOR(rho) = [0.25, 0.5, 0.5]
+QINFO.PURITY(2, rho) = 0.78125
+QINFO.SHANNON_ENTROPY(weights) = 0.811278124459
+QINFO.SHANNON_ENTROPY(invalid) = #NUM!
 ```
