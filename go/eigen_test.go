@@ -53,6 +53,10 @@ func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 	}
 	norm = math.Sqrt(norm)
 	tol := 64 * float64(d) * eps[T]()
+	floor := math.Ldexp(1, -1022)
+	if is32[T]() {
+		floor = math.Ldexp(1, -126)
+	}
 	trace := 0.0
 	for k := range d {
 		trace += float64(vals[k]) - float64(a[k*d+k].Re)
@@ -62,7 +66,7 @@ func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 				av = av.Add(a[i*d+j].Mul(v[j*d+k]))
 				ip = ip.Add(v[j*d+i].Conj().Mul(v[j*d+k]))
 			}
-			requireProperty(t, !(float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()) > tol*norm+tol*math.Ldexp(1, -126)), "eigen residual")
+			requireProperty(t, !(float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()) > tol*norm+tol*floor), "eigen residual")
 			want := T(0)
 			if i == k {
 				want = 1
@@ -96,6 +100,14 @@ func TestHermitianEigenChecksAndLargestDimension(t *testing.T) {
 	expectInput(t, HermitianEigen(2, a, v, out[:3], w), "vectors")
 	expectInput(t, PsdSqrt(2, a, out[:3], w), "out")
 	expectInput(t, PsdSqrt(2, a, out, w[:7]), "work")
+	large := 1
+	for large <= MaxDim || large*large != 0 {
+		large *= 2
+	}
+	expectInput(t, HermitianEigenvalues[float64](large, nil, nil, nil), "d")
+	lower := []Complex[float64]{{1, 0}, {7, 7}, {0, 0}, {2, 0}}
+	mustOK(t, eigenLower(2, lower, v, nil, w[:4]))
+	requireProperty(t, closeTo(v[0], 1, 0) && closeTo(v[1], 2, 0), "lower triangle")
 	bad := append([]Complex[float64](nil), a...)
 	bad[0].Re = math.NaN()
 	expectInput(t, HermitianEigenvalues(2, bad, nil, nil), "a")
