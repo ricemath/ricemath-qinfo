@@ -17,7 +17,7 @@ func ShannonEntropy[T Float](p []T) (T, error) {
 // VonNeumannEntropy returns -Tr(rho log2 rho) in bits, using the eigenvalue cutoff.
 // InvalidInputError checks d, Hermitian positive rho and work capacity d²; NoValueError means no convergence.
 func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error) {
-	if e := firstError(checkDim("d", d), checkHermitian("rho", d, rho), checkRoom("work", len(work), d*d)); e != nil {
+	if e := firstError(checkSpectralInput("rho", d, rho), checkRoom("work", len(work), d*d)); e != nil {
 		return 0, e
 	}
 	var buf [MaxDim]T
@@ -66,7 +66,10 @@ func RenyiEntropy[T Float](d int, alpha T, rho, work []Complex[T]) (T, error) {
 // RelativeEntropy returns Tr rho(log2 rho-log2 sigma) in bits.
 // InvalidInputError checks d, Hermitian positive rho then sigma, work capacity 3*d²; NoValueError means missing support or no convergence.
 func RelativeEntropy[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
-	if e := firstError(checkDim("d", d), checkHermitian("rho", d, rho), checkHermitian("sigma", d, sigma), checkRoom("work", len(work), 3*d*d)); e != nil {
+	if e := checkDim("d", d); e != nil {
+		return 0, e
+	}
+	if e := firstError(checkHermitian("rho", d, rho), checkHermitian("sigma", d, sigma), checkRoom("work", len(work), 3*d*d)); e != nil {
 		return 0, e
 	}
 	scratch, v, w := work[:d*d], work[d*d:2*d*d], work[2*d*d:]
