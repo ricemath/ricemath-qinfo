@@ -13,7 +13,7 @@
 #include <string.h>
 #include <winnls.h>
 static unsigned failures, registrations, frees;
-static unsigned seen[4];
+static unsigned seen[54];
 static const char *const names[] = {
 #define UDF(fn, id, shape, help) "QINFO." #id,
 #include "udf_list.h"
