@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/qinfo.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   BLOCH_VECTOR: functions.bloch_vector,
   DENSITY_FROM_BLOCH: functions.density_from_bloch,
@@ -65,7 +63,6 @@ export const registrations = {
   DENSITY_FROM_KET: functions.density_from_ket,
   PURITY: functions.purity,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_qinfo_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`QINFO module fetch failed: ${String(response.status)}`);
