@@ -19,3 +19,4 @@ Gate stopped because staticcheck tried to cache outside the writable sandbox; re
 The cache-adjusted gate has passed Rust, C, WebAssembly, and Python again and reached Go static analysis; no code changes since the passing focused checks.
 Go static analysis reports zero issues and race tests pass with the temporary cache; gate is now on cross-builds before Perl/MATLAB/Excel checks.
 Cross-platform Go builds are still running; all completed checks remain green, with no further source edits.
+Go cross-builds passed; Perl syntax and critic checks also passed, and the full gate continues toward the MATLAB tests.
