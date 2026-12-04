@@ -1,5 +1,6 @@
 import { KIND, QinfoError } from "../../wasm/js/qinfo.js";
 import { call, column, engine, integer } from "./engine.ts";
+const channels = Object.freeze(["BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "AmplitudeDamping", "PhaseDamping"] as const);
 
 /**
  * Return the three Bloch coordinates of a qubit matrix.
@@ -72,7 +73,7 @@ export function density_from_gell_mann(d: number, r: number[][]): number[][] {
  * @param px Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
  * @param py Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
  * @param pz Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+ * @returns One row: count, then consecutive row-major interleaved real/imaginary operators.
  */
 export function pauli_channel_kraus(px: number, py: number, pz: number): number[][] {
   return call((): number[][] => {
@@ -86,7 +87,7 @@ export function pauli_channel_kraus(px: number, py: number, pz: number): number[
  * @customfunction GENERALIZED_AMPLITUDE_DAMPING_KRAUS
  * @param gamma Dimensionless finite probability in [0,1].
  * @param p Dimensionless finite probability in [0,1].
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+ * @returns One row: count, then consecutive row-major interleaved real/imaginary operators.
  */
 export function generalized_amplitude_damping_kraus(gamma: number, p: number): number[][] {
   return call((): number[][] => {
@@ -105,16 +106,7 @@ export function generalized_amplitude_damping_kraus(gamma: number, p: number): n
 export function qubit_channel_kraus(channel: number, p: number): number[][] {
   return call((): number[][] => {
     const value = engine().f64.qubitChannelKraus(
-      (
-        [
-          "BitFlip",
-          "PhaseFlip",
-          "BitPhaseFlip",
-          "Depolarizing",
-          "AmplitudeDamping",
-          "PhaseDamping",
-        ] as const
-      )[integer(channel, "channel", 0, 5)] ?? "BitFlip",
+      channels[integer(channel, "channel", 0, 5)] ?? "BitFlip",
       p,
     );
     return [[value.count, ...value.operators]];

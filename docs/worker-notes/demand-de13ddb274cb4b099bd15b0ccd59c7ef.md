@@ -9,3 +9,4 @@ Native extra fixture adapters added; first build checks all new Rust calls compi
 Focused Node replay executed against rebuilt wasm; resolving replay or lint findings next.
 Focused replay and clippy are running; native stream coverage includes six additional fixture pairs.
 Fixed malformed subsystem-list handling and TypeScript signatures; formatting and focused replay rerun.
+Fixed exported wasm function count to include appended bindings; updated count and unknown-function unit assertions.

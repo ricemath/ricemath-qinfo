@@ -260,7 +260,7 @@ exports! {
     rm_qinfo_wasm_result_ptr() -> u32, "Address of the last result list.", STATE.with(|s| addr(s.borrow().out.as_ptr()));
     rm_qinfo_wasm_result_len() -> u32, "Length of the last result list in f64 values.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_qinfo_wasm_detail_ptr() -> u32, "Address of the last call's 208-byte C error detail.", STATE.with(|s| addr(core::ptr::from_ref(&s.borrow().detail)));
-    rm_qinfo_wasm_function_count() -> u32, "Count of bound functions.", 32;
+    rm_qinfo_wasm_function_count() -> u32, "Count of bound functions.", u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0);
     rm_qinfo_wasm_function_name(function: u32) -> u32, "Address of a static NUL-terminated function name, or zero.",
         usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| addr(s.as_ptr()));
     rm_qinfo_wasm_kind_name(code: i32) -> u32, "Address of the static NUL-terminated error kind name.", addr(kind_name(code));
@@ -409,7 +409,7 @@ mod tests {
         // SAFETY: all pointers refer to live disjoint values; the empty input has length zero.
         unsafe { c::rm_qinfo_purity(0, [].as_ptr(), 0, &raw mut value, &raw mut direct); }
         assert_eq!(d, direct); assert_eq!(text(&d.field), "d"); assert_eq!(out.len(), 0);
-        for (f, ints, reason) in [(32, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension")] {
+        for (f, ints, reason) in [(43, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension")] {
             out.push(1.0); assert_eq!(call::<f64>(f, &ints, &[], &mut out, &mut d), 100);
             assert_eq!(out.len(), 0); assert_eq!(text(&d.reason), reason);
             let mut expected = zero_detail(); expected.code = 100;
@@ -440,6 +440,6 @@ mod tests {
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C library returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(c::rm_qinfo_version()) }.to_str().unwrap(), q::VERSION);
-        assert_eq!(rm_qinfo_wasm_function_count(), 32); assert_eq!(rm_qinfo_wasm_function_name(32), 0);
+        assert_eq!(rm_qinfo_wasm_function_count(), 43); assert_eq!(rm_qinfo_wasm_function_name(43), 0);
     }
 }
