@@ -78,7 +78,7 @@ def describe(name: str, params: Params) -> dict | None:
             "w": WORK[name], "o": 0, "oc": outc, "ov": outv}
 
 
-def call_arg(ctype: str, pname: str, slot: int, single: bool) -> tuple[str, int]:
+def call_arg(ctype: str, pname: str, slot: int, *, single: bool) -> tuple[str, int]:
     """Return the C argument text for one parameter and the next input slot."""
     t = "float" if single else "double"
     c = "rm_qinfo_complex_f32" if single else "rm_qinfo_complex"
@@ -103,7 +103,7 @@ def thunk(name: str, params: Params) -> str:
         args = []
         slot = 0
         for ctype, pname in params:
-            text, slot = call_arg(ctype, pname, slot, bool(sp))
+            text, slot = call_arg(ctype, pname, slot, single=bool(sp))
             args.append(text)
         suffix = "_f32" if sp else ""
         lines.append(f"    if (sp == {sp}) {{\n"
@@ -185,7 +185,7 @@ def wrapper_text(name: str, desc: dict) -> str:
 
 def version_text() -> str:
     """Return the text of the version wrapper."""
-    return "\n".join([
+    lines = [
         "function text = version()",
         "% VERSION  Version text of the ricemath-qinfo core behind the C library.",
         "%   text = ricemath.qinfo.version()",
@@ -193,7 +193,8 @@ def version_text() -> str:
         "%   Errors: none.",
         COPYRIGHT,
         "text = ricemath_qinfo_call('version');",
-        "end", ""])
+        "end", ""]
+    return "\n".join(lines)
 
 
 def render() -> tuple[dict, list, list[str]]:
@@ -227,9 +228,9 @@ def main(argv: list[str]) -> int:
     """Run the command given in argv."""
     files, bound, skipped = render()
     if "--list" in argv:
-        print("\n".join(n for n, _, _ in bound))
+        print(*(n for n, _, _ in bound), sep="\n")
     elif "--list-skipped" in argv:
-        print("\n".join(skipped))
+        print(*skipped, sep="\n")
     elif "--check" in argv:
         return check(files)
     else:
