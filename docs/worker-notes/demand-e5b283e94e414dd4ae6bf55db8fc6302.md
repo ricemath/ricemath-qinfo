@@ -13,3 +13,4 @@ Strict TypeScript checks pass for source and tests; diff whitespace is clean. No
 Workspace testing exposed two stale wasm metadata/error assertions at the former function-count boundary. Updated them from 43 to 54; running the wasm library tests before restarting the gate.
 All 11 wasm library tests now pass, including the updated function-count boundary assertions. The full gate is running again; requested replay totals remain 1292 f64 and 1292 f32 rows.
 Workspace and no_std tests pass, including 65 doctests; rustdoc checks are proceeding. Final scope review shows only authorized Excel/wasm files and this required note, with 373 added lines so far.
+The gate reached Go lint and hit a read-only external staticcheck cache. Retrying with XDG and golangci caches under /tmp, preserving repository settings.
