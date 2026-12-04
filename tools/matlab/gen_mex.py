@@ -348,9 +348,11 @@ def check(files: dict) -> int:
             sys.stdout.writelines(difflib.unified_diff(
                 have.splitlines(keepends=True), text.splitlines(keepends=True),
                 str(path), "generated"))
-    for p in WRAP.glob("*.m") if WRAP.exists() else []:
-        if p not in files:
+    for p in sorted(OUT.rglob("*")):
+        if p.is_file() and p not in files:
             bad = 1
+            sys.stdout.writelines(difflib.unified_diff(
+                p.read_text().splitlines(keepends=True), [], str(p), "removed"))
             print(f"stale file: {p}")
     return bad
 
