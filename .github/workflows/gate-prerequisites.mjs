@@ -260,3 +260,33 @@ test('CI runs setup, prerequisite tests and gate on pushes and pull requests', (
   const result = workflowCheck(workflow);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+for (const failure of [undefined, 'rustup']) {
+  test(`CI setup ${failure ? 'stops on installation failure' : 'installs prerequisites before offline fetches'}`, () => {
+    const home = mkdtempSync(join(root, 'setup-'));
+    const bin = join(home, 'bin');
+    mkdirSync(bin);
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
+      executable(join(bin, tool), `printf '%s\\n' "${tool} $*"\n${tool === failure ? 'exit 7' : 'exit 0'}`);
+    }
+    const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
+      encoding: 'utf8', timeout: 5000, env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, failure ? 7 : 0, result.stdout + result.stderr);
+    if (failure) {
+      assert.doesNotMatch(result.stdout, /cargo fetch/);
+      return;
+    }
+    for (const target of targets) assert.ok(result.stdout.includes(target), target);
+    assert.match(result.stdout, /sudo apt-get install -y .*libffi-platypus-perl.*libtest2-suite-perl.*wine64/);
+    assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 miss_hit==0\.9\.44/);
+    assert.match(result.stdout, /sudo npm install --global typescript@5\.9\.3/);
+    assert.match(result.stdout, /go install mvdan\.cc\/gofumpt@v0\.8\.0/);
+    assert.match(result.stdout, /go install golang\.org\/x\/tools\/cmd\/goimports@v0\.31\.0/);
+    assert.match(result.stdout, /go install honnef\.co\/go\/tools\/cmd\/staticcheck@v0\.8\.2/);
+    assert.match(result.stdout, /go install github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v2\.15\.0/);
+    assert.match(result.stdout, /npm install --prefix .*eslint@9 prettier@3 typescript-eslint@8 @types\/node@22/);
+    assert.match(result.stdout, /cargo fetch --locked\ncargo fetch --locked --manifest-path capi\/Cargo\.toml\n$/);
+  });
+}
