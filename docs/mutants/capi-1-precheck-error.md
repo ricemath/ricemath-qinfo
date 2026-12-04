@@ -37,13 +37,13 @@ Both redo mutation sweeps independently confirmed the same 55 caught, 8 unviable
 The gate skipped XLL checks because the Windows Rust target was unavailable, and
 skipped the absent Excel add-in build script and manifest checks.
 
-## Timeout
-
 The continuation also adds `mutant_regressions::empty_interior_ranges_do_not_overlap`,
 which checks both supplied zero-length overlap mutations without constructing slices,
 and `mutant_regressions::byte_length_limit_is_inclusive_and_multiplication_is_checked`,
 which checks the exact `isize::MAX` byte limit, an excessive byte count, and multiplication
 overflow using synthetic addresses that `precheck` never dereferences.
+
+## Timeout
 
 | Location | Mutation | Loop limit |
 |---|---|---|
