@@ -45,6 +45,9 @@ overflow using synthetic addresses that `precheck` never dereferences.
 Both continuation sweeps also tested 64 mutants: 55 caught, 8 unviable,
 1 timeout and zero missed. The seven private regression tests and eight exported
 regression tests each completed their suite in 0.00 seconds.
+The continuation gate exited 0 with last line `GATE GREEN`. It skipped checks
+requiring unavailable `thumbv7em-none-eabihf`, `wasm32-unknown-unknown`, and
+`x86_64-pc-windows-gnu` Rust targets, plus the absent Excel add-in script and manifest.
 
 ## Timeout
 
