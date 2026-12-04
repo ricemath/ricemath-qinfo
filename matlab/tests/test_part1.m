@@ -64,3 +64,63 @@ end
 %! for k = 1:numel(names)
 %!   assert(exist(fullfile(dir_qinfo, [names{k} '.m']), 'file'), 2);
 %! end
+
+% Given gateway commands, when extra inputs or outputs are supplied, then reject them.
+%!test
+%! calls = {@() ricemath_qinfo_mex("version", 1), ...
+%!          @() ricemath_qinfo_mex("functions", 1)};
+%! for k = 1:numel(calls)
+%!   try
+%!     calls{k}();
+%!     error("expected invalid input");
+%!   catch err
+%!     assert(err.identifier, "ricemath:qinfo:invalid_input");
+%!   end
+%! end
+
+% Given a single-result wrapper, when two outputs are requested, then reject them.
+%!test
+%! try
+%!   [a, b] = ricemath_qinfo_mex("purity", eye(2) / 2);
+%!   error("expected invalid input");
+%! catch err
+%!   assert(err.identifier, "ricemath:qinfo:invalid_input");
+%! end
+
+% Given generated output, when edited or stale, then --check fails with a diff.
+%!test
+%! root = fullfile(fileparts(which("run_tests")), "..", "..");
+%! scratch = tempname(fullfile(root, "target", "matlab"));
+%! unwind_protect
+%!   mkdir(fullfile(scratch, "tools", "matlab"));
+%!   mkdir(fullfile(scratch, "capi", "include"));
+%!   copyfile(fullfile(root, "tools", "matlab", "gen_mex.py"), ...
+%!            fullfile(scratch, "tools", "matlab"));
+%!   copyfile(fullfile(root, "capi", "include", "ricemath_qinfo.h"), ...
+%!            fullfile(scratch, "capi", "include"));
+%!   command = sprintf("python3 -I \"%s\"", ...
+%!                     fullfile(scratch, "tools", "matlab", "gen_mex.py"));
+%!   assert(system(command), 0);
+%!   assert(system([command " --check"]), 0);
+%!   wrapper = fullfile(scratch, "matlab", "generated", "+ricemath", "+qinfo", "purity.m");
+%!   fid = fopen(wrapper, "a");
+%!   fprintf(fid, "%% test edit\n");
+%!   fclose(fid);
+%!   [status, output] = system([command " --check"]);
+%!   assert(status, 1);
+%!   assert(~isempty(strfind(output, "--- ")));
+%!   assert(~isempty(strfind(output, "-% test edit")));
+%!   assert(system(command), 0);
+%!   stale = fullfile(scratch, "matlab", "generated", "stale.h");
+%!   fid = fopen(stale, "w");
+%!   fprintf(fid, "/* stale generated output */\n");
+%!   fclose(fid);
+%!   [status, output] = system([command " --check"]);
+%!   assert(status, 1);
+%!   assert(~isempty(strfind(output, "--- ")));
+%!   assert(~isempty(strfind(output, "-/* stale generated output */")));
+%! unwind_protect_cleanup
+%!   if exist(scratch, "dir")
+%!     rmdir(scratch, "s");
+%!   end
+%! end_unwind_protect
