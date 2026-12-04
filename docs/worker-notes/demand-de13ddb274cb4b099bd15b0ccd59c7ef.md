@@ -22,3 +22,4 @@ Verified extended wasm bits and seven focused Node tests; base-stream fallback p
 Default and extended native stream replay both pass; all 43 expanded wasm functions match native f64/f32 bits, with 878 Excel bound f64 lines and 171 reported unbound lines.
 Gate reached Go lint after Rust/no_std/C/wasm/Python passed, then staticcheck cache writes failed on the read-only home cache. Rerunning unchanged gate with writable /tmp cache paths.
 Final Excel implementation and replay contain exactly 400 added lines across the three named Excel files; the separately authorized wasm extension preserves the default stream and passes expanded bit replay.
+Wasm gate replay now appends the native extension to its supplied base stream too, so every gate checks all 43 functions and all 2098 f64/f32 rows.
