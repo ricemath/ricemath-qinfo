@@ -39,7 +39,7 @@ static size_t isqrt_exact(size_t n)
 /* Copy a column-major array into C order; a square matrix is transposed when side > 0. */
 static void *pack(const mxArray *m, int sp, int cplx, size_t side)
 {
-    size_t n = (size_t)mxGetNumberOfElements(m);
+    size_t n = mxGetNumberOfElements(m);
     size_t es = sp ? sizeof(float) : sizeof(double);
     void *buf = mxCalloc(n * (cplx ? 2U : 1U) + 1U, es);
     const void *re = mxGetData(m);
@@ -107,7 +107,7 @@ static size_t out_count(const fn_desc *f, size_t d)
 
 static void check_sizes(const fn_desc *f, job_t *job, const mxArray *prhs[])
 {
-    size_t na = (size_t)mxGetNumberOfElements(prhs[1]);
+    size_t na = mxGetNumberOfElements(prhs[1]);
     job->d = 0U;
     if (f->rule == 1) {
         job->d = isqrt_exact(na);
@@ -124,7 +124,7 @@ static void check_sizes(const fn_desc *f, job_t *job, const mxArray *prhs[])
     if (na != want) {
         ARG_ERR("the first argument has the wrong number of elements");
     }
-    if (f->nin == 2 && (size_t)mxGetNumberOfElements(prhs[2]) != want) {
+    if (f->nin == 2 && mxGetNumberOfElements(prhs[2]) != want) {
         ARG_ERR("the two matrices must have the same size");
     }
     job->nout = out_count(f, job->d);
@@ -133,7 +133,7 @@ static void check_sizes(const fn_desc *f, job_t *job, const mxArray *prhs[])
 static void load_inputs(const fn_desc *f, job_t *job, const mxArray *prhs[])
 {
     for (int i = 0; i < f->nin; i++) {
-        size_t n = (size_t)mxGetNumberOfElements(prhs[i + 1]);
+        size_t n = mxGetNumberOfElements(prhs[i + 1]);
         int cplx = (i > 0) || !f->a_real;
         size_t side = cplx ? isqrt_exact(n) : 0U;
         job->in[i] = pack(prhs[i + 1], job->sp, cplx, side);
@@ -188,7 +188,7 @@ static void run_call(const fn_desc *f, int nlhs, mxArray *plhs[], int nrhs, cons
             ARG_ERR("scalar parameters must be real");
         }
     }
-    size_t reps = (sarg != NULL) ? (size_t)mxGetNumberOfElements(sarg) : 1U;
+    size_t reps = (sarg != NULL) ? mxGetNumberOfElements(sarg) : 1U;
     if (reps != 1U && (job.nout > 1U || f->out_cplx)) {
         ARG_ERR("an array parameter needs a scalar result");
     }
