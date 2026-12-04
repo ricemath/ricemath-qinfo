@@ -2,6 +2,7 @@ package qinfo
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,7 +23,7 @@ func representationReplay[T Float](t *testing.T) {
 		r := report{}
 		for _, row := range table.Rows {
 			name := row[table.Col("function")]
-			if !strings.Contains("|choi_from_kraus|superoperator_from_kraus|ptm_from_kraus|kraus_from_choi|superoperator_from_choi|choi_from_superoperator|trace_preserving_defect|unital_defect|stinespring_from_kraus|kraus_from_stinespring|complementary_channel|density_from_ket|purity|", "|"+name+"|") {
+			if !slices.Contains(strings.Split("|choi_from_kraus|superoperator_from_kraus|ptm_from_kraus|kraus_from_choi|superoperator_from_choi|choi_from_superoperator|trace_preserving_defect|unital_defect|stinespring_from_kraus|kraus_from_stinespring|complementary_channel|density_from_ket|purity|", "|"), name) {
 				continue
 			}
 			i := make([]int, 0, 6)
@@ -54,21 +55,7 @@ func representationReplay[T Float](t *testing.T) {
 
 func representationCase[T Float](t *testing.T, name string, i []int, a []Complex[T]) ([]T, error) {
 	d := i[0]
-	size, workspace := 0, 0
-	if len(i) == 2 {
-		size = i[1]
-	} else if len(i) == 6 {
-		size, workspace = i[4], i[5]
-	} else {
-		if name == "ptm_from_kraus" {
-			d = 1 << d
-		}
-		size, workspace = d*d*d*d, max(2*d*d*d*d, 3*d*d)
-		if name == "density_from_ket" {
-			size = d * d
-		}
-	}
-	out, work := zeros[T](size), zeros[T](workspace)
+	out, work := representationBuffers[T](name, i)
 	var e error
 	switch name {
 	case "density_from_ket":
@@ -93,23 +80,7 @@ func representationCase[T Float](t *testing.T, name string, i []int, a []Complex
 		}
 		return choiOf(d, out, n), nil
 	case "superoperator_from_choi", "choi_from_superoperator":
-		sentinel := NewComplex(T(17), T(-19))
-		for at := range out {
-			out[at] = sentinel
-		}
-		if name == "superoperator_from_choi" {
-			e = SuperoperatorFromChoi(d, a, out)
-		} else {
-			e = ChoiFromSuperoperator(d, a, out)
-		}
-		written := 0
-		if e == nil {
-			written = d * d * d * d
-		}
-		for _, z := range out[written:] {
-			requireProperty(t, z == sentinel, name, i)
-		}
-		return flat(out[:written]), e
+		return reshuffleCase(t, name, d, a, out)
 	case "stinespring_from_kraus", "complementary_channel":
 		var n int
 		if name == "stinespring_from_kraus" {
@@ -324,4 +295,45 @@ func stinespringProperties[T Float](t *testing.T) {
 		requireProperty(t, count == n && closeTo(trace.Re, T(1), 16) && closeTo(trace.Im, T(0), 16), channel, trace)
 		requireProperty(t, out[n*n] == sentinel && work[n*4] == sentinel, channel, "tails")
 	}
+}
+
+func representationBuffers[T Float](name string, i []int) ([]Complex[T], []Complex[T]) {
+	d := i[0]
+	size, workspace := 0, 0
+	switch len(i) {
+	case 2:
+		size = i[1]
+	case 6:
+		size, workspace = i[4], i[5]
+	default:
+		if name == "ptm_from_kraus" {
+			d = 1 << d
+		}
+		size, workspace = d*d*d*d, max(2*d*d*d*d, 3*d*d)
+		if name == "density_from_ket" {
+			size = d * d
+		}
+	}
+	return zeros[T](size), zeros[T](workspace)
+}
+
+func reshuffleCase[T Float](t *testing.T, name string, d int, a, out []Complex[T]) ([]T, error) {
+	sentinel := NewComplex(T(17), T(-19))
+	for at := range out {
+		out[at] = sentinel
+	}
+	var e error
+	if name == "superoperator_from_choi" {
+		e = SuperoperatorFromChoi(d, a, out)
+	} else {
+		e = ChoiFromSuperoperator(d, a, out)
+	}
+	written := 0
+	if e == nil {
+		written = d * d * d * d
+	}
+	for _, z := range out[written:] {
+		requireProperty(t, z == sentinel, name, d)
+	}
+	return flat(out[:written]), e
 }
