@@ -17,6 +17,7 @@ func ExampleBlochVector() {
 	}
 	fmt.Printf("Bloch: %.10g %.10g %.10g\n", r[0], r[1], r[2])
 	// docs:end
+
 	// Output:
 	// Bloch: 0 0 1
 }
@@ -71,6 +72,7 @@ func Example_errors() {
 	}
 	fmt.Printf("Error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// Invalid input: true
 	// Argument: d; reason: must be in 1 ..= MAX_DIM
