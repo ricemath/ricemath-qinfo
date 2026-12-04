@@ -1,8 +1,13 @@
 Mutants not caught before this row: 4; killed by this row: 4; listed as equivalent: 0.
 
-The regression tests cover the four supplied survivors. The first cargo-mutants 27.1.0 run
+The regression tests cover the four supplied survivors. Both cargo-mutants 27.1.0 runs
 tested 64 mutants: 55 caught, 8 unviable, 1 timeout and no missed mutants. The four supplied
-survivors were caught. The timeout is the supplied `copy_text` mutation described below.
+survivors were caught. The timeout is the supplied `copy_text` mutation described below;
+it accounts for the mutation runner's exit status 3. Both runs used the requested command:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-qinfo-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-1
+```
 
 | Location | Mutation | Observable difference |
 |---|---|---|
