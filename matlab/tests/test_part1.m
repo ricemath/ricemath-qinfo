@@ -43,7 +43,7 @@ end
 %! end
 %!test
 %! try
-%!   ricemath.qinfo.purity(ones(3, 3) * 2);
+%!   ricemath.qinfo.purity(NaN(2));
 %!   error('expected invalid input');
 %! catch err
 %!   assert(err.identifier, 'ricemath:qinfo:invalid_input');
