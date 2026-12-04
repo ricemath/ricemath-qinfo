@@ -7,6 +7,14 @@ static int32_t call_hermitian_eigenvalues(int sp, size_t d, const void *const *i
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_hermitian_eigenvalues(d, (const rm_qinfo_complex *)in[0], ilen[0], (double *)out, olen, (rm_qinfo_complex *)work, wlen, det);
     }
@@ -20,6 +28,14 @@ static int32_t call_psd_sqrt(int sp, size_t d, const void *const *in, const size
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_psd_sqrt(d, (const rm_qinfo_complex *)in[0], ilen[0], (rm_qinfo_complex *)out, olen, (rm_qinfo_complex *)work, wlen, det);
     }
@@ -33,6 +49,14 @@ static int32_t call_purity(int sp, size_t d, const void *const *in, const size_t
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_purity(d, (const rm_qinfo_complex *)in[0], ilen[0], (double *)out, det);
     }
@@ -46,6 +70,14 @@ static int32_t call_von_neumann_entropy(int sp, size_t d, const void *const *in,
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_von_neumann_entropy(d, (const rm_qinfo_complex *)in[0], ilen[0], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -59,6 +91,14 @@ static int32_t call_renyi_entropy(int sp, size_t d, const void *const *in, const
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_renyi_entropy(d, (double)s, (const rm_qinfo_complex *)in[0], ilen[0], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -72,6 +112,14 @@ static int32_t call_relative_entropy(int sp, size_t d, const void *const *in, co
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_relative_entropy(d, (const rm_qinfo_complex *)in[0], ilen[0], (const rm_qinfo_complex *)in[1], ilen[1], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -85,6 +133,14 @@ static int32_t call_fidelity(int sp, size_t d, const void *const *in, const size
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_fidelity(d, (const rm_qinfo_complex *)in[0], ilen[0], (const rm_qinfo_complex *)in[1], ilen[1], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -98,6 +154,14 @@ static int32_t call_trace_distance(int sp, size_t d, const void *const *in, cons
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_trace_distance(d, (const rm_qinfo_complex *)in[0], ilen[0], (const rm_qinfo_complex *)in[1], ilen[1], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -111,6 +175,14 @@ static int32_t call_bures_distance(int sp, size_t d, const void *const *in, cons
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_bures_distance(d, (const rm_qinfo_complex *)in[0], ilen[0], (const rm_qinfo_complex *)in[1], ilen[1], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -124,6 +196,14 @@ static int32_t call_concurrence(int sp, size_t d, const void *const *in, const s
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_concurrence((const rm_qinfo_complex *)in[0], ilen[0], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -137,6 +217,14 @@ static int32_t call_entanglement_of_formation(int sp, size_t d, const void *cons
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_entanglement_of_formation((const rm_qinfo_complex *)in[0], ilen[0], (rm_qinfo_complex *)work, wlen, (double *)out, det);
     }
@@ -150,6 +238,14 @@ static int32_t call_bloch_vector(int sp, size_t d, const void *const *in, const 
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_bloch_vector((const rm_qinfo_complex *)in[0], ilen[0], (double *)out, det);
     }
@@ -163,6 +259,14 @@ static int32_t call_density_from_bloch(int sp, size_t d, const void *const *in, 
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_density_from_bloch((const double *)in[0], (rm_qinfo_complex *)out, olen, det);
     }
@@ -176,6 +280,14 @@ static int32_t call_hilbert_schmidt_distance(int sp, size_t d, const void *const
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
 {
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
     if (sp == 0) {
         return rm_qinfo_hilbert_schmidt_distance(d, (const rm_qinfo_complex *)in[0], ilen[0], (const rm_qinfo_complex *)in[1], ilen[1], (double *)out, det);
     }
