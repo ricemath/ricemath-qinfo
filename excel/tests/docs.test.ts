@@ -38,7 +38,9 @@ await test("Given a changed output line, when compared, then its line number is 
   const output = block(await readFile(documentUrl, "utf8"), "text");
   const lines = output.split("\n");
   lines[2] = `${lines[2] ?? ""} changed`;
-  assert.throws((): void => compareLines(output, lines.join("\n")), /example output line 3/);
+  assert.throws((): void => {
+    compareLines(output, lines.join("\n"));
+  }, /example output line 3/);
 });
 await test("Given the example source, when documented, then its TypeScript block is exact", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
