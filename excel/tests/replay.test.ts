@@ -79,7 +79,7 @@ await test("Given native results, when replayed through custom functions, then b
     } else {
       const value = invoke();
       if (typeof value !== "number") {
-        if (name.endsWith("_kraus") || name === "hermitian_eigen")
+        if ((name.endsWith("_kraus") && name !== "apply_kraus") || name === "hermitian_eigen")
           assert.equal(value.length, 1, id);
         else for (const column of value) assert.equal(column.length, 1, id);
       }
