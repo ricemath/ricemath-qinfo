@@ -254,7 +254,13 @@ step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 M_BAD=$( { grep -rn 'mh:ignore_style' matlab --include='*.m' --exclude-dir=generated | grep -vE 'mh:ignore_style -- [^ ]'; grep -rnE 'pragma Justify\([^)]*, *"" *\)' matlab --include='*.m' --exclude-dir=generated; } || true)
 if [ -n "$M_BAD" ]; then echo "$M_BAD"; echo "a lint exception needs a reason"; exit 1; fi
 for t in mh_style mh_lint mh_metric; do
-  if have "$t"; then "$t" --ci matlab; fi
+  if have "$t"; then
+    if "$t" --help | grep -- '--ci' >/dev/null; then
+      "$t" --ci matlab
+    else
+      "$t" matlab
+    fi
+  fi
 done
 
 step "MATLAB: MEX gateway C lint"
