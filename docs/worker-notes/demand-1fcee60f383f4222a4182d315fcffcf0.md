@@ -1,3 +1,4 @@
 I will inspect the existing MATLAB documentation and package changes and reduce their line count to the 400-line budget.
 I will preserve the documented API, example checks, package install coverage, and allowed file scope.
 I will run focused Octave tests and the configured project gate, then report the results.
+Confirmed the reported 487-line count; shortened prose while retaining the full API table, commands, example and validation details.

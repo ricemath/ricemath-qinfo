@@ -2,15 +2,12 @@
 
 ## Status
 
-The `ricemath.qinfo` namespace binds the C library through one MEX gateway.
-It is not published on File Exchange or as an Octave package download.
-The checked package builder produces a local binary tarball for the host's
-Octave ABI and platform. Rebuild the MEX file for another host or ABI.
-The package requires Octave 8.0.0 or newer.
+`ricemath.qinfo` binds the C library through one MEX gateway. Nothing is published.
+The local binary package requires Octave >= 8.0.0; rebuild for another platform or Octave ABI.
 
 ## Build with Octave
 
-From the repository root, use the same build commands as the gate:
+From the repository root, run the gate's build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-qinfo-capi
@@ -18,102 +15,64 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_qinfo_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_qinfo_mex.mex
 ```
 
-In Octave, from that root, add the adapters and built gateway:
+In Octave, add the adapters and gateway; build and install outside the checkout:
 
 ```matlab
 root = pwd;
-addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-        fullfile(root, 'target', 'matlab'));
-eval(fileread(fullfile(root, 'matlab', 'examples', 'example.m')));
-```
-
-Build and install a package with an output directory outside the checkout:
-
-```matlab
-addpath(fullfile(root, 'matlab', 'pkg'));
-archive = build_pkg(tempname(), fullfile(root, 'target', 'matlab', ...
-                                       'ricemath_qinfo_mex.mex'));
+addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/pkg');
+eval(fileread('matlab/examples/example.m'));
+archive = build_pkg(tempname(), fullfile(root, 'target/matlab/ricemath_qinfo_mex.mex'));
 pkg('install', '-local', archive);
-rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-       fullfile(root, 'target', 'matlab'));
+rmpath('matlab/src', 'matlab/generated', 'target/matlab');
 clear ricemath_qinfo_mex;
 pkg('load', 'ricemath-qinfo');
 ricemath.qinfo.purity(eye(2) / 2)
 ```
 
-`build_pkg(out_dir, mex_file)` stages `matlab/src` as `gateway/`, installs its
-`.m` helper and `matlab/generated/+ricemath` under `inst/`, and copies the MEX
-file, `DESCRIPTION`, both licence files, and MIT `COPYING`. It creates `INDEX`
-from `tools/matlab/gen_mex.py --list`, plus the version helper. It returns
-`out_dir/ricemath-qinfo-0.1.0.tar.gz` and removes its temporary staging folder.
-It rejects output inside the checkout and checks the Cargo version. It needs
-Python 3 only to list exports; an installed package needs neither Python nor Rust.
-The example installation above uses the caller's normal local package prefix;
-`test_pkg.m` instead isolates both the prefix and package list files in a
-temporary directory, unloads and uninstalls the package, and removes that directory
-through `onCleanup` in a separate Octave process.
+`build_pkg(out_dir, mex_file)` rejects checkout output and checks the Cargo version.
+It stages `matlab/src` as `gateway/`, its `.m` helper, generated namespace and MEX under `inst/`,
+`DESCRIPTION`, both licences, MIT `COPYING`, and an `INDEX` from `gen_mex.py --list` plus `version`.
+It returns `out_dir/ricemath-qinfo-0.1.0.tar.gz` and removes staging. Building needs Python 3;
+installed packages need neither Python nor Rust. The example uses the normal local package prefix.
 
 ## Build with MATLAB
 
-Build the static C library with the Cargo command above. On a Linux MATLAB host,
-from the repository root, use the separate complex API supported by this gateway:
+Build the static library as above, then use the separate complex API on Linux:
 
 ```matlab
 mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_qinfo_capi.a', ...
-    '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', ...
-    '-output', 'ricemath_qinfo_mex');
+    '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_qinfo_mex');
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Select the static library filename and system libraries for other platforms.
-MATLAB compilation and execution are not run by the gate: no MATLAB licence is
-available there. Under owner decision D54, `checkcode` is an owner step on a
-licensed host, including the generated wrappers, helper, and example. The Octave
-package builder uses Octave packaging utilities and is run with Octave.
+Adjust library names and system libraries for other platforms. MATLAB is not run by the gate:
+no licence is available. D54 makes `checkcode` an owner step, including wrappers, helper and example.
+Run the package builder in Octave.
 
 ## API
 
-Call functions with the full prefix `ricemath.qinfo.`. In the table, `q.` abbreviates
-that prefix; it is not a variable required by the library. Each computational C
-export shown also has an `_f32` export with the same contract. MATLAB selects f64
-for all-`double` inputs and f32 if any numeric input is `single`, including metadata.
-Numeric result buffers and scalar computations keep that precision; counts and
-`error_kind` are doubles, and `version` is character text. Inputs must be dense
-`double` or `single` arrays; integer metadata is supplied as real numeric values.
+`q.` below abbreviates `ricemath.qinfo.`. Computational exports have `_f32` twins.
+All-`double` inputs select f64; any numeric `single` input (including metadata) selects f32.
+Numeric results keep that precision; counts and `error_kind` are doubles; `version` is text.
+Inputs are dense double/single arrays; integer metadata uses real numeric values.
+Matrices accept square arrays or C-order vectors. Buffer outputs are C-order columns:
+use `reshape(result, d, d).'` for square matrices. Kraus buffers concatenate row-major blocks.
+Real slices are vectors. Dimensions are <= 64; Choi conversions require `d*d <= 64`.
+The wrapper owns scratch/output buffers. [C input rules and cutoffs](c-api.md) apply; no normalization.
 
-Matrices may be square arrays (packed into row-major order) or vectors already
-in C order. Buffer outputs are columns in C order, not MATLAB matrix layouts.
-Convert a square result with `reshape(result, d, d).'` (nonconjugating transpose).
-Kraus buffers concatenate row-major operator blocks. Real slices are vectors.
-Dimensions are at most 64; Choi conversions also require `d*d <= 64`.
-The wrapper owns output, scratch, and detail buffers. No caller work arguments
-are needed. Physical input rules and spectral cutoffs are those of the
-[C library](c-api.md) and Rust core; inputs are not normalized automatically.
-
-The result column names output variables, not struct fields. Only `err` is a
-struct. A single result is `r = q.function(...)`; its nonthrowing C-error form is
-`[r, err] = q.function(...)`. For two value outputs, use `[r, count]` or
-`[r, count, err]`; `hermitian_eigen` uses `[values, vectors, err]`.
-On success `err` is empty. On C failure all value outputs are empty, and `err`
-has `status`, `code` (the same C status), `kind_name`, `field`, `reason`, `set`
-(always zero), and `message` (the Rust Display text). Without the error output,
-C failures throw `ricemath:qinfo:invalid_input`, `ricemath:qinfo:no_value`,
-`ricemath:qinfo:null_pointer`, `ricemath:qinfo:panic`, or
-`ricemath:qinfo:unknown_error`. Argument or storage errors detected by the
-gateway itself throw `ricemath:qinfo:invalid_input` even with `err` requested.
-A C positioned status is `kind + 256*(position+1)`, counting C arguments,
-including pointers and lengths; a status with no position is just its kind.
-
-`keep` is 0 for subsystem A, 1 for B in `partial_trace`; `which` uses those
-codes for `partial_transpose`. `partial_trace_multi` uses a vector of keep flags
-(1 retains a factor, 0 traces it out); permutations use zero-based indices.
-`paulis` contains codes 0, 1, 2, 3 for I, X, Y, Z, with the first qubit most
-significant. Qubit `channel` codes are 0 bit flip, 1 phase flip, 2 bit-phase flip,
-3 depolarizing, 4 amplitude damping, 5 phase damping. `normals` contains
-caller-supplied real standard normal samples, two per complex entry; no internal
-random generator is used. Rényi `alpha` can be an array: scalar results preserve
-its shape while sharing `rho`.
+Results below are variables, not struct fields. Use `r = q.function(...)` or `[r, err]`.
+For two values use `[r, count]` or `[r, count, err]`; eigen uses `[values, vectors, err]`.
+Success gives empty `err`; C failure gives empty values and an error struct with fields
+`status`, `code` (same status), `kind_name`, `field`, `reason`, `set` (zero), and `message` (Rust Display).
+Without `err`, C failures throw `ricemath:qinfo:` followed by `invalid_input`, `no_value`,
+`null_pointer`, `panic`, or `unknown_error`. Gateway argument/storage errors always throw `invalid_input`.
+Positioned status is `kind + 256*(position+1)` counting every C argument; otherwise it is the kind.
+`keep`/`which`: 0=A, 1=B; multi-trace keep flags: 1=retain, 0=trace; permutations are zero-based.
+`paulis`: 0=I, 1=X, 2=Y, 3=Z, first qubit most significant. Channel codes 0..5:
+bit flip, phase flip, bit-phase flip, depolarizing, amplitude damping, phase damping.
+`normals`: caller-supplied real standard normal samples, two per complex entry; no internal RNG.
+Rényi `alpha` may be an array; results preserve its shape while sharing `rho`.
 
 | C export (f64, with `_f32` twin) | MATLAB call and arguments | Result variables |
 |---|---|---|
@@ -174,57 +133,38 @@ its shape while sharing `rho`.
 | `rm_qinfo_version` | `q.version()` | version (text; fixed export, no f32 twin) |
 | `rm_qinfo_von_neumann_entropy` | `q.von_neumann_entropy(rho)` | r (real scalar) |
 
-The C helper `rm_qinfo_error_kind_name` supplies `err.kind_name` internally;
-there is no separate public MATLAB wrapper for it. The gateway's `functions`
-command is internal enumeration, available via `ricemath_qinfo_call('functions')`.
+`rm_qinfo_error_kind_name` supplies `err.kind_name` internally; it has no public MATLAB wrapper.
+`ricemath_qinfo_call('functions')` is internal enumeration.
 
 ## Bits
 
-`test_replay.m` reads the fixture-results producer stream and compares result
-bits, status codes, and error fields in both precisions, including signed zero.
-The current producer covers the original 31 computations (1010 rows); it does
-not yet emit rows for the 23 additional computations or `error_kind`. The replay
-freezes those gaps explicitly; `test_shapes.m` exercises every bound function
-in both precisions with captured result bits, shapes, and malformed inputs.
-The fixtures come from the oracle generator, never from hand-edited values.
-These checks prove agreement for the measured inputs; the core oracle and
-property tests establish the mathematical validation. All transcendental math
-runs through the Rust core's `libm` paths.
+`test_replay.m` compares result bits (including signed zero), codes and error fields in both precisions
+against the Rust fixture-results stream: 1010 rows for the original 31 computations. The producer lacks
+23 additional computations and `error_kind`; replay freezes those gaps, while `test_shapes.m` covers
+all functions in both precisions, shapes and malformed inputs. Fixtures come only from the oracle.
+These are measured wrapper checks; core oracle/property tests validate mathematics through `libm`.
 
 ## Lint and tests
 
-Run `tools/gate.sh` from the root. Its MATLAB steps check:
-
-- Generated output against the C header with `python3 -I tools/matlab/gen_mex.py --check`.
-- `mh_style`, `mh_lint`, and `mh_metric --ci` for `matlab/` when installed
-  (`mh_style` and `mh_lint` use `--ci` only when supported).
-- Gateway C warnings and GCC analysis, plus clang-tidy and cppcheck when installed.
-- MEX compilation with `mkoctfile`, then every `matlab/tests/test_*.m` through
-  `matlab/tests/run_tests.m`, including fixture replay, document comparison,
-  a deliberately changed output line, and temporary package installation.
-
-The exception syntax is `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
-or `% mh:ignore_style -- <reason>` on the smallest applicable item. Do not edit
-generated files by hand. No lint exceptions are needed for this example or builder.
-
-For the test step alone, after building the MEX gateway:
+Run `tools/gate.sh`: generated check (`python3 -I tools/matlab/gen_mex.py --check`), miss_hit
+`mh_style`, `mh_lint`, `mh_metric --ci` (using `--ci` where supported), gateway C warnings/GCC analysis,
+clang-tidy/cppcheck when installed, MEX build and every `test_*.m` via `matlab/tests/run_tests.m`.
+Exceptions: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
+`% mh:ignore_style -- <reason>`, on the smallest item. Never hand-edit generated files.
+`test_docs.m` checks script equality, all export names and output, reporting the mismatching line;
+its mutation test proves detection. `test_pkg.m` builds, installs, loads and computes in a child Octave
+with temporary prefix/list files, then unloads/uninstalls and removes folders with `onCleanup`.
+The Octave tests must finish under one minute. To run them after building the MEX:
 
 ```sh
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-qinfo-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_QINFO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`test_docs.m` evaluates the script, compares each output line with the block
-below, and reports the document line on a mismatch. It also checks that the
-script block is exact and that the API names every function listed by `--list`.
-The Octave tests must finish in under one minute.
-
 ## Example
 
-[example.m](../matlab/examples/example.m) builds a pure density matrix, measures
-entropy in bits, applies a depolarizing channel, compares states, uses single
-precision for a Bloch vector, and returns a deliberate error without throwing.
-It uses fixed `fprintf` text and `%.12g` numeric formatting.
+[example.m](../matlab/examples/example.m) uses five modules, single precision and a nonthrowing error.
+Its fixed `fprintf` text uses `%.12g`.
 
 ```matlab
 % EXAMPLE  Density matrices, entropy, channels, distance, and an error.
