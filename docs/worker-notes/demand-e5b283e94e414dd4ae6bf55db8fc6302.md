@@ -17,3 +17,4 @@ The gate reached Go lint and hit a read-only external staticcheck cache. Retryin
 The cache-scoped gate rerun has repeated the Rust, C, wasm, and Python checks successfully; continuing through Go and the remaining bindings.
 - 2026-12-04T15:39:38Z launcher: no commit for 60 s; 737 s elapsed. Files changed so far: docs/worker-notes/demand-e5b283e94e414dd4ae6bf55db8fc6302.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, wasm/examples/fixture_results.rs, wasm/js/qinfo.d.ts, wasm/js/qinfo.js, wasm/src/lib.rs, wasm/tests/replay.mjs.
 Go race tests and benchmarks pass; cross-platform Go builds are underway. No further implementation changes were needed after the wasm boundary-test fix.
+The gate continues through cold-cache Go cross builds without a new failure; waiting for the remaining checks before handing in.
