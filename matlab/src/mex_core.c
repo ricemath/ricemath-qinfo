@@ -305,6 +305,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
         ARG_ERR("the first argument must be a function name");
     }
+    int command = strcmp(name, "version") == 0 || strcmp(name, "functions") == 0;
+    if ((command && nrhs != 1) || nlhs > (command || find_fn(name) != NULL ? 1 : 2)) {
+        ARG_ERR("wrong argument count");
+    }
     for (size_t i = 0; i < (size_t)SLICE_COUNT; i++) {
         if (strcmp(name, SLICE_TABLE[i].name) == 0) {
             if (nrhs != SLICE_TABLE[i].nin + 1 || nlhs > 2) { ARG_ERR("wrong argument count"); }
