@@ -103,3 +103,29 @@ func pureConcurrenceProperties[T Float](t *testing.T) {
 	_, e = ConcurrencePure(zeros[T](4))
 	expectInput(t, e, "psi")
 }
+
+// Given the same states in both precisions, when concurrence and formation run, then they agree.
+func TestConcurrencePrecisionAgreement(t *testing.T) {
+	for _, p := range []float64{0, .25, .5, .75, 1} {
+		rho := zeros[float64](16)
+		for i := range 4 {
+			rho[i*4+i] = ComplexReal((1 - p) / 4)
+		}
+		rho[5].Re += p * .5
+		rho[10].Re += p * .5
+		rho[6], rho[9] = ComplexReal(-p*.5), ComplexReal(-p*.5)
+		r32 := zeros[float32](16)
+		for i, z := range rho {
+			r32[i] = NewComplex(float32(z.Re), float32(z.Im))
+		}
+		c, e := Concurrence(rho, zeros[float64](64))
+		mustOK(t, e)
+		c32, e := Concurrence(r32, zeros[float32](64))
+		mustOK(t, e)
+		f, e := EntanglementOfFormation(rho, zeros[float64](64))
+		mustOK(t, e)
+		f32, e := EntanglementOfFormation(r32, zeros[float32](64))
+		mustOK(t, e)
+		requireProperty(t, closeTo(c32, float32(c), 256) && closeTo(f32, float32(f), 256), "precision agreement")
+	}
+}

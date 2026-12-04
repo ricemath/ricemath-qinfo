@@ -112,3 +112,36 @@ func entropyProperties[T Float](t *testing.T) {
 	mustOK(t, e)
 	requireProperty(t, closeTo(m, T(0), 64), "product mutual information")
 }
+
+// Given identical two-level states, when entropy runs at both precisions, then the results agree.
+func TestConditionalEntropyPrecisionAgreement(t *testing.T) {
+	states := [][]Complex[float64]{{{.75, 0}, {0, 0}, {0, 0}, {.25, 0}}, {{.5, 0}, {.25, 0}, {.25, 0}, {.5, 0}}, {{.5, 0}, {0, 0}, {0, 0}, {.5, 0}}}
+	for i, rho := range states {
+		r32, s32 := zeros[float32](4), zeros[float32](4)
+		for j, z := range rho {
+			r32[j] = NewComplex(float32(z.Re), float32(z.Im))
+		}
+		for j, z := range states[(i+1)%3] {
+			s32[j] = NewComplex(float32(z.Re), float32(z.Im))
+		}
+		for _, alpha := range []float64{0, .5, 1, 2, 4, 8} {
+			var x float64
+			var y float32
+			var e64, e32 error
+			switch alpha {
+			case 0:
+				x, e64 = ShannonEntropy([]float64{rho[0].Re, rho[3].Re})
+				y, e32 = ShannonEntropy([]float32{r32[0].Re, r32[3].Re})
+			case 8:
+				x, e64 = RelativeEntropy(2, rho, states[(i+1)%3], zeros[float64](12))
+				y, e32 = RelativeEntropy(2, r32, s32, zeros[float32](12))
+			default:
+				x, e64 = RenyiEntropy(2, alpha, rho, zeros[float64](4))
+				y, e32 = RenyiEntropy(2, float32(alpha), r32, zeros[float32](4))
+			}
+			mustOK(t, e64)
+			mustOK(t, e32)
+			requireProperty(t, closeTo(y, float32(x), 256), x, y)
+		}
+	}
+}
