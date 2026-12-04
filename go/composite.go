@@ -10,20 +10,10 @@ func checkDB(da, db int) error {
 	return nil
 }
 
-// Kron writes (a ⊗ b)[i*db+k,j*db+l] = a[i,j]b[k,l], in product units.
-// InvalidInputError checks da, a length and finiteness, db (including
-// da*db <= MaxDim), b length and finiteness, then out capacity (da*db)².
+// Kron writes (a⊗b)[i*db+k,j*db+l]=a[i,j]b[k,l], in product units.
+// InvalidInputError checks da, finite a of length da², db and da*db<=MaxDim, finite b of length db², then out capacity (da*db)².
 func Kron[T Float](da int, a []Complex[T], db int, b []Complex[T], out []Complex[T]) error {
-	if e := checkDim("da", da); e != nil {
-		return e
-	}
-	if e := checkValues("a", a, da*da); e != nil {
-		return e
-	}
-	if e := checkDB(da, db); e != nil {
-		return e
-	}
-	if e := checkValues("b", b, db*db); e != nil {
+	if e := firstError(checkDim("da", da), checkValues("a", a, da*da), checkDB(da, db), checkValues("b", b, db*db)); e != nil {
 		return e
 	}
 	n := da * db
@@ -38,15 +28,10 @@ func Kron[T Float](da int, a []Complex[T], db int, b []Complex[T], out []Complex
 	return nil
 }
 
-// PartialTrace sums rho over the removed subsystem in ascending order, in
-// rho's units; A is most significant and keep names the remaining subsystem.
-// InvalidInputError checks da, db and product <= MaxDim, finite rho of length
-// (da*db)², known keep, then out capacity equal to the kept dimension squared.
+// PartialTrace sums rho over the removed subsystem in ascending order from zero, in rho units.
+// InvalidInputError checks da, db and product<=MaxDim, finite rho of length product², keep, then out capacity kept².
 func PartialTrace[T Float](da int, db int, keep Subsystem, rho []Complex[T], out []Complex[T]) error {
-	if e := checkDim("da", da); e != nil {
-		return e
-	}
-	if e := checkDB(da, db); e != nil {
+	if e := firstError(checkDim("da", da), checkDB(da, db)); e != nil {
 		return e
 	}
 	n := da * db
@@ -91,11 +76,8 @@ func mergeIndex(dims []int, keep []bool, kept, traced int) int {
 	return index
 }
 
-// PartialTraceMulti writes the partial trace over false keep flags, in rho's
-// units, and returns the kept dimension. The first subsystem is most significant;
-// sums ascend from zero, except keeping all copies the input including signed zero.
-// InvalidInputError checks nonempty positive dims with product <= MaxDim,
-// keep length, finite rho of length product², then out capacity kept².
+// PartialTrace sums rho over the removed subsystem in ascending order from zero, in rho units.
+// InvalidInputError checks da, db and product<=MaxDim, finite rho of length product², keep, then out capacity kept².
 func PartialTraceMulti[T Float](dims []int, keep []bool, rho []Complex[T], out []Complex[T]) (int, error) {
 	n, e := checkDims(dims)
 	if e != nil {
@@ -133,10 +115,8 @@ func PartialTraceMulti[T Float](dims []int, keep []bool, rho []Complex[T], out [
 	return kept, nil
 }
 
-// PermuteSubsystems writes P rho Pᵀ, in rho's units, with output subsystem s
-// taken from input perm[s]. InvalidInputError checks nonempty positive dims
-// with product <= MaxDim, perm as a complete permutation, finite rho of length
-// product², then out capacity product². Input and output must be disjoint.
+// PermuteSubsystems writes P rho Pᵀ in rho units, output factor s from perm[s]; buffers must be disjoint.
+// InvalidInputError checks positive dims with product<=MaxDim, complete perm, finite rho of length product², then out capacity product².
 func PermuteSubsystems[T Float](dims []int, perm []int, rho []Complex[T], out []Complex[T]) error {
 	n, e := checkDims(dims)
 	if e != nil {
@@ -145,10 +125,7 @@ func PermuteSubsystems[T Float](dims []int, perm []int, rho []Complex[T], out []
 	if !validPermutation(dims, perm) {
 		return &InvalidInputError{"perm", "need a permutation of the subsystems"}
 	}
-	if e := checkValues("rho", rho, n*n); e != nil {
-		return e
-	}
-	if e := checkRoom("out", len(out), n*n); e != nil {
+	if e := firstError(checkValues("rho", rho, n*n), checkRoom("out", len(out), n*n)); e != nil {
 		return e
 	}
 	for row := range n {

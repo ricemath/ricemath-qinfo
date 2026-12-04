@@ -27,9 +27,8 @@ func fourKraus[T Float](out []Complex[T], entries [16]T) (int, error) {
 	return 4, nil
 }
 
-// PauliChannelKraus writes sqrt(((1-px)-py)-pz) I, sqrt(px) X, sqrt(py) Y,
-// sqrt(pz) Z, returning four dimensionless operators. InvalidInputError checks
-// px, py, pz in [0,1], then nonnegative remainder (pz), then 16 entries in out.
+// PauliChannelKraus writes sqrt(((1-px)-py)-pz)I, sqrt(px)X, sqrt(py)Y, sqrt(pz)Z (unitless).
+// InvalidInputError checks px, py, pz in [0,1], remainder (pz), then out capacity 16.
 func PauliChannelKraus[T Float](px T, py T, pz T, out []Complex[T]) (int, error) {
 	for i, p := range [3]T{px, py, pz} {
 		if e := checkUnit([3]string{"px", "py", "pz"}[i], p); e != nil {
@@ -50,15 +49,10 @@ func PauliChannelKraus[T Float](px T, py T, pz T, out []Complex[T]) (int, error)
 	return n, nil
 }
 
-// GeneralizedAmplitudeDampingKraus writes four dimensionless Kraus operators
-// sqrt(p) diag(1,sqrt(1-gamma)), sqrt(p*gamma)|0><1|,
-// sqrt(1-p) diag(sqrt(1-gamma),1), sqrt((1-p)*gamma)|1><0|.
-// InvalidInputError checks gamma, p in [0,1], then out capacity of 16.
+// GeneralizedAmplitudeDampingKraus writes sqrt(p){diag(1,s),t|0><1|}, sqrt(1-p){diag(s,1),t|1><0|}, s=sqrt(1-gamma), t=sqrt(gamma) (unitless).
+// InvalidInputError checks gamma, p in [0,1], then out capacity 16.
 func GeneralizedAmplitudeDampingKraus[T Float](gamma T, p T, out []Complex[T]) (int, error) {
-	if e := checkUnit("gamma", gamma); e != nil {
-		return 0, e
-	}
-	if e := checkUnit("p", p); e != nil {
+	if e := firstError(checkUnit("gamma", gamma), checkUnit("p", p)); e != nil {
 		return 0, e
 	}
 	u, v := sqrt(p), sqrt(1-p)
@@ -66,17 +60,10 @@ func GeneralizedAmplitudeDampingKraus[T Float](gamma T, p T, out []Complex[T]) (
 	return fourKraus(out, [16]T{0: u, 3: T(u * s), 5: T(u * t), 8: T(v * s), 11: v, 14: T(v * t)})
 }
 
-// QubitChannelKraus writes dimensionless Kraus blocks: sqrt(1-p)I and sqrt(p)P
-// for flips, the standard damping sets, or sqrt(1-3p/4)I and sqrt(p/4){X,Y,Z}.
-// Damping uses diag(1,sqrt(1-p)) and sqrt(p)|0><1| (amplitude)
-// or sqrt(p)|1><1| (phase). Returns two operators, four for depolarizing;
-// the unused tail is preserved.
-// InvalidInputError checks p in [0,1], out capacity 16, then a known channel.
+// QubitChannelKraus writes sqrt(1-p)I,sqrt(p)P for flips; diag(1,sqrt(1-p)),sqrt(p)|0><1| or sqrt(p)|1><1| for damping; sqrt(1-3p/4)I,sqrt(p/4){X,Y,Z} otherwise (unitless).
+// InvalidInputError checks p in [0,1], out capacity 16, then channel; returns 2 blocks (4 for depolarizing), preserving the tail.
 func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (int, error) {
-	if e := checkUnit("p", p); e != nil {
-		return 0, e
-	}
-	if e := checkRoom("out", len(out), 16); e != nil {
+	if e := firstError(checkUnit("p", p), checkRoom("out", len(out), 16)); e != nil {
 		return 0, e
 	}
 	if channel < QubitChannelBitFlip || channel > QubitChannelPhaseDamping {
@@ -116,21 +103,10 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 	return n, nil
 }
 
-// ApplyKraus writes sum K rho K†, in rho's units, using work = K rho.
-// InvalidInputError checks d in 1..MaxDim, nonempty complete finite kraus
-// blocks, exactly d*d finite rho entries, then out and work capacities d*d.
-// Hermiticity and completeness are unrestricted; buffers must be disjoint.
+// ApplyKraus writes sum K rho K† via work=K rho, in rho units; buffers must be disjoint.
+// InvalidInputError checks d, nonempty finite Kraus blocks, finite rho of length d², then out/work capacities d².
 func ApplyKraus[T Float](d int, kraus []Complex[T], rho []Complex[T], out []Complex[T], work []Complex[T]) error {
-	if e := checkKraus(d, kraus); e != nil {
-		return e
-	}
-	if e := checkValues("rho", rho, d*d); e != nil {
-		return e
-	}
-	if e := checkRoom("out", len(out), d*d); e != nil {
-		return e
-	}
-	if e := checkRoom("work", len(work), d*d); e != nil {
+	if e := firstError(checkKraus(d, kraus), checkValues("rho", rho, d*d), checkRoom("out", len(out), d*d), checkRoom("work", len(work), d*d)); e != nil {
 		return e
 	}
 	clear(out[:d*d])
@@ -159,20 +135,10 @@ func applyKrausBlock[T Float](d int, k, rho, out, work []Complex[T]) {
 	}
 }
 
-// Depolarize writes (1-p)rho + p Tr(rho)I/d, in rho's units.
-// InvalidInputError checks d in 1..MaxDim, p in [0,1], exactly d*d finite rho
-// entries, then out capacity d*d. The trace may be complex; no normalization.
+// Depolarize writes (1-p)rho+p Tr(rho)I/d in rho units, without normalization.
+// InvalidInputError checks d, p in [0,1], finite rho of length d², then out capacity d².
 func Depolarize[T Float](d int, p T, rho []Complex[T], out []Complex[T]) error {
-	if e := checkDim("d", d); e != nil {
-		return e
-	}
-	if e := checkUnit("p", p); e != nil {
-		return e
-	}
-	if e := checkValues("rho", rho, d*d); e != nil {
-		return e
-	}
-	if e := checkRoom("out", len(out), d*d); e != nil {
+	if e := firstError(checkDim("d", d), checkUnit("p", p), checkValues("rho", rho, d*d), checkRoom("out", len(out), d*d)); e != nil {
 		return e
 	}
 	trace := ComplexZero[T]()
@@ -189,14 +155,10 @@ func Depolarize[T Float](d int, p T, rho []Complex[T], out []Complex[T]) error {
 	return nil
 }
 
-// ProcessFidelity returns dimensionless sum |Tr(target† K)|²/d².
-// InvalidInputError checks d in 1..MaxDim, nonempty complete finite kraus
-// blocks, then exactly d*d finite target entries; unitarity is unrestricted.
+// ProcessFidelity returns sum |Tr(target† K)|²/d² (unitless).
+// InvalidInputError checks d, nonempty finite Kraus blocks, then finite target of length d².
 func ProcessFidelity[T Float](d int, kraus []Complex[T], target []Complex[T]) (T, error) {
-	if e := checkKraus(d, kraus); e != nil {
-		return 0, e
-	}
-	if e := checkValues("target", target, d*d); e != nil {
+	if e := firstError(checkKraus(d, kraus), checkValues("target", target, d*d)); e != nil {
 		return 0, e
 	}
 	sum := T(0)
@@ -210,12 +172,22 @@ func ProcessFidelity[T Float](d int, kraus []Complex[T], target []Complex[T]) (T
 	return sum / T(d*d), nil
 }
 
-// AverageGateFidelity returns dimensionless (d*ProcessFidelity+1)/(d+1).
-// InvalidInputError uses the same checks and order as ProcessFidelity.
+// AverageGateFidelity returns (d*ProcessFidelity+1)/(d+1) (unitless).
+// InvalidInputError checks the same inputs in the same order as ProcessFidelity.
 func AverageGateFidelity[T Float](d int, kraus []Complex[T], target []Complex[T]) (T, error) {
 	pro, e := ProcessFidelity(d, kraus, target)
 	if e != nil {
 		return 0, e
 	}
 	return (T(T(d)*pro) + 1) / T(d+1), nil
+}
+
+// Pure validators run left to right; preserve the first invalid argument.
+func firstError(errs ...error) error {
+	for _, e := range errs {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
 }
