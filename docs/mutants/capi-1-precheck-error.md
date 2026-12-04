@@ -42,6 +42,9 @@ which checks both supplied zero-length overlap mutations without constructing sl
 and `mutant_regressions::byte_length_limit_is_inclusive_and_multiplication_is_checked`,
 which checks the exact `isize::MAX` byte limit, an excessive byte count, and multiplication
 overflow using synthetic addresses that `precheck` never dereferences.
+Both continuation sweeps also tested 64 mutants: 55 caught, 8 unviable,
+1 timeout and zero missed. The seven private regression tests and eight exported
+regression tests each completed their suite in 0.00 seconds.
 
 ## Timeout
 
