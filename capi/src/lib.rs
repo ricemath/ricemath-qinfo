@@ -951,8 +951,36 @@ mod tests {
 
 #[cfg(test)]
 mod mutant_regressions {
-    use super::{Complex, Fault, copy_text, esz};
+    use super::{Complex, Fault, copy_text, esz, precheck};
     use core::ptr::null;
+
+    #[test]
+    fn empty_interior_ranges_do_not_overlap() {
+        // Given an empty range inside a nonempty range, when checked in either
+        // direction, then no overlap is reported; addresses are never dereferenced.
+        let names = ["out", "input"];
+        for buffers in [
+            [("out", 16, 0, 8, true), ("input", 8, 4, 8, false)],
+            [("out", 8, 4, 8, true), ("input", 16, 0, 8, false)],
+        ] {
+            assert!(precheck(&names, &buffers).is_ok());
+        }
+    }
+
+    #[test]
+    fn byte_length_limit_is_inclusive_and_multiplication_is_checked() {
+        // Given synthetic buffer lengths, when precheck validates them, then
+        // the exact byte limit passes and excessive lengths fail before slicing.
+        let limit = isize::MAX.unsigned_abs();
+        let names = ["input"];
+        assert!(precheck(&names, &[("input", 8, limit, 1, false)]).is_ok());
+        for (count, size) in [(limit + 1, 1), (limit, 2), (usize::MAX, 2)] {
+            let fault = precheck(&names, &[("input", 8, count, size, false)]).unwrap_err();
+            assert_eq!(fault.code, 257);
+            assert_eq!(fault.field, "input");
+            assert_eq!(fault.reason, "the length is too large");
+        }
+    }
 
     #[test]
     fn entry_sizes_match_pointer_types() {
