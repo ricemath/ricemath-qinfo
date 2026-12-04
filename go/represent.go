@@ -96,14 +96,11 @@ func ChoiFromKraus[T Float](d int, kraus []Complex[T], out []Complex[T]) error {
 		return e
 	}
 	for m := 0; m < len(kraus); m += block {
-		for i := range d {
-			for k := range d {
-				for j := range d {
-					for l := range d {
-						at := (i*d+k)*block + j*d + l
-						out[at] = out[at].Add(kraus[m+k*d+i].Mul(kraus[m+l*d+j].Conj()))
-					}
-				}
+		for row := range block {
+			for col := range block {
+				i, k, j, l := row/d, row%d, col/d, col%d
+				at := row*block + col
+				out[at] = out[at].Add(kraus[m+k*d+i].Mul(kraus[m+l*d+j].Conj()))
 			}
 		}
 	}
@@ -118,14 +115,11 @@ func SuperoperatorFromKraus[T Float](d int, kraus []Complex[T], out []Complex[T]
 		return e
 	}
 	for m := 0; m < len(kraus); m += block {
-		for j := range d {
-			for i := range d {
-				for l := range d {
-					for k := range d {
-						at := (j*d+i)*block + l*d + k
-						out[at] = out[at].Add(kraus[m+j*d+l].Conj().Mul(kraus[m+i*d+k]))
-					}
-				}
+		for row := range block {
+			for col := range block {
+				j, i, l, k := row/d, row%d, col/d, col%d
+				at := row*block + col
+				out[at] = out[at].Add(kraus[m+j*d+l].Conj().Mul(kraus[m+i*d+k]))
 			}
 		}
 	}

@@ -53,11 +53,9 @@ func TestChoiFromSuperoperatorSuperoperatorFromChoiDefectsReplay(t *testing.T) {
 func choiReplay[T Float](t *testing.T) {
 	table, e := fixture.Read(dataPath[T]("choi_superop"))
 	mustOK(t, e)
-	counts := map[string]int{}
 	r := report{}
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
-		counts[name]++
 		r.rows++
 		fields := strings.Split(row[table.Col("ints")], ";")
 		dim, e := strconv.ParseUint(fields[0], 10, 64)
@@ -109,7 +107,7 @@ func choiReplay[T Float](t *testing.T) {
 			requireProperty(t, complexBits(z) == complexBits(sentinel), row[:4])
 		}
 	}
-	requireProperty(t, r.rows == 114 && counts["superoperator_from_choi"] == 29 && counts["choi_from_superoperator"] == 29 && counts["trace_preserving_defect"] == 28 && counts["unital_defect"] == 28, counts)
+	requireProperty(t, r.rows == 114 && r.errorRows == 30 && r.xRows == 84, r)
 	t.Logf("%s: %+v", dataPath[T]("choi_superop"), r)
 }
 
