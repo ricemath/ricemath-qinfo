@@ -2,6 +2,7 @@ package qinfo
 
 import (
 	"io/fs"
+	"math"
 	"os"
 	"regexp"
 	"strings"
@@ -35,5 +36,79 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	for name := range ports {
 		requireProperty(t, names[name], "no Rust function", name)
+	}
+}
+
+// Given normalized and scaled kets, when converted, then trace is squared norm and purity is trace squared.
+func TestDensityFromKetPurityAndTrace(t *testing.T) {
+	stateProperties[float64](t)
+	stateProperties[float32](t)
+}
+
+func stateProperties[T Float](t *testing.T) {
+	for _, a := range [][]T{{0.6, 0, 0, 0.8}, {0.5, 0, 0, 0.5, -0.5, 0, 0.5, 0}, {2, 0, 0, -1}, {0, 0}} {
+		ket := cm(a)
+		d := len(ket)
+		rho := zeros[T](d*d + 1)
+		rho[d*d] = NewComplex(T(17), T(-19))
+		mustOK(t, DensityFromKet(d, ket, rho))
+		norm, trace := T(0), T(0)
+		for i, z := range ket {
+			norm += z.NormSqr()
+			trace += rho[i*d+i].Re
+		}
+		p, err := Purity(d, rho[:d*d])
+		mustOK(t, err)
+		requireProperty(t, closeTo(trace, norm, 4) && closeTo(p, T(norm*norm), 8), a, p, trace)
+		requireProperty(t, rho[d*d] == NewComplex(T(17), T(-19)), "density tail")
+	}
+	rho := zeros[T](4)
+	mustOK(t, DensityFromKet(2, cm([]T{0.6, 0, 0, 0.8}), rho))
+	requireProperty(t, closeTo(rho[1].Re, T(0), 8) && closeTo(rho[1].Im, T(-0.48), 8), rho)
+	for _, d := range []int{1, 2, 3, 8} {
+		mixed := zeros[T](d * d)
+		for i := range d {
+			mixed[i*d+i] = ComplexReal(T(1) / T(d))
+		}
+		p, err := Purity(d, mixed)
+		mustOK(t, err)
+		requireProperty(t, closeTo(p, T(1)/T(d), 8), d, p)
+	}
+}
+
+// Given multiple bad inputs, when state functions run, then the first argument determines the named error.
+func TestDensityFromKetPurityInputChecks(t *testing.T) {
+	stateInputChecks[float64](t)
+	stateInputChecks[float32](t)
+}
+
+func stateInputChecks[T Float](t *testing.T) {
+	one, nan := ComplexOne[T](), ComplexReal(T(math.NaN()))
+	for _, tc := range []struct {
+		d    int
+		ket  []Complex[T]
+		size int
+		name string
+	}{
+		{0, nil, 0, "d"},
+		{MaxDim + 1, nil, 0, "d"},
+		{2, []Complex[T]{one}, 0, "ket"},
+		{1, []Complex[T]{nan}, 0, "ket"},
+		{2, []Complex[T]{one, {}}, 3, "out"},
+	} {
+		requireProperty(t, matchesError("InvalidInput:"+tc.name, DensityFromKet(tc.d, tc.ket, zeros[T](tc.size))), tc)
+	}
+	for _, tc := range []struct {
+		d    int
+		rho  []Complex[T]
+		name string
+	}{
+		{0, []Complex[T]{nan}, "d"},
+		{1, nil, "rho"},
+		{1, []Complex[T]{nan}, "rho"},
+		{1, []Complex[T]{NewComplex(T(1), T(0.5))}, "rho"},
+	} {
+		_, err := Purity(tc.d, tc.rho)
+		requireProperty(t, matchesError("InvalidInput:"+tc.name, err), tc, err)
 	}
 }
