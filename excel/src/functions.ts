@@ -75,17 +75,43 @@ export function gell_mann_vector(d: number, rho: number[][]): number[][] {
   );
 }
 
+type Range = number[][];
+type Inputs<T> = { [P in keyof T]: T[P] extends number ? number : Range };
+type Methods = ReturnType<typeof engine>["f64"];
+function bind<K extends keyof Methods>(name: K, kinds: string, row = false) {
+  return (...args: Inputs<Parameters<Methods[K]>>): number | Range =>
+    call((): number | Range => {
+      const values = args.map((v: number | Range, i: number) => {
+        const kind = kinds.charAt(i);
+        if (typeof v === "number") {
+          if (kind === "c") return channels[integer(v, "channel", 0, 5)] ?? "BitFlip";
+          if (kind === "s") return integer(v, "keep", 0, 1) === 0 ? "A" : "B";
+          return kind === "d" ? integer(v, "dimension", 1, 64) : v;
+        }
+        return v.flat().map((n: number): number | boolean => {
+          if (kind === "b") return integer(n, "keep", 0, 1) === 1;
+          if (kind === "l") return integer(n, "dims", 1, 64);
+          if (kind === "p") return integer(n, "perm", 0, (args[0] as Range).flat().length - 1);
+          return n;
+        });
+      });
+      const fn = engine().f64[name] as (...values: typeof values) =>
+        number | ArrayLike<number> | { count: number; operators: ArrayLike<number> } |
+        { values: ArrayLike<number>; vectors: ArrayLike<number> };
+      const value = fn(...values);
+      if (typeof value === "number") return value;
+      if ("count" in value) return [[value.count, ...Array.from(value.operators)]];
+      if ("vectors" in value) return [[...Array.from(value.values), ...Array.from(value.vectors)]];
+      return row ? [Array.from(value)] : column(value);
+    });
+}
 /** Build a matrix from generalized Bloch coordinates.
  * @customfunction DENSITY_FROM_GELL_MANN
  * @param d Dimensionless integer 2 through 64; dimension products at most 64.
  * @param r Exactly d*d-1 finite dimensionless coordinates; norm unrestricted.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function density_from_gell_mann(d: number, r: number[][]): number[][] {
-  return call((): number[][] =>
-    column(engine().f64.densityFromGellMann(integer(d, "d", 2, 64), r.flat())),
-  );
-}
+export const density_from_gell_mann = bind("densityFromGellMann", "dv");
 /** Build the four Pauli channel operators.
  * @customfunction PAULI_CHANNEL_KRAUS
  * @param px Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
@@ -93,39 +119,21 @@ export function density_from_gell_mann(d: number, r: number[][]): number[][] {
  * @param pz Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
  * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
  */
-export function pauli_channel_kraus(px: number, py: number, pz: number): number[][] {
-  return call((): number[][] => {
-    const value = engine().f64.pauliChannelKraus(px, py, pz);
-    return [[value.count, ...value.operators]];
-  });
-}
+export const pauli_channel_kraus = bind("pauliChannelKraus", "fff");
 /** Build the four generalized amplitude damping operators.
  * @customfunction GENERALIZED_AMPLITUDE_DAMPING_KRAUS
  * @param gamma Dimensionless finite probability in [0,1].
  * @param p Dimensionless finite probability in [0,1].
  * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
  */
-export function generalized_amplitude_damping_kraus(gamma: number, p: number): number[][] {
-  return call((): number[][] => {
-    const value = engine().f64.generalizedAmplitudeDampingKraus(gamma, p);
-    return [[value.count, ...value.operators]];
-  });
-}
+export const generalized_amplitude_damping_kraus = bind("generalizedAmplitudeDampingKraus", "ff");
 /** Build the operators of a qubit channel.
  * @customfunction QUBIT_CHANNEL_KRAUS
  * @param channel Dimensionless code: BitFlip=0, PhaseFlip=1, BitPhaseFlip=2, Depolarizing=3, AmplitudeDamping=4, PhaseDamping=5.
  * @param p Dimensionless finite probability in [0,1].
  * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
  */
-export function qubit_channel_kraus(channel: number, p: number): number[][] {
-  return call((): number[][] => {
-    const value = engine().f64.qubitChannelKraus(
-      channels[integer(channel, "channel", 0, 5)] ?? "BitFlip",
-      p,
-    );
-    return [[value.count, ...value.operators]];
-  });
-}
+export const qubit_channel_kraus = bind("qubitChannelKraus", "cf");
 /** Apply consecutive Kraus operator blocks.
  * @customfunction APPLY_KRAUS
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
@@ -133,11 +141,7 @@ export function qubit_channel_kraus(channel: number, p: number): number[][] {
  * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function apply_kraus(d: number, kraus: number[][], rho: number[][]): number[][] {
-  return call((): number[][] =>
-    column(engine().f64.applyKraus(integer(d, "d", 1, 64), kraus.flat(), rho.flat())),
-  );
-}
+export const apply_kraus = bind("applyKraus", "dvv");
 /** Mix a matrix with its trace times the identity.
  * @customfunction DEPOLARIZE
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
@@ -145,11 +149,7 @@ export function apply_kraus(d: number, kraus: number[][], rho: number[][]): numb
  * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function depolarize(d: number, p: number, rho: number[][]): number[][] {
-  return call((): number[][] =>
-    column(engine().f64.depolarize(integer(d, "d", 1, 64), p, rho.flat())),
-  );
-}
+export const depolarize = bind("depolarize", "dfv");
 /** Return process fidelity against a target gate.
  * @customfunction PROCESS_FIDELITY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
@@ -157,11 +157,7 @@ export function depolarize(d: number, p: number, rho: number[][]): number[][] {
  * @param target Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless value.
  */
-export function process_fidelity(d: number, kraus: number[][], target: number[][]): number {
-  return call((): number =>
-    engine().f64.processFidelity(integer(d, "d", 1, 64), kraus.flat(), target.flat()),
-  );
-}
+export const process_fidelity = bind("processFidelity", "dvv");
 /** Return average gate fidelity against a target gate.
  * @customfunction AVERAGE_GATE_FIDELITY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
@@ -169,11 +165,7 @@ export function process_fidelity(d: number, kraus: number[][], target: number[][
  * @param target Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless value.
  */
-export function average_gate_fidelity(d: number, kraus: number[][], target: number[][]): number {
-  return call((): number =>
-    engine().f64.averageGateFidelity(integer(d, "d", 1, 64), kraus.flat(), target.flat()),
-  );
-}
+export const average_gate_fidelity = bind("averageGateFidelity", "dvv");
 /** Return the Kronecker product.
  * @customfunction KRON
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
@@ -182,13 +174,7 @@ export function average_gate_fidelity(d: number, kraus: number[][], target: numb
  * @param b Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function kron(da: number, a: number[][], db: number, b: number[][]): number[][] {
-  return call((): number[][] =>
-    column(
-      engine().f64.kron(integer(da, "da", 1, 64), a.flat(), integer(db, "db", 1, 64), b.flat()),
-    ),
-  );
-}
+export const kron = bind("kron", "dvdv");
 /** Trace out one bipartite subsystem.
  * @customfunction PARTIAL_TRACE
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
@@ -197,18 +183,7 @@ export function kron(da: number, a: number[][], db: number, b: number[][]): numb
  * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function partial_trace(da: number, db: number, keep: number, rho: number[][]): number[][] {
-  return call((): number[][] =>
-    column(
-      engine().f64.partialTrace(
-        integer(da, "da", 1, 64),
-        integer(db, "db", 1, 64),
-        integer(keep, "keep", 0, 1) === 0 ? "A" : "B",
-        rho.flat(),
-      ),
-    ),
-  );
-}
+export const partial_trace = bind("partialTrace", "ddsv");
 /** Trace out the subsystems whose keep flags are zero.
  * @customfunction PARTIAL_TRACE_MULTI
  * @param dims Dimensionless positive integer dimensions, product at most 64.
@@ -216,21 +191,7 @@ export function partial_trace(da: number, db: number, keep: number, rho: number[
  * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function partial_trace_multi(
-  dims: number[][],
-  keep: number[][],
-  rho: number[][],
-): number[][] {
-  return call((): number[][] =>
-    column(
-      engine().f64.partialTraceMulti(
-        dims.flat().map((v: number): number => integer(v, "dims", 1, 64)),
-        keep.flat().map((v: number): boolean => integer(v, "keep", 0, 1) === 1),
-        rho.flat(),
-      ),
-    ),
-  );
-}
+export const partial_trace_multi = bind("partialTraceMulti", "lbv");
 /** Reorder subsystems with output s taken from input perm[s].
  * @customfunction PERMUTE_SUBSYSTEMS
  * @param dims Dimensionless positive integer dimensions, product at most 64.
@@ -238,61 +199,34 @@ export function partial_trace_multi(
  * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function permute_subsystems(
-  dims: number[][],
-  perm: number[][],
-  rho: number[][],
-): number[][] {
-  return call((): number[][] =>
-    column(
-      engine().f64.permuteSubsystems(
-        dims.flat().map((v: number): number => integer(v, "dims", 1, 64)),
-        perm.flat().map((v: number): number => integer(v, "perm", 0, dims.flat().length - 1)),
-        rho.flat(),
-      ),
-    ),
-  );
-}
+export const permute_subsystems = bind("permuteSubsystems", "lpv");
 /** Return ascending Hermitian eigenvalues.
  * @customfunction HERMITIAN_EIGENVALUES
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
  * @param a Dimensionless finite Hermitian d by d matrix; trace unchecked.
  * @returns Ascending dimensionless eigenvalues as a column.
  */
-export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
-  return call((): number[][] =>
-    column(engine().f64.hermitianEigenvalues(integer(d, "d", 1, 64), a.flat())),
-  );
-}
+export const hermitian_eigenvalues = bind("hermitianEigenvalues", "dv");
 /** Return ascending eigenvalues followed by column eigenvectors.
  * @customfunction HERMITIAN_EIGEN
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
  * @param a Dimensionless finite Hermitian d by d matrix; trace unchecked.
  * @returns Dimensionless row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns).
  */
-export function hermitian_eigen(d: number, a: number[][]): number[][] {
-  return call((): number[][] => {
-    const value = engine().f64.hermitianEigen(integer(d, "d", 1, 64), a.flat());
-    return [[...value.values, ...value.vectors]];
-  });
-}
+export const hermitian_eigen = bind("hermitianEigen", "dv");
 /** Return the positive semidefinite matrix square root.
  * @customfunction PSD_SQRT
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
  * @param a Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function psd_sqrt(d: number, a: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.psdSqrt(integer(d, "d", 1, 64), a.flat())));
-}
+export const psd_sqrt = bind("psdSqrt", "dv");
 /** Return pure two-qubit concurrence with automatic normalization.
  * @customfunction CONCURRENCE_PURE
  * @param psi Finite dimensionless ket with positive norm; four complex entries for two qubits.
  * @returns Dimensionless value.
  */
-export function concurrence_pure(psi: number[][]): number {
-  return call((): number => engine().f64.concurrencePure(psi.flat()));
-}
+export const concurrence_pure = bind("concurrencePure", "v");
 /** Return pure bipartite I-concurrence with automatic normalization.
  * @customfunction I_CONCURRENCE
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
@@ -300,44 +234,32 @@ export function concurrence_pure(psi: number[][]): number {
  * @param psi Exactly da*db finite dimensionless complex amplitudes with positive norm.
  * @returns Dimensionless value.
  */
-export function i_concurrence(da: number, db: number, psi: number[][]): number {
-  return call((): number =>
-    engine().f64.iConcurrence(integer(da, "da", 1, 64), integer(db, "db", 1, 64), psi.flat()),
-  );
-}
+export const i_concurrence = bind("iConcurrence", "ddv");
 /** Return mixed two-qubit concurrence.
  * @customfunction CONCURRENCE
  * @param rho Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.
  * @returns Dimensionless value.
  */
-export function concurrence(rho: number[][]): number {
-  return call((): number => engine().f64.concurrence(rho.flat()));
-}
+export const concurrence = bind("concurrence", "v");
 /** Return two-qubit entanglement of formation.
  * @customfunction ENTANGLEMENT_OF_FORMATION
  * @param rho Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.
  * @returns Bits.
  */
-export function entanglement_of_formation(rho: number[][]): number {
-  return call((): number => engine().f64.entanglementOfFormation(rho.flat()));
-}
+export const entanglement_of_formation = bind("entanglementOfFormation", "v");
 /** Return Shannon entropy without checking normalization.
  * @customfunction SHANNON_ENTROPY
  * @param p Nonempty finite nonnegative dimensionless probabilities; sum unchecked.
  * @returns Bits.
  */
-export function shannon_entropy(p: number[][]): number {
-  return call((): number => engine().f64.shannonEntropy(p.flat()));
-}
+export const shannon_entropy = bind("shannonEntropy", "v");
 /** Return von Neumann entropy with the eigenvalue cutoff.
  * @customfunction VON_NEUMANN_ENTROPY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
  * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Bits.
  */
-export function von_neumann_entropy(d: number, rho: number[][]): number {
-  return call((): number => engine().f64.vonNeumannEntropy(integer(d, "d", 1, 64), rho.flat()));
-}
+export const von_neumann_entropy = bind("vonNeumannEntropy", "dv");
 /** Return Renyi entropy with the eigenvalue cutoff.
  * @customfunction RENYI_ENTROPY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
@@ -345,9 +267,7 @@ export function von_neumann_entropy(d: number, rho: number[][]): number {
  * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Bits.
  */
-export function renyi_entropy(d: number, alpha: number, rho: number[][]): number {
-  return call((): number => engine().f64.renyiEntropy(integer(d, "d", 1, 64), alpha, rho.flat()));
-}
+export const renyi_entropy = bind("renyiEntropy", "dfv");
 /** Return directed relative entropy in bits.
  * @customfunction RELATIVE_ENTROPY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
@@ -355,11 +275,7 @@ export function renyi_entropy(d: number, alpha: number, rho: number[][]): number
  * @param sigma Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Bits.
  */
-export function relative_entropy(d: number, rho: number[][], sigma: number[][]): number {
-  return call((): number =>
-    engine().f64.relativeEntropy(integer(d, "d", 1, 64), rho.flat(), sigma.flat()),
-  );
-}
+export const relative_entropy = bind("relativeEntropy", "dvv");
 /** Return S(AB) minus S(B).
  * @customfunction CONDITIONAL_ENTROPY
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
@@ -367,11 +283,7 @@ export function relative_entropy(d: number, rho: number[][], sigma: number[][]):
  * @param rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
  * @returns Bits.
  */
-export function conditional_entropy(da: number, db: number, rho: number[][]): number {
-  return call((): number =>
-    engine().f64.conditionalEntropy(integer(da, "da", 1, 64), integer(db, "db", 1, 64), rho.flat()),
-  );
-}
+export const conditional_entropy = bind("conditionalEntropy", "ddv");
 /** Return S(A) plus S(B) minus S(AB).
  * @customfunction MUTUAL_INFORMATION
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
@@ -379,8 +291,4 @@ export function conditional_entropy(da: number, db: number, rho: number[][]): nu
  * @param rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
  * @returns Bits.
  */
-export function mutual_information(da: number, db: number, rho: number[][]): number {
-  return call((): number =>
-    engine().f64.mutualInformation(integer(da, "da", 1, 64), integer(db, "db", 1, 64), rho.flat()),
-  );
-}
+export const mutual_information = bind("mutualInformation", "ddv");
