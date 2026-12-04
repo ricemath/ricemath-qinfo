@@ -140,9 +140,7 @@ func run[T qinfo.Float](op int, integers []int, scalars []T, buffers ...any) res
 	for i, n := range integers {
 		u[i] = C.size_t(n)
 	}
-	for i, n := range scalars {
-		x[i] = n
-	}
+	copy(x[:], scalars)
 	for i, a := range buffers {
 		ptr, n, owner := buffer[T](a)
 		p[i], lengths[i], owners[i] = ptr, C.size_t(n), owner
@@ -449,13 +447,13 @@ func SuperoperatorFromKrausF32(d int, kraus []qinfo.Complex[float32], out []qinf
 }
 
 // PtmFromKraus calls the C ptm_from_kraus function; buffers and errors follow qinfo.PtmFromKraus.
-func PtmFromKraus(n_qubits int, kraus []qinfo.Complex[float64], out []float64, work []qinfo.Complex[float64]) error {
-	return run[float64](27, []int{n_qubits}, []float64{}, kraus, out, work).err
+func PtmFromKraus(nQubits int, kraus []qinfo.Complex[float64], out []float64, work []qinfo.Complex[float64]) error {
+	return run[float64](27, []int{nQubits}, []float64{}, kraus, out, work).err
 }
 
 // PtmFromKrausF32 calls the C ptm_from_kraus function; buffers and errors follow qinfo.PtmFromKraus.
-func PtmFromKrausF32(n_qubits int, kraus []qinfo.Complex[float32], out []float32, work []qinfo.Complex[float32]) error {
-	return run[float32](27, []int{n_qubits}, []float32{}, kraus, out, work).err
+func PtmFromKrausF32(nQubits int, kraus []qinfo.Complex[float32], out []float32, work []qinfo.Complex[float32]) error {
+	return run[float32](27, []int{nQubits}, []float32{}, kraus, out, work).err
 }
 
 // KrausFromChoi calls the C kraus_from_choi function; buffers and errors follow qinfo.KrausFromChoi.

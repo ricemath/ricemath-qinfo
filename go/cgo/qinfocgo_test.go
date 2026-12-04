@@ -102,7 +102,7 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 		db = int(ints[1])
 	}
 	z := complexValues[T](a)
-	out := make([]qinfo.Complex[T], max(16, d*d*d*d))
+	out := make([]qinfo.Complex[T], max(16, max(d*d*d*d, d*d*db*db)))
 	w := make([]qinfo.Complex[T], max(64, 4*d*d*d*d))
 	vals := make([]T, d)
 	realArgs := make([]T, len(a))
@@ -146,47 +146,9 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 		return []any{d, T(a[0]), complexValues[T](a[1:]), w}, nil
 	case "relative_entropy", "fidelity", "trace_distance", "bures_distance":
 		return []any{d, r, s, w}, nil
-	case "concurrence", "entanglement_of_formation":
-		return []any{z, w}, nil
-	case "bloch_vector":
-		return []any{z}, nil
-	case "density_from_bloch":
-		return []any{[3]T{T(a[0]), T(a[1]), T(a[2])}, out[:4]}, out[:4]
-	case "pauli_expectation":
-		p := make([]qinfo.Pauli, len(variant))
-		for i, c := range variant {
-			p[i] = qinfo.Pauli(strings.IndexRune("IXYZ", c))
-		}
-		if variant == "-" {
-			p = nil
-		}
-		return []any{p, z}, nil
-	case "qubit_channel_kraus":
-		c := qinfo.QubitChannelBitFlip
-		for ; c <= qinfo.QubitChannelPhaseDamping; c++ {
-			if c.String() == variant {
-				break
-			}
-		}
-		return []any{c, T(a[0]), out}, out
-	case "apply_kraus":
-		split = max(0, len(z)-d*d)
-		return []any{d, z[:split], z[split:], out[:d*d], w}, out[:d*d]
-	case "depolarize":
-		return []any{d, T(a[0]), complexValues[T](a[1:]), out[:d*d]}, out[:d*d]
-	case "choi_from_kraus", "superoperator_from_kraus":
-		return []any{d, z, out[:d*d*d*d]}, out[:d*d*d*d]
-	case "ptm_from_kraus":
-		vals = make([]T, 1<<(4*d))
-		return []any{d, z, vals, w}, vals
-	case "kraus_from_choi":
-		return []any{d, z, out, w}, out
-	case "haar_state":
-		return []any{d, realArgs, out[:d]}, out[:d]
-	case "haar_unitary":
-		return []any{d, realArgs, out[:d*d]}, out[:d*d]
+
 	}
-	panic(name)
+	return channelArguments[T](name, variant, ints, a)
 }
 
 func invokeFixture[T qinfo.Float](e entry, f any, variant string, ints, a []float64) ([]float64, error) {
@@ -220,14 +182,14 @@ func invokeFixture[T qinfo.Float](e entry, f any, variant string, ints, a []floa
 }
 
 func flatten(v reflect.Value) []float64 {
-	switch v.Kind() {
-	case reflect.Array, reflect.Slice:
+	switch {
+	case v.Kind() == reflect.Array || v.Kind() == reflect.Slice:
 		var out []float64
 		for i := 0; i < v.Len(); i++ {
 			out = append(out, flatten(v.Index(i))...)
 		}
 		return out
-	case reflect.Struct:
+	case v.Kind() == reflect.Struct:
 		return []float64{v.Field(0).Convert(reflect.TypeFor[float64]()).Float(), v.Field(1).Convert(reflect.TypeFor[float64]()).Float()}
 	default:
 		return []float64{v.Convert(reflect.TypeFor[float64]()).Float()}
@@ -371,4 +333,66 @@ func BenchmarkSuperoperatorFromChoiGo(b *testing.B) {
 
 func BenchmarkSuperoperatorFromChoiCgo(b *testing.B) {
 	benchmark(b, "superoperator_from_choi", SuperoperatorFromChoi)
+}
+
+func channelArguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, any) {
+	d, db := 0, 0
+	if len(ints) > 0 {
+		d = int(ints[0])
+	}
+	if len(ints) > 1 {
+		db = int(ints[1])
+	}
+	z := complexValues[T](a)
+	out := make([]qinfo.Complex[T], max(16, max(d*d*d*d, d*d*db*db)))
+	w := make([]qinfo.Complex[T], max(64, 4*d*d*d*d))
+	var vals []T
+	realArgs := make([]T, len(a))
+	for i, v := range a {
+		realArgs[i] = T(v)
+	}
+	var split int
+
+	switch name {
+	case "concurrence", "entanglement_of_formation":
+		return []any{z, w}, nil
+	case "bloch_vector":
+		return []any{z}, nil
+	case "density_from_bloch":
+		return []any{[3]T{T(a[0]), T(a[1]), T(a[2])}, out[:4]}, out[:4]
+	case "pauli_expectation":
+		p := make([]qinfo.Pauli, len(variant))
+		for i, c := range variant {
+			p[i] = qinfo.Pauli(strings.IndexRune("IXYZ", c))
+		}
+		if variant == "-" {
+			p = nil
+		}
+		return []any{p, z}, nil
+	case "qubit_channel_kraus":
+		c := qinfo.QubitChannelBitFlip
+		for ; c <= qinfo.QubitChannelPhaseDamping; c++ {
+			if c.String() == variant {
+				break
+			}
+		}
+		return []any{c, T(a[0]), out}, out
+	case "apply_kraus":
+		split = max(0, len(z)-d*d)
+		return []any{d, z[:split], z[split:], out[:d*d], w}, out[:d*d]
+	case "depolarize":
+		return []any{d, T(a[0]), complexValues[T](a[1:]), out[:d*d]}, out[:d*d]
+	case "choi_from_kraus", "superoperator_from_kraus":
+		return []any{d, z, out[:d*d*d*d]}, out[:d*d*d*d]
+	case "ptm_from_kraus":
+		vals = make([]T, 1<<(4*d))
+		return []any{d, z, vals, w}, vals
+	case "kraus_from_choi":
+		return []any{d, z, out, w}, out
+	case "haar_state":
+		return []any{d, realArgs, out[:d]}, out[:d]
+	case "haar_unitary":
+		return []any{d, realArgs, out[:d*d]}, out[:d*d]
+	}
+	panic(name)
 }
