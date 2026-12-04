@@ -20,3 +20,5 @@ Go race tests and benchmarks pass; cross-platform Go builds are underway. No fur
 The gate continues through cold-cache Go cross builds without a new failure; waiting for the remaining checks before handing in.
 - 2026-12-04T15:42:12Z launcher: no commit for 61 s; 890 s elapsed. Files changed so far: docs/worker-notes/demand-e5b283e94e414dd4ae6bf55db8fc6302.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, wasm/examples/fixture_results.rs, wasm/js/qinfo.d.ts, wasm/js/qinfo.js, wasm/src/lib.rs, wasm/tests/replay.mjs.
 Go cross builds and all 667 Perl tests pass. MATLAB static checks pass; the gate is checking the MEX gateway before Excel and XLL.
+Excel source/test types, eslint, and prettier pass in the full gate; part3 tests pass again. Waiting for the final XLL checks and GATE GREEN.
+Complete: full gate exits 0 with last line GATE GREEN; Excel replays 1292 f64 rows and wasm replays 2584 rows. XLL is explicitly skipped for the missing Windows Rust target; final diff is within authorized scope and under 400 added lines.
