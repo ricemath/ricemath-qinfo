@@ -55,35 +55,25 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 	if e := firstError(checkUnit("p", p), checkRoom("out", len(out), 16), invalidUnless(channel >= QubitChannelBitFlip && channel <= QubitChannelPhaseDamping, "channel", "must be a known qubit channel")); e != nil {
 		return 0, e
 	}
-	n := 2
-	if channel == QubitChannelDepolarizing {
-		n = 4
-	}
-	clear(out[:4*n])
 	a, b := sqrt(1-p), sqrt(p)
-	switch channel {
-	case QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelBitPhaseFlip:
-		out[0], out[3] = ComplexReal(a), ComplexReal(a)
-		i, j, x, y := 5, 6, ComplexReal(b), ComplexReal(b)
-		if channel == QubitChannelPhaseFlip {
-			i, j, y = 4, 7, ComplexReal(-b)
-		}
-		if channel == QubitChannelBitPhaseFlip {
-			x, y = NewComplex(T(0), -b), NewComplex(T(0), b)
-		}
-		out[i], out[j] = x, y
-	case QubitChannelDepolarizing:
-		c, q := sqrt(1-T(T(0.75)*p)), sqrt(T(T(0.25)*p))
-		out[0], out[3] = ComplexReal(c), ComplexReal(c)
-		out[5], out[6], out[12] = ComplexReal(q), ComplexReal(q), ComplexReal(q)
-		out[9], out[10], out[15] = NewComplex(T(0), -q), NewComplex(T(0), q), ComplexReal(-q)
-	case QubitChannelAmplitudeDamping, QubitChannelPhaseDamping:
-		out[0], out[3] = ComplexOne[T](), ComplexReal(a)
-		i := 7
-		if channel == QubitChannelAmplitudeDamping {
-			i = 5
-		}
-		out[i] = ComplexReal(b)
+	c, q := sqrt(1-T(T(0.75)*p)), sqrt(T(T(0.25)*p))
+	real := [6][16]T{
+		{0: a, 3: a, 5: b, 6: b},
+		{0: a, 3: a, 4: b, 7: -b},
+		{0: a, 3: a},
+		{0: c, 3: c, 5: q, 6: q, 12: q, 15: -q},
+		{0: 1, 3: a, 5: b},
+		{0: 1, 3: a, 7: b},
+	}[channel]
+	n := [6]int{2, 2, 2, 4, 2, 2}[channel]
+	for i, v := range real[:4*n] {
+		out[i] = ComplexReal(v)
+	}
+	if channel == QubitChannelBitPhaseFlip {
+		out[5], out[6] = NewComplex(T(0), -b), NewComplex(T(0), b)
+	}
+	if channel == QubitChannelDepolarizing {
+		out[9], out[10] = NewComplex(T(0), -q), NewComplex(T(0), q)
 	}
 	return n, nil
 }
