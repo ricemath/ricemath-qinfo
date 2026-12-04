@@ -1,0 +1,4 @@
+I will document the MATLAB/Octave bindings and add a checked example.
+I will build an Octave package only in a temporary output directory and test installation.
+I will keep changes within the named files and this required progress record.
+I will run the focused MATLAB tests and the repository gate before finishing.
