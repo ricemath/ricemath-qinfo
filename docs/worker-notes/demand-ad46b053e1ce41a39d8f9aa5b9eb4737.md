@@ -16,3 +16,4 @@ Found the remaining regression: stinespring_from_kraus also returns a count. Add
 Gate stopped at Go staticcheck because the default cache is read-only. Retrying with XDG_CACHE_HOME inside target; no source change needed.
 All Octave tests pass: errors 5/5, part1 9/9, replay 2/2, shapes 7/7. Replay 1010 rows, 505 per precision, zero differences; suite 6.036 s.
 Reviewed the final source diff; bounded gateway output writes for direct MEX calls requesting fewer outputs.
+Added regression checks for the count-before-error convention of both channel wrappers. Gate passed Go staticcheck with the writable cache.

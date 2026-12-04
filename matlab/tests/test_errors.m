@@ -89,3 +89,18 @@ end
 %! assert(err.status, 513);
 %! assert(err.field, 'alpha');
 %! assert(err.message, ['invalid input alpha: ' err.reason]);
+
+% Given channel wrappers with counts, when err is requested, then count precedes err.
+%!test
+%! for convert = {@double, @single}
+%!   unit = convert{1}(eye(2));
+%!   rho = convert{1}(eye(2) / 2);
+%!   [v, count, err] = ricemath.qinfo.stinespring_from_kraus(2, unit);
+%!   assert(isempty(err));
+%!   assert(count, 1);
+%!   assert(v, unit(:));
+%!   [r, count, err] = ricemath.qinfo.complementary_channel(2, unit, rho);
+%!   assert(isempty(err));
+%!   assert(count, 1);
+%!   assert(r, convert{1}(1));
+%! end
