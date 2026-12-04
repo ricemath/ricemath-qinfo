@@ -54,7 +54,7 @@ await test("Given native results, when replayed through custom functions, then b
     const invoke = (): number | number[][] =>
       fn(...argumentsFor(name, list(ints).map(Number), list(args).map(fromBits)));
     if (Number(code)) {
-      assert.throws(invoke, (Number(code) & 255) <= 2 ? /#NUM!:/ : /#VALUE!:/, id);
+      assert.throws(invoke, [1, 2].includes(Number(code) & 255) ? /#NUM!:/ : /#VALUE!:/, id);
     } else {
       const value = invoke();
       if (typeof value !== "number") {
