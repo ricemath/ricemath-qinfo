@@ -251,8 +251,25 @@ step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-M_BAD=$( { grep -rn 'mh:ignore_style' matlab --include='*.m' --exclude-dir=generated | grep -vE 'mh:ignore_style -- [^ ]'; grep -rnE 'pragma Justify\([^)]*, *"" *\)' matlab --include='*.m' --exclude-dir=generated; } || true)
-if [ -n "$M_BAD" ]; then echo "$M_BAD"; echo "a lint exception needs a reason"; exit 1; fi
+python3 -I - <<'MATLAB_LINT'
+import pathlib
+import re
+import sys
+bad = False
+for path in sorted(pathlib.Path("matlab").rglob("*.m")):
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        style = "mh:ignore_style" in line
+        metric = "pragma Justify" in line
+        if (style and not re.fullmatch(r"\s*% mh:ignore_style -- \S.*", line)) or (
+            metric and not re.fullmatch(
+                r'\s*%\| pragma Justify\(mh_metric, "[^"\n]+", "[^"\s][^"\n]*"\);', line
+            )
+        ):
+            print(f"{path}:{number}: a lint exception needs a reason")
+            bad = True
+if bad:
+    sys.exit(1)
+MATLAB_LINT
 for t in mh_style mh_lint mh_metric; do
   if have "$t"; then
     if "$t" --help | grep -- '--ci' >/dev/null; then
