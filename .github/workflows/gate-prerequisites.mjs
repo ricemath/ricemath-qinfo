@@ -107,3 +107,29 @@ test('only repository file guards may skip a gate check', () => {
     assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
 });
+
+for (const lintStatus of [0, 7]) {
+  test(`Go lint waits for another runner and preserves lint status ${lintStatus}`, () => {
+    const cwd = mkdtempSync(join(root, 'go-lint-'));
+    const bin = join(cwd, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(cwd, 'go'));
+    executable(join(bin, 'staticcheck'), 'exit 0');
+    // Model the shared lock: only a runner that requests serialization may proceed.
+    executable(join(bin, 'golangci-lint'), `
+if [ "$*" != 'run --allow-serial-runners ./...' ]; then
+  echo 'parallel golangci-lint is running' >&2
+  exit 3
+fi
+exit ${lintStatus}`);
+    const source = readFileSync(gate, 'utf8');
+    const start = source.indexOf('step "Go: staticcheck and golangci-lint"');
+    assert.ok(start >= 0);
+    const end = source.indexOf('\nstep ', start + 1);
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+      cwd, encoding: 'utf8', timeout: 5000, env: { PATH: bin },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, lintStatus, result.stdout + result.stderr);
+  });
+}
