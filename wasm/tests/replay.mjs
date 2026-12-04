@@ -47,8 +47,8 @@ for (const line of input.trimEnd().split('\n')) {
 }
 assert.equal(counts.f64 + counts.f32, end, 'END count');
 const extended = seen.has('f64:conditional_entropy');
-assert.equal(end, extended ? 2098 : 1010, 'total rows');
-assert.equal(counts.f64, extended ? 1049 : 505); assert.equal(counts.f32, counts.f64);
+assert.equal(end, extended ? 2584 : 1010, 'total rows');
+assert.equal(counts.f64, extended ? 1292 : 505); assert.equal(counts.f32, counts.f64);
 for (const precision of Object.keys(counts)) for (const name of extended ? m.functionNames : m.functionNames.slice(0, 31)) assert.ok(seen.has(`${precision}:${name}`), `missing ${precision} ${name}`);
 if (differences.length) { console.error(differences.slice(0, 20).join('\n')); process.exit(1); }
 // Inputs and printed concurrence from capi/examples/example.c.
