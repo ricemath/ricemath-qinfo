@@ -363,6 +363,7 @@ static void slice_hermitian_eigen(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex *a = slice_pack(args[1], 0, 1, 0);
         size_t olen = d;
         size_t wlen = d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *values = mxCalloc((olen) + 1U, sizeof(double));
@@ -386,6 +387,7 @@ static void slice_hermitian_eigen(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex_f32 *a = slice_pack(args[1], 1, 1, 0);
         size_t olen = d;
         size_t wlen = d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *values = mxCalloc((olen) + 1U, sizeof(float));
@@ -413,6 +415,7 @@ static void slice_density_from_ket(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex *ket = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -431,6 +434,7 @@ static void slice_density_from_ket(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex_f32 *ket = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -457,6 +461,7 @@ static void slice_kron(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *b = slice_pack(args[3], 0, 1, 0);
         size_t olen = da*da*db*db;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -480,6 +485,7 @@ static void slice_kron(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *b = slice_pack(args[3], 1, 1, 0);
         size_t olen = da*da*db*db;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -506,6 +512,7 @@ static void slice_partial_trace(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *rho = slice_pack(args[3], 0, 1, 0);
         size_t olen = (keep == 0 ? da*da : db*db);
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -527,6 +534,7 @@ static void slice_partial_trace(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *rho = slice_pack(args[3], 1, 1, 0);
         size_t olen = (keep == 0 ? da*da : db*db);
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -552,6 +560,7 @@ static void slice_partial_transpose(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_complex *rho = slice_pack(args[3], 0, 1, 0);
         size_t olen = da*da*db*db;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -573,6 +582,7 @@ static void slice_partial_transpose(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_complex_f32 *rho = slice_pack(args[3], 1, 1, 0);
         size_t olen = da*da*db*db;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -597,6 +607,7 @@ static void slice_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 2*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
@@ -619,6 +630,7 @@ static void slice_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 2*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -645,6 +657,7 @@ static void slice_log_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 2*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
@@ -667,6 +680,7 @@ static void slice_log_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 2*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -691,6 +705,7 @@ static void slice_pauli_expectation(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_complex *rho = slice_pack(args[1], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
@@ -710,6 +725,7 @@ static void slice_pauli_expectation(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_complex_f32 *rho = slice_pack(args[1], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
@@ -731,6 +747,7 @@ static void slice_qubit_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         double p = (double)slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -747,6 +764,7 @@ static void slice_qubit_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         double p = (double)slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -771,6 +789,7 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = d*d;
         size_t wlen = d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -794,6 +813,7 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = d*d;
         size_t wlen = d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -820,6 +840,7 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -839,6 +860,7 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -861,6 +883,7 @@ static void slice_choi_from_kraus(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -879,6 +902,7 @@ static void slice_choi_from_kraus(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -901,6 +925,7 @@ static void slice_superoperator_from_kraus(int nlhs, mxArray **plhs, const mxArr
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -919,6 +944,7 @@ static void slice_superoperator_from_kraus(int nlhs, mxArray **plhs, const mxArr
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -943,6 +969,7 @@ static void slice_ptm_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         size_t d = (size_t)1U << n_qubits;
         size_t olen = d*d*d*d;
         size_t wlen = 3*d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *out = mxCalloc((olen) + 1U, sizeof(double));
@@ -965,6 +992,7 @@ static void slice_ptm_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         size_t d = (size_t)1U << n_qubits;
         size_t olen = d*d*d*d;
         size_t wlen = 3*d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *out = mxCalloc((olen) + 1U, sizeof(float));
@@ -989,6 +1017,7 @@ static void slice_kraus_from_choi(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 2*d*d*d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1010,6 +1039,7 @@ static void slice_kraus_from_choi(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 2*d*d*d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1035,6 +1065,7 @@ static void slice_haar_state(int nlhs, mxArray **plhs, const mxArray **args)
         double *normals = slice_pack(args[1], 0, 0, 0);
         size_t olen = d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1053,6 +1084,7 @@ static void slice_haar_state(int nlhs, mxArray **plhs, const mxArray **args)
         float *normals = slice_pack(args[1], 1, 0, 0);
         size_t olen = d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1075,6 +1107,7 @@ static void slice_haar_unitary(int nlhs, mxArray **plhs, const mxArray **args)
         double *normals = slice_pack(args[1], 0, 0, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1093,6 +1126,7 @@ static void slice_haar_unitary(int nlhs, mxArray **plhs, const mxArray **args)
         float *normals = slice_pack(args[1], 1, 0, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1115,6 +1149,7 @@ static void slice_gell_mann_vector(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex *rho = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d-1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *out = mxCalloc((olen) + 1U, sizeof(double));
@@ -1133,6 +1168,7 @@ static void slice_gell_mann_vector(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex_f32 *rho = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d-1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *out = mxCalloc((olen) + 1U, sizeof(float));
@@ -1155,6 +1191,7 @@ static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray
         double *r = slice_pack(args[1], 0, 0, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1173,6 +1210,7 @@ static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray
         float *r = slice_pack(args[1], 1, 0, 0);
         size_t olen = d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1194,6 +1232,7 @@ static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         double pz = (double)slice_number(args[2], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1211,6 +1250,7 @@ static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         double pz = (double)slice_number(args[2], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1231,6 +1271,7 @@ static void slice_generalized_amplitude_damping_kraus(int nlhs, mxArray **plhs, 
         double p = (double)slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1247,6 +1288,7 @@ static void slice_generalized_amplitude_damping_kraus(int nlhs, mxArray **plhs, 
         double p = (double)slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1271,6 +1313,7 @@ static void slice_process_fidelity(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex *target = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
@@ -1292,6 +1335,7 @@ static void slice_process_fidelity(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex_f32 *target = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
@@ -1317,6 +1361,7 @@ static void slice_average_gate_fidelity(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_complex *target = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
@@ -1338,6 +1383,7 @@ static void slice_average_gate_fidelity(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_complex_f32 *target = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
@@ -1363,6 +1409,7 @@ static void slice_partial_trace_multi(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = rho_len;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1386,6 +1433,7 @@ static void slice_partial_trace_multi(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = rho_len;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1413,6 +1461,7 @@ static void slice_permute_subsystems(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = rho_len;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1435,6 +1484,7 @@ static void slice_permute_subsystems(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = rho_len;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1457,6 +1507,7 @@ static void slice_concurrence_pure(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex *psi = slice_pack(args[0], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
@@ -1473,6 +1524,7 @@ static void slice_concurrence_pure(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_complex_f32 *psi = slice_pack(args[0], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
@@ -1497,6 +1549,7 @@ static void slice_i_concurrence(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *psi = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
@@ -1517,6 +1570,7 @@ static void slice_i_concurrence(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *psi = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
@@ -1541,6 +1595,7 @@ static void slice_conditional_entropy(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 3*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
@@ -1563,6 +1618,7 @@ static void slice_conditional_entropy(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 3*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1589,6 +1645,7 @@ static void slice_mutual_information(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 3*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
@@ -1611,6 +1668,7 @@ static void slice_mutual_information(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 3*da*da*db*db;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1637,6 +1695,7 @@ static void slice_jensen_shannon_divergence(int nlhs, mxArray **plhs, const mxAr
         rm_qinfo_complex *sigma = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 2*d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
@@ -1660,6 +1719,7 @@ static void slice_jensen_shannon_divergence(int nlhs, mxArray **plhs, const mxAr
         rm_qinfo_complex_f32 *sigma = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 2*d*d;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1687,6 +1747,7 @@ static void slice_realign(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = da*da*db*db;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1707,6 +1768,7 @@ static void slice_realign(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = da*da*db*db;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1730,7 +1792,8 @@ static void slice_ccnr_norm(int nlhs, mxArray **plhs, const mxArray **args)
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = 1;
-        size_t wlen = 2*da*da*db*db;
+        size_t wlen = da*da*db*db+2*da*da*da*da;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
@@ -1752,7 +1815,8 @@ static void slice_ccnr_norm(int nlhs, mxArray **plhs, const mxArray **args)
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = 1;
-        size_t wlen = 2*da*da*db*db;
+        size_t wlen = da*da*db*db+2*da*da*da*da;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1777,6 +1841,7 @@ static void slice_superoperator_from_choi(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1795,6 +1860,7 @@ static void slice_superoperator_from_choi(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1817,6 +1883,7 @@ static void slice_choi_from_superoperator(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_complex *superop = slice_pack(args[1], 0, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1835,6 +1902,7 @@ static void slice_choi_from_superoperator(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_complex_f32 *superop = slice_pack(args[1], 1, 1, 0);
         size_t olen = d*d*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1857,6 +1925,7 @@ static void slice_trace_preserving_defect(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
@@ -1875,6 +1944,7 @@ static void slice_trace_preserving_defect(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
@@ -1897,6 +1967,7 @@ static void slice_unital_defect(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
@@ -1915,6 +1986,7 @@ static void slice_unital_defect(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
         size_t olen = 1;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
@@ -1937,6 +2009,7 @@ static void slice_stinespring_from_kraus(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
         size_t olen = kraus_len;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -1956,6 +2029,7 @@ static void slice_stinespring_from_kraus(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
         size_t olen = kraus_len;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -1981,6 +2055,7 @@ static void slice_kraus_from_stinespring(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_complex *v = slice_pack(args[2], 0, 1, 0);
         size_t olen = n*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -2001,6 +2076,7 @@ static void slice_kraus_from_stinespring(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_complex_f32 *v = slice_pack(args[2], 1, 1, 0);
         size_t olen = n*d*d;
         size_t wlen = 0;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
@@ -2025,6 +2101,7 @@ static void slice_complementary_channel(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = (kraus_len/(d*d))*(kraus_len/(d*d));
         size_t wlen = kraus_len;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
@@ -2049,6 +2126,7 @@ static void slice_complementary_channel(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = (kraus_len/(d*d))*(kraus_len/(d*d));
         size_t wlen = kraus_len;
+        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));

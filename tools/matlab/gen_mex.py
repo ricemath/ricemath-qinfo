@@ -219,7 +219,7 @@ CAPACITY = {
     "conditional_entropy": ("1", "3*da*da*db*db"),
     "mutual_information": ("1", "3*da*da*db*db"),
     "jensen_shannon_divergence": ("1", "2*d*d"), "realign": ("da*da*db*db", "0"),
-    "ccnr_norm": ("1", "2*da*da*db*db"), "superoperator_from_choi": ("d*d*d*d", "0"),
+    "ccnr_norm": ("1", "da*da*db*db+2*da*da*da*da"), "superoperator_from_choi": ("d*d*d*d", "0"),
     "choi_from_superoperator": ("d*d*d*d", "0"),
     "stinespring_from_kraus": ("kraus_len", "0"),
     "kraus_from_stinespring": ("n*d*d", "0"),
@@ -262,6 +262,7 @@ def slice_thunk(name: str, params: Params) -> str:
                      "        size_t d = (size_t)1U << n_qubits;"]
         olen, wlen = CAPACITY.get(name, ("1", "0"))
         code += [f"        size_t olen = {olen};", f"        size_t wlen = {wlen};",
+                 '        if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }',
                  "        size_t count = 0U;", "        rm_qinfo_error_detail det = {0};"]
         for typ, n in params:
             if n in OUTPUTS and n not in {"detail", "count"}:
