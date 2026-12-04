@@ -65,6 +65,7 @@ fn kind_names_are_exact() {
         let k = i32::try_from(i).unwrap();
         assert_eq!(consts[i], k);
         for code in [k, k + 256, k + 7 * 256] {
+            assert_eq!(c::rm_qinfo_error_kind(code), k);
             // SAFETY: the function returns a static NUL-terminated string.
             let s = unsafe { CStr::from_ptr(c::rm_qinfo_error_kind_name(code)) };
             assert_eq!(s.to_str().unwrap(), *name, "code {code}");
@@ -146,9 +147,8 @@ fn detail_text_is_nul_terminated() {
             &raw mut d,
         )
     };
-    assert_eq!(code, c::RM_QINFO_NULL_POINTER + 256 * 2);
-    assert_eq!(d.code, code);
-    assert_eq!(text(&d.field), "rho");
+    check_detail(code, &d, 515, "rho", "the pointer is null");
+    assert_eq!(r.to_bits(), 0);
     assert_eq!(d.field[3], 0);
     assert_eq!(text(&d.reason), "the pointer is null");
     assert_eq!(d.reason[19], 0);
@@ -173,4 +173,19 @@ fn check_core_error(code: i32, d: &RmQinfoErrorDetail, error: &Error, argument: 
         }
         other => panic!("unexpected core error: {other}"),
     }
+}
+
+#[test]
+fn adjacent_buffers_match_core_output_bits() {
+    let mut buffers = [Complex::new(0.25_f64, 0.0); 2];
+    let (rho, out) = buffers.split_at_mut(1);
+    let mut expected = [Complex::zero(); 1];
+    ppt::realign(1, 1, rho, &mut expected).unwrap();
+    let mut d = zero_detail();
+    // SAFETY: the adjacent input and output slices are live and disjoint.
+    let code =
+        unsafe { c::rm_qinfo_realign(1, 1, rho.as_ptr(), 1, out.as_mut_ptr(), 1, &raw mut d) };
+    check_detail(code, &d, 0, "", "");
+    assert_eq!(out[0].re.to_bits(), expected[0].re.to_bits());
+    assert_eq!(out[0].im.to_bits(), expected[0].im.to_bits());
 }
