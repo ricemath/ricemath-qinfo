@@ -201,3 +201,62 @@ test('release files reject a filled DOI in .zenodo.json', () => {
   const result = releaseCheck({ zenodo: JSON.stringify(zenodo) });
   assert.equal(result.status, 1, result.stdout + result.stderr);
 });
+
+for (const [label, change] of [
+  ['title mismatch', (value) => { value.title = 'other'; }],
+  ['wrong license', (value) => { value.license = 'MIT'; }],
+  ['filled publication date', (value) => { value.publication_date = '2026-01-01'; }],
+  ['missing DOI', (value) => { delete value.doi; }],
+  ['filled creator ORCID', (value) => { value.creators[0].orcid = 'example'; }],
+  ['filled second creator ORCID', (value) => { value.creators.push({ name: 'Example', orcid: 'example' }); }],
+  ['missing creators', (value) => { delete value.creators; }],
+  ['empty creators', (value) => { value.creators = []; }],
+]) {
+  test(`release files reject Zenodo ${label}`, () => {
+    const value = JSON.parse(readFileSync('.zenodo.json', 'utf8'));
+    change(value);
+    const result = releaseCheck({ zenodo: JSON.stringify(value) });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+for (const [label, change] of [
+  ['wrong CFF version', (value) => value.replace('cff-version: 1.2.0', 'cff-version: 1.1.0')],
+  ['missing title', (value) => value.replace(/^title:.*\n/m, '')],
+  ['wrong license', (value) => value.replace('MIT OR Apache-2.0', 'MIT')],
+  ['filled release date', (value) => `${value}\ndate-released: "2026-01-01"\n`],
+  ['filled author ORCID', (value) => value.replace('authors:', 'authors:\n  - orcid: "example"')],
+]) {
+  test(`release files reject citation ${label}`, () => {
+    const result = releaseCheck({ citation: change(readFileSync('CITATION.cff', 'utf8')) });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test('release files accept explicitly empty citation owner fields', () => {
+  const citation = `${readFileSync('CITATION.cff', 'utf8')}\norcid: ""\ndoi: ""\ndate-released: ""\n`;
+  const result = releaseCheck({ citation });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('release files reject malformed Zenodo JSON', () => {
+  const result = releaseCheck({ zenodo: '{' });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: release files:/);
+});
+
+test('CI runs setup, prerequisite tests and gate on pushes and pull requests', () => {
+  const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
+  const result = workflowCheck(workflow);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
