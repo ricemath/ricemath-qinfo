@@ -30,6 +30,7 @@ func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T
 	}
 	return nil
 }
+
 func ptValues[T Float](da, db int, rho, work []Complex[T], values []T) (int, error) {
 	n, e := pptDims(da, db)
 	if e != nil {
@@ -83,6 +84,7 @@ func LogNegativity[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 	}
 	return log2(sum), nil
 }
+
 func realignDims(da, db int) (int, error) {
 	if e := checkDim("da", da); e != nil {
 		return 0, e
