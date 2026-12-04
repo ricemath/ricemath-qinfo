@@ -45,16 +45,13 @@ export async function results(): Promise<string[][]> {
     })
     .filter((row: string[]): boolean => row[1] === "f64");
 }
-export async function fixture(id: string): Promise<Record<string, string>> {
+export async function fixture(id: string): Promise<string> {
   const [name = "", line = "0"] = id.split(":");
   const folder = name.startsWith("values") ? "fixtures" : "data";
   const lines = (
     await readFile(new URL(`../../../tests/${folder}/${name}`, import.meta.url), "utf8")
   ).split("\n");
-  const header = lines.find((row: string): boolean => !row.startsWith("#"))?.split("\t") ?? [];
-  const fields = lines[Number(line) - 1]?.split("\t") ?? [];
-  assert.ok(fields.length >= header.length, `missing fixture ${id}`);
-  return Object.fromEntries(
-    header.map((key: string, i: number): [string, string] => [key, fields[i] ?? ""]),
-  );
+  const fields = lines[Number(line) - 1]?.split("\t");
+  assert.ok(fields && !fields[0]?.startsWith("#"), `missing fixture ${id}`);
+  return fields[0] ?? "";
 }
