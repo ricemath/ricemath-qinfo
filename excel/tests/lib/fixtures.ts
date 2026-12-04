@@ -26,7 +26,8 @@ export async function results(): Promise<string[][]> {
     const binary = fileURLToPath(
       new URL("../../../target/debug/examples/fixture_results", import.meta.url),
     );
-    text = execFileSync(binary, ["--extended"], { encoding: "utf8", timeout: 30000 });
+    text = execFileSync(binary, ["--extended"], { encoding: "utf8", timeout: 30000,
+      maxBuffer: 16 * 1024 * 1024 });
   }
   const lines = text.trimEnd().split("\n");
   assert.equal(lines.pop(), "END 2098", "complete extended native stream");

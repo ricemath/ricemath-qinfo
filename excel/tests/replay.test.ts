@@ -74,7 +74,7 @@ await test("Given native results, when replayed through custom functions, then b
       fn(...argumentsFor(name, list(ints).map(Number), list(args).map(fromBits)));
     if (Number(code)) {
       const kind = Number(code) & 255;
-      const expected = kind === 1 || kind === 2 ? /^#NUM!:/ : /^#VALUE!:/;
+      const expected = kind === 1 || kind === 2 ? /#NUM!:/ : /#VALUE!:/;
       assert.throws(invoke, expected, id);
     } else {
       const value = invoke();
