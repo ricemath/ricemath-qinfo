@@ -141,8 +141,7 @@ func TestPauliChannelKrausInvalidInputs(t *testing.T) {
 	}
 }
 
-// Given unitary targets and depolarizing channels, when fidelity is measured,
-// then self fidelity is one and the analytic depolarizing formula holds.
+// Given unitary targets and depolarizing channels, when measured, then self fidelity is one and the depolarizing formula holds.
 func TestAverageGateFidelityDepolarizeProperties(t *testing.T) {
 	gateProperties[float64](t)
 	gateProperties[float32](t)
