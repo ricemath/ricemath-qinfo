@@ -78,7 +78,7 @@ static int return_status(int32_t status, const rm_qinfo_error_detail *det,
         plhs[outputs] = err;
     }
     if (status == 0) { return 0; }
-    for (int i = 0; i < outputs; i++) {
+    for (int i = 0; i < outputs && i < nlhs; i++) {
         plhs[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     return 1;
