@@ -326,7 +326,10 @@ fn main() -> Result<()> {
             "gate_fidelity",
             "multipartite",
             "pure_concurrence",
-            "hs_jensen_shannon", "realignment", "choi_superop", "stinespring"
+            "hs_jensen_shannon",
+            "realignment",
+            "choi_superop",
+            "stinespring"
         );
     }
     writeln!(out, "END {count}")?;
