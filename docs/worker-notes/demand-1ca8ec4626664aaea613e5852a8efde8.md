@@ -7,3 +7,4 @@ The first mutation command needed target/ to exist; after creating it, cargo-mut
 Added f32 empty-buffer boundary coverage with nonzero output sentinels and checks that every unused detail-text byte is NUL.
 The new f32 test first used a non-Hermitian sentinel, which correctly triggered input validation before output length; changed it to a Hermitian nonzero sentinel.
 The supplied copy_text negation mutant timed out at the runner limit of 20 seconds, confirming the documented unbounded loop.
+Mutation measurement and the full gate are still running; no production code has changed, and the f32 sentinel correction is ready for verification.
