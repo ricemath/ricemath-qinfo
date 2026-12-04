@@ -47,6 +47,7 @@ static size_t parse_values(char *text, double *values, size_t capacity, int hexa
         if (end == token || *end != '\0') { return capacity + 1; } ++count;
     } return count;
 }
+static int replay_counts(int ended, unsigned total, unsigned expected, unsigned rows, unsigned skipped) { return ended != 0 && total == expected && rows == 505 && skipped == 0; }
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)printf("missing results file: %s\n", path); return 0; }
     char line[300000]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0; unsigned total = 0; unsigned end_count = 0; int ended = 0;
@@ -67,7 +68,7 @@ static int replay(HMODULE dll, const char *path) {
     }
     check(ferror(file) == 0); check(fclose(file) == 0);
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", rows, skipped, differences);
-    return ended != 0 && total == end_count && rows == 505 && skipped == 0 && differences == 0;
+    return replay_counts(ended, total, end_count, rows, skipped) && differences == 0;
 }
 
 typedef struct { rm_qinfo_complex m[4096], k[4096], out[4096], work[16384], vec[4096]; double expected[8257], normals[8192]; XLOPER12 storage[3][8192]; double b[3]; XLOPER12 q[3]; size_t count; double real[3]; size_t dims[2], perm[2]; int32_t keep_codes[2]; double ds[2], ks[2]; } ValidData;

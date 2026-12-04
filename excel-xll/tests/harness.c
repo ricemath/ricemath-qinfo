@@ -22,7 +22,7 @@ static const char *const names[] = {
 static const char *const types[] = {"QQ$","QQ$","QQQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQBQ$","QBBBQ$","QBBBQ$","QBBQ$","QBBQ$","QQ$","QBQ$","QBBQ$","QBQQ$","QBQQ$","QBQQ$","QBQQ$","QQ$","QQ$","QBB$","QBQQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBB$","QBB$","QBQQ$","QBQQ$","QQQQ$","QQQQ$","QQ$","QBBQ$","QBBQ$","QBBQ$","QBQQ$","QBQQ$","QBBQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBQ$","QBQQ$"};
 static void check(int condition) { if (!condition) { ++failures; } }
 static int matches(const XLOPER12 *value, const char *text) {
-    size_t n = strlen(text);
+    size_t n = strlen(text); // NOLINT(misc-include-cleaner): stddef.h supplies size_t; cross-target analysis loses its provider.
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;

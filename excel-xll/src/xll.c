@@ -13,7 +13,7 @@ static XLOPER12 *error(int32_t status) {
     int32_t kind = rm_qinfo_error_kind(status);
     result.xltype = xltypeErr; result.val.err = (kind == RM_QINFO_INVALID_INPUT || kind == RM_QINFO_NO_VALUE) ? xlerrNum : xlerrValue; return &result;
 }
-static XLOPER12 *answer(int32_t status, const double *values, size_t n) {
+static XLOPER12 *answer(int32_t status, const double *values, size_t n) { // NOLINT(misc-include-cleaner): stddef.h supplies size_t; cross-target analysis loses its provider.
     if (status != 0) { return error(status); }
     if (n == 1) { result.xltype = xltypeNum; result.val.num = values[0]; }
     else {
