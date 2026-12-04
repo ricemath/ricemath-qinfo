@@ -142,7 +142,7 @@ static void load_inputs(const fn_desc *f, job_t *job, const mxArray *prhs[])
 }
 
 /* Copy the C-order output of one call into the result array (column-major). */
-static void store_matrix(mxArray *res, const job_t *job, const void *out, int cplx)
+static void store_matrix(const mxArray *res, const job_t *job, const void *out, int cplx)
 {
     size_t side = cplx ? isqrt_exact(job->nout) : 0U;
     void *re = mxGetData(res);
