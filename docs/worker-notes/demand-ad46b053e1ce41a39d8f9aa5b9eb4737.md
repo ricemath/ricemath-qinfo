@@ -10,3 +10,4 @@ All 1010 rows match exactly. Coverage now checks each precision; added success, 
 Full gate reached lint standard v1 and flagged a generated Python line length; fixing it without lint waivers.
 Focused suite: error tests 5/5, replay 2/2 with 1010 equal rows, total 5.775 s; investigating one existing shape regression.
 Restored the required fixed-length Bloch pointer check; C-checked variable-length inputs still preserve fixture statuses.
+Waiting for full gate and gateway analyzer; focused error and replay tests remain exact and under one minute.
