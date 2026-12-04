@@ -198,19 +198,10 @@ static void check_sizes(const fn_desc *f, job_t *job, const mxArray *prhs[])
     } else if (f->rule == 2) {
         job->d = na;
     }
-    if (f->rule != 0 && job->d == 0U) {
-        ARG_ERR("the first argument has the wrong number of elements");
+    if (f->rule == 1 && job->d == 0U && na > 0U) {
+        job->d = (size_t)ceil(sqrt((double)na));
     }
-    size_t want = (f->a_fixed > 0U) ? f->a_fixed : na;
-    if (f->rule == 1) {
-        want = job->d * job->d;
-    }
-    if (na != want) {
-        ARG_ERR("the first argument has the wrong number of elements");
-    }
-    if (f->nin == 2 && mxGetNumberOfElements(prhs[2]) != want) {
-        ARG_ERR("the two matrices must have the same size");
-    }
+    if (job->d > 64U || na > 1048576U) { ARG_ERR("input size exceeds limit"); }
     job->nout = out_count(f, job->d);
 }
 
