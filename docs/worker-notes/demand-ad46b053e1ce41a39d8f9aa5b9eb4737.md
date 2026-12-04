@@ -20,3 +20,4 @@ Added regression checks for the count-before-error convention of both channel wr
 Final generator consistency and whitespace checks pass. Gate is completing Go cross-build checks before Perl and MATLAB.
 Gate continues; all completed source, fixture, Rust, C, WASM, Python, and Go checks have passed.
 Go cross-builds and Perl lint passed; full gate is running binding tests and MATLAB validation.
+MATLAB gate passed all 24 blocks: errors 6/6, part1 9/9, replay 2/2, shapes 7/7; 1010 equal native rows; MATLAB step 8 s. Remaining gate stages: Excel and XLL.
