@@ -14,27 +14,27 @@ type Binding = (...args: (number | number[][])[]) => number | number[][];
 const bound = functions as unknown as Record<string, Binding>;
 const range = (a: number[]): number[][] => [a];
 function argumentsFor(name: string, i: number[], a: number[]): (number | number[][])[] {
-  const d = i[0] ?? 0,
-    db = i[1] ?? 0,
+  const d = Number(i[0]),
+    db = Number(i[1]),
     size = 2 * d * d;
   switch (name) {
     case "kron":
       return [d, range(a.slice(0, size)), db, range(a.slice(size))];
     case "partial_trace":
-      return [d, db, i[2] ?? 0, range(a)];
+      return [d, db, Number(i[2]), range(a)];
     case "pauli_expectation":
       return [range(i), range(a)];
     case "partial_trace_multi":
     case "permute_subsystems":
       return [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)];
     case "qubit_channel_kraus":
-      return [d, a[0] ?? 0];
+      return [d, Number(a[0])];
     case "pauli_channel_kraus":
     case "generalized_amplitude_damping_kraus":
       return a;
     case "renyi_entropy":
     case "depolarize":
-      return [d, a[0] ?? 0, range(a.slice(1))];
+      return [d, Number(a[0]), range(a.slice(1))];
     case "process_fidelity":
     case "average_gate_fidelity":
       return [d, range(a.slice(0, 2 * db)), range(a.slice(2 * db))];

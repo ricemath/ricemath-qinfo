@@ -8,3 +8,4 @@ Added 25 Excel functions and eleven appended wasm bindings; preparing independen
 Native extra fixture adapters added; first build checks all new Rust calls compile.
 Focused Node replay executed against rebuilt wasm; resolving replay or lint findings next.
 Focused replay and clippy are running; native stream coverage includes six additional fixture pairs.
+Fixed malformed subsystem-list handling and TypeScript signatures; formatting and focused replay rerun.

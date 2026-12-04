@@ -114,7 +114,7 @@ export function qubit_channel_kraus(channel: number, p: number): number[][] {
           "AmplitudeDamping",
           "PhaseDamping",
         ] as const
-      )[integer(channel, "channel", 0, 5)]!,
+      )[integer(channel, "channel", 0, 5)] ?? "BitFlip",
       p,
     );
     return [[value.count, ...value.operators]];
