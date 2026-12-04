@@ -57,7 +57,7 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 	}
 	a, b := sqrt(1-p), sqrt(p)
 	c, q := sqrt(1-T(T(0.75)*p)), sqrt(T(T(0.25)*p))
-	real := [6][16]T{
+	entries := [6][16]T{
 		{0: a, 3: a, 5: b, 6: b},
 		{0: a, 3: a, 4: b, 7: -b},
 		{0: a, 3: a},
@@ -66,7 +66,7 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 		{0: 1, 3: a, 7: b},
 	}[channel]
 	n := [6]int{2, 2, 2, 4, 2, 2}[channel]
-	for i, v := range real[:4*n] {
+	for i, v := range entries[:4*n] {
 		out[i] = ComplexReal(v)
 	}
 	if channel == QubitChannelBitPhaseFlip {
