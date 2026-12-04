@@ -12,7 +12,7 @@ function varargout = ricemath_qinfo_call(name, varargin)
                 'partial_trace_multi', 'stinespring_from_kraus', 'complementary_channel'};
     outputs = 1 + any(strcmp(name, multiple));
     values = cell(1, outputs + 1);
-    [values{:}] = ricemath_qinfo_mex(name, varargin{:});
+    [values{:}] = ricemath_qinfo_mex(['status:' name], varargin{:});
     err = values{end};
     if ~isempty(err)
         if strcmp(err.kind_name, 'invalid_input')
