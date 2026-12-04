@@ -71,12 +71,13 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
 #include XLL_TEST_SOURCE(replay.c)
 #include XLL_TEST_SOURCE(docs.c)
 #undef XLL_TEST_SOURCE
-typedef struct { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); const XLOPER12 *parent; } ThreadCheck;
+typedef struct { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); const XLOPER12 *parent; double purity; } ThreadCheck;
 static DWORD WINAPI thread_result(void *argument) {
-    const ThreadCheck *test = argument;
+    ThreadCheck *test = argument;
     const double mixed[] = {0.5, 0, 0, 0, 0, 0, 0.5, 0};
     XLOPER12 storage[8]; XLOPER12 input = cells(mixed, 8, storage);
     const XLOPER12 *value = test->fn(2, &input);
+    if (value->xltype == xltypeNum) { test->purity = value->val.num; }
     return value != test->parent && value->xltype == xltypeNum && bits(value->val.num) == bits(0.5) ? 0 : 1;
 }
 /* Given concurrent callers, each thread retains its own returned XLOPER12. */
@@ -92,6 +93,7 @@ static void thread_checks(HMODULE dll) {
     if (WaitForSingleObject(worker, 10000) != WAIT_OBJECT_0) { ExitProcess(1); }
     DWORD code = 1;
     check(GetExitCodeThread(worker, &code) != 0 && code == 0); check(CloseHandle(worker) != 0);
+    check(bits(test.purity) == bits(0.5));
     equal_result(test.parent, pure, 1);
 }
 int main(int argc, char **argv) {
