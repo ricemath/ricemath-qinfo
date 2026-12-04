@@ -15,3 +15,4 @@ The second sweep reproduced only the known copy_text timeout so far. Gate no_std
 Gate passed the microcontroller core and C static-library builds, C smoke test (898 checks), generated header check and static/shared C documentation examples. It is compiling the WebAssembly wrapper; second mutation sweep remains active.
 Second sweep completed identically: 64 tested, 55 caught, 8 unviable, 1 known timeout, zero missed. The four named survivors are caught again. Gate also passed WebAssembly 1010-row bit replay and Python binding tests and has reached Go checks.
 Gate stopped at Go staticcheck because its default cache is outside writable roots. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target/, after the completed second mutation sweep.
+Rechecked second-run outcomes for each requested mutation: all four are CaughtMutant. Gate retry uses only target-local cache directories and has passed its initial checks again.
