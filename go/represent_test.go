@@ -71,7 +71,7 @@ func representationCase[T Float](t *testing.T, name string, i []int, a []Complex
 	case "superoperator_from_kraus":
 		e = SuperoperatorFromKraus(d, a, out)
 	case "ptm_from_kraus":
-		r := make([]T, size)
+		r := make([]T, len(out))
 		return r, PtmFromKraus(i[0], a, r, work)
 	case "kraus_from_choi":
 		n, err := KrausFromChoi(d, a, out, work)
