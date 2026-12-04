@@ -1,8 +1,8 @@
 package qinfo
 
 import (
- "math"
- "testing"
+	"math"
+	"testing"
 )
 
 func replayComposite[T Float](t *testing.T) {
@@ -39,7 +39,7 @@ func TestKronPartialTraceRouteP(t *testing.T) {
 }
 
 func compositeFill[T Float](d, seed int) []Complex[T] {
-	a := zeros[T](d*d)
+	a := zeros[T](d * d)
 	for at := range a {
 		i, j := at/d, at%d
 		im := T(0)
@@ -65,11 +65,11 @@ func compositeProperties[T Float](t *testing.T) {
 	for _, dims := range [][2]int{{1, 2}, {2, 3}, {3, 4}} {
 		da, db := dims[0], dims[1]
 		a, b := compositeFill[T](da, 1), compositeFill[T](db, 5)
-		prod := zeros[T](da*db*da*db)
+		prod := zeros[T](da * db * da * db)
 		mustOK(t, Kron(da, a, db, b, prod))
 		for _, c := range []struct {
-			keep Subsystem
-			d int
+			keep   Subsystem
+			d      int
 			factor []Complex[T]
 			scalar Complex[T]
 		}{{SubsystemA, da, a, compositeTrace(db, b)}, {SubsystemB, db, b, compositeTrace(da, a)}} {
@@ -86,7 +86,7 @@ func compositeProperties[T Float](t *testing.T) {
 		rho := compositeFill[T](da*db, 2)
 		for _, keep := range []Subsystem{SubsystemA, SubsystemB} {
 			d := dims[int(keep)]
-			out := zeros[T](d*d)
+			out := zeros[T](d * d)
 			mustOK(t, PartialTrace(da, db, keep, rho, out))
 			channelNear(t, []Complex[T]{compositeTrace(d, out)}, []Complex[T]{compositeTrace(da*db, rho)}, 64)
 		}
@@ -102,7 +102,7 @@ func TestKronOfIdentitiesIsTheIdentity(t *testing.T) {
 }
 
 func compositeEye[T Float](d int) []Complex[T] {
-	a := zeros[T](d*d)
+	a := zeros[T](d * d)
 	for i := range d {
 		a[i*d+i] = ComplexOne[T]()
 	}
@@ -112,7 +112,7 @@ func compositeEye[T Float](d int) []Complex[T] {
 func compositeIdentities[T Float](t *testing.T) {
 	for _, dims := range [][2]int{{1, 1}, {2, 3}, {8, 8}, {64, 1}, {1, 64}} {
 		da, db := dims[0], dims[1]
-		out := zeros[T](da*db*da*db)
+		out := zeros[T](da * db * da * db)
 		mustOK(t, Kron(da, compositeEye[T](da), db, compositeEye[T](db), out))
 		channelBits(t, out, compositeEye[T](da*db))
 	}
@@ -127,7 +127,7 @@ func TestPartialTraceMultiPermuteSubsystemsRouteP(t *testing.T) {
 func multipartiteProperties[T Float](t *testing.T) {
 	rho, out, moved := zeros[T](144), zeros[T](144), zeros[T](144)
 	for i := range rho {
-		x := T(i+1)
+		x := T(i + 1)
 		rho[i] = NewComplex(x, 1/x)
 	}
 	rho[0] = NewComplex(T(math.Copysign(0, -1)), T(math.Copysign(0, -1)))
