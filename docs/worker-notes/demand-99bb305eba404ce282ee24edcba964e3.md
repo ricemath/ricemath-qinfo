@@ -6,3 +6,4 @@ Validate metadata, manifest resource paths and complete function registration wi
 The five new tests failed on the base as expected; implemented generation, manifest validation/build, and registration for all 54 exports. Next run formatting, type/lint checks and the gate.
 Grouped parameter documentation also shares descriptions across names and uses a lowercase Kraus-count description; adjusted parsing while preserving all prose. The initial gate run is underway; focused checks follow the parser correction.
 Metadata and TypeScript compilation now pass; lint and formatting pass. Corrected a namespace test mutation that did not match the XML, made mutations assert their target exists, and added a distribution-content test.
+All six focused tests pass in about four seconds, including build outputs; tightened XML entity checks and kept the implementation within the 400-line limit. Gate has passed native, C and wasm checks and is continuing through language bindings.

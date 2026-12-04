@@ -4,7 +4,6 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-
 const root = resolve(import.meta.dirname, "../..");
 function run(command: string[], cwd = root): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, ["excel/tools/addin.mjs", ...command], {

@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => fs.readFileSync(resolve(root, path), "utf8");
 const fail = (message) => {
@@ -26,8 +25,8 @@ function metadata() {
       if (!id) continue;
       const description = text.split("@")[0].trim();
       if (!description) fail(`${id}: missing description`);
-      if (symbol.toUpperCase() !== id || functions.some((f) => f.id === id))
-        fail(`${id}: invalid id`);
+      if (symbol.toUpperCase() !== id) fail(`${id}: invalid symbol`);
+      if (functions.some((f) => f.id === id)) fail(`${id}: duplicate id`);
       const tags = [...text.matchAll(/@param\s+([^@]+)/g)].flatMap((m) => {
         const value = m[1].trim();
         if (!value.startsWith("args ")) return [value];
@@ -93,12 +92,9 @@ function xmlCheck(xml) {
   let roots = 0;
   const clean = xml.replace(/^<\?xml[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
   for (const token of clean.match(/<[^>]*>|[^<]+|</g) ?? []) {
+    if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(token)) fail("Invalid XML entity");
     if (!token.startsWith("<")) {
-      if (
-        (!stack.length && token.trim()) ||
-        /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(token)
-      )
-        fail("Invalid XML text");
+      if (!stack.length && token.trim()) fail("Invalid XML text");
       continue;
     }
     const tag = /^<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"<]*")*)\s*(\/?)>$/.exec(token);
