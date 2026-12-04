@@ -89,6 +89,29 @@ fn evaluate_0<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Values<T> {
         "bloch_vector" => q::bloch_vector(&m).map(|r| r.to_vec()),
         "density_from_bloch" => output!(4, out, q::density_from_bloch([at(a, 0)?, at(a, 1)?, at(a, 2)?], &mut out)),
         "pauli_expectation" => q::pauli_expectation(&paulis(v)?, &m).map(|x| vec![x]),
+        "gell_mann_vector" => { let mut out = vec![T::ZERO; 4095]; q::bloch::gell_mann_vector(d, &m, &mut out)?; out.truncate(d*d-1); Ok(out) }
+        "density_from_gell_mann" => output!(4096, out, q::bloch::density_from_gell_mann(d, a, &mut out)).map(|mut v| { v.truncate(2*d*d); v }),
+        "pauli_channel_kraus" | "generalized_amplitude_damping_kraus" => {
+            let mut out = zeros(16);
+            let n = if f == "pauli_channel_kraus" { q::channel::pauli_channel_kraus(at(a,0)?, at(a,1)?, at(a,2)?, &mut out)? }
+                else { q::channel::generalized_amplitude_damping_kraus(at(a,0)?, at(a,1)?, &mut out)? };
+            Ok([vec![T::from_usize(n)], flat(&out)].concat())
+        }
+        "process_fidelity" | "average_gate_fidelity" => {
+            let (k, target) = split(a, 2*db); let (k, target) = (cm(k), cm(target));
+            (if f == "process_fidelity" { q::channel::process_fidelity(d, &k, &target) }
+            else { q::channel::average_gate_fidelity(d, &k, &target) }).map(|v| vec![v])
+        }
+        "partial_trace_multi" | "permute_subsystems" => {
+            let (dims, sel) = i.get(1..).unwrap_or_default().split_at(d); let mut out = zeros(4096);
+            let n = if f == "partial_trace_multi" { let keep: Vec<bool> = sel.iter().map(|v| *v == 1).collect(); q::composite::partial_trace_multi(dims, &keep, &m, &mut out)?.pow(2) }
+                else { q::composite::permute_subsystems(dims, sel, &m, &mut out)?; m.len() };
+            out.truncate(n); Ok(flat(&out))
+        }
+        "concurrence_pure" => q::concurrence::concurrence_pure(&m).map(|v| vec![v]),
+        "i_concurrence" => q::concurrence::i_concurrence(d, db, &m).map(|v| vec![v]),
+        "conditional_entropy" => q::entropy::conditional_entropy(d, db, &m, &mut zeros(12288)).map(|v| vec![v]),
+        "mutual_information" => q::entropy::mutual_information(d, db, &m, &mut zeros(12288)).map(|v| vec![v]),
         _ => evaluate_1(f, v, d, a),
     }
 }
@@ -165,38 +188,6 @@ fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
     }
 }
 
-// Core calls are independent of the numbered dispatcher, with wrapper-owned output buffers.
-#[rustfmt::skip]
-fn evaluate_extra<T: Float>(f: &str, i: &[usize], a: &[T]) -> Values<T> {
-    let d = i.first().copied().unwrap_or(0); let db = i.get(1).copied().unwrap_or(0);
-    let m = cm(a);
-    match f {
-        "gell_mann_vector" => { let mut out = vec![T::ZERO; 4095]; q::bloch::gell_mann_vector(d, &m, &mut out)?; out.truncate(d*d-1); Ok(out) }
-        "density_from_gell_mann" => output!(4096, out, q::bloch::density_from_gell_mann(d, a, &mut out)).map(|mut v| { v.truncate(2*d*d); v }),
-        "pauli_channel_kraus" | "generalized_amplitude_damping_kraus" => {
-            let mut out = zeros(16);
-            let n = if f == "pauli_channel_kraus" { q::channel::pauli_channel_kraus(at(a,0)?, at(a,1)?, at(a,2)?, &mut out)? }
-                else { q::channel::generalized_amplitude_damping_kraus(at(a,0)?, at(a,1)?, &mut out)? };
-            Ok([vec![T::from_usize(n)], flat(&out)].concat())
-        }
-        "process_fidelity" | "average_gate_fidelity" => {
-            let (k, target) = split(a, 2*db); let (k, target) = (cm(k), cm(target));
-            (if f == "process_fidelity" { q::channel::process_fidelity(d, &k, &target) }
-            else { q::channel::average_gate_fidelity(d, &k, &target) }).map(|v| vec![v])
-        }
-        "partial_trace_multi" | "permute_subsystems" => {
-            let (dims, sel) = i.get(1..).unwrap_or_default().split_at(d); let mut out = zeros(4096);
-            let n = if f == "partial_trace_multi" { let keep: Vec<bool> = sel.iter().map(|v| *v == 1).collect(); q::composite::partial_trace_multi(dims, &keep, &m, &mut out)?.pow(2) }
-                else { q::composite::permute_subsystems(dims, sel, &m, &mut out)?; m.len() };
-            out.truncate(n); Ok(flat(&out))
-        }
-        "concurrence_pure" => q::concurrence::concurrence_pure(&m).map(|v| vec![v]),
-        "i_concurrence" => q::concurrence::i_concurrence(d, db, &m).map(|v| vec![v]),
-        "conditional_entropy" => q::entropy::conditional_entropy(d, db, &m, &mut zeros(12288)).map(|v| vec![v]),
-        "mutual_information" => q::entropy::mutual_information(d, db, &m, &mut zeros(12288)).map(|v| vec![v]),
-        _ => Err(invalid()),
-    }
-}
 
 #[rustfmt::skip]
 fn numbers<T: core::str::FromStr>(s: &str) -> Result<Vec<T>>
@@ -251,7 +242,7 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         }
         let args = numbers::<f64>(col("args")?)?;
         let a: Vec<T> = args.iter().copied().map(T::from_f64).collect();
-        let outcome = if extended { evaluate_extra(f, &dims, &a) } else { evaluate_0(f, v, &dims, &a) };
+        let outcome = evaluate_0(f, v, &dims, &a);
         let function = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == f.as_bytes()).ok_or("unknown function")?;
         let mut detail = RmQinfoErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
             expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
