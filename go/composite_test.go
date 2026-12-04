@@ -1,8 +1,6 @@
 package qinfo
 
-import (
-	"testing"
-)
+import "testing"
 
 func replayComposite[T Float](t *testing.T) {
 	replayGroup(t, replayPath[T](), 30, map[string]replayCall[T]{
