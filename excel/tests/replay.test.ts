@@ -78,6 +78,10 @@ await test("Given native results, when replayed through custom functions, then b
       assert.throws(invoke, expected, id);
     } else {
       const value = invoke();
+      if (typeof value !== "number") {
+        if (name.endsWith("_kraus") || name === "hermitian_eigen") assert.equal(value.length, 1, id);
+        else for (const column of value) assert.equal(column.length, 1, id);
+      }
       assert.deepEqual(bits(typeof value === "number" ? [value] : value.flat()), list(output), id);
     }
     seen.add(name);
