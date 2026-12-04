@@ -295,31 +295,20 @@ func TestPauliChannelKrausValidationOrder(t *testing.T) {
 
 func pauliValidation[T Float](t *testing.T) {
 	nan, inf := T(math.NaN()), T(math.Inf(1))
-	for _, c := range []struct {
-		px, py, pz T
-		name       string
-	}{
-		{nan, nan, nan, "px"},
-		{inf, 0, 0, "px"},
-		{-1, -1, -1, "px"},
-		{0, nan, nan, "py"},
-		{0, inf, 0, "py"},
-		{0, -1, -1, "py"},
-		{0, 0, nan, "pz"},
-		{0, 0, inf, "pz"},
-		{0, 0, -1, "pz"},
-		{2, 0, 0, "px"},
-		{0, 2, 0, "py"},
-		{0, 0, 2, "pz"},
-		{0.5, 0.5, 0.25, "pz"},
+	for name, cases := range map[string][][3]T{
+		"px": {{nan, nan, nan}, {inf, 0, 0}, {-1, -1, -1}, {2, 0, 0}},
+		"py": {{0, nan, nan}, {0, inf, 0}, {0, -1, -1}, {0, 2, 0}},
+		"pz": {{0, 0, nan}, {0, 0, inf}, {0, 0, -1}, {0, 0, 2}, {0.5, 0.5, 0.25}},
 	} {
-		out := []Complex[T]{NewComplex(T(7), T(-3))}
-		n, e := PauliChannelKraus(c.px, c.py, c.pz, out)
-		channelError(t, e, c.name)
-		if n != 0 {
-			t.Fatal("invalid call returned operators", n)
+		for _, p := range cases {
+			out := []Complex[T]{NewComplex(T(7), T(-3))}
+			n, e := PauliChannelKraus(p[0], p[1], p[2], out)
+			channelError(t, e, name)
+			if n != 0 {
+				t.Fatal("invalid call returned operators", n)
+			}
+			channelBits(t, out, []Complex[T]{NewComplex(T(7), T(-3))})
 		}
-		channelBits(t, out, []Complex[T]{NewComplex(T(7), T(-3))})
 	}
 	_, e := PauliChannelKraus(T(0), T(0), T(0), zeros[T](15))
 	channelError(t, e, "out")
