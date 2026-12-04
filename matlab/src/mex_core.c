@@ -1,12 +1,13 @@
 /* MEX gateway over the ricemath-qinfo C library. The table of calls is generated. */
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "mex.h"
 #include "ricemath_qinfo.h"
 
-#define ARG_ERR(msg) mexErrMsgIdAndTxt("ricemath:qinfo:invalid_input", "%s", (msg))
+#define ARG_ERR(msg) do { mexErrMsgIdAndTxt("ricemath:qinfo:invalid_input", "%s", (msg)); abort(); } while (0)
 
 typedef struct {
     int sp;
@@ -97,27 +98,24 @@ static void *slice_pack(const mxArray *a, int sp, int cplx, int integer)
     if ((!cplx && mxIsComplex(a)) || (!cplx && mxGetM(a) > 1U && mxGetN(a) > 1U)) {
         ARG_ERR("expected a real vector");
     }
-    size_t es = integer == 2 ? sizeof(size_t) : integer == 1 ? sizeof(int32_t) :
-                sp ? sizeof(float) : sizeof(double);
-    void *buf = mxCalloc(n * (cplx ? 2U : 1U) + 1U, es);
-    int source_sp = mxIsSingle(a);
-    const void *im = mxIsComplex(a) ? mxGetImagData(a) : NULL;
     size_t side = cplx && mxGetM(a) == mxGetN(a) ? (size_t)mxGetM(a) : 0U;
+    if (!integer) { return pack(a, sp, cplx, side); }
+    size_t es = integer == 2 ? sizeof(size_t) : sizeof(int32_t);
+    void *buf = mxCalloc(n + 1U, es);
     for (size_t k = 0; k < n; k++) {
-        size_t src = side > 0U ? (k % side) * side + k / side : k;
-        double v = get_elem(mxGetData(a), source_sp, src);
-        if (integer) {
-            if (!isfinite(v) || v < 0.0 || v > 64.0 || floor(v) != v) {
-                ARG_ERR("integer slice entry is out of range");
-            }
-            if (integer == 2) { ((size_t *)buf)[k] = (size_t)v; }
-            else { ((int32_t *)buf)[k] = (int32_t)v; }
-        } else {
-            put_elem(buf, sp, cplx ? 2U*k : k, v);
-            if (cplx) { put_elem(buf, sp, 2U*k+1U, im ? get_elem(im, source_sp, src) : 0.0); }
+        double v = get_elem(mxGetData(a), mxIsSingle(a), k);
+        if (!isfinite(v) || v < 0.0 || v > 64.0 || floor(v) != v) {
+            ARG_ERR("integer slice entry is out of range");
         }
+        if (integer == 2) { ((size_t *)buf)[k] = (size_t)v; }
+        else { ((int32_t *)buf)[k] = (int32_t)v; }
     }
     return buf;
+}
+
+static void slice_capacity(size_t olen, size_t wlen)
+{
+    if (olen > 1048576U || wlen > 2097152U) { ARG_ERR("buffer size exceeds limit"); }
 }
 
 static mxArray *slice_result(const void *out, int sp, int cplx, size_t n)
