@@ -248,10 +248,10 @@ One run with `go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Intel(R) Xe
 
 | Benchmark | ns/op |
 | --- | ---: |
-| BlochVectorGo | BENCH_BG |
-| BlochVectorCgo | BENCH_BC |
-| SuperoperatorFromChoiGo | BENCH_SG |
-| SuperoperatorFromChoiCgo | BENCH_SC |
+| BlochVectorGo | 11978 |
+| BlochVectorCgo | 21755 |
+| SuperoperatorFromChoiGo | 1991 |
+| SuperoperatorFromChoiCgo | 31771 |
 
 The timed loops call the functions directly; fixture loading and buffer creation happen before timing.
 Bloch uses the first good row in `values.tsv`; reshuffling uses the first good row in `tests/data/choi_superop.tsv`,
