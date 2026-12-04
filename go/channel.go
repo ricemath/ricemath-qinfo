@@ -28,11 +28,8 @@ func fourKraus[T Float](out []Complex[T], entries [16]T) (int, error) {
 // sqrt(pz) Z, returning four dimensionless operators. InvalidInputError checks
 // px, py, pz in [0,1], then nonnegative remainder (pz), then 16 entries in out.
 func PauliChannelKraus[T Float](px T, py T, pz T, out []Complex[T]) (int, error) {
-	for _, v := range []struct {
-		name string
-		p    T
-	}{{"px", px}, {"py", py}, {"pz", pz}} {
-		if e := checkUnit(v.name, v.p); e != nil {
+	for i, p := range [3]T{px, py, pz} {
+		if e := checkUnit([3]string{"px", "py", "pz"}[i], p); e != nil {
 			return 0, e
 		}
 	}

@@ -41,10 +41,9 @@ func channelReplay[T Float](t *testing.T) {
 
 func replayGateFidelity[T Float](t *testing.T) {
 	t.Helper()
-	path := dataPath[T]("gate_fidelity")
 	count := 0
 	for _, name := range []string{"process_fidelity", "average_gate_fidelity"} {
-		r := replay(t, path, name, func(_ string, i []int, a []T) ([]T, error) {
+		r := replay(t, dataPath[T]("gate_fidelity"), name, func(_ string, i []int, a []T) ([]T, error) {
 			k, u := split(cm(a), i[1])
 			var y T
 			var e error
@@ -64,10 +63,9 @@ func replayGateFidelity[T Float](t *testing.T) {
 
 func replayPauliChannels[T Float](t *testing.T) {
 	t.Helper()
-	path := dataPath[T]("pauli_channels")
 	count := 0
 	for _, name := range []string{"pauli_channel_kraus", "generalized_amplitude_damping_kraus"} {
-		r := replay(t, path, name, func(_ string, _ []int, a []T) ([]T, error) {
+		r := replay(t, dataPath[T]("pauli_channels"), name, func(_ string, _ []int, a []T) ([]T, error) {
 			out := zeros[T](16)
 			var n int
 			var e error
