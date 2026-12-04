@@ -231,12 +231,10 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         let dims = numbers::<usize>(col("ints")?)?;
         let mut ints = numbers::<i32>(col("ints")?)?;
         let extended = file != "values.tsv" && file != "values_f32.tsv";
-        if extended {
-            match f {
+        match f {
                 "gell_mann_vector" | "density_from_gell_mann" => ints.truncate(1),
                 "conditional_entropy" | "mutual_information" => ints.truncate(2),
                 _ => (),
-            }
         }
         match f {
             "partial_trace" | "partial_transpose" => ints.push(i32::from(subsystem(v)? == Subsystem::B)),
@@ -278,11 +276,8 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
             if code == 0 { hex(&result) } else { "-".into() }, if field.is_empty() { "-" } else { &field })?;
         count += 1;
     }
-    if (!extended_count(file) && count != 505) || failed { return Err(format!("{file}: {count} rows, failed={failed}").into()); }
+    if (file.starts_with("values") && count != 505) || failed { return Err(format!("{file}: {count} rows, failed={failed}").into()); }
     Ok(count)
-}
-fn extended_count(file: &str) -> bool {
-    !file.starts_with("values")
 }
 fn prove_gell_mann() -> Result<()> {
     for d in [2, 3, 8, 64] {
