@@ -21,10 +21,15 @@ function test_pkg(isolated)
     addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
             fullfile(root, 'target', 'matlab'));
     mex_file = which('ricemath_qinfo_mex');
-    archive = build_pkg(fullfile(scratch, 'build'), mex_file);
+    archive = build_pkg(fullfile(scratch, 'build output'), mex_file);
     assert(exist(archive, 'file'), 2);
+    assert(numel(dir(fullfile(scratch, 'build output'))), 3, 'staging folder remains');
+    check_archive(archive, scratch, root);
+    forbidden = fullfile(root, 'matlab', 'pkg', 'must-not-create');
+    fail('build_pkg(forbidden, mex_file)', 'outside the checkout');
+    assert(~exist(forbidden, 'dir'), 'builder wrote into the checkout');
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     clear ricemath_qinfo_mex;
     pkg('install', '-local', archive);
     pkg('load', 'ricemath-qinfo');
@@ -35,6 +40,35 @@ function test_pkg(isolated)
     pkg('unload', 'ricemath-qinfo');
     pkg('uninstall', '-local', 'ricemath-qinfo');
     assert(isempty(pkg('list')));
+end
+
+function check_archive(archive, scratch, root)
+    % Check staged inputs and generated INDEX independently of installation.
+    unpacked = fullfile(scratch, 'unpacked');
+    mkdir(unpacked);
+    untar(archive, unpacked);
+    description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
+    version = regexp(description, '(?m)^Version: (\S+)', 'tokens', 'once');
+    package = fullfile(unpacked, ['ricemath-qinfo-' version{1}]);
+    assert(fileread(fullfile(package, 'DESCRIPTION')), description);
+    for name = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, name{1})), fileread(fullfile(root, name{1})));
+    end
+    copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
+                       'Copyright[^\n]+', 'match', 'once');
+    assert(~isempty(strfind(description, ['Author: ' copyright])));
+    assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+    assert(~isempty(strfind(description, 'License: MIT OR Apache-2.0')));
+    assert(~isempty(strfind(description, 'Depends: octave (>= 8.0.0)')));
+    assert(fileread(fullfile(package, 'COPYING')), fileread(fullfile(root, 'LICENSE-MIT')));
+    index = fileread(fullfile(package, 'INDEX'));
+    names = [ricemath_qinfo_call('functions'); {'version'}];
+    for k = 1:numel(names)
+        assert(~isempty(strfind(index, [' ricemath.qinfo.' names{k} newline])));
+        wrapper = fullfile('inst', '+ricemath', '+qinfo', [names{k} '.m']);
+        assert(exist(fullfile(package, wrapper), 'file'), 2);
+    end
+    assert(exist(fullfile(package, 'gateway', 'mex_core.c'), 'file'), 2);
 end
 
 function restore_pkg(scratch)
