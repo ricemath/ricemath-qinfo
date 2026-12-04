@@ -1,6 +1,13 @@
 import { KIND, QinfoError } from "../../wasm/js/qinfo.js";
 import { call, column, engine, integer } from "./engine.ts";
-const channels = Object.freeze(["BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "AmplitudeDamping", "PhaseDamping"] as const);
+const channels = Object.freeze([
+  "BitFlip",
+  "PhaseFlip",
+  "BitPhaseFlip",
+  "Depolarizing",
+  "AmplitudeDamping",
+  "PhaseDamping",
+] as const);
 
 /**
  * Return the three Bloch coordinates of a qubit matrix.
