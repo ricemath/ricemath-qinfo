@@ -13,3 +13,4 @@ All new MATLAB lint and metric checks pass; README is exactly one added line. Wa
 Verified scope against the actual starting merge: only the seven named task files plus the mandatory worker note differ; no protected paths changed.
 - 2026-12-04T14:55:41Z launcher: no commit for 60 s; 463 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-1fcee60f383f4222a4182d315fcffcf0.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 The standard Rust test suite and doctests passed; the gate has moved to the no_std host test build.
+The no_std tests and doctests also passed; gate is now checking documentation and downstream bindings.
