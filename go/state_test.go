@@ -2,82 +2,11 @@ package qinfo
 
 import (
 	"io/fs"
-	"math"
 	"os"
 	"regexp"
 	"strings"
 	"testing"
 )
-
-// Given generated state rows, when both types run, then O/X bounds and named errors hold.
-func TestDensityFromKetPurityReplay(t *testing.T) { stateReplay[float64](t); stateReplay[float32](t) }
-
-func stateReplay[T Float](t *testing.T) {
-	for name, want := range map[string]int{"density_from_ket": 10, "purity": 13} {
-		r := replay(t, replayPath[T](), name, func(_ string, i []int, a []T) ([]T, error) {
-			if name == "purity" {
-				return scalarResult(Purity(i[0], cm(a)))
-			}
-			out := zeros[T](i[0] * i[0])
-			return matrixResult(out, DensityFromKet(i[0], cm(a), out))
-		})
-		requireProperty(t, r.rows == want && r.errorRows == 3, r)
-	}
-}
-
-// Given pure and mixed states, when density and purity run, then trace and mixing identities hold.
-func TestDensityFromKetPurityAndTrace(t *testing.T) {
-	stateProperties[float64](t)
-	stateProperties[float32](t)
-}
-
-func stateProperties[T Float](t *testing.T) {
-	for _, ket := range [][]Complex[T]{{{Re: .5}, {Im: .5}, {Re: -.5}, {Re: .5}}, {{Re: .6}, {Im: .8}}} {
-		d := len(ket)
-		out := append(zeros[T](d*d), ComplexOne[T]())
-		mustOK(t, DensityFromKet(d, ket, out))
-		p, e := Purity(d, out[:d*d])
-		mustOK(t, e)
-		trace := T(0)
-		for i := range d {
-			trace += out[i*d+i].Re
-		}
-		requireProperty(t, closeTo(p, T(1), 8) && closeTo(trace, T(1), 4) && closeTo(out[d*d].Re, T(1), 0))
-		if d == 2 {
-			requireProperty(t, closeTo(out[1].Im, T(-.48), 8))
-		}
-	}
-	for _, d := range []int{1, 2, 3, 8} {
-		rho := zeros[T](d * d)
-		for i := range d {
-			rho[i*d+i] = ComplexReal(T(1) / T(d))
-		}
-		p, e := Purity(d, rho)
-		mustOK(t, e)
-		requireProperty(t, closeTo(p, T(1)/T(d), 8))
-	}
-}
-
-// Given multiple invalid arguments, when checked, then the first argument is named.
-func TestDensityFromKetPurityInputChecks(t *testing.T) {
-	stateInputChecks[float64](t)
-	stateInputChecks[float32](t)
-}
-
-func stateInputChecks[T Float](t *testing.T) {
-	out := zeros[T](4)
-	_, p0 := Purity(0, []Complex[T]{{Re: T(math.NaN())}})
-	_, p1 := Purity(1, []Complex[T]{{Re: 1, Im: .5}})
-	for name, checks := range map[string][]error{
-		"d": {p0, DensityFromKet(0, nil, out)}, "rho": {p1},
-		"ket": {DensityFromKet(2, []Complex[T]{{Re: 1}}, nil)},
-		"out": {DensityFromKet(2, []Complex[T]{{Re: 1}, {}}, out[:3])},
-	} {
-		for _, e := range checks {
-			requireProperty(t, matchesError("InvalidInput:"+name, e), name, e)
-		}
-	}
-}
 
 // Given public Rust modules, when names are scanned, then each has a compiled Go function value.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {

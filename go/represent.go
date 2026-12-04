@@ -47,16 +47,16 @@ func choiDefect[T Float](d int, choi []Complex[T], unital bool) (T, error) {
 	for at := range d * d {
 		i, j := at/d, at%d
 		sum := ComplexZero[T]()
-			for k := range d {
-				at := (i*d+k)*block + j*d + k
-				if unital {
-					at = (k*d+i)*block + k*d + j
-				}
-				sum = sum.Add(choi[at])
+		for k := range d {
+			at := (i*d+k)*block + j*d + k
+			if unital {
+				at = (k*d+i)*block + k*d + j
 			}
-			if i == j {
-				sum = sum.Sub(ComplexOne[T]())
-			}
+			sum = sum.Add(choi[at])
+		}
+		if i == j {
+			sum = sum.Sub(ComplexOne[T]())
+		}
 		defect = fmax(defect, sum.Abs())
 	}
 	return defect, nil
