@@ -85,28 +85,25 @@ func ApplyKraus[T Float](d int, kraus []Complex[T], rho []Complex[T], out []Comp
 	}
 	clear(out[:d*d])
 	for m := 0; m < len(kraus); m += d * d {
-		applyKrausBlock(d, kraus[m:m+d*d], rho, out, work)
+		k := kraus[m : m+d*d]
+		for at := range d * d {
+			i, j := at/d, at%d
+			sum := ComplexZero[T]()
+			for l := range d {
+				sum = sum.Add(k[i*d+l].Mul(rho[l*d+j]))
+			}
+			work[at] = sum
+		}
+		for at := range d * d {
+			i, j := at/d, at%d
+			sum := ComplexZero[T]()
+			for l := range d {
+				sum = sum.Add(work[i*d+l].Mul(k[j*d+l].Conj()))
+			}
+			out[at] = out[at].Add(sum)
+		}
 	}
 	return nil
-}
-
-func applyKrausBlock[T Float](d int, k, rho, out, work []Complex[T]) {
-	for at := range d * d {
-		i, j := at/d, at%d
-		sum := ComplexZero[T]()
-		for l := range d {
-			sum = sum.Add(k[i*d+l].Mul(rho[l*d+j]))
-		}
-		work[at] = sum
-	}
-	for at := range d * d {
-		i, j := at/d, at%d
-		sum := ComplexZero[T]()
-		for l := range d {
-			sum = sum.Add(work[i*d+l].Mul(k[j*d+l].Conj()))
-		}
-		out[at] = out[at].Add(sum)
-	}
 }
 
 // Depolarize writes (1-p)rho+p Tr(rho)I/d in rho units, without normalization. InvalidInputError checks d, p in [0,1], finite rho of length d², then out capacity d².
