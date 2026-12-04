@@ -18,7 +18,9 @@ export function fromBits(hex: string): number {
 export async function results(): Promise<string[][]> {
   const path = process.env.RICEMATH_QINFO_RESULTS;
   assert.ok(path, "RICEMATH_QINFO_RESULTS must name the native results file");
-  return (await readFile(path, "utf8")).trimEnd().split("\n")
+  return (await readFile(path, "utf8"))
+    .trimEnd()
+    .split("\n")
     .filter((line: string): boolean => line.startsWith("R\t"))
     .map((line: string): string[] => line.split("\t"))
     .filter((row: string[]): boolean => row[1] === "f64");
@@ -26,8 +28,12 @@ export async function results(): Promise<string[][]> {
 export async function fixture(id: string): Promise<Record<string, string>> {
   const [name = "", line = "0"] = id.split(":");
   const folder = name.startsWith("values") ? "fixtures" : "data";
-  const lines = (await readFile(new URL(`../../../tests/${folder}/${name}`, import.meta.url), "utf8")).split("\n");
+  const lines = (
+    await readFile(new URL(`../../../tests/${folder}/${name}`, import.meta.url), "utf8")
+  ).split("\n");
   const header = lines.find((row: string): boolean => !row.startsWith("#")) ?? "";
   const fields = (lines[Number(line) - 1] ?? "").split("\t");
-  return Object.fromEntries(header.split("\t").map((key: string, i: number): [string, string] => [key, fields[i] ?? ""]));
+  return Object.fromEntries(
+    header.split("\t").map((key: string, i: number): [string, string] => [key, fields[i] ?? ""]),
+  );
 }

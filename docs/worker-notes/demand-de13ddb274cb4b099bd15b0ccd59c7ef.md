@@ -7,3 +7,4 @@ Replay test written first: confirmed missing bindings and missing results fail; 
 Added 25 Excel functions and eleven appended wasm bindings; preparing independent native fixture adapters.
 Native extra fixture adapters added; first build checks all new Rust calls compile.
 Focused Node replay executed against rebuilt wasm; resolving replay or lint findings next.
+Focused replay and clippy are running; native stream coverage includes six additional fixture pairs.

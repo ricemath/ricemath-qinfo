@@ -81,7 +81,7 @@ fn extra<T: Float>(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detai
     if ints.len() != count || ints.iter().any(|v| *v < 0) { return bad(detail, "invalid integer arguments"); }
     let i: Vec<usize> = ints.iter().map(|v| usize::try_from(*v).unwrap_or(0)).collect();
     let d = i.first().copied().unwrap_or(0); let db = i.get(1).copied().unwrap_or(0);
-    if matches!(f, 37 | 38) && (d > 64 || i.len() != 1 + 2 * d) { return bad(detail, "invalid subsystem lists"); }
+    if matches!(f, 37 | 38) && (d > 64 || i.len() < 1 + d) { return bad(detail, "invalid subsystem lists"); }
     let real: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
     let a = cm::<T>(args);
     let mut matrix = vec![Complex::<T>::zero(); 64 * 64];
