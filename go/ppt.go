@@ -10,17 +10,14 @@ func pptDims(da, db int) (int, error) {
 // PartialTranspose writes rho with the chosen subsystem transposed, in rho units; it accepts non-Hermitian matrices. InvalidInputError checks da, db, product<=MaxDim, finite rho of length (da*db)², which (A or B), then out capacity (da*db)². The output tail is kept.
 func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T]) error {
 	n, e := pptDims(da, db)
-	if e != nil {
+	if e := firstError(e, checkValues("rho", rho, n*n), invalidUnless(which == SubsystemA || which == SubsystemB, "which", "must be A or B"), checkRoom("out", len(out), n*n)); e != nil {
 		return e
 	}
-	if e := firstError(checkValues("rho", rho, n*n), invalidUnless(which == SubsystemA || which == SubsystemB, "which", "must be A or B"), checkRoom("out", len(out), n*n)); e != nil {
-		return e
-	}
-	for at := range n*n {
+	for at := range n * n {
 		i, k, j, l := at/n/db, at/n%db, at%n/db, at%n%db
-		source := (i*db+l)*n+j*db+k
+		source := (i*db+l)*n + j*db + k
 		if which == SubsystemA {
-			source = (j*db+k)*n+i*db+l
+			source = (j*db+k)*n + i*db + l
 		}
 		out[at] = rho[source]
 	}
@@ -29,13 +26,10 @@ func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T
 
 func ptValues[T Float](da, db int, rho, work []Complex[T], values []T) (int, error) {
 	n, e := pptDims(da, db)
-	if e != nil {
+	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), 2*n*n)); e != nil {
 		return 0, e
 	}
-	if e := firstError(checkHermitian("rho", n, rho), checkRoom("work", len(work), 2*n*n)); e != nil {
-		return 0, e
-	}
-	for at := range n*n {
+	for at := range n * n {
 		i, k, j, l := at/n/db, at/n%db, at%n/db, at%n%db
 		work[at] = hermAt(rho, n, i*db+l, j*db+k)
 	}
@@ -88,14 +82,11 @@ func realignDims(da, db int) (int, error) {
 // Realign writes R[i*da+k,j*db+l]=rho[i*db+j,k*db+l], in rho units. InvalidInputError checks da, da²<=MaxDim, db, da*db<=MaxDim, Hermitian rho, then out capacity (da*db)². It reads the Hermitian lower triangle and keeps the output tail.
 func Realign[T Float](da, db int, rho, out []Complex[T]) error {
 	n, e := realignDims(da, db)
-	if e != nil {
+	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("out", len(out), n*n)); e != nil {
 		return e
 	}
-	if e := firstError(checkHermitian("rho", n, rho), checkRoom("out", len(out), n*n)); e != nil {
-		return e
-	}
-	width := db*db
-	for at := range n*n {
+	width := db * db
+	for at := range n * n {
 		row, col := at/width, at%width
 		out[at] = hermAt(rho, n, row/da*db+col/db, row%da*db+col%db)
 	}
@@ -105,11 +96,8 @@ func Realign[T Float](da, db int, rho, out []Complex[T]) error {
 // CcnrNorm returns dimensionless Tr sqrt(R R†), the computable cross norm of realigned rho. InvalidInputError checks dimensions and Hermitian rho as Realign, then work capacity (da*db)²+2*da⁴; a negative Gram spectrum names rho. NoValueError means eigen iteration failed.
 func CcnrNorm[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 	n, e := realignDims(da, db)
-	if e != nil {
-		return 0, e
-	}
 	d, width := da*da, db*db
-	if e := firstError(checkHermitian("rho", n, rho), checkRoom("work", len(work), n*n+2*d*d)); e != nil {
+	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), n*n+2*d*d)); e != nil {
 		return 0, e
 	}
 	r, gram, scratch := work[:n*n], work[n*n:n*n+d*d], work[n*n+d*d:]
@@ -138,9 +126,7 @@ func spectralRootSum[T Float](name string, d int, a, work []Complex[T]) (T, erro
 	}
 	sum := T(0)
 	for _, x := range values[:d] {
-		if x > 0 {
-			sum += sqrt(x)
-		}
+		sum += sqrt(x)
 	}
 	return sum, nil
 }

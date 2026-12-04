@@ -17,7 +17,7 @@ func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 		return 0, e
 	}
 	diff, scratch := work[:d*d], work[d*d:]
-	for at := range d*d {
+	for at := range d * d {
 		diff[at] = hermAt(rho, d, at/d, at%d).Sub(hermAt(sigma, d, at/d, at%d))
 	}
 	var values [MaxDim]T
@@ -91,14 +91,14 @@ func HilbertSchmidtDistance[T Float](d int, rho, sigma []Complex[T]) (T, error) 
 		return 0, e
 	}
 	scale := T(0)
-	for at := range d*d {
+	for at := range d * d {
 		scale = fmax(scale, hermAt(rho, d, at/d, at%d).Sub(hermAt(sigma, d, at/d, at%d)).Abs())
 	}
 	if scale == 0 || !isFinite(scale) {
 		return scale, nil
 	}
 	sum := T(0)
-	for at := range d*d {
+	for at := range d * d {
 		z := hermAt(rho, d, at/d, at%d).Sub(hermAt(sigma, d, at/d, at%d))
 		sum += NewComplex(z.Re/scale, z.Im/scale).NormSqr()
 	}
@@ -119,7 +119,7 @@ func JensenShannonDivergence[T Float](d int, rho, sigma, work []Complex[T]) (T, 
 	if e != nil {
 		return 0, renameInput(e, "rho", "sigma")
 	}
-	for at := range d*d {
+	for at := range d * d {
 		middle[at] = hermAt(rho, d, at/d, at%d).Scale(.5).Add(hermAt(sigma, d, at/d, at%d).Scale(.5))
 	}
 	m, e := VonNeumannEntropy(d, middle, scratch)
