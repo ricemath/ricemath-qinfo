@@ -30,6 +30,18 @@ const CHANNELS = ["BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "Ampli
 // Argument kinds: i integer, v list of floats, f float, s subsystem "A"/"B", c channel name, p Pauli string.
 // Result kinds: n number, a Float64Array, b three numbers, e eigen pair, k Kraus operators.
 const TABLE = [
+  ["hilbertSchmidtDistance", "hilbert_schmidt_distance", "ivv", "n"],
+  ["jensenShannonDivergence", "jensen_shannon_divergence", "ivv", "n"],
+  ["realign", "realign", "iiv", "a"],
+  ["ccnrNorm", "ccnr_norm", "iiv", "n"],
+  ["superoperatorFromChoi", "superoperator_from_choi", "iv", "a"],
+  ["choiFromSuperoperator", "choi_from_superoperator", "iv", "a"],
+  ["tracePreservingDefect", "trace_preserving_defect", "iv", "n"],
+  ["unitalDefect", "unital_defect", "iv", "n"],
+  ["stinespringFromKraus", "stinespring_from_kraus", "iv", "a"],
+  ["krausFromStinespring", "kraus_from_stinespring", "iiv", "a"],
+  ["complementaryChannel", "complementary_channel", "ikv", "a"],
+
   ["densityFromGellMann", "density_from_gell_mann", "iv", "a"],
   ["pauliChannelKraus", "pauli_channel_kraus", "fff", "k"],
   ["generalizedAmplitudeDampingKraus", "generalized_amplitude_damping_kraus", "ff", "k"],

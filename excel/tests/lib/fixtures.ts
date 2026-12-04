@@ -33,8 +33,8 @@ export async function results(): Promise<string[][]> {
     text = extra;
   }
   const lines = text.trimEnd().split("\n");
-  assert.equal(lines.pop(), "END 2098", "complete extended native stream");
-  assert.equal(lines.length, 2098);
+  assert.equal(lines.pop(), "END 2584", "complete extended native stream");
+  assert.equal(lines.length, 2584);
   const rows = lines.map((line: string): string[] => line.split("\t"));
   assert.ok(rows.every((row: string[]): boolean => row[0] === "R" && row.length === 9));
   return rows.filter((row: string[]): boolean => row[1] === "f64");
