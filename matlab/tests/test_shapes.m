@@ -83,7 +83,8 @@ end
 %!   rbits = reshape(dec2hex(typecast(real(r(:)), 'uint64'), 16).', 1, []);
 %!   assert(rbits, strjoin(h(cases{k, 3} - 'A' + 1), ''));
 %!   ibits = reshape(dec2hex(typecast(imag(r(:)), 'uint64'), 16).', 1, []);
-%!   assert(ibits, strrep(cases{k, 4}, 'D', 'A'));
+%!   expected = strrep(cases{k, 4}, 'D', 'A');
+%!   assert(ibits, strjoin(h(expected - 'A' + 1), ''));
 %!   if ~strcmp(cases{k, 1}, 'error_kind')
 %!     r32 = fn(cellfun(@single, args, 'UniformOutput', false){:});
 %!     assert(class(r32), 'single');
