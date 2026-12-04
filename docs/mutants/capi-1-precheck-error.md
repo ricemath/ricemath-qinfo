@@ -23,6 +23,14 @@ buffers against core result bits. Private text tests cover zero and one-byte buf
 short capacity, NUL padding, and UTF-8 truncation. Oversized pointers are deliberately avoided:
 if the size check is mutated, those calls can construct invalid slices before any core validation.
 
+The existing regression tests were present on the starting head of this redo. The redo adds
+`mutant_regressions::detail_text_uses_exact_field_and_reason_capacities` and
+`mutant_regressions::detail_text_preserves_utf8_at_both_capacity_boundaries`: these check
+`Fault::detail()` against all bytes of the actual 32-byte and 128-byte arrays, covering
+ASCII below, at and above the text limit and a multibyte character crossing each limit.
+The five private regression tests and eight exported-function regression tests pass in
+0.00 seconds per suite; focused C API clippy also passes.
+
 ## Timeout
 
 | Location | Mutation | Loop limit |
