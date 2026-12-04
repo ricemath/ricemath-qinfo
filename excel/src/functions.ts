@@ -33,7 +33,10 @@ export function density_from_bloch(r: number[][]): number[][] {
  */
 export function pauli_expectation(paulis: number[][], rho: number[][]): number {
   return call((): number => {
-    const text = paulis.flat().map((p: number): string => "IXYZ".charAt(integer(p, "paulis", 0, 3))).join("");
+    const text = paulis
+      .flat()
+      .map((p: number): string => "IXYZ".charAt(integer(p, "paulis", 0, 3)))
+      .join("");
     return engine().f64.pauliExpectation(text, rho.flat());
   });
 }
@@ -45,5 +48,7 @@ export function pauli_expectation(paulis: number[][], rho: number[][]): number {
  * @returns Dimensionless d*d-1 coordinates as a column; at d=2 the order is (X, Y, Z).
  */
 export function gell_mann_vector(d: number, rho: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.gellMannVector(integer(d, "d", 2, 64), rho.flat())));
+  return call((): number[][] =>
+    column(engine().f64.gellMannVector(integer(d, "d", 2, 64), rho.flat())),
+  );
 }

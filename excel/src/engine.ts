@@ -22,14 +22,20 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof QinfoError)) throw error;
-    const code = error.kind === KIND.INVALID_INPUT || error.kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
+    const code =
+      error.kind === KIND.INVALID_INPUT || error.kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, `${error.field}: ${error.reason}`);
   }
 }
 
 export function integer(value: number, name: string, min: number, max: number): number {
   if (!Number.isInteger(value) || value < min || value > max)
-    throw new QinfoError(KIND.INVALID_INPUT, "invalid_input", name, `must be an integer in ${min}..${max}`);
+    throw new QinfoError(
+      KIND.INVALID_INPUT,
+      "invalid_input",
+      name,
+      `must be an integer in ${min}..${max}`,
+    );
   return value;
 }
 export function column(values: ArrayLike<number>): number[][] {
