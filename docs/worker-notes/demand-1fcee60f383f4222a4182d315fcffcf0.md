@@ -18,3 +18,4 @@ C smoke tests, embedded builds, WebAssembly bit replay, and Python binding tests
 Gate stopped because staticcheck tried to cache outside the writable sandbox; rerunning with XDG_CACHE_HOME in the permitted temporary directory, without changing project files.
 The cache-adjusted gate has passed Rust, C, WebAssembly, and Python again and reached Go static analysis; no code changes since the passing focused checks.
 Go static analysis reports zero issues and race tests pass with the temporary cache; gate is now on cross-builds before Perl/MATLAB/Excel checks.
+Cross-platform Go builds are still running; all completed checks remain green, with no further source edits.
