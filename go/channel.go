@@ -84,16 +84,16 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 	clear(out[:4*n])
 	a, b := sqrt(1-p), sqrt(p)
 	switch channel {
-	case QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelBitPhaseFlip:
+	case QubitChannelBitFlip:
 		out[0], out[3] = ComplexReal(a), ComplexReal(a)
-		switch {
-		case channel == QubitChannelPhaseFlip:
-			out[4], out[7] = ComplexReal(b), ComplexReal(-b)
-		case channel == QubitChannelBitPhaseFlip:
-			out[5], out[6] = NewComplex(T(0), -b), NewComplex(T(0), b)
-		default:
-			out[5], out[6] = ComplexReal(b), ComplexReal(b)
-		}
+		out[5], out[6] = ComplexReal(b), ComplexReal(b)
+	case QubitChannelPhaseFlip:
+		out[0], out[3] = ComplexReal(a), ComplexReal(a)
+		out[4], out[7] = ComplexReal(b), ComplexReal(-b)
+	case QubitChannelBitPhaseFlip:
+		out[0], out[3] = ComplexReal(a), ComplexReal(a)
+		out[5], out[6] = NewComplex(T(0), -b), NewComplex(T(0), b)
+
 	case QubitChannelDepolarizing:
 		c, q := sqrt(1-T(T(0.75)*p)), sqrt(T(T(0.25)*p))
 		out[0], out[3] = ComplexReal(c), ComplexReal(c)
