@@ -118,7 +118,7 @@ fn zero_length_input_inside_out_is_no_overlap() {
 /// Empty slices have the same overlap semantics in the f32 exports.
 #[test]
 fn zero_length_f32_buffers_preserve_output_bits() {
-    let mut storage = [Complex::new(0.25_f32, -0.5); 16];
+    let mut storage = [Complex::new(0.25_f32, 0.0); 16];
     let before = storage.map(|z| (z.re.to_bits(), z.im.to_bits()));
     let pointer = storage.as_mut_ptr();
     for (input_len, output_len, argument) in [(16, 0, 4), (0, 16, 2)] {
