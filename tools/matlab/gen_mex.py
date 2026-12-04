@@ -176,14 +176,14 @@ def wrapper_text(name: str, desc: dict) -> str:
     unit = " (bits)" if "entropy" in name else ""
     calls = "".join(", " + a for a in names)
     return "\n".join([
-        f"function result = {name}({args})",
+        f"function varargout = {name}({args})",
         f"% {name.upper()}  Call rm_qinfo_{name} of the C library.",
         f"%   result = ricemath.qinfo.{name}({args})",
         f"%   Inputs: {args}; a double or single array (matrices are d x d, unitless).",
         f"%   Output: result, in the class of the inputs{unit}; buffers are C-order columns.",
         "%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.",
         COPYRIGHT,
-        f"result = ricemath_qinfo_call('{name}'{calls});",
+        f"[varargout{{1:max(nargout, 1)}}] = ricemath_qinfo_call('{name}'{calls});",
         "end", ""])
 
 
@@ -289,7 +289,7 @@ def slice_thunk(name: str, params: Params) -> str:
                 "d*d" if n == "vectors_len" else n for _, n in params]
         suffix = "_f32" if sp else ""
         code += [f"        int32_t status = rm_qinfo_{name}{suffix}({', '.join(call)});",
-                 "        if (status != 0) { raise_status(status, &det); }"]
+                 f"        if (return_status(status, &det, nlhs, plhs, {2 if {'count', 'vectors'} & names else 1})) {{ return; }}"]
         primary = next(n for _, n in params if n in {"out", "result", "values"})
         typ = next(t for t, n in params if n == primary)
         trims = {"qubit_channel_kraus": "count*4U", "pauli_channel_kraus": "count*4U",

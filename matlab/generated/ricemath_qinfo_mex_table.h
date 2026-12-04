@@ -370,7 +370,7 @@ static void slice_hermitian_eigen(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex *vectors = mxCalloc((d*d) + 1U, sizeof(rm_qinfo_complex));
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_hermitian_eigen(d, a, a_len, values, olen, vectors, d*d, work, wlen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(values, 0, 0, olen);
         if (nlhs > 1) { plhs[1] = slice_result(vectors, 0, 1, d*d); }
         mxFree(a);
@@ -394,7 +394,7 @@ static void slice_hermitian_eigen(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex_f32 *vectors = mxCalloc((d*d) + 1U, sizeof(rm_qinfo_complex_f32));
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_hermitian_eigen_f32(d, a, a_len, values, olen, vectors, d*d, work, wlen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(values, 1, 0, olen);
         if (nlhs > 1) { plhs[1] = slice_result(vectors, 1, 1, d*d); }
         mxFree(a);
@@ -420,7 +420,7 @@ static void slice_density_from_ket(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_density_from_ket(d, ket, ket_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(ket);
         mxFree(out);
@@ -439,7 +439,7 @@ static void slice_density_from_ket(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_density_from_ket_f32(d, ket, ket_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(ket);
         mxFree(out);
@@ -466,7 +466,7 @@ static void slice_kron(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_kron(da, a, a_len, db, b, b_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(a);
         mxFree(b);
@@ -490,7 +490,7 @@ static void slice_kron(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_kron_f32(da, a, a_len, db, b, b_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(a);
         mxFree(b);
@@ -517,7 +517,7 @@ static void slice_partial_trace(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_partial_trace(da, db, keep, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -539,7 +539,7 @@ static void slice_partial_trace(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_partial_trace_f32(da, db, keep, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -565,7 +565,7 @@ static void slice_partial_transpose(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_partial_transpose(da, db, which, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -587,7 +587,7 @@ static void slice_partial_transpose(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_partial_transpose_f32(da, db, which, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -613,7 +613,7 @@ static void slice_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_negativity(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -636,7 +636,7 @@ static void slice_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_negativity_f32(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -663,7 +663,7 @@ static void slice_log_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_log_negativity(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -686,7 +686,7 @@ static void slice_log_negativity(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_log_negativity_f32(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -710,7 +710,7 @@ static void slice_pauli_expectation(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_pauli_expectation(paulis, paulis_len, rho, rho_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(paulis);
         mxFree(rho);
@@ -730,7 +730,7 @@ static void slice_pauli_expectation(int nlhs, mxArray **plhs, const mxArray **ar
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_pauli_expectation_f32(paulis, paulis_len, rho, rho_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(paulis);
         mxFree(rho);
@@ -752,7 +752,7 @@ static void slice_qubit_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_qubit_channel_kraus(channel, p, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 0, 1, count*4U);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(out);
@@ -769,7 +769,7 @@ static void slice_qubit_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_qubit_channel_kraus_f32(channel, p, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 1, 1, count*4U);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(out);
@@ -795,7 +795,7 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_apply_kraus(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(kraus);
         mxFree(rho);
@@ -819,7 +819,7 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_apply_kraus_f32(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(kraus);
         mxFree(rho);
@@ -845,7 +845,7 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_depolarize(d, p, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -865,7 +865,7 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_depolarize_f32(d, p, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -888,7 +888,7 @@ static void slice_choi_from_kraus(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_choi_from_kraus(d, kraus, kraus_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(kraus);
         mxFree(out);
@@ -907,7 +907,7 @@ static void slice_choi_from_kraus(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_choi_from_kraus_f32(d, kraus, kraus_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(kraus);
         mxFree(out);
@@ -930,7 +930,7 @@ static void slice_superoperator_from_kraus(int nlhs, mxArray **plhs, const mxArr
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_superoperator_from_kraus(d, kraus, kraus_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(kraus);
         mxFree(out);
@@ -949,7 +949,7 @@ static void slice_superoperator_from_kraus(int nlhs, mxArray **plhs, const mxArr
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_superoperator_from_kraus_f32(d, kraus, kraus_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(kraus);
         mxFree(out);
@@ -975,7 +975,7 @@ static void slice_ptm_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         double *out = mxCalloc((olen) + 1U, sizeof(double));
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_ptm_from_kraus(n_qubits, kraus, kraus_len, out, olen, work, wlen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 0, olen);
         mxFree(kraus);
         mxFree(out);
@@ -998,7 +998,7 @@ static void slice_ptm_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         float *out = mxCalloc((olen) + 1U, sizeof(float));
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_ptm_from_kraus_f32(n_qubits, kraus, kraus_len, out, olen, work, wlen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 0, olen);
         mxFree(kraus);
         mxFree(out);
@@ -1023,7 +1023,7 @@ static void slice_kraus_from_choi(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_kraus_from_choi(d, choi, choi_len, out, olen, work, wlen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 0, 1, count*d*d);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(choi);
@@ -1045,7 +1045,7 @@ static void slice_kraus_from_choi(int nlhs, mxArray **plhs, const mxArray **args
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_kraus_from_choi_f32(d, choi, choi_len, out, olen, work, wlen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 1, 1, count*d*d);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(choi);
@@ -1070,7 +1070,7 @@ static void slice_haar_state(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_haar_state(d, normals, normals_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(normals);
         mxFree(out);
@@ -1089,7 +1089,7 @@ static void slice_haar_state(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_haar_state_f32(d, normals, normals_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(normals);
         mxFree(out);
@@ -1112,7 +1112,7 @@ static void slice_haar_unitary(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_haar_unitary(d, normals, normals_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(normals);
         mxFree(out);
@@ -1131,7 +1131,7 @@ static void slice_haar_unitary(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_haar_unitary_f32(d, normals, normals_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(normals);
         mxFree(out);
@@ -1154,7 +1154,7 @@ static void slice_gell_mann_vector(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         double *out = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_gell_mann_vector(d, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 0, olen);
         mxFree(rho);
         mxFree(out);
@@ -1173,7 +1173,7 @@ static void slice_gell_mann_vector(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         float *out = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_gell_mann_vector_f32(d, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 0, olen);
         mxFree(rho);
         mxFree(out);
@@ -1196,7 +1196,7 @@ static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_density_from_gell_mann(d, r, r_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(r);
         mxFree(out);
@@ -1215,7 +1215,7 @@ static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_density_from_gell_mann_f32(d, r, r_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(r);
         mxFree(out);
@@ -1237,7 +1237,7 @@ static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_pauli_channel_kraus(px, py, pz, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 0, 1, count*4U);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(out);
@@ -1255,7 +1255,7 @@ static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_pauli_channel_kraus_f32(px, py, pz, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 1, 1, count*4U);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(out);
@@ -1276,7 +1276,7 @@ static void slice_generalized_amplitude_damping_kraus(int nlhs, mxArray **plhs, 
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_generalized_amplitude_damping_kraus(gamma, p, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 0, 1, count*4U);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(out);
@@ -1293,7 +1293,7 @@ static void slice_generalized_amplitude_damping_kraus(int nlhs, mxArray **plhs, 
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_generalized_amplitude_damping_kraus_f32(gamma, p, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 1, 1, count*4U);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(out);
@@ -1318,7 +1318,7 @@ static void slice_process_fidelity(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_process_fidelity(d, kraus, kraus_len, target, target_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(kraus);
         mxFree(target);
@@ -1340,7 +1340,7 @@ static void slice_process_fidelity(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_process_fidelity_f32(d, kraus, kraus_len, target, target_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(kraus);
         mxFree(target);
@@ -1366,7 +1366,7 @@ static void slice_average_gate_fidelity(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_average_gate_fidelity(d, kraus, kraus_len, target, target_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(kraus);
         mxFree(target);
@@ -1388,7 +1388,7 @@ static void slice_average_gate_fidelity(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_average_gate_fidelity_f32(d, kraus, kraus_len, target, target_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(kraus);
         mxFree(target);
@@ -1414,7 +1414,7 @@ static void slice_partial_trace_multi(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_partial_trace_multi(dims, dims_len, keep, keep_len, rho, rho_len, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 0, 1, count*count);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(dims);
@@ -1438,7 +1438,7 @@ static void slice_partial_trace_multi(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_partial_trace_multi_f32(dims, dims_len, keep, keep_len, rho, rho_len, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 1, 1, count*count);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(dims);
@@ -1466,7 +1466,7 @@ static void slice_permute_subsystems(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_permute_subsystems(dims, dims_len, perm, perm_len, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(dims);
         mxFree(perm);
@@ -1489,7 +1489,7 @@ static void slice_permute_subsystems(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_permute_subsystems_f32(dims, dims_len, perm, perm_len, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(dims);
         mxFree(perm);
@@ -1512,7 +1512,7 @@ static void slice_concurrence_pure(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_concurrence_pure(psi, psi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(psi);
         mxFree(result);
@@ -1529,7 +1529,7 @@ static void slice_concurrence_pure(int nlhs, mxArray **plhs, const mxArray **arg
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_concurrence_pure_f32(psi, psi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(psi);
         mxFree(result);
@@ -1554,7 +1554,7 @@ static void slice_i_concurrence(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_i_concurrence(da, db, psi, psi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(psi);
         mxFree(result);
@@ -1575,7 +1575,7 @@ static void slice_i_concurrence(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_i_concurrence_f32(da, db, psi, psi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(psi);
         mxFree(result);
@@ -1601,7 +1601,7 @@ static void slice_conditional_entropy(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_conditional_entropy(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -1624,7 +1624,7 @@ static void slice_conditional_entropy(int nlhs, mxArray **plhs, const mxArray **
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_conditional_entropy_f32(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -1651,7 +1651,7 @@ static void slice_mutual_information(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_mutual_information(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -1674,7 +1674,7 @@ static void slice_mutual_information(int nlhs, mxArray **plhs, const mxArray **a
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_mutual_information_f32(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -1701,7 +1701,7 @@ static void slice_jensen_shannon_divergence(int nlhs, mxArray **plhs, const mxAr
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_jensen_shannon_divergence(d, rho, rho_len, sigma, sigma_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(rho);
         mxFree(sigma);
@@ -1725,7 +1725,7 @@ static void slice_jensen_shannon_divergence(int nlhs, mxArray **plhs, const mxAr
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_jensen_shannon_divergence_f32(d, rho, rho_len, sigma, sigma_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(rho);
         mxFree(sigma);
@@ -1752,7 +1752,7 @@ static void slice_realign(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_realign(da, db, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -1773,7 +1773,7 @@ static void slice_realign(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_realign_f32(da, db, rho, rho_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(rho);
         mxFree(out);
@@ -1799,7 +1799,7 @@ static void slice_ccnr_norm(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_ccnr_norm(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -1822,7 +1822,7 @@ static void slice_ccnr_norm(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_ccnr_norm_f32(da, db, rho, rho_len, work, wlen, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(rho);
         mxFree(work);
@@ -1846,7 +1846,7 @@ static void slice_superoperator_from_choi(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_superoperator_from_choi(d, choi, choi_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(choi);
         mxFree(out);
@@ -1865,7 +1865,7 @@ static void slice_superoperator_from_choi(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_superoperator_from_choi_f32(d, choi, choi_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(choi);
         mxFree(out);
@@ -1888,7 +1888,7 @@ static void slice_choi_from_superoperator(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_choi_from_superoperator(d, superop, superop_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(superop);
         mxFree(out);
@@ -1907,7 +1907,7 @@ static void slice_choi_from_superoperator(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_choi_from_superoperator_f32(d, superop, superop_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(superop);
         mxFree(out);
@@ -1930,7 +1930,7 @@ static void slice_trace_preserving_defect(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_trace_preserving_defect(d, choi, choi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(choi);
         mxFree(result);
@@ -1949,7 +1949,7 @@ static void slice_trace_preserving_defect(int nlhs, mxArray **plhs, const mxArra
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_trace_preserving_defect_f32(d, choi, choi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(choi);
         mxFree(result);
@@ -1972,7 +1972,7 @@ static void slice_unital_defect(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         double *result = mxCalloc((olen) + 1U, sizeof(double));
         int32_t status = rm_qinfo_unital_defect(d, choi, choi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 0, 0, olen);
         mxFree(choi);
         mxFree(result);
@@ -1991,7 +1991,7 @@ static void slice_unital_defect(int nlhs, mxArray **plhs, const mxArray **args)
         rm_qinfo_error_detail det = {0};
         float *result = mxCalloc((olen) + 1U, sizeof(float));
         int32_t status = rm_qinfo_unital_defect_f32(d, choi, choi_len, result, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(result, 1, 0, olen);
         mxFree(choi);
         mxFree(result);
@@ -2014,7 +2014,7 @@ static void slice_stinespring_from_kraus(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_stinespring_from_kraus(d, kraus, kraus_len, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(kraus);
@@ -2034,7 +2034,7 @@ static void slice_stinespring_from_kraus(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_stinespring_from_kraus_f32(d, kraus, kraus_len, out, olen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(kraus);
@@ -2060,7 +2060,7 @@ static void slice_kraus_from_stinespring(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_kraus_from_stinespring(d, n, v, v_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         mxFree(v);
         mxFree(out);
@@ -2081,7 +2081,7 @@ static void slice_kraus_from_stinespring(int nlhs, mxArray **plhs, const mxArray
         rm_qinfo_error_detail det = {0};
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_kraus_from_stinespring_f32(d, n, v, v_len, out, olen, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 1)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         mxFree(v);
         mxFree(out);
@@ -2107,7 +2107,7 @@ static void slice_complementary_channel(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
         rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
         int32_t status = rm_qinfo_complementary_channel(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 0, 1, olen);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(kraus);
@@ -2132,7 +2132,7 @@ static void slice_complementary_channel(int nlhs, mxArray **plhs, const mxArray 
         rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
         rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
         int32_t status = rm_qinfo_complementary_channel_f32(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &count, &det);
-        if (status != 0) { raise_status(status, &det); }
+        if (return_status(status, &det, nlhs, plhs, 2)) { return; }
         plhs[0] = slice_result(out, 1, 1, olen);
         if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
         mxFree(kraus);

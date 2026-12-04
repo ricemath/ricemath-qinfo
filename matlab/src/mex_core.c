@@ -58,15 +58,30 @@ static void *pack(const mxArray *m, int sp, int cplx, size_t side)
     return buf;
 }
 
-static void raise_status(int32_t status, const rm_qinfo_error_detail *det)
+/* The helper requests all value outputs followed by the optional error. */
+static int return_status(int32_t status, const rm_qinfo_error_detail *det,
+                         int nlhs, mxArray **plhs, int outputs)
 {
-    char id[96];
-    char msg[sizeof(det->reason) + 1U];
-    const char *kind = rm_qinfo_error_kind_name(status);
-    (void)snprintf(id, sizeof id, "ricemath:qinfo:%s", kind);
-    memcpy(msg, det->reason, sizeof(det->reason));
-    msg[sizeof(det->reason)] = '\0';
-    mexErrMsgIdAndTxt(id, "%s", (msg[0] != '\0') ? msg : kind);
+    if (nlhs > outputs) {
+        mxArray *err = mxCreateDoubleMatrix(0, 0, mxREAL);
+        if (status != 0) {
+            const char *fields[] = {"status", "code", "kind_name", "field", "reason", "set"};
+            mxDestroyArray(err);
+            err = mxCreateStructMatrix(1, 1, 6, fields);
+            mxSetField(err, 0, "status", mxCreateDoubleScalar((double)status));
+            mxSetField(err, 0, "code", mxCreateDoubleScalar((double)det->code));
+            mxSetField(err, 0, "kind_name", mxCreateString(rm_qinfo_error_kind_name(status)));
+            mxSetField(err, 0, "field", mxCreateString(det->field));
+            mxSetField(err, 0, "reason", mxCreateString(det->reason));
+            mxSetField(err, 0, "set", mxCreateDoubleScalar((double)det->set));
+        }
+        plhs[outputs] = err;
+    }
+    if (status == 0) { return 0; }
+    for (int i = 0; i < outputs; i++) {
+        plhs[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return 1;
 }
 
 /* Slice dispatch uses independent typed copies, including integer metadata. */
@@ -274,7 +289,9 @@ static void run_call(const fn_desc *f, int nlhs, mxArray *plhs[], int nrhs, cons
         double s = (sarg != NULL) ? get_elem(mxGetData(sarg), mxIsSingle(sarg), e) : 0.0;
         int32_t st = f->call(job.sp, job.d, job.in, job.ilen, s, out, job.nout, work, wlen, &det);
         if (st != 0) {
-            raise_status(st, &det);
+            (void)return_status(st, &det, nlhs, plhs, 1);
+            mxDestroyArray(res);
+            return;
         }
         if (job.nout == 1U && !f->out_cplx) {
             put_elem(mxGetData(res), job.sp, e, get_elem(out, job.sp, 0U));
@@ -284,7 +301,8 @@ static void run_call(const fn_desc *f, int nlhs, mxArray *plhs[], int nrhs, cons
         store_matrix(res, &job, out, f->out_cplx);
     }
     plhs[0] = res;
-    (void)nlhs;
+    rm_qinfo_error_detail success = {0};
+    (void)return_status(0, &success, nlhs, plhs, 1);
 }
 
 static void list_functions(mxArray *plhs[])
@@ -307,7 +325,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     for (size_t i = 0; i < (size_t)SLICE_COUNT; i++) {
         if (strcmp(name, SLICE_TABLE[i].name) == 0) {
-            if (nrhs != SLICE_TABLE[i].nin + 1 || nlhs > 2) { ARG_ERR("wrong argument count"); }
+            if (nrhs != SLICE_TABLE[i].nin + 1 || nlhs > 3) { ARG_ERR("wrong argument count"); }
             SLICE_TABLE[i].call(nlhs, plhs, prhs + 1);
             return;
         }
