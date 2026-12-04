@@ -34,12 +34,19 @@ end
 %! assert(class(ricemath.qinfo.purity(single(eye(2) / 2))), 'single');
 
 % An invalid input throws its identifier.
-%!error <ricemath:qinfo:invalid_input> ricemath.qinfo.purity(ones(2, 3))
+%!test
+%! try
+%!   ricemath.qinfo.purity(ones(2, 3));
+%!   error('expected invalid input');
+%! catch err
+%!   assert(err.identifier, 'ricemath:qinfo:invalid_input');
+%! end
 %!test
 %! try
 %!   ricemath.qinfo.purity(ones(3, 3) * 2);
+%!   error('expected invalid input');
 %! catch err
-%!   assert(err.identifier(1:15), 'ricemath:qinfo:');
+%!   assert(err.identifier, 'ricemath:qinfo:invalid_input');
 %! end
 
 % The version equals the one in Cargo.toml.
