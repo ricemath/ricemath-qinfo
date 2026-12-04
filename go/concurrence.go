@@ -12,6 +12,7 @@ func ConcurrencePure[T Float](psi []Complex[T]) (T, error) {
 	}
 	return T(2*psi[0].Mul(psi[3]).Sub(psi[1].Mul(psi[2])).Abs()) / norm, nil
 }
+
 func ketNorm[T Float](psi []Complex[T]) (T, error) {
 	norm := T(0)
 	for _, z := range psi {
@@ -101,6 +102,7 @@ func Concurrence[T Float](rho, work []Complex[T]) (T, error) {
 	}
 	return fmax(((values[3]-values[2])-values[1])-values[0], 0), nil
 }
+
 func spinFlip[T Float](rho []Complex[T], i, j int) Complex[T] {
 	si, sj := T(1), T(1)
 	if i == 0 || i == 3 {

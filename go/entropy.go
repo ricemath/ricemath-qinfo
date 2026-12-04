@@ -103,6 +103,7 @@ func RelativeEntropy[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	}
 	return s, nil
 }
+
 func entropySum[T Float](values []T) T {
 	s := T(0)
 	for _, x := range values {
@@ -112,6 +113,7 @@ func entropySum[T Float](values []T) T {
 	}
 	return s
 }
+
 func trimSpectrum[T Float](name string, d int, values []T) (T, error) {
 	top := T(0)
 	for _, x := range values {
@@ -142,6 +144,7 @@ func MutualInformation[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 	ab, a, b, e := bipartiteEntropies(da, db, rho, work)
 	return (a + b) - ab, e
 }
+
 func bipartiteEntropies[T Float](da, db int, rho, work []Complex[T]) (T, T, T, error) {
 	if e := firstError(checkDim("da", da), checkDim("db", db)); e != nil {
 		return 0, 0, 0, e

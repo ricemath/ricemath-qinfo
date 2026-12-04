@@ -7,10 +7,11 @@ func TestConditionalEntropyMutualInformationEntropyReplay(t *testing.T) {
 	entropyReplay[float64](t)
 	entropyReplay[float32](t)
 }
+
 func entropyReplay[T Float](t *testing.T) {
 	total := 0
-	for _, path := range []string{replayPath[T](), dataPath[T]("bipartite_entropy")} {
-		for _, name := range []string{"shannon_entropy", "von_neumann_entropy", "renyi_entropy", "relative_entropy", "conditional_entropy", "mutual_information"} {
+	for group, path := range []string{replayPath[T](), dataPath[T]("bipartite_entropy")} {
+		for _, name := range [][]string{{"shannon_entropy", "von_neumann_entropy", "renyi_entropy", "relative_entropy"}, {"conditional_entropy", "mutual_information"}}[group] {
 			r := replay(t, path, name, func(_ string, i []int, a []T) ([]T, error) {
 				var y T
 				var e error
