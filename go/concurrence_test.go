@@ -35,3 +35,79 @@ func concurrenceReplay[T Float](t *testing.T) {
 		t.Fatal(total)
 	}
 }
+
+// Given Bell, product and Werner states, when concurrence is evaluated, then identities, monotonicity and argument order hold.
+func TestConcurrenceProperties(t *testing.T) {
+	concurrenceProperties[float64](t)
+	concurrenceProperties[float32](t)
+}
+
+func concurrenceProperties[T Float](t *testing.T) {
+	previous := T(0)
+	for _, p := range []T{0, .25, T(1) / 3, .5, .75, 1} {
+		rho := zeros[T](16)
+		for i := range 4 {
+			rho[i*4+i] = ComplexReal((1 - p) / 4)
+		}
+		rho[5].Re += T(p * .5)
+		rho[10].Re += T(p * .5)
+		rho[6] = ComplexReal(T(-p * .5))
+		rho[9] = rho[6]
+		c, e := Concurrence(rho, zeros[T](64))
+		mustOK(t, e)
+		want := fmax(T((T(3*p)-1)*.5), 0)
+		if !closeTo(c, want, 64) {
+			t.Fatal(c, want)
+		}
+		formation, e := EntanglementOfFormation(rho, zeros[T](64))
+		mustOK(t, e)
+		if formation < previous {
+			t.Fatal("monotonicity")
+		}
+		previous = formation
+	}
+	psi := []Complex[T]{{1, 0}, {0, 0}, {0, 0}, {1, 0}}
+	c, e := ConcurrencePure(psi)
+	mustOK(t, e)
+	ic, e := IConcurrence(2, 2, psi)
+	mustOK(t, e)
+	if !closeTo(c, T(1), 64) || !closeTo(c, ic, 64) {
+		t.Fatal("Bell")
+	}
+	for i := range psi {
+		psi[i] = psi[i].Mul(NewComplex(T(0), T(2)))
+	}
+	c, e = ConcurrencePure(psi)
+	mustOK(t, e)
+	if !closeTo(c, T(1), 64) {
+		t.Fatal("phase and scale")
+	}
+	product := zeros[T](6)
+	product[1] = ComplexOne[T]()
+	c, e = IConcurrence(2, 3, product)
+	mustOK(t, e)
+	if !closeTo(c, T(0), 64) {
+		t.Fatal("product")
+	}
+	for _, f := range []func([]Complex[T], []Complex[T]) (T, error){Concurrence[T], EntanglementOfFormation[T]} {
+		rho := zeros[T](16)
+		rho[0] = ComplexOne[T]()
+		_, e = f(rho, nil)
+		expectInput(t, e, "work")
+		_, e = f(rho[:15], nil)
+		expectInput(t, e, "rho")
+		rho[0].Re = -1
+		_, e = f(rho, zeros[T](64))
+		expectInput(t, e, "rho")
+	}
+	for _, dims := range [][2]int{{0, 1}, {2, 0}, {64, 2}} {
+		_, e := IConcurrence[T](dims[0], dims[1], nil)
+		name := "db"
+		if dims[0] == 0 {
+			name = "da"
+		}
+		expectInput(t, e, name)
+	}
+	_, e = ConcurrencePure(zeros[T](4))
+	expectInput(t, e, "psi")
+}
