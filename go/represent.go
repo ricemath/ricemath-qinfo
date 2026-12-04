@@ -37,6 +37,7 @@ func ChoiFromSuperoperator[T Float](d int, superop []Complex[T], out []Complex[T
 	}
 	return SuperoperatorFromChoi(d, superop, out)
 }
+
 func choiDefect[T Float](d int, choi []Complex[T], unital bool) (T, error) {
 	block, e := representDim(d)
 	if e != nil {
@@ -74,6 +75,7 @@ func TracePreservingDefect[T Float](d int, choi []Complex[T]) (T, error) {
 // UnitalDefect returns max_ij |sum_k J[(k*d+i)*d²+k*d+j]-delta_ij|, dimensionless.
 // InvalidInputError checks d>=1 and d²<=MaxDim, then exactly d⁴ finite choi entries; positivity and Hermiticity are unchecked.
 func UnitalDefect[T Float](d int, choi []Complex[T]) (T, error) { return choiDefect(d, choi, true) }
+
 func prepareRepresentation[T Float](d int, kraus, out []Complex[T]) (int, error) {
 	block, e := representDim(d)
 	if e != nil {
@@ -152,6 +154,7 @@ func representPauli[T Float](n, index, k int) (Complex[T], int) {
 	}
 	return phi, pi
 }
+
 func ptmColumn[T Float](n, b, d int, kraus []Complex[T], out []T, work []Complex[T]) {
 	block := d * d
 	pauli, prod, image := work[:block], work[block:2*block], work[2*block:3*block]
@@ -240,6 +243,7 @@ func KrausFromChoi[T Float](d int, choi []Complex[T], out, work []Complex[T]) (i
 	}
 	return count, nil
 }
+
 func dilationKraus[T Float](d int, kraus []Complex[T]) (int, error) {
 	if e := checkKraus(d, kraus); e != nil {
 		return 0, e
