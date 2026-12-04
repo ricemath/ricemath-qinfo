@@ -11,3 +11,4 @@ First cargo-mutants 27.1.0 sweep completed: 64 tested, 55 caught, 8 unviable, 1 
 Verified structured mutation outcomes: both precheck >= mutations, esz returning 1 and error_kind returning 1 are CaughtMutant. Workspace tests including C API and wasm consumers passed; the gate has reached no_std host testing.
 Second mutation sweep passed its unmutated baseline and is testing 64 mutations with a 20-second per-test timeout. The gate is still running no_std host compilation; no new failure has appeared.
 Both validation processes remain active without a new failure: second mutation sweep after its baseline, and gate no_std host compilation. Production code and existing integration tests remain unchanged.
+The second sweep reproduced only the known copy_text timeout so far. Gate no_std host tests and rustdoc have passed; it has moved to the microcontroller target build.
