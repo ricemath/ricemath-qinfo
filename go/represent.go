@@ -144,7 +144,6 @@ func ptmColumn[T Float](n, b, d int, kraus []Complex[T], out []T, work []Complex
 			pauli[row*d+col] = z
 		}
 	}
-	// ApplyKraus uses the same ascending products and sums as the Rust PTM helper.
 	_ = ApplyKraus(d, kraus, pauli, image, prod)
 	for a := range block {
 		var word [3]Pauli
