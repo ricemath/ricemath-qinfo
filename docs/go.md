@@ -31,12 +31,6 @@ require github.com/ricemath/ricemath-qinfo-rust/go v0.0.0
 replace github.com/ricemath/ricemath-qinfo-rust/go => /path/to/ricemath-qinfo-rust/go
 ```
 
-Import the package with:
-
-```go
-import "github.com/ricemath/ricemath-qinfo-rust/go"
-```
-
 ## API
 
 `Float` admits `float32`, `float64` and named types with those underlying types.
@@ -106,8 +100,6 @@ square roots take square-root units. `DensityFromKet` and `Purity` square amplit
 | `complementary_channel` | `ComplementaryChannel` |
 | `density_from_ket` | `DensityFromKet` |
 | `purity` | `Purity` |
-
-Types, constants, constructors and methods use these names:
 
 | Rust name | Go name |
 | --- | --- |
