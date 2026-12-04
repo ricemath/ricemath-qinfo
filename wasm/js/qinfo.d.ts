@@ -14,6 +14,18 @@ export declare class QinfoError extends Error {
   reason: string;
 }
 export interface Functions {
+  hilbertSchmidtDistance(d: number, rho: Matrix, sigma: Matrix): number;
+  jensenShannonDivergence(d: number, rho: Matrix, sigma: Matrix): number;
+  realign(da: number, db: number, rho: Matrix): Float64Array;
+  ccnrNorm(da: number, db: number, rho: Matrix): number;
+  superoperatorFromChoi(d: number, choi: Matrix): Float64Array;
+  choiFromSuperoperator(d: number, superop: Matrix): Float64Array;
+  tracePreservingDefect(d: number, choi: Matrix): number;
+  unitalDefect(d: number, choi: Matrix): number;
+  stinespringFromKraus(d: number, kraus: Matrix): Float64Array;
+  krausFromStinespring(d: number, n: number, v: Matrix): Float64Array;
+  complementaryChannel(d: number, kraus: Matrix, rho: Matrix): Float64Array;
+
   densityFromGellMann(d: number, r: Matrix): Float64Array;
   pauliChannelKraus(px: number, py: number, pz: number): Kraus;
   generalizedAmplitudeDampingKraus(gamma: number, p: number): Kraus;
