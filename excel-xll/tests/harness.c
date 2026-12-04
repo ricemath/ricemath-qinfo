@@ -67,7 +67,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void); FARPROC address = symbol(dll, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof(address));
     if (open_addin == NULL) { return 1; } check(open_addin() == 1); check(registrations == 4);
     for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
-    double raw[] = {0.75, 0, 0.125, -0.25, 0.125, 0.25, 0.25, 0}; double r[] = {0.25, 0.5, 0.5}; double p[] = {2};
+    const double raw[] = {0.75, 0, 0.125, -0.25, 0.125, 0.25, 0.25, 0}; const double r[] = {0.25, 0.5, 0.5}; const double p[] = {2};
     rm_qinfo_complex rho[] = {{0.75, 0}, {0.125, -0.25}, {0.125, 0.25}, {0.25, 0}}; rm_qinfo_complex out[4];
     XLOPER12 storage[8]; XLOPER12 rs[3]; XLOPER12 ps[1]; XLOPER12 a = cells(raw, 8, storage); XLOPER12 b = cells(r, 3, rs); XLOPER12 c = cells(p, 1, ps);
     double expected[8]; int32_t pauli = 2;
@@ -79,14 +79,14 @@ int main(int argc, char **argv) {
     bad.val.array.rows = 0; expect_num(one(&bad)); bad.val.array.rows = -1; expect_num(one(&bad));
     bad = a; bad.val.array.columns = 8193; expect_num(one(&bad));
     bad = a; bad.val.array.lparray = NULL; expect_num(one(&bad)); expect_num(one(NULL));
-    storage[0].xltype = xltypeErr; expect_num(one(&a)); storage[0].xltype = xltypeNum;
+    a.val.array.lparray[0].xltype = xltypeErr; expect_num(one(&a)); a.val.array.lparray[0].xltype = xltypeNum;
     address = symbol(dll, "xll_density_from_bloch"); memcpy((void *)&one, (const void *)&address, sizeof(address)); if (one == NULL) { return 1; }
     check(rm_qinfo_density_from_bloch(r, out, 4, NULL) == 0);
     for (size_t i = 0; i < 4; ++i) { expected[2*i] = out[i].re; expected[2*i+1] = out[i].im; }
     equal_result(one(&b), expected, 8); bad = b; bad.val.array.columns = 2; expect_num(one(&bad));
     address = symbol(dll, "xll_pauli_expectation"); memcpy((void *)&two, (const void *)&address, sizeof(address)); if (two == NULL) { return 1; }
     check(rm_qinfo_pauli_expectation(&pauli, 1, rho, 4, expected, NULL) == 0); equal_result(two(&c, &a), expected, 1);
-    ps[0].val.num = 4; expect_num(two(&c, &a)); ps[0].val.num = 1.5; expect_num(two(&c, &a));
+    c.val.array.lparray[0].val.num = 4; expect_num(two(&c, &a)); c.val.array.lparray[0].val.num = 1.5; expect_num(two(&c, &a));
     address = symbol(dll, "xll_gell_mann_vector"); memcpy((void *)&dim, (const void *)&address, sizeof(address)); if (dim == NULL) { return 1; }
     check(rm_qinfo_gell_mann_vector(2, rho, 4, expected, 3, NULL) == 0); equal_result(dim(2, &a), expected, 3); expect_num(dim(1.5, &a));
     int (WINAPI *close_addin)(void); address = symbol(dll, "xlAutoClose"); memcpy((void *)&close_addin, (const void *)&address, sizeof(address));
