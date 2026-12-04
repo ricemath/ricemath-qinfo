@@ -64,3 +64,25 @@ end
 %! for k = 1:numel(names)
 %!   assert(exist(fullfile(dir_qinfo, [names{k} '.m']), 'file'), 2);
 %! end
+
+% Given gateway commands, when extra inputs or outputs are supplied, then reject them.
+%!test
+%! calls = {@() ricemath_qinfo_mex("version", 1), ...
+%!          @() ricemath_qinfo_mex("functions", 1)};
+%! for k = 1:numel(calls)
+%!   try
+%!     calls{k}();
+%!     error("expected invalid input");
+%!   catch err
+%!     assert(err.identifier, "ricemath:qinfo:invalid_input");
+%!   end
+%! end
+
+% Given a single-result wrapper, when two outputs are requested, then reject them.
+%!test
+%! try
+%!   [a, b] = ricemath_qinfo_mex("purity", eye(2) / 2);
+%!   error("expected invalid input");
+%! catch err
+%!   assert(err.identifier, "ricemath:qinfo:invalid_input");
+%! end
