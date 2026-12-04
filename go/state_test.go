@@ -63,17 +63,14 @@ func TestDensityFromKetPurityInputChecks(t *testing.T) {
 	out := zeros[float64](4)
 	_, p0 := Purity(0, []Complex[float64]{{Re: math.NaN()}})
 	_, p1 := Purity(1, []Complex[float64]{{Re: 1, Im: .5}})
-	for _, row := range []struct {
-		name string
-		err  error
-	}{
-		{"d", p0},
-		{"rho", p1},
-		{"ket", DensityFromKet(2, []Complex[float64]{{Re: 1}}, nil)},
-		{"out", DensityFromKet(2, []Complex[float64]{{Re: 1}, {}}, out[:3])},
-		{"d", DensityFromKet(0, nil, out)},
+	for name, checks := range map[string][]error{
+		"d": {p0, DensityFromKet(0, nil, out)}, "rho": {p1},
+		"ket": {DensityFromKet(2, []Complex[float64]{{Re: 1}}, nil)},
+		"out": {DensityFromKet(2, []Complex[float64]{{Re: 1}, {}}, out[:3])},
 	} {
-		requireProperty(t, matchesError("InvalidInput:"+row.name, row.err), row)
+		for _, e := range checks {
+			requireProperty(t, matchesError("InvalidInput:"+name, e), name, e)
+		}
 	}
 }
 

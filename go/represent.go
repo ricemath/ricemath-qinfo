@@ -132,29 +132,6 @@ func SuperoperatorFromKraus[T Float](d int, kraus []Complex[T], out []Complex[T]
 	return nil
 }
 
-func representPauli[T Float](n, index, k int) (Complex[T], int) {
-	phi, pi := ComplexOne[T](), k
-	for q := range n {
-		shift := n - 1 - q
-		digit := (index >> (2 * shift)) & 3
-		bit := (k >> shift) & 1
-		if digit == 1 || digit == 2 {
-			pi ^= 1 << shift
-		}
-		z := ComplexOne[T]()
-		if digit == 2 {
-			z = NewComplex(T(0), T(1))
-			if bit != 0 {
-				z = z.Neg()
-			}
-		} else if digit == 3 && bit == 1 {
-			z = ComplexReal(T(-1))
-		}
-		phi = phi.Mul(z)
-	}
-	return phi, pi
-}
-
 func ptmColumn[T Float](n, b, d int, kraus []Complex[T], out []T, work []Complex[T]) {
 	block := d * d
 	pauli, prod, image := work[:block], work[block:2*block], work[2*block:3*block]
@@ -176,9 +153,13 @@ func ptmColumn[T Float](n, b, d int, kraus []Complex[T], out []T, work []Complex
 	// ApplyKraus uses the same ascending products and sums as the Rust PTM helper.
 	_ = ApplyKraus(d, kraus, pauli, image, prod)
 	for a := range block {
+		var word [3]Pauli
+		for q := range n {
+			word[q] = Pauli((a >> (2 * (n - 1 - q))) & 3)
+		}
 		sum := ComplexZero[T]()
 		for k := range d {
-			phi, pi := representPauli[T](n, a, k)
+			pi, phi := pauliImage[T](word[:n], k)
 			sum = sum.Add(phi.Mul(image[k*d+pi]))
 		}
 		out[a*block+b] = sum.Re / T(d)
