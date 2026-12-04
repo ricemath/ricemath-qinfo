@@ -7,3 +7,4 @@ The gate stopped at staticcheck because its default cache is read-only; retrying
 - 2026-12-04T15:07:37Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-1fcee60f383f4222a4182d315fcffcf0.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 The writable-cache gate rerun passed Go lint, race tests and cross builds; continuing through Perl and MATLAB checks.
 Go and Perl passed; MATLAB generated-file and miss_hit checks passed. Waiting for gateway analysis and the full Octave suite.
+Complete: full gate exited 0 with GATE GREEN; Octave suite passed in 19 seconds with 1010 replay rows and zero differences. Final budget and whitespace checks passed.
