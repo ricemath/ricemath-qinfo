@@ -23,10 +23,14 @@ await test("Given the document, when the example runs, then every output line ag
   const document = await readFile(documentUrl, "utf8");
   const path = process.env.RICEMATH_QINFO_WASM;
   assert.ok(path, "RICEMATH_QINFO_WASM must name the wasm module");
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", exampleUrl.pathname, path], {
-    encoding: "utf8",
-    timeout: 10_000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", exampleUrl.pathname, path],
+    {
+      encoding: "utf8",
+      timeout: 10_000,
+    },
+  );
   assert.equal(result.status, 0, result.stderr);
   compareLines(result.stdout, block(document, "text"));
 });
@@ -47,8 +51,15 @@ await test("Given metadata, when reading the document, then every function and r
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(document.includes(`QINFO.${id}`), id);
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
-  ]) assert.ok(document.includes(`## ${section}\n`), section);
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
+    assert.ok(document.includes(`## ${section}\n`), section);
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TODO"));
 });
