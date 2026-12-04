@@ -788,7 +788,7 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = d*d;
-        size_t wlen = d*d;
+        size_t wlen = olen;
         slice_capacity(olen, wlen);
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};
@@ -812,7 +812,7 @@ static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = d*d;
-        size_t wlen = d*d;
+        size_t wlen = olen;
         slice_capacity(olen, wlen);
         size_t count = 0U;
         rm_qinfo_error_detail det = {0};

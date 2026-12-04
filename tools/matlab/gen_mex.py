@@ -274,7 +274,7 @@ def slice_thunk(name: str, params: Params) -> str:
             code += ['        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }',
                      "        size_t d = (size_t)1U << n_qubits;"]
         olen, wlen = CAPACITY.get(name, ("1", "0"))
-        code += [f"        size_t olen = {olen};", f"        size_t wlen = {wlen};",
+        code += [f"        size_t olen = {olen};", f"        size_t wlen = {'olen' if wlen == olen else wlen};",
                  "        slice_capacity(olen, wlen);",
                  "        size_t count = 0U;", "        rm_qinfo_error_detail det = {0};"]
         for typ, n in params:

@@ -98,7 +98,7 @@ static void *slice_pack(const mxArray *a, int sp, int cplx, int integer)
     if ((!cplx && mxIsComplex(a)) || (!cplx && mxGetM(a) > 1U && mxGetN(a) > 1U)) {
         ARG_ERR("expected a real vector");
     }
-    size_t side = cplx && mxGetM(a) == mxGetN(a) ? (size_t)mxGetM(a) : 0U;
+    size_t side = cplx && mxGetM(a) == mxGetN(a) ? mxGetM(a) : 0U;
     if (!integer) { return pack(a, sp, cplx, side); }
     size_t es = integer == 2 ? sizeof(size_t) : sizeof(int32_t);
     void *buf = mxCalloc(n + 1U, es);
@@ -201,7 +201,7 @@ static void check_sizes(const fn_desc *f, job_t *job, const mxArray *prhs[])
 
 static void load_inputs(const fn_desc *f, job_t *job, const mxArray *prhs[])
 {
-    for (int i = 0; i < f->nin; i++) {
+    for (int i = 0; i < f->nin && i < 2; i++) {
         size_t n = mxGetNumberOfElements(prhs[i + 1]);
         int cplx = (i > 0) || !f->a_real;
         if (!cplx && (mxIsComplex(prhs[i + 1]) ||
