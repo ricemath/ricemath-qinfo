@@ -3,3 +3,5 @@ Complete only authorized binding, generator, and test changes; preserve fixture 
 Run focused Octave checks and the declared gate; record counts and timing.
 Confirmed existing tests fail against one-output wrappers; gateway must return structured status through generated wrappers.
 Implemented generated multi-output forwarding and gateway status transport; building the baseline failing error tests next.
+Error-form tests pass in both precisions. Added native replay adapters and explicit coverage gaps; checking exact bits next.
+Replay now exercises all 1010 producer rows; resolving adapter and signed-zero differences before the full gate.
