@@ -951,7 +951,7 @@ mod tests {
 
 #[cfg(test)]
 mod mutant_regressions {
-    use super::{Complex, copy_text, esz};
+    use super::{Complex, Fault, copy_text, esz};
     use core::ptr::null;
 
     #[test]
@@ -979,5 +979,44 @@ mod mutant_regressions {
         assert_eq!(bytes, [97, 195, 169, 0]);
         assert_eq!(copy_text::<3>("aéz"), [97, 0, 0]);
         assert_eq!(copy_text::<2>("é"), [0, 0]);
+    }
+
+    #[test]
+    fn detail_text_uses_exact_field_and_reason_capacities() {
+        // Given ASCII at, below and above each capacity, the public detail method
+        // keeps at most capacity minus one bytes and terminates at the last byte.
+        let field = "f".repeat(33);
+        let reason = "r".repeat(129);
+        for (field_len, reason_len) in [(30, 126), (31, 127), (32, 128), (33, 129)] {
+            let detail = Fault {
+                code: 769,
+                field: field.get(..field_len).unwrap(),
+                reason: reason.get(..reason_len).unwrap(),
+            }
+            .detail();
+            let mut expected_field = [0; 32];
+            expected_field.iter_mut().take(field_len.min(31)).for_each(|c| *c = 102);
+            let mut expected_reason = [0; 128];
+            expected_reason.iter_mut().take(reason_len.min(127)).for_each(|c| *c = 114);
+            assert_eq!(detail.field, expected_field);
+            assert_eq!(detail.reason, expected_reason);
+            assert_eq!(detail.code, 769);
+            assert_eq!(detail.set, 0);
+        }
+    }
+
+    #[test]
+    fn detail_text_preserves_utf8_at_both_capacity_boundaries() {
+        // Given a multibyte character crossing either boundary, detail must
+        // remove the whole character and NUL-pad the remaining bytes.
+        let field = "f".repeat(30) + "é";
+        let reason = "r".repeat(126) + "é";
+        let detail = Fault { code: 1, field: &field, reason: &reason }.detail();
+        let mut expected_field = [0; 32];
+        expected_field.iter_mut().take(30).for_each(|c| *c = 102);
+        let mut expected_reason = [0; 128];
+        expected_reason.iter_mut().take(126).for_each(|c| *c = 114);
+        assert_eq!(detail.field, expected_field);
+        assert_eq!(detail.reason, expected_reason);
     }
 }
