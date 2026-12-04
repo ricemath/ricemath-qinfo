@@ -86,7 +86,8 @@ static void thread_checks(HMODULE dll) {
     test.parent = test.fn(2, &input);
     HANDLE worker = CreateThread(NULL, 0, thread_result, &test, 0, NULL);
     check(worker != NULL); if (worker == NULL) { return; }
-    DWORD code = 1; check(WaitForSingleObject(worker, INFINITE) == WAIT_OBJECT_0);
+    if (WaitForSingleObject(worker, 10000) != WAIT_OBJECT_0) { ExitProcess(1); }
+    DWORD code = 1;
     check(GetExitCodeThread(worker, &code) != 0 && code == 0); check(CloseHandle(worker) != 0);
     equal_result(test.parent, pure, 1);
 }
