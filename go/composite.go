@@ -82,20 +82,13 @@ func PartialTrace[T Float](da int, db int, keep Subsystem, rho []Complex[T], out
 func checkDims(dims []int) (int, error) {
 	n := 1
 	if len(dims) == 0 {
-		n = 0
+		return 0, &InvalidInputError{"dims", "must be in 1 ..= MAX_DIM"}
 	}
 	for _, d := range dims {
-		if d <= 0 {
+		if d < 1 || d > MaxDim || n > MaxDim/d {
 			return 0, &InvalidInputError{"dims", "must be in 1 ..= MAX_DIM"}
 		}
-		if n > MaxDim/d {
-			n = MaxDim + 1
-		} else {
-			n *= d
-		}
-	}
-	if e := checkDim("dims", n); e != nil {
-		return 0, e
+		n *= d
 	}
 	return n, nil
 }
