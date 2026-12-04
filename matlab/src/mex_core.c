@@ -316,7 +316,7 @@ static const char *command_name(int nlhs, int nrhs, const mxArray *prhs[],
                                 char *buffer, size_t length)
 {
     if (nrhs < 1 || !mxIsChar(prhs[0]) ||
-        mxGetString(prhs[0], buffer, length) != 0) {
+        mxGetString(prhs[0], buffer, (mwSize)length) != 0) {
         ARG_ERR("the first argument must be a function name");
     }
     /* The public helper opts into detail outputs; direct MEX calls keep their arity. */
