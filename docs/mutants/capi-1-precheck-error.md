@@ -39,6 +39,12 @@ skipped the absent Excel add-in build script and manifest checks.
 
 ## Timeout
 
+The continuation also adds `mutant_regressions::empty_interior_ranges_do_not_overlap`,
+which checks both supplied zero-length overlap mutations without constructing slices,
+and `mutant_regressions::byte_length_limit_is_inclusive_and_multiplication_is_checked`,
+which checks the exact `isize::MAX` byte limit, an excessive byte count, and multiplication
+overflow using synthetic addresses that `precheck` never dereferences.
+
 | Location | Mutation | Loop limit |
 |---|---|---|
 | `capi/src/lib.rs:155`, `copy_text` | delete `!` in `while !s.is_char_boundary(n)` | The real loop terminates at character boundary zero, but the mutant on ASCII text reaches zero and repeats `0.saturating_sub(1)` forever, with no iteration limit. |
