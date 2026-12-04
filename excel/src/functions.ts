@@ -10,23 +10,14 @@ const channels = Object.freeze(
  * @param rho Dimensionless finite Hermitian 2 by 2 matrix, interleaved real/imaginary entries.
  * @returns Dimensionless coordinates (x, y, z) as a column; trace is not normalized.
  */
-export function bloch_vector(rho: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.blochVector(rho.flat())));
-}
+export const bloch_vector = bind("blochVector", "v");
 /**
  * Build a qubit matrix from Cartesian Bloch coordinates.
  * @customfunction DENSITY_FROM_BLOCH
  * @param r Three finite dimensionless coordinates (x, y, z); norm is not restricted.
  * @returns Dimensionless row-major matrix as a column of interleaved real/imaginary entries.
  */
-export function density_from_bloch(r: number[][]): number[][] {
-  return call((): number[][] => {
-    const values = r.flat();
-    if (values.length !== 3)
-      throw new QinfoError(KIND.INVALID_INPUT, "invalid_input", "r", "must have three entries");
-    return column(engine().f64.densityFromBloch(values));
-  });
-}
+export const density_from_bloch = bind("densityFromBloch", "t");
 /**
  * Return the expectation of a Pauli string, first entry most significant.
  * @customfunction PAULI_EXPECTATION
@@ -34,15 +25,7 @@ export function density_from_bloch(r: number[][]): number[][] {
  * @param rho Dimensionless finite Hermitian 2^n by 2^n matrix, interleaved real/imaginary entries.
  * @returns Dimensionless real expectation; positivity and unit trace are not checked.
  */
-export function pauli_expectation(paulis: number[][], rho: number[][]): number {
-  return call((): number => {
-    const text = paulis
-      .flat()
-      .map((p: number): string => "IXYZ".charAt(integer(p, "paulis", 0, 3)))
-      .join("");
-    return engine().f64.pauliExpectation(text, rho.flat());
-  });
-}
+export const pauli_expectation = bind("pauliExpectation", "ev");
 /**
  * Return generalized Bloch coordinates in symmetric, antisymmetric, then diagonal order.
  * @customfunction GELL_MANN_VECTOR
@@ -50,11 +33,7 @@ export function pauli_expectation(paulis: number[][], rho: number[][]): number {
  * @param rho Dimensionless finite Hermitian d by d matrix, interleaved real/imaginary entries.
  * @returns Dimensionless d*d-1 coordinates as a column; at d=2 the order is (X, Y, Z).
  */
-export function gell_mann_vector(d: number, rho: number[][]): number[][] {
-  return call((): number[][] =>
-    column(engine().f64.gellMannVector(integer(d, "d", 2, 64), rho.flat())),
-  );
-}
+export const gell_mann_vector = bind("gellMannVector", "gv");
 
 type Range = number[][];
 type Inputs<T> = { [P in keyof T]: T[P] extends number ? number : Range };
@@ -70,11 +49,24 @@ function bind<K extends keyof Methods>(
         (v: number | Range, i: number): number | string | (number | boolean)[] => {
           const kind = kinds.charAt(i);
           if (typeof v === "number") {
+            if (kind === "g") return integer(v, "d", 2, 64);
             if (kind === "c") return channels[integer(v, "channel", 0, 5)] ?? "BitFlip";
             if (kind === "s") return integer(v, "keep", 0, 1) === 0 ? "A" : "B";
             return kind === "d" ? integer(v, "dimension", 1, 64) : v;
           }
-          return v.flat().map((n: number): number | boolean => {
+          const flat = v.flat();
+          if (kind === "t" && flat.length !== 3)
+            throw new QinfoError(
+              KIND.INVALID_INPUT,
+              "invalid_input",
+              "r",
+              "must have three entries",
+            );
+          if (kind === "e")
+            return flat
+              .map((n: number): string => "IXYZ".charAt(integer(n, "paulis", 0, 3)))
+              .join("");
+          return flat.map((n: number): number | boolean => {
             if (kind === "b") return integer(n, "keep", 0, 1) === 1;
             if (kind === "l") return integer(n, "dims", 1, 64);
             if (kind === "p") return integer(n, "perm", 0, (args[0] as Range).flat().length - 1);
