@@ -16,10 +16,11 @@ func haarReplay[T Float](t *testing.T) {
 				n *= n
 			}
 			out := zeros[T](n)
-			e := HaarState(i[0], a, out)
+			f := HaarState[T]
 			if unitary {
-				e = HaarUnitary(i[0], a, out)
+				f = HaarUnitary[T]
 			}
+			e := f(i[0], a, out)
 			return flat(out), e
 		})
 		requireProperty(t, r.rows == want && r.errorRows == 3, r)

@@ -146,7 +146,7 @@ func CcnrNorm[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 		return 0, e
 	}
 	if _, e := trimSpectrum("rho", d, values[:d]); e != nil {
-		return 0, renameGramError(e)
+		return 0, &InvalidInputError{"rho", "Gram matrix has a negative eigenvalue"}
 	}
 	sum := T(0)
 	for _, x := range values[:d] {
@@ -155,7 +155,4 @@ func CcnrNorm[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 		}
 	}
 	return sum, nil
-}
-func renameGramError(_ error) error {
-	return &InvalidInputError{"rho", "Gram matrix has a negative eigenvalue"}
 }
