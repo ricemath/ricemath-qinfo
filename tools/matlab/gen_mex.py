@@ -148,14 +148,18 @@ def table_text(bound: list) -> str:
            '#include "ricemath_qinfo.h"', ""]
     out += [thunk(n, p) for n, p, _ in bound]
     out.extend((
-        "typedef int32_t (*call_fn)(int, size_t, const void *const *, const size_t *,"
-        " double,\n"
-        "                         void *, size_t, void *, size_t,"
-        " rm_qinfo_error_detail *);",
-        "typedef struct {\n    const char *name;\n    call_fn call;\n    int nin;\n"
-        "    int has_s;\n    int rule;\n    int a_real;\n    int out_cplx;\n"
-        "    size_t a_fixed;\n    size_t w_mul;\n"
-        "    size_t w_fixed;\n    size_t o_fixed;\n    int o_vec;\n} fn_desc;",
+        (
+            "typedef int32_t (*call_fn)(int, size_t, const void *const *, const size_t *,"
+            " double,\n"
+            "                         void *, size_t, void *, size_t,"
+            " rm_qinfo_error_detail *);"
+        ),
+        (
+            "typedef struct {\n    const char *name;\n    call_fn call;\n    int nin;\n"
+            "    int has_s;\n    int rule;\n    int a_real;\n    int out_cplx;\n"
+            "    size_t a_fixed;\n    size_t w_mul;\n"
+            "    size_t w_fixed;\n    size_t o_fixed;\n    int o_vec;\n} fn_desc;"
+        ),
         "static const fn_desc FN_TABLE[] = {",
     ))
     out += [table_row(n, d) for n, _, d in bound]
