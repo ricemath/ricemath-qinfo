@@ -166,7 +166,9 @@ func validPermutation(dims, perm []int) bool {
 	}
 	seen := make([]bool, len(dims))
 	for _, p := range perm {
-		if p < 0 || p >= len(dims) || seen[p] { return false }
+		if p < 0 || p >= len(dims) || seen[p] {
+			return false
+		}
 		seen[p] = true
 	}
 	return true

@@ -8,7 +8,9 @@ func checkUnit[T Float](name string, p T) error {
 }
 
 func checkKraus[T Float](d int, k []Complex[T]) error {
-	if e := checkDim("d", d); e != nil { return e }
+	if e := checkDim("d", d); e != nil {
+		return e
+	}
 	if len(k) == 0 || len(k)%(d*d) != 0 {
 		return &InvalidInputError{"kraus", "must contain a nonempty multiple of d*d entries"}
 	}
@@ -90,8 +92,12 @@ func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (in
 	case QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelBitPhaseFlip:
 		out[0], out[3] = ComplexReal(a), ComplexReal(a)
 		i, j, x, y := 5, 6, ComplexReal(b), ComplexReal(b)
-		if channel == QubitChannelPhaseFlip { i, j, y = 4, 7, ComplexReal(-b) }
-		if channel == QubitChannelBitPhaseFlip { x, y = NewComplex(T(0), -b), NewComplex(T(0), b) }
+		if channel == QubitChannelPhaseFlip {
+			i, j, y = 4, 7, ComplexReal(-b)
+		}
+		if channel == QubitChannelBitPhaseFlip {
+			x, y = NewComplex(T(0), -b), NewComplex(T(0), b)
+		}
 		out[i], out[j] = x, y
 
 	case QubitChannelDepolarizing:
@@ -174,9 +180,11 @@ func Depolarize[T Float](d int, p T, rho []Complex[T], out []Complex[T]) error {
 		trace = trace.Add(rho[i*d+i])
 	}
 	f := trace.Scale(p / T(d))
-	for at := range d*d {
-		out[at] = rho[at].Scale(1-p)
-		if at/d == at%d { out[at] = out[at].Add(f) }
+	for at := range d * d {
+		out[at] = rho[at].Scale(1 - p)
+		if at/d == at%d {
+			out[at] = out[at].Add(f)
+		}
 	}
 	return nil
 }
