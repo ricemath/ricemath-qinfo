@@ -111,188 +111,126 @@ function bind<K extends keyof Methods>(
 }
 /** Build a matrix from generalized Bloch coordinates.
  * @customfunction DENSITY_FROM_GELL_MANN
- * @param d Dimensionless integer 2 through 64; dimension products at most 64.
- * @param r Exactly d*d-1 finite dimensionless coordinates; norm unrestricted.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args d Dimensionless integer 2 through 64; dimension products at most 64.; r Exactly d*d-1 finite dimensionless coordinates; norm unrestricted.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const density_from_gell_mann = bind("densityFromGellMann", "dv");
 /** Build the four Pauli channel operators.
  * @customfunction PAULI_CHANNEL_KRAUS
- * @param px Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
- * @param py Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
- * @param pz Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
- * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
- */
+ * @param args px Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.; py Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.; pz Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1.
+ * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators. */
 export const pauli_channel_kraus = bind("pauliChannelKraus", "fff");
 /** Build the four generalized amplitude damping operators.
  * @customfunction GENERALIZED_AMPLITUDE_DAMPING_KRAUS
- * @param gamma Dimensionless finite probability in [0,1].
- * @param p Dimensionless finite probability in [0,1].
- * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
- */
+ * @param args gamma Dimensionless finite probability in [0,1].; p Dimensionless finite probability in [0,1].
+ * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators. */
 export const generalized_amplitude_damping_kraus = bind("generalizedAmplitudeDampingKraus", "ff");
 /** Build the operators of a qubit channel.
  * @customfunction QUBIT_CHANNEL_KRAUS
- * @param channel Dimensionless code: BitFlip=0, PhaseFlip=1, BitPhaseFlip=2, Depolarizing=3, AmplitudeDamping=4, PhaseDamping=5.
- * @param p Dimensionless finite probability in [0,1].
- * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
- */
+ * @param args channel Dimensionless code: BitFlip=0, PhaseFlip=1, BitPhaseFlip=2, Depolarizing=3, AmplitudeDamping=4, PhaseDamping=5.; p Dimensionless finite probability in [0,1].
+ * @returns Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators. */
 export const qubit_channel_kraus = bind("qubitChannelKraus", "cf");
 /** Apply consecutive Kraus operator blocks.
  * @customfunction APPLY_KRAUS
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param kraus Dimensionless finite row-major interleaved real/imaginary entries.
- * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; kraus Dimensionless finite row-major interleaved real/imaginary entries.; rho Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const apply_kraus = bind("applyKraus", "dvv");
 /** Mix a matrix with its trace times the identity.
  * @customfunction DEPOLARIZE
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param p Dimensionless finite probability in [0,1].
- * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; p Dimensionless finite probability in [0,1].; rho Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const depolarize = bind("depolarize", "dfv");
 /** Return process fidelity against a target gate.
  * @customfunction PROCESS_FIDELITY
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param kraus Dimensionless finite row-major interleaved real/imaginary entries.
- * @param target Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless value.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; kraus Dimensionless finite row-major interleaved real/imaginary entries.; target Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless value. */
 export const process_fidelity = bind("processFidelity", "dvv");
 /** Return average gate fidelity against a target gate.
  * @customfunction AVERAGE_GATE_FIDELITY
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param kraus Dimensionless finite row-major interleaved real/imaginary entries.
- * @param target Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless value.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; kraus Dimensionless finite row-major interleaved real/imaginary entries.; target Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless value. */
 export const average_gate_fidelity = bind("averageGateFidelity", "dvv");
 /** Return the Kronecker product.
  * @customfunction KRON
- * @param da Dimensionless integer 1 through 64; dimension products at most 64.
- * @param a Dimensionless finite row-major interleaved real/imaginary entries.
- * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param b Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args da Dimensionless integer 1 through 64; dimension products at most 64.; a Dimensionless finite row-major interleaved real/imaginary entries.; db Dimensionless integer 1 through 64; dimension products at most 64.; b Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const kron = bind("kron", "dvdv");
 /** Trace out one bipartite subsystem.
  * @customfunction PARTIAL_TRACE
- * @param da Dimensionless integer 1 through 64; dimension products at most 64.
- * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param keep Dimensionless subsystem code A=0, B=1.
- * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args da Dimensionless integer 1 through 64; dimension products at most 64.; db Dimensionless integer 1 through 64; dimension products at most 64.; keep Dimensionless subsystem code A=0, B=1.; rho Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const partial_trace = bind("partialTrace", "ddsv");
 /** Trace out the subsystems whose keep flags are zero.
  * @customfunction PARTIAL_TRACE_MULTI
- * @param dims Dimensionless positive integer dimensions, product at most 64.
- * @param keep Dimensionless flags 0=trace out, 1=keep.
- * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args dims Dimensionless positive integer dimensions, product at most 64.; keep Dimensionless flags 0=trace out, 1=keep.; rho Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const partial_trace_multi = bind("partialTraceMulti", "lbv");
 /** Reorder subsystems with output s taken from input perm[s].
  * @customfunction PERMUTE_SUBSYSTEMS
- * @param dims Dimensionless positive integer dimensions, product at most 64.
- * @param perm Dimensionless permutation of 0 through dims.length-1.
- * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args dims Dimensionless positive integer dimensions, product at most 64.; perm Dimensionless permutation of 0 through dims.length-1.; rho Dimensionless finite row-major interleaved real/imaginary entries.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const permute_subsystems = bind("permuteSubsystems", "lpv");
 /** Return ascending Hermitian eigenvalues.
  * @customfunction HERMITIAN_EIGENVALUES
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param a Dimensionless finite Hermitian d by d matrix; trace unchecked.
- * @returns Ascending dimensionless eigenvalues as a column.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; a Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @returns Ascending dimensionless eigenvalues as a column. */
 export const hermitian_eigenvalues = bind("hermitianEigenvalues", "dv");
 /** Return ascending eigenvalues followed by column eigenvectors.
  * @customfunction HERMITIAN_EIGEN
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param a Dimensionless finite Hermitian d by d matrix; trace unchecked.
- * @returns Dimensionless row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns).
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; a Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @returns Dimensionless row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns). */
 export const hermitian_eigen = bind("hermitianEigen", "dv");
 /** Return the positive semidefinite matrix square root.
  * @customfunction PSD_SQRT
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param a Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
- * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; a Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
+ * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results. */
 export const psd_sqrt = bind("psdSqrt", "dv");
 /** Return pure two-qubit concurrence with automatic normalization.
  * @customfunction CONCURRENCE_PURE
- * @param psi Finite dimensionless ket with positive norm; four complex entries for two qubits.
- * @returns Dimensionless value.
- */
+ * @param args psi Finite dimensionless ket with positive norm; four complex entries for two qubits.
+ * @returns Dimensionless value. */
 export const concurrence_pure = bind("concurrencePure", "v");
 /** Return pure bipartite I-concurrence with automatic normalization.
  * @customfunction I_CONCURRENCE
- * @param da Dimensionless integer 1 through 64; dimension products at most 64.
- * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param psi Exactly da*db finite dimensionless complex amplitudes with positive norm.
- * @returns Dimensionless value.
- */
+ * @param args da Dimensionless integer 1 through 64; dimension products at most 64.; db Dimensionless integer 1 through 64; dimension products at most 64.; psi Exactly da*db finite dimensionless complex amplitudes with positive norm.
+ * @returns Dimensionless value. */
 export const i_concurrence = bind("iConcurrence", "ddv");
 /** Return mixed two-qubit concurrence.
  * @customfunction CONCURRENCE
- * @param rho Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.
- * @returns Dimensionless value.
- */
+ * @param args rho Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.
+ * @returns Dimensionless value. */
 export const concurrence = bind("concurrence", "v");
 /** Return two-qubit entanglement of formation.
  * @customfunction ENTANGLEMENT_OF_FORMATION
- * @param rho Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.
- * @returns Bits.
- */
+ * @param args rho Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked.
+ * @returns Bits. */
 export const entanglement_of_formation = bind("entanglementOfFormation", "v");
 /** Return Shannon entropy without checking normalization.
  * @customfunction SHANNON_ENTROPY
- * @param p Nonempty finite nonnegative dimensionless probabilities; sum unchecked.
- * @returns Bits.
- */
+ * @param args p Nonempty finite nonnegative dimensionless probabilities; sum unchecked.
+ * @returns Bits. */
 export const shannon_entropy = bind("shannonEntropy", "v");
 /** Return von Neumann entropy with the eigenvalue cutoff.
  * @customfunction VON_NEUMANN_ENTROPY
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
- * @returns Bits.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
+ * @returns Bits. */
 export const von_neumann_entropy = bind("vonNeumannEntropy", "dv");
 /** Return Renyi entropy with the eigenvalue cutoff.
  * @customfunction RENYI_ENTROPY
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param alpha Dimensionless finite positive order; 1 selects von Neumann entropy.
- * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
- * @returns Bits.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; alpha Dimensionless finite positive order; 1 selects von Neumann entropy.; rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
+ * @returns Bits. */
 export const renyi_entropy = bind("renyiEntropy", "dfv");
 /** Return directed relative entropy in bits.
  * @customfunction RELATIVE_ENTROPY
- * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
- * @param sigma Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
- * @returns Bits.
- */
+ * @param args d Dimensionless integer 1 through 64; dimension products at most 64.; rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.; sigma Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
+ * @returns Bits. */
 export const relative_entropy = bind("relativeEntropy", "dvv");
 /** Return S(AB) minus S(B).
  * @customfunction CONDITIONAL_ENTROPY
- * @param da Dimensionless integer 1 through 64; dimension products at most 64.
- * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
- * @returns Bits.
- */
+ * @param args da Dimensionless integer 1 through 64; dimension products at most 64.; db Dimensionless integer 1 through 64; dimension products at most 64.; rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
+ * @returns Bits. */
 export const conditional_entropy = bind("conditionalEntropy", "ddv");
 /** Return S(A) plus S(B) minus S(AB).
  * @customfunction MUTUAL_INFORMATION
- * @param da Dimensionless integer 1 through 64; dimension products at most 64.
- * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
- * @returns Bits.
- */
+ * @param args da Dimensionless integer 1 through 64; dimension products at most 64.; db Dimensionless integer 1 through 64; dimension products at most 64.; rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
+ * @returns Bits. */
 export const mutual_information = bind("mutualInformation", "ddv");
