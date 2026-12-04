@@ -59,11 +59,7 @@ func buffer[T qinfo.Float](a any) (unsafe.Pointer, int, any) {
 	case []T:
 		return address(a)
 	case []int:
-		b := make([]C.size_t, len(a))
-		for i, n := range a {
-			b[i] = C.size_t(n)
-		}
-		return address(b)
+		return converted(a, func(n int) C.size_t { return C.size_t(n) })
 	case []bool:
 		b := make([]C.int32_t, len(a))
 		for i, n := range a {
@@ -73,11 +69,7 @@ func buffer[T qinfo.Float](a any) (unsafe.Pointer, int, any) {
 		}
 		return address(b)
 	case []qinfo.Pauli:
-		b := make([]C.int32_t, len(a))
-		for i, n := range a {
-			b[i] = C.int32_t(min(max(int(n), -1), 1<<31-1))
-		}
-		return address(b)
+		return converted(a, func(n qinfo.Pauli) C.int32_t { return C.int32_t(min(max(int(n), -1), 1<<31-1)) })
 	default:
 		panic("unsupported C buffer")
 	}
@@ -93,21 +85,16 @@ func run[T qinfo.Float](op int, args ...any) result[T] {
 	for _, a := range args {
 		switch a := a.(type) {
 		case int:
-			u[ni] = C.size_t(a)
-			ni++
+			u[ni], ni = C.size_t(a), ni+1
 		case qinfo.Subsystem:
-			u[ni] = C.size_t(min(max(int(a), -1), 1<<31-1))
-			ni++
+			u[ni], ni = C.size_t(min(max(int(a), -1), 1<<31-1)), ni+1
 		case qinfo.QubitChannel:
-			u[ni] = C.size_t(min(max(int(a), -1), 1<<31-1))
-			ni++
+			u[ni], ni = C.size_t(min(max(int(a), -1), 1<<31-1)), ni+1
 		case T:
-			x[nx] = a
-			nx++
+			x[nx], nx = a, nx+1
 		default:
 			ptr, n, owner := buffer[T](a)
-			p[nb], lengths[nb], owners[nb] = ptr, C.size_t(n), owner
-			nb++
+			p[nb], lengths[nb], owners[nb], nb = ptr, C.size_t(n), owner, nb+1
 		}
 	}
 	var r result[T]
@@ -475,3 +462,11 @@ func ComplementaryChannel(a int, b, c, d, e []z64) (int, error) { return f(53, a
 
 // ComplementaryChannelF32 calls the C complementary_channel function; buffers and errors follow qinfo.ComplementaryChannel.
 func ComplementaryChannelF32(a int, b, c, d, e []z32) (int, error) { return g(53, a, b, c, d, e).c() }
+
+func converted[A, B any](a []A, f func(A) B) (unsafe.Pointer, int, any) {
+	b := make([]B, len(a))
+	for i, n := range a {
+		b[i] = f(n)
+	}
+	return address(b)
+}

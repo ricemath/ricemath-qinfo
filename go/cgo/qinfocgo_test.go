@@ -15,42 +15,41 @@ import (
 )
 
 type entry struct {
-	name                 string
 	go64, c64, go32, c32 any
 }
 
-var entries = []entry{
-	{"hermitian_eigenvalues", qinfo.HermitianEigenvalues[float64], HermitianEigenvalues, qinfo.HermitianEigenvalues[float32], HermitianEigenvaluesF32},
-	{"hermitian_eigen", qinfo.HermitianEigen[float64], HermitianEigen, qinfo.HermitianEigen[float32], HermitianEigenF32},
-	{"psd_sqrt", qinfo.PsdSqrt[float64], PsdSqrt, qinfo.PsdSqrt[float32], PsdSqrtF32},
-	{"density_from_ket", qinfo.DensityFromKet[float64], DensityFromKet, qinfo.DensityFromKet[float32], DensityFromKetF32},
-	{"purity", qinfo.Purity[float64], Purity, qinfo.Purity[float32], PurityF32},
-	{"kron", qinfo.Kron[float64], Kron, qinfo.Kron[float32], KronF32},
-	{"partial_trace", qinfo.PartialTrace[float64], PartialTrace, qinfo.PartialTrace[float32], PartialTraceF32},
-	{"partial_transpose", qinfo.PartialTranspose[float64], PartialTranspose, qinfo.PartialTranspose[float32], PartialTransposeF32},
-	{"negativity", qinfo.Negativity[float64], Negativity, qinfo.Negativity[float32], NegativityF32},
-	{"log_negativity", qinfo.LogNegativity[float64], LogNegativity, qinfo.LogNegativity[float32], LogNegativityF32},
-	{"shannon_entropy", qinfo.ShannonEntropy[float64], ShannonEntropy, qinfo.ShannonEntropy[float32], ShannonEntropyF32},
-	{"von_neumann_entropy", qinfo.VonNeumannEntropy[float64], VonNeumannEntropy, qinfo.VonNeumannEntropy[float32], VonNeumannEntropyF32},
-	{"renyi_entropy", qinfo.RenyiEntropy[float64], RenyiEntropy, qinfo.RenyiEntropy[float32], RenyiEntropyF32},
-	{"relative_entropy", qinfo.RelativeEntropy[float64], RelativeEntropy, qinfo.RelativeEntropy[float32], RelativeEntropyF32},
-	{"fidelity", qinfo.Fidelity[float64], Fidelity, qinfo.Fidelity[float32], FidelityF32},
-	{"trace_distance", qinfo.TraceDistance[float64], TraceDistance, qinfo.TraceDistance[float32], TraceDistanceF32},
-	{"bures_distance", qinfo.BuresDistance[float64], BuresDistance, qinfo.BuresDistance[float32], BuresDistanceF32},
-	{"concurrence", qinfo.Concurrence[float64], Concurrence, qinfo.Concurrence[float32], ConcurrenceF32},
-	{"entanglement_of_formation", qinfo.EntanglementOfFormation[float64], EntanglementOfFormation, qinfo.EntanglementOfFormation[float32], EntanglementOfFormationF32},
-	{"bloch_vector", qinfo.BlochVector[float64], BlochVector, qinfo.BlochVector[float32], BlochVectorF32},
-	{"density_from_bloch", qinfo.DensityFromBloch[float64], DensityFromBloch, qinfo.DensityFromBloch[float32], DensityFromBlochF32},
-	{"pauli_expectation", qinfo.PauliExpectation[float64], PauliExpectation, qinfo.PauliExpectation[float32], PauliExpectationF32},
-	{"qubit_channel_kraus", qinfo.QubitChannelKraus[float64], QubitChannelKraus, qinfo.QubitChannelKraus[float32], QubitChannelKrausF32},
-	{"apply_kraus", qinfo.ApplyKraus[float64], ApplyKraus, qinfo.ApplyKraus[float32], ApplyKrausF32},
-	{"depolarize", qinfo.Depolarize[float64], Depolarize, qinfo.Depolarize[float32], DepolarizeF32},
-	{"choi_from_kraus", qinfo.ChoiFromKraus[float64], ChoiFromKraus, qinfo.ChoiFromKraus[float32], ChoiFromKrausF32},
-	{"superoperator_from_kraus", qinfo.SuperoperatorFromKraus[float64], SuperoperatorFromKraus, qinfo.SuperoperatorFromKraus[float32], SuperoperatorFromKrausF32},
-	{"ptm_from_kraus", qinfo.PtmFromKraus[float64], PtmFromKraus, qinfo.PtmFromKraus[float32], PtmFromKrausF32},
-	{"kraus_from_choi", qinfo.KrausFromChoi[float64], KrausFromChoi, qinfo.KrausFromChoi[float32], KrausFromChoiF32},
-	{"haar_state", qinfo.HaarState[float64], HaarState, qinfo.HaarState[float32], HaarStateF32},
-	{"haar_unitary", qinfo.HaarUnitary[float64], HaarUnitary, qinfo.HaarUnitary[float32], HaarUnitaryF32},
+var entries = map[string]entry{
+	"hermitian_eigenvalues":     {qinfo.HermitianEigenvalues[float64], HermitianEigenvalues, qinfo.HermitianEigenvalues[float32], HermitianEigenvaluesF32},
+	"hermitian_eigen":           {qinfo.HermitianEigen[float64], HermitianEigen, qinfo.HermitianEigen[float32], HermitianEigenF32},
+	"psd_sqrt":                  {qinfo.PsdSqrt[float64], PsdSqrt, qinfo.PsdSqrt[float32], PsdSqrtF32},
+	"density_from_ket":          {qinfo.DensityFromKet[float64], DensityFromKet, qinfo.DensityFromKet[float32], DensityFromKetF32},
+	"purity":                    {qinfo.Purity[float64], Purity, qinfo.Purity[float32], PurityF32},
+	"kron":                      {qinfo.Kron[float64], Kron, qinfo.Kron[float32], KronF32},
+	"partial_trace":             {qinfo.PartialTrace[float64], PartialTrace, qinfo.PartialTrace[float32], PartialTraceF32},
+	"partial_transpose":         {qinfo.PartialTranspose[float64], PartialTranspose, qinfo.PartialTranspose[float32], PartialTransposeF32},
+	"negativity":                {qinfo.Negativity[float64], Negativity, qinfo.Negativity[float32], NegativityF32},
+	"log_negativity":            {qinfo.LogNegativity[float64], LogNegativity, qinfo.LogNegativity[float32], LogNegativityF32},
+	"shannon_entropy":           {qinfo.ShannonEntropy[float64], ShannonEntropy, qinfo.ShannonEntropy[float32], ShannonEntropyF32},
+	"von_neumann_entropy":       {qinfo.VonNeumannEntropy[float64], VonNeumannEntropy, qinfo.VonNeumannEntropy[float32], VonNeumannEntropyF32},
+	"renyi_entropy":             {qinfo.RenyiEntropy[float64], RenyiEntropy, qinfo.RenyiEntropy[float32], RenyiEntropyF32},
+	"relative_entropy":          {qinfo.RelativeEntropy[float64], RelativeEntropy, qinfo.RelativeEntropy[float32], RelativeEntropyF32},
+	"fidelity":                  {qinfo.Fidelity[float64], Fidelity, qinfo.Fidelity[float32], FidelityF32},
+	"trace_distance":            {qinfo.TraceDistance[float64], TraceDistance, qinfo.TraceDistance[float32], TraceDistanceF32},
+	"bures_distance":            {qinfo.BuresDistance[float64], BuresDistance, qinfo.BuresDistance[float32], BuresDistanceF32},
+	"concurrence":               {qinfo.Concurrence[float64], Concurrence, qinfo.Concurrence[float32], ConcurrenceF32},
+	"entanglement_of_formation": {qinfo.EntanglementOfFormation[float64], EntanglementOfFormation, qinfo.EntanglementOfFormation[float32], EntanglementOfFormationF32},
+	"bloch_vector":              {qinfo.BlochVector[float64], BlochVector, qinfo.BlochVector[float32], BlochVectorF32},
+	"density_from_bloch":        {qinfo.DensityFromBloch[float64], DensityFromBloch, qinfo.DensityFromBloch[float32], DensityFromBlochF32},
+	"pauli_expectation":         {qinfo.PauliExpectation[float64], PauliExpectation, qinfo.PauliExpectation[float32], PauliExpectationF32},
+	"qubit_channel_kraus":       {qinfo.QubitChannelKraus[float64], QubitChannelKraus, qinfo.QubitChannelKraus[float32], QubitChannelKrausF32},
+	"apply_kraus":               {qinfo.ApplyKraus[float64], ApplyKraus, qinfo.ApplyKraus[float32], ApplyKrausF32},
+	"depolarize":                {qinfo.Depolarize[float64], Depolarize, qinfo.Depolarize[float32], DepolarizeF32},
+	"choi_from_kraus":           {qinfo.ChoiFromKraus[float64], ChoiFromKraus, qinfo.ChoiFromKraus[float32], ChoiFromKrausF32},
+	"superoperator_from_kraus":  {qinfo.SuperoperatorFromKraus[float64], SuperoperatorFromKraus, qinfo.SuperoperatorFromKraus[float32], SuperoperatorFromKrausF32},
+	"ptm_from_kraus":            {qinfo.PtmFromKraus[float64], PtmFromKraus, qinfo.PtmFromKraus[float32], PtmFromKrausF32},
+	"kraus_from_choi":           {qinfo.KrausFromChoi[float64], KrausFromChoi, qinfo.KrausFromChoi[float32], KrausFromChoiF32},
+	"haar_state":                {qinfo.HaarState[float64], HaarState, qinfo.HaarState[float32], HaarStateF32},
+	"haar_unitary":              {qinfo.HaarUnitary[float64], HaarUnitary, qinfo.HaarUnitary[float32], HaarUnitaryF32},
 }
 
 func numbers(s string) []float64 {
@@ -159,8 +158,8 @@ func specialArguments[T qinfo.Float](name, variant string, a []float64, d int, z
 	panic(name)
 }
 
-func invokeFixture[T qinfo.Float](e entry, f any, variant string, ints, a []float64) ([]float64, error) {
-	inputs, output := arguments[T](e.name, variant, ints, a)
+func invokeFixture[T qinfo.Float](name string, f any, variant string, ints, a []float64) ([]float64, error) {
+	inputs, output := arguments[T](name, variant, ints, a)
 	args := make([]reflect.Value, len(inputs))
 	for i, v := range inputs {
 		args[i] = reflect.ValueOf(v)
@@ -173,11 +172,11 @@ func invokeFixture[T qinfo.Float](e entry, f any, variant string, ints, a []floa
 	if len(results) > 1 {
 		output = results[0].Interface()
 	}
-	if e.name == "qubit_channel_kraus" {
+	if name == "qubit_channel_kraus" {
 		n := results[0].Interface().(int)
 		output = inputs[2].([]qinfo.Complex[T])[:4*n]
 	}
-	if e.name == "kraus_from_choi" {
+	if name == "kraus_from_choi" {
 		n := results[0].Interface().(int)
 		d := int(ints[0])
 		back := make([]qinfo.Complex[T], d*d*d*d)
@@ -198,9 +197,9 @@ func flatten(v reflect.Value) []float64 {
 		}
 		return out
 	case v.Kind() == reflect.Struct:
-		return []float64{v.Field(0).Convert(reflect.TypeFor[float64]()).Float(), v.Field(1).Convert(reflect.TypeFor[float64]()).Float()}
+		return []float64{v.Field(0).Float(), v.Field(1).Float()}
 	default:
-		return []float64{v.Convert(reflect.TypeFor[float64]()).Float()}
+		return []float64{v.Float()}
 	}
 }
 
@@ -233,14 +232,8 @@ func agreement[T qinfo.Float](t *testing.T, suffix string, eps float64) {
 	equal, total := 0, 0
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
-		var e entry
-		for _, v := range entries {
-			if v.name == name {
-				e = v
-				break
-			}
-		}
-		if e.name == "" {
+		e, ok := entries[name]
+		if !ok {
 			t.Fatal("unwrapped function", name)
 		}
 		a, ints := numbers(row[table.Col("args")]), numbers(row[table.Col("ints")])
@@ -248,8 +241,8 @@ func agreement[T qinfo.Float](t *testing.T, suffix string, eps float64) {
 		if suffix != "" {
 			f, g = e.go32, e.c32
 		}
-		y, ge := invokeFixture[T](e, f, row[table.Col("variant")], ints, a)
-		z, ce := invokeFixture[T](e, g, row[table.Col("variant")], ints, a)
+		y, ge := invokeFixture[T](name, f, row[table.Col("variant")], ints, a)
+		z, ce := invokeFixture[T](name, g, row[table.Col("variant")], ints, a)
 		want := row[table.Col("error")]
 		if errorKind(ge) != want || errorKind(ce) != want {
 			t.Errorf("%s %s: want %s, Go %v, C %v", name, row[table.Col("case")], want, ge, ce)
