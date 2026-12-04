@@ -103,7 +103,7 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 	}
 	z := complexValues[T](a)
 	out := make([]qinfo.Complex[T], max(16, max(d*d*d*d, d*d*db*db)))
-	w := make([]qinfo.Complex[T], max(64, 4*d*d*d*d))
+	w := make([]qinfo.Complex[T], max(64,4*max(d*d*d*d,d*d*db*db)))
 	vals := make([]T, d)
 	realArgs := make([]T, len(a))
 	for i, v := range a {
@@ -299,7 +299,11 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, f any) {
-	table, e := fixture.Read("../../tests/fixtures/values.tsv")
+	path := "../../tests/fixtures/values.tsv"
+	if name == "superoperator_from_choi" {
+		path = "../../tests/data/choi_superop.tsv"
+	}
+	table, e := fixture.Read(path)
 	if e != nil {
 		b.Fatal(e)
 	}
@@ -336,15 +340,12 @@ func BenchmarkSuperoperatorFromChoiCgo(b *testing.B) {
 }
 
 func channelArguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, any) {
-	d, db := 0, 0
+	d := 0
 	if len(ints) > 0 {
 		d = int(ints[0])
 	}
-	if len(ints) > 1 {
-		db = int(ints[1])
-	}
 	z := complexValues[T](a)
-	out := make([]qinfo.Complex[T], max(16, max(d*d*d*d, d*d*db*db)))
+	out := make([]qinfo.Complex[T], max(16, d*d*d*d))
 	w := make([]qinfo.Complex[T], max(64, 4*d*d*d*d))
 	var vals []T
 	realArgs := make([]T, len(a))
@@ -382,7 +383,7 @@ func channelArguments[T qinfo.Float](name, variant string, ints, a []float64) ([
 		return []any{d, z[:split], z[split:], out[:d*d], w}, out[:d*d]
 	case "depolarize":
 		return []any{d, T(a[0]), complexValues[T](a[1:]), out[:d*d]}, out[:d*d]
-	case "choi_from_kraus", "superoperator_from_kraus":
+	case "choi_from_kraus", "superoperator_from_kraus", "superoperator_from_choi":
 		return []any{d, z, out[:d*d*d*d]}, out[:d*d*d*d]
 	case "ptm_from_kraus":
 		vals = make([]T, 1<<(4*d))
