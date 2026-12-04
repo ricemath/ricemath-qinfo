@@ -281,7 +281,9 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
     if (!extended_count(file) && count != 505) || failed { return Err(format!("{file}: {count} rows, failed={failed}").into()); }
     Ok(count)
 }
-fn extended_count(file: &str) -> bool { !file.starts_with("values") }
+fn extended_count(file: &str) -> bool {
+    !file.starts_with("values")
+}
 fn prove_gell_mann() -> Result<()> {
     for d in [2, 3, 8, 64] {
         let rho: Vec<_> = (0..d * d)
@@ -338,7 +340,14 @@ fn main() -> Result<()> {
         count += replay::<f64>(concat!($name, ".tsv"), include_str!(concat!("../../tests/data/", $name, ".tsv")), &mut out)?;
         count += replay::<f32>(concat!($name, "_f32.tsv"), include_str!(concat!("../../tests/data/", $name, "_f32.tsv")), &mut out)?;
     )* }; }
-    more!("bipartite_entropy", "gell_mann", "pauli_channels", "gate_fidelity", "multipartite", "pure_concurrence");
+    more!(
+        "bipartite_entropy",
+        "gell_mann",
+        "pauli_channels",
+        "gate_fidelity",
+        "multipartite",
+        "pure_concurrence"
+    );
     writeln!(out, "END {count}")?;
     Ok(())
 }
