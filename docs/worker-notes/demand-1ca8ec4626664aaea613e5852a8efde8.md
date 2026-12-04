@@ -13,3 +13,5 @@ The corrected eight-test regression suite passes in 0.03 seconds; the overlappin
 Second mutation run passed its unmutated baseline; formatting and diff whitespace checks pass.
 Structured mutation outcomes confirm all four supplied survivors are caught; added null checks before reading exported kind-name pointers.
 Second measurement continues with the same expected copy_text timeout; all production files remain unchanged.
+Second mutation run completed with identical results: 55 caught, 8 unviable, 1 timeout, no missed mutants. Final gate is running after the corrected tests.
+Final gate passed formatting, clippy, fixture checks, lint checks, and workspace tests; it is now checking no_std and language bindings.
