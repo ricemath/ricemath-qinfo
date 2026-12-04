@@ -9,3 +9,4 @@ Part 3 direct wrapper comparisons pass for both inputs of all 25 functions. Runn
 All 9 Node tests pass; 1292 Excel rows and 2584 wasm rows match native bits. Corrected rustfmt and three test lint findings; validating lint again while the full gate runs.
 The full gate found one duplicate match arm in the native producer; merged it. The direct tests also needed two condition simplifications to meet the existing complexity limit, with no lint exceptions.
 JavaScript strict lint is clean. Full gate has passed fixture/spec checks, rustfmt, clippy, and lint baselines; awaiting remaining language checks.
+Strict TypeScript checks pass for source and tests; diff whitespace is clean. No dependency or fixture changes; the gate is compiling the workspace tests with two jobs.
