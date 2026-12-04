@@ -15,3 +15,5 @@ Strict Excel lint and types passed; validating expanded replay and gate while pr
 Preserved the original 1010-row native stream for existing language consumers; --extended adds the new fixture pairs for Excel and wasm replay.
 Checked TypeScript parses compact JSDoc tags; kept descriptions and complete parameter units while reducing the Excel change size.
 Full Rust workspace tests passed; no_std gate step is compiling. Rerunning final focused replay against the completed native stream.
+Expanded wasm replay passed all 2098 rows in both precisions; corrected Excel error assertions to match Error string formatting.
+Native results retain fixture inputs and internal-buffer semantics; extended replay has all 43 function names in both precisions.
