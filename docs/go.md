@@ -1,8 +1,7 @@
 # Pure Go package
 
-`go/` ports every public computation function of the Rust crate to package
-`qinfo`. It uses only the Go standard library and does not call the C library.
-The module is not published.
+`go/` ports every public computation function of the Rust crate to package `qinfo`. It uses only the Go standard library
+and does not call the C library. The module is not published.
 
 ## Status
 
@@ -20,12 +19,11 @@ The module is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-qinfo-rust/go`; the package name is `qinfo`.
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-qinfo-rust/go`; the package name is `qinfo`.
 There are no third-party dependencies and no `go.sum`.
 
-Until publication, use a local clone. In your application's `go.mod`, add a
-requirement and a replacement pointing to the clone's `go/` directory:
+Until publication, use a local clone. In your application's `go.mod`, add a requirement and a replacement pointing to
+the clone's `go/` directory:
 
 ```go
 require github.com/ricemath/ricemath-qinfo-rust/go v0.0.0
@@ -41,30 +39,20 @@ import "github.com/ricemath/ricemath-qinfo-rust/go"
 
 ## API
 
-The type set `Float` admits `float32` and `float64`, including named types
-with those underlying types. Select precision through inputs or an explicit
-argument such as `qinfo.ComplexZero[float32]()`. `Complex[T]` stores `Re` and
-`Im`; it is separate from Go's built-in complex types.
+The type set `Float` admits `float32` and `float64`, including named types with those underlying types. Select precision
+through inputs or an explicit argument such as `qinfo.ComplexZero[float32]()`. `Complex[T]` stores `Re` and `Im`; it is
+separate from Go's built-in complex types.
 
-Matrices are row-major slices of `Complex[T]`. General dimensions satisfy
-`1 <= d <= MaxDim` (64); Choi and superoperator conversions need `d*d <= 64`.
-A bipartite basis index is `i*db+k`, with A most significant. Kraus operators
-are consecutive `d*d` blocks. Inputs have exactly the lengths in the Go
-function comments; output and work slices need at least the documented lengths.
-Caller-owned output and scratch buffers must be disjoint from inputs and each
-other where required. Functions preserve unused output tails. Hermitian
-routines check symmetry, then read the lower triangle and real diagonal.
-There is no automatic normalization; consult each function's input checks.
+Matrices are row-major slices of `Complex[T]`. General dimensions satisfy `1 <= d <= MaxDim` (64); Choi and
+superoperator conversions need `d*d <= 64`. Kraus operators are consecutive `d*d` blocks. Follow the function comments
+for slice lengths, buffer overlap and input checks.
 
-The 54 computation functions below map directly to Rust free functions.
-Entropy, logarithmic negativity, entanglement of formation and Jensen-Shannon
-divergence use bits (base-two logarithms). Dimensions, counts and probabilities
-are unitless; quantum states, channels, coordinates, fidelities, distances and
-concurrences are dimensionless under their usual normalized-state conventions.
-For arbitrary operators, eigenvalues and partial traces retain input units,
-Kronecker products multiply units, and square roots take square-root units.
-`DensityFromKet` and `Purity` square amplitude and matrix units respectively.
-Other scaling details are in the Go function comments, matching the Rust docs.
+The 54 computation functions below map directly to Rust free functions. Entropy, logarithmic negativity, entanglement of
+formation and Jensen-Shannon divergence use bits (base-two logarithms). Dimensions, counts and probabilities are
+unitless; quantum states, channels, coordinates, fidelities, distances and concurrences are dimensionless under their
+usual normalized-state conventions. For arbitrary operators, eigenvalues and partial traces retain input units,
+Kronecker products multiply units, and square roots take square-root units. `DensityFromKet` and `Purity` square
+amplitude and matrix units respectively.
 
 | Rust function | Go function |
 | --- | --- |
@@ -146,19 +134,16 @@ Types, constants, constructors and methods use these names:
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError { Name, Reason }`, `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, `ErrNoValue` |
 
-The three enum types also have `String` methods. Generic functions return an
-`error`, or `(value, error)` for scalar results and operator counts. A Bloch
-vector is returned as `([3]T, error)`. Matrix results go into supplied slices.
+The three enum types also have `String` methods. Generic functions return an `error`, or `(value, error)` for scalar
+results and operator counts. A Bloch vector is returned as `([3]T, error)`. Matrix results go into supplied slices.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use
-`errors.Is(err, qinfo.ErrInvalidInput)` or `errors.Is(err, qinfo.ErrNoValue)`
-to identify the category, including through wrapped errors. Use `errors.As`
-with a variable of type `*qinfo.InvalidInputError` or `*qinfo.NoValueError`
-to read the details. `InvalidInputError` holds the first invalid argument's
-`Name` and `Reason`; `NoValueError` holds `Reason` (for example, failed Jacobi
-convergence or a relative entropy outside the second state's support).
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.Is(err,
+qinfo.ErrNoValue)` to identify the category, including through wrapped errors. Use `errors.As` with a variable of type
+`*qinfo.InvalidInputError` or `*qinfo.NoValueError` to read the details. `InvalidInputError` holds the first invalid
+argument's `Name` and `Reason`; `NoValueError` holds `Reason` (for example, failed Jacobi convergence or a relative
+entropy outside the second state's support).
 
 The error texts are the Rust `Display` texts:
 
@@ -171,29 +156,24 @@ The checked error example below demonstrates both `errors.Is` and `errors.As`.
 
 ## Results and bits
 
-Go functions take the steps of the Rust code, including precision rounding
-and evaluation order. Go's `math` transcendental functions use algorithms
-that differ from Rust's `libm`, and the `float32` versions evaluate in
-`float64` before rounding. Results can therefore differ in the last bits;
-Go results are not guaranteed bit-identical to Rust results.
+Go functions take the steps of the Rust code, including precision rounding and evaluation order. Go's `math`
+transcendental functions use algorithms that differ from Rust's `libm`, and the `float32` versions evaluate in `float64`
+before rounding. Results can therefore differ in the last bits; Go results are not guaranteed bit-identical to Rust
+results.
 
-The Go tests hold every replayed result within the tolerance of its fixture
-row, using the same bounds as the Rust tests. Route O checks
-`max |y-o| <= k*epsilon*scale`; route X permits that bound plus the oracle's
-O-to-X difference. Both precisions replay their corresponding tables;
-property tests check identities and edge cases independently.
+The Go tests hold every replayed result within the tolerance of its fixture row, using the same bounds as the Rust
+tests. Route O checks `max |y-o| <= k*epsilon*scale`; route X permits that bound plus the oracle's O-to-X difference.
+Both precisions replay their corresponding tables; property tests check identities and edge cases independently.
 
-Products that feed a sum are written `T(x*y) + z`. This explicit rounding
-prevents an architecture from fusing the product and sum into an FMA.
+Products that feed a sum are written `T(x*y) + z`. This explicit rounding prevents an architecture from fusing the
+product and sum into an FMA.
 
 ## Tests
 
-The tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, plus these
-pairs under `tests/data/` (each also has an `_f32.tsv` version):
-`gell_mann.tsv`, `pauli_channels.tsv`, `gate_fidelity.tsv`, `multipartite.tsv`,
-`pure_concurrence.tsv`, `bipartite_entropy.tsv`, `hs_jensen_shannon.tsv`,
-`realignment.tsv`, `choi_superop.tsv` and `stinespring.tsv`.
-Fixtures come from `tools/oracle/`; tests never regenerate them.
+The tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, plus these pairs under `tests/data/` (each also has
+an `_f32.tsv` version): `gell_mann.tsv`, `pauli_channels.tsv`, `gate_fidelity.tsv`, `multipartite.tsv`,
+`pure_concurrence.tsv`, `bipartite_entropy.tsv`, `hs_jensen_shannon.tsv`, `realignment.tsv`, `choi_superop.tsv` and
+`stinespring.tsv`. Fixtures come from `tools/oracle/`; tests never regenerate them.
 
 Run the repository gate from the root:
 
@@ -201,9 +181,8 @@ Run the repository gate from the root:
 nice -n 10 tools/gate.sh
 ```
 
-The Go gate steps run the following commands when their tools are installed.
-Formatters must print nothing; `golangci-lint` reads `go/.golangci.yml` when
-run inside `go/`. The gate does not install tools or dependencies.
+The Go gate steps run the following commands when their tools are installed. Formatters must print nothing;
+`golangci-lint` reads `go/.golangci.yml` when run inside `go/`. The gate does not install tools or dependencies.
 
 ```sh
 gofumpt -l go
@@ -221,23 +200,18 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The last target checks big-endian builds. Without a C compiler, the gate uses
-`CGO_ENABLED=0 go test -count=1 ./...` and the same benchmark command without
-the race detector. The pure Go package itself requires no C compiler.
+The last target checks big-endian builds. Without a C compiler, the gate uses `CGO_ENABLED=0 go test -count=1 ./...` and
+the same benchmark command without the race detector. The pure Go package itself requires no C compiler.
 
 ## Example
 
-These snippets are function bodies from `go/example_test.go`; use them in a
-function with imports for `fmt`, `errors` (the error example) and `qinfo`.
-The five Go examples print numbers with ten significant digits (`%.10g`).
-The Bloch, eigenvalue, fidelity and error inputs are the first corresponding
-successful or error rows of `tests/fixtures/values.tsv`. Pauli-channel rows
-are in `tests/data/pauli_channels.tsv`; that example uses its first successful
-row, the identity channel with zero Pauli probabilities.
+These snippets are function bodies from `go/example_test.go`; use them in a function with imports for `fmt`, `errors`
+(the error example) and `qinfo`. The five Go examples print numbers with ten significant digits (`%.10g`). Inputs use
+the first corresponding rows of `tests/fixtures/values.tsv`, except Pauli channels, whose first row is in
+`tests/data/pauli_channels.tsv`.
 
-`TestDocsGoHoldsTheExample` keeps both marked snippets and their combined
-output equal to this guide. `TestDocsGoNamesEveryFunction` checks the 54
-function mappings against the port map. Run these checks and all examples:
+`TestDocsGoHoldsTheExample` keeps both marked snippets and their combined output equal to this guide.
+`TestDocsGoNamesEveryFunction` checks the 54 function mappings against the port map. Run these checks and all examples:
 
 ```sh
 cd go
