@@ -193,10 +193,10 @@ step "Perl: perl -c and podchecker (perl/)"
 for f in $(perl_files); do
   perl -Iperl/lib -c "$f"
 done
-  for f in $(perl_files | grep '\.pm$'); do
-    out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
-    case "$out" in *WARNING*|*ERROR*) printf '%s\n' "$out"; exit 1 ;; esac
-  done
+for f in $(perl_files | grep '\.pm$'); do
+  out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+  case "$out" in *WARNING*|*ERROR*) printf '%s\n' "$out"; exit 1 ;; esac
+done
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 for f in $(perl_files); do perlcritic --profile perl/.perlcriticrc "$f"; done
 bad=$(grep -nE '##[[:space:]]*no critic' $(perl_files) 2>/dev/null | grep -vE '##[[:space:]]*no critic \([A-Za-z:]+\) -- .+' || true)
@@ -233,11 +233,11 @@ if bad:
     sys.exit(1)
 MATLAB_LINT
 for t in mh_style mh_lint mh_metric; do
-    if "$t" --help | grep -- '--ci' >/dev/null; then
-      "$t" --ci matlab
-    else
-      "$t" matlab
-    fi
+  if "$t" --help | grep -- '--ci' >/dev/null; then
+    "$t" --ci matlab
+  else
+    "$t" matlab
+  fi
 done
 
 step "MATLAB: MEX gateway C lint"
@@ -265,7 +265,7 @@ else
 fi
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
-  tsc --strict --noEmit --target ES2023 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+tsc --strict --noEmit --target ES2023 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'EXCEL_LINT'
@@ -285,7 +285,7 @@ for path in sorted(pathlib.Path("excel").rglob("*")):
 if bad:
     sys.exit(1)
 EXCEL_LINT
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 
 prettier --config excel/package.json --check excel
 step "Excel: manifest check"
@@ -322,8 +322,8 @@ step "XLL: clang-tidy and cppcheck"
 XLL_SYS=$($XLL_CC -print-sysroot)
 XLL_WIN_INC="${XLL_SYS}/usr/x86_64-w64-mingw32/include"
 if [ ! -d "$XLL_WIN_INC" ]; then XLL_WIN_INC=/usr/x86_64-w64-mingw32/include; fi
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_WIN_INC"
-  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_WIN_INC"
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/xll/fixture_results.tsv
 XLL_WINE_START=$SECONDS
