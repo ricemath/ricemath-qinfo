@@ -100,8 +100,10 @@ func pptProperties[T Float](t *testing.T) {
 		for _, z := range out[:16] {
 			norm += z.NormSqr()
 		}
-		pur, e := Purity(4, rho)
-		mustOK(t, e)
+		pur := T(0)
+		for _, z := range rho {
+			pur += z.NormSqr()
+		}
 		requireProperty(t, closeTo(norm, pur, 32) && closeTo(out[16].Re, T(17), 0), "norm/tail")
 	}
 	for _, scale := range []T{1, 2} {
