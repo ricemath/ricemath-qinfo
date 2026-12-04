@@ -15,3 +15,4 @@ All 11 wasm library tests now pass, including the updated function-count boundar
 Workspace and no_std tests pass, including 65 doctests; rustdoc checks are proceeding. Final scope review shows only authorized Excel/wasm files and this required note, with 373 added lines so far.
 The gate reached Go lint and hit a read-only external staticcheck cache. Retrying with XDG and golangci caches under /tmp, preserving repository settings.
 The cache-scoped gate rerun has repeated the Rust, C, wasm, and Python checks successfully; continuing through Go and the remaining bindings.
+- 2026-12-04T15:39:38Z launcher: no commit for 60 s; 737 s elapsed. Files changed so far: docs/worker-notes/demand-e5b283e94e414dd4ae6bf55db8fc6302.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, wasm/examples/fixture_results.rs, wasm/js/qinfo.d.ts, wasm/js/qinfo.js, wasm/src/lib.rs, wasm/tests/replay.mjs.
