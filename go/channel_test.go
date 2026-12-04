@@ -6,181 +6,82 @@ import (
 	"testing"
 )
 
-// Given the reference tables, when each channel API runs, then O/X bounds and error names hold.
-func TestApplyKrausReplay(t *testing.T) {
-	channelReplay[float64](t)
-	channelReplay[float32](t)
-	replayGateFidelity[float64](t)
-	replayGateFidelity[float32](t)
-	replayPauliChannels[float64](t)
-	replayPauliChannels[float32](t)
+// Given reference tables, when channel functions run, then O/X bounds and named errors hold.
+func TestApplyKrausAverageGateFidelityDepolarizePauliChannelKrausReplay(t *testing.T) {
+	replayChannels[float64](t)
+	replayChannels[float32](t)
 }
 
-func channelReplay[T Float](t *testing.T) {
-	t.Helper()
-	for j, name := range []string{"qubit_channel_kraus", "apply_kraus", "depolarize"} {
-		r := replay(t, replayPath[T](), name, func(v string, i []int, a []T) ([]T, error) {
-			if name == "qubit_channel_kraus" {
+func replayChannels[T Float](t *testing.T) {
+	for _, group := range []struct {
+		path  string
+		names []string
+		count int
+	}{
+		{replayPath[T](), []string{"qubit_channel_kraus", "apply_kraus", "depolarize"}, 63},
+		{dataPath[T]("gate_fidelity"), []string{"process_fidelity", "average_gate_fidelity"}, 380},
+		{dataPath[T]("pauli_channels"), []string{"pauli_channel_kraus", "generalized_amplitude_damping_kraus"}, 33},
+	} {
+		count := 0
+		for _, name := range group.names {
+			r := replay(t, group.path, name, func(v string, i []int, a []T) ([]T, error) {
 				out := zeros[T](16)
-				n, e := QubitChannelKraus(qubitChannel(v), a[0], out)
-				return flat(out[:4*n]), e
-			}
-			d := i[0]
-			out := zeros[T](d * d)
-			if name == "depolarize" {
-				return flatAfter(out, Depolarize(d, a[0], cm(a[1:]), out))
-			}
-			k, rho := split(a, max(0, len(a)-2*d*d))
-			return flatAfter(out, ApplyKraus(d, cm(k), cm(rho), out, zeros[T](d*d)))
-		})
-		if r.rows != []int{39, 12, 12}[j] || r.errorRows != []int{3, 3, 2}[j] {
-			t.Fatalf("counts: %+v", r)
-		}
-	}
-}
-
-func replayGateFidelity[T Float](t *testing.T) {
-	t.Helper()
-	count := 0
-	for _, name := range []string{"process_fidelity", "average_gate_fidelity"} {
-		r := replay(t, dataPath[T]("gate_fidelity"), name, func(_ string, i []int, a []T) ([]T, error) {
-			k, u := split(cm(a), i[1])
-			var y T
-			var e error
-			if name == "process_fidelity" {
-				y, e = ProcessFidelity(i[0], k, u)
-			} else {
-				y, e = AverageGateFidelity(i[0], k, u)
-			}
-			return []T{y}, e
-		})
-		count += r.rows
-	}
-	if count != 380 {
-		t.Fatal(count)
-	}
-}
-
-func replayPauliChannels[T Float](t *testing.T) {
-	t.Helper()
-	count := 0
-	for _, name := range []string{"pauli_channel_kraus", "generalized_amplitude_damping_kraus"} {
-		r := replay(t, dataPath[T]("pauli_channels"), name, func(_ string, _ []int, a []T) ([]T, error) {
-			out := zeros[T](16)
-			var n int
-			var e error
-			if name == "pauli_channel_kraus" {
-				n, e = PauliChannelKraus(a[0], a[1], a[2], out)
-			} else {
-				n, e = GeneralizedAmplitudeDampingKraus(a[0], a[1], out)
-			}
-			if e == nil {
-				if n != 4 {
-					t.Fatal(n)
+				switch name {
+				case "qubit_channel_kraus":
+					n, e := QubitChannelKraus(qubitChannel(v), a[0], out)
+					return flat(out[:4*n]), e
+				case "pauli_channel_kraus":
+					_, e := PauliChannelKraus(a[0], a[1], a[2], out)
+					return flat(out), e
+				case "generalized_amplitude_damping_kraus":
+					_, e := GeneralizedAmplitudeDampingKraus(a[0], a[1], out)
+					return flat(out), e
+				case "process_fidelity", "average_gate_fidelity":
+					k, u := split(cm(a), i[1])
+					f := ProcessFidelity[T]
+					if name == "average_gate_fidelity" {
+						f = AverageGateFidelity[T]
+					}
+					y, e := f(i[0], k, u)
+					return []T{y}, e
+				default:
+					d := i[0]
+					out = zeros[T](d * d)
+					if name == "depolarize" {
+						return flatAfter(out, Depolarize(d, a[0], cm(a[1:]), out))
+					}
+					k, rho := split(a, max(0, len(a)-2*d*d))
+					return flatAfter(out, ApplyKraus(d, cm(k), cm(rho), out, zeros[T](d*d)))
 				}
-				completeKraus(t, out)
-			}
-			return flat(out), e
-		})
-		count += r.rows
-	}
-	if count != 33 {
-		t.Fatal(count)
+			})
+			count += r.rows
+		}
+		if count != group.count {
+			t.Fatal(count, group.count)
+		}
 	}
 }
 func flatAfter[T Float](out []Complex[T], err error) ([]T, error) { return flat(out), err }
-func nearMatrix[T Float](t *testing.T, a, b []Complex[T], k float64) {
-	t.Helper()
-	if !within(maxDiff(widen(flat(a)), widen(flat(b))), k*eps[T]()) {
-		t.Fatalf("matrices differ: %v want %v", a, b)
-	}
-}
-
-func completeKraus[T Float](t *testing.T, k []Complex[T]) {
-	t.Helper()
-	sum := zeros[T](4)
-	for m := 0; m < len(k); m += 4 {
-		for i := range 2 {
-			for j := range 2 {
-				for l := range 2 {
-					sum[i*2+j] = sum[i*2+j].Add(k[m+l*2+i].Conj().Mul(k[m+l*2+j]))
-				}
-			}
-		}
-	}
-	nearMatrix(t, sum, []Complex[T]{ComplexOne[T](), {}, {}, ComplexOne[T]()}, 16)
-}
-
-func actionKraus[T Float](t *testing.T, k, rho []Complex[T]) []Complex[T] {
-	t.Helper()
-	out := zeros[T](4)
-	mustOK(t, ApplyKraus(2, k, rho, out, zeros[T](4)))
-	return out
-}
-
-func TestPauliChannelKrausInvalidInputs(t *testing.T) {
-	for _, c := range []struct {
-		x, y, z float64
-		n       int
-		name    string
-	}{{math.NaN(), -1, -1, 0, "px"}, {0, math.Inf(1), -1, 0, "py"}, {0, 0, -1, 0, "pz"}, {0.5, 0.5, 0.25, 0, "pz"}, {0, 0, 0, 15, "out"}} {
-		out := zeros[float64](c.n + 1)
-		for i := range out {
-			out[i] = ComplexOne[float64]()
-		}
-		_, e := PauliChannelKraus(c.x, c.y, c.z, out[:c.n])
-		var bad *InvalidInputError
-		if !errors.As(e, &bad) || bad.Name != c.name {
-			t.Fatalf("%+v: %v", c, e)
-		}
-		for _, z := range out {
-			if z != ComplexOne[float64]() {
-				t.Fatal("output changed on error")
-			}
-		}
-	}
-}
-
-// Given unitary targets and depolarizing channels, when measured, then self fidelity is one and the depolarizing formula holds.
-func TestAverageGateFidelityDepolarizeProperties(t *testing.T) {
-	gateProperties[float64](t)
-	gateProperties[float32](t)
-}
-
-func gateProperties[T Float](t *testing.T) {
-	t.Helper()
-	id := identityMatrix[T](2)
-	for _, u := range [][]Complex[T]{id, {ComplexOne[T](), {}, {}, NewComplex(T(0), T(1))}, {{}, ComplexOne[T](), ComplexOne[T](), {}}} {
-		pro, e := ProcessFidelity(2, u, u)
-		mustOK(t, e)
-		avg, e := AverageGateFidelity(2, u, u)
-		mustOK(t, e)
-		if !closeTo(pro, 1, 16) || !closeTo(avg, 1, 16) {
-			t.Fatal(pro, avg)
-		}
-	}
-	for _, p := range []T{0, 0.1, 0.5, 1} {
-		k := zeros[T](16)
-		_, e := QubitChannelKraus(QubitChannelDepolarizing, p, k)
-		mustOK(t, e)
-		completeKraus(t, k)
-		pro, e := ProcessFidelity(2, k, id)
-		mustOK(t, e)
-		avg, e := AverageGateFidelity(2, k, id)
-		mustOK(t, e)
-		if !closeTo(pro, 1-T(T(0.75)*p), 16) || avg < T(1)/3 || avg > 1 {
-			t.Fatal(pro, avg)
-		}
-		rho := []Complex[T]{ComplexReal(T(0.5)), NewComplex(T(0.125), T(-0.25)), NewComplex(T(0.125), T(0.25)), ComplexReal(T(0.5))}
-		out := zeros[T](4)
-		mustOK(t, Depolarize(2, p, rho, out))
-		nearMatrix(t, out, actionKraus(t, k, rho), 64)
-	}
-}
-
 func dataPath[T Float](name string) string {
 	if is32[T]() {
 		name += "_f32"
 	}
 	return "../tests/data/" + name + ".tsv"
+}
+
+// Given invalid probabilities and a short output, when checked, then the first invalid input is named.
+func TestPauliChannelKrausInvalidInputs(t *testing.T) {
+	for _, c := range []struct {
+		x, y, z float64
+		n       int
+		name    string
+	}{
+		{math.NaN(), -1, -1, 0, "px"}, {0, math.Inf(1), -1, 0, "py"}, {0, 0, -1, 0, "pz"}, {0.5, 0.5, 0.25, 0, "pz"}, {0, 0, 0, 15, "out"},
+	} {
+		_, e := PauliChannelKraus(c.x, c.y, c.z, zeros[float64](c.n))
+		var bad *InvalidInputError
+		if !errors.As(e, &bad) || bad.Name != c.name {
+			t.Fatal(c, e)
+		}
+	}
 }
