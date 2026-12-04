@@ -110,3 +110,10 @@ await test("Given invalid integers and enums, when called, then Excel reports NU
     assert.throws((): unknown => fn(...args), /#NUM!:/);
   }
 });
+
+await test("Given custom function help, when read, then each JSDoc tag has its own line", async (): Promise<void> => {
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const line of source.split("\n")) {
+    assert.ok((line.match(/@(customfunction|param|returns)\b/g)?.length ?? 0) <= 1, line);
+  }
+});
