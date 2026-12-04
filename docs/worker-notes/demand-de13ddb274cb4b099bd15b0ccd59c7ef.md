@@ -5,3 +5,5 @@ Run focused Node checks and the repository gate; preserve generated fixtures and
 
 Replay test written first: confirmed missing bindings and missing results fail; adding implementation next.
 Added 25 Excel functions and eleven appended wasm bindings; preparing independent native fixture adapters.
+Native extra fixture adapters added; first build checks all new Rust calls compile.
+Focused Node replay executed against rebuilt wasm; resolving replay or lint findings next.
