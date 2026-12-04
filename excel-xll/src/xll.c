@@ -1,6 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_qinfo.h"
 #include <math.h>
+#include <float.h>
 #include <string.h>
 static XllCallback callback;
 static _Thread_local XLOPER12 result, output[8192];
@@ -28,7 +29,7 @@ static int read_slice(XLOPER12 *input, double *values, size_t capacity, size_t *
             *length = rows * columns; valid = 1;
             for (size_t i = 0; i < *length; ++i) {
                 const XLOPER12 *cell = &coerced.val.array.lparray[i];
-                if (cell->xltype != xltypeNum || !isfinite(cell->val.num)) { valid = 0; break; }
+                if (cell->xltype != xltypeNum || !(cell->val.num >= -DBL_MAX && cell->val.num <= DBL_MAX)) { valid = 0; break; }
                 values[i] = cell->val.num;
             }
         }
@@ -63,7 +64,7 @@ static XLOPER12 *pauli(XLOPER12 *paulis, XLOPER12 *rho) {
 }
 static XLOPER12 *gell(double d, XLOPER12 *rho) {
     rm_qinfo_complex matrix[4096]; double values[4095]; size_t n = 0;
-    if (!isfinite(d) || d < 2 || d > 64 || floor(d) != d || !read_matrix(rho, matrix, &n)) { return error(RM_QINFO_INVALID_INPUT); }
+    if (!(d >= -DBL_MAX && d <= DBL_MAX) || d < 2 || d > 64 || floor(d) != d || !read_matrix(rho, matrix, &n)) { return error(RM_QINFO_INVALID_INPUT); }
     size_t dimension = (size_t)d, count = dimension * dimension - 1;
     int32_t status = rm_qinfo_gell_mann_vector(dimension, matrix, n, values, count, NULL); return answer(status, values, count);
 }
