@@ -17,7 +17,7 @@ function test_docs(document)
     [start, ~, token] = regexp(tail, '```text\n(.*?)```', 'start', 'end', 'tokens', 'once');
     assert(~isempty(start), 'missing example output block');
     output_line = sum(document(1:at + start - 2) == newline) + 2;
-    actual = evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))');
+    actual = evalc('eval(script)');
     expected = strsplit(token{1}, newline, 'collapsedelimiters', false);
     actual = strsplit(actual, newline, 'collapsedelimiters', false);
     for k = 1:max(numel(expected), numel(actual))
