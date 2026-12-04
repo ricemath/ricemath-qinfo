@@ -1,6 +1,8 @@
 import { KIND, QinfoError } from "../../wasm/js/qinfo.js";
 import { call, column, engine, integer } from "./engine.ts";
-const channels = Object.freeze("BitFlip PhaseFlip BitPhaseFlip Depolarizing AmplitudeDamping PhaseDamping".split(" "));
+const channels = Object.freeze(
+  "BitFlip PhaseFlip BitPhaseFlip Depolarizing AmplitudeDamping PhaseDamping".split(" "),
+);
 
 /**
  * Return the three Bloch coordinates of a qubit matrix.
@@ -64,23 +66,29 @@ function bind<K extends keyof Methods>(
 ): (...args: Inputs<Parameters<Methods[K]>>) => Output<K> {
   return (...args: Inputs<Parameters<Methods[K]>>): Output<K> =>
     call((): number | Range => {
-      const values = args.map((v: number | Range, i: number): number | string | (number | boolean)[] => {
-        const kind = kinds.charAt(i);
-        if (typeof v === "number") {
-          if (kind === "c") return channels[integer(v, "channel", 0, 5)] ?? "BitFlip";
-          if (kind === "s") return integer(v, "keep", 0, 1) === 0 ? "A" : "B";
-          return kind === "d" ? integer(v, "dimension", 1, 64) : v;
-        }
-        return v.flat().map((n: number): number | boolean => {
-          if (kind === "b") return integer(n, "keep", 0, 1) === 1;
-          if (kind === "l") return integer(n, "dims", 1, 64);
-          if (kind === "p") return integer(n, "perm", 0, (args[0] as Range).flat().length - 1);
-          return n;
-        });
-      });
-      const fn = engine().f64[name] as (...parameters: typeof values) =>
-        number | ArrayLike<number> | { count: number; operators: ArrayLike<number> } |
-        { values: ArrayLike<number>; vectors: ArrayLike<number> };
+      const values = args.map(
+        (v: number | Range, i: number): number | string | (number | boolean)[] => {
+          const kind = kinds.charAt(i);
+          if (typeof v === "number") {
+            if (kind === "c") return channels[integer(v, "channel", 0, 5)] ?? "BitFlip";
+            if (kind === "s") return integer(v, "keep", 0, 1) === 0 ? "A" : "B";
+            return kind === "d" ? integer(v, "dimension", 1, 64) : v;
+          }
+          return v.flat().map((n: number): number | boolean => {
+            if (kind === "b") return integer(n, "keep", 0, 1) === 1;
+            if (kind === "l") return integer(n, "dims", 1, 64);
+            if (kind === "p") return integer(n, "perm", 0, (args[0] as Range).flat().length - 1);
+            return n;
+          });
+        },
+      );
+      const fn = engine().f64[name] as (
+        ...parameters: typeof values
+      ) =>
+        | number
+        | ArrayLike<number>
+        | { count: number; operators: ArrayLike<number> }
+        | { values: ArrayLike<number>; vectors: ArrayLike<number> };
       const value = fn(...values);
       if (typeof value === "number") return value;
       if ("count" in value) return [[value.count, ...Array.from(value.operators)]];
