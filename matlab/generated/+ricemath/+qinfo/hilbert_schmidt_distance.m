@@ -2,7 +2,7 @@ function result = hilbert_schmidt_distance(rho, sigma)
 % HILBERT_SCHMIDT_DISTANCE  Call rm_qinfo_hilbert_schmidt_distance of the C library.
 %   result = ricemath.qinfo.hilbert_schmidt_distance(rho, sigma)
 %   Inputs: rho, sigma; a double or single array (matrices are d x d, unitless).
-%   Output: result, in the class of the inputs.
+%   Output: result, in the class of the inputs; buffers are C-order columns.
 %   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.
 % Copyright (c) 2026 Kevin J. Rice
 result = ricemath_qinfo_call('hilbert_schmidt_distance', rho, sigma);

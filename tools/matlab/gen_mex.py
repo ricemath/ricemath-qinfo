@@ -180,7 +180,7 @@ def wrapper_text(name: str, desc: dict) -> str:
         f"% {name.upper()}  Call rm_qinfo_{name} of the C library.",
         f"%   result = ricemath.qinfo.{name}({args})",
         f"%   Inputs: {args}; a double or single array (matrices are d x d, unitless).",
-        f"%   Output: result, in the class of the inputs{unit}.",
+        f"%   Output: result, in the class of the inputs{unit}; buffers are C-order columns.",
         "%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.",
         COPYRIGHT,
         f"result = ricemath_qinfo_call('{name}'{calls});",
@@ -201,14 +201,141 @@ def version_text() -> str:
     return "\n".join(lines)
 
 
+# New wrappers expose dimension/enum arguments in C order; buffers are columns.
+CAPACITY = {
+    "hermitian_eigen": ("d", "d*d"), "density_from_ket": ("d*d", "0"),
+    "kron": ("da*da*db*db", "0"),
+    "partial_trace": ("(keep == 0 ? da*da : db*db)", "0"),
+    "partial_transpose": ("da*da*db*db", "0"),
+    "negativity": ("1", "2*da*da*db*db"), "log_negativity": ("1", "2*da*da*db*db"),
+    "qubit_channel_kraus": ("16", "0"), "apply_kraus": ("d*d", "d*d"),
+    "depolarize": ("d*d", "0"), "choi_from_kraus": ("d*d*d*d", "0"),
+    "superoperator_from_kraus": ("d*d*d*d", "0"),
+    "ptm_from_kraus": ("d*d*d*d", "3*d*d"), "kraus_from_choi": ("d*d*d*d", "2*d*d*d*d"),
+    "haar_state": ("d", "0"), "haar_unitary": ("d*d", "0"),
+    "gell_mann_vector": ("d*d-1", "0"), "density_from_gell_mann": ("d*d", "0"),
+    "pauli_channel_kraus": ("16", "0"), "generalized_amplitude_damping_kraus": ("16", "0"),
+    "partial_trace_multi": ("rho_len", "0"), "permute_subsystems": ("rho_len", "0"),
+    "conditional_entropy": ("1", "3*da*da*db*db"),
+    "mutual_information": ("1", "3*da*da*db*db"),
+    "jensen_shannon_divergence": ("1", "2*d*d"), "realign": ("da*da*db*db", "0"),
+    "ccnr_norm": ("1", "da*da*db*db+2*da*da*da*da"), "superoperator_from_choi": ("d*d*d*d", "0"),
+    "choi_from_superoperator": ("d*d*d*d", "0"),
+    "stinespring_from_kraus": ("kraus_len", "0"),
+    "kraus_from_stinespring": ("n*d*d", "0"),
+    "complementary_channel": ("(kraus_len/(d*d))*(kraus_len/(d*d))", "kraus_len"),
+}
+OUTPUTS = {"out", "result", "values", "vectors", "work", "count", "detail"}
+
+
+def slice_inputs(params: Params) -> Params:
+    """Return the public arguments, without pointer lengths and output buffers."""
+    return [(t, n) for t, n in params if n not in OUTPUTS and not n.endswith("_len")]
+
+
+def slice_load(ins: Params, sp: int) -> list[str]:
+    """Generate typed scalar and slice input copies."""
+    code = []
+    real = "float" if sp else "double"
+    cplx = "rm_qinfo_complex_f32" if sp else "rm_qinfo_complex"
+    for i, (typ, n) in enumerate(ins):
+        if "*" not in typ:
+            limit = {"size_t": "64.0", "int32_t": "2147483647.0"}.get(typ, "-1.0")
+            base = real if typ == "double" else typ
+            cast = "" if base == "double" else f"({base})"
+            code += [f"        {base} {n} = {cast}slice_number(args[{i}], {limit});"]
+            if typ == "size_t":
+                code += [f'        if ({n} == 0U) {{ ARG_ERR("dimension must be positive"); }}']
+        else:
+            integer = typ in ("const size_t *", "const int32_t *")
+            base = (typ.removeprefix("const ").removesuffix(" *") if integer
+                    else cplx if "complex" in typ else real)
+            code += [f"        size_t {n}_len = mxGetNumberOfElements(args[{i}]);",
+                     (f"        {base} *{n} = slice_pack(args[{i}], {sp}, "
+                     f"{int('complex' in typ)}, {2 if 'size_t' in typ else 1 if integer else 0});")]
+    return code
+
+
+def slice_thunk(name: str, params: Params) -> str:
+    """Generate a checked MEX call with typed storage for both precisions."""
+    ins = slice_inputs(params)
+    code = [f"static void slice_{name}(int nlhs, mxArray **plhs, const mxArray **args)", "{"]
+    if name == "error_kind":
+        return "\n".join([*code,
+            "    int32_t code = (int32_t)slice_number(args[0], 2147483647.0);",
+            "    plhs[0] = mxCreateDoubleScalar((double)rm_qinfo_error_kind(code));",
+            "    (void)nlhs;", "}"])
+    for sp in (0, 1):
+        real = "float" if sp else "double"
+        cplx = "rm_qinfo_complex_f32" if sp else "rm_qinfo_complex"
+        code += [f"    if (slice_single({len(ins)}, args) == {sp}) {{"]
+        code += slice_load(ins, sp)
+        names = {n for _, n in params}
+        if "n_qubits" in names:
+            code += ['        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }',
+                     "        size_t d = (size_t)1U << n_qubits;"]
+        olen, wlen = CAPACITY.get(name, ("1", "0"))
+        wlen = "olen" if wlen == olen else wlen
+        code += [f"        size_t olen = {olen};", f"        size_t wlen = {wlen};",
+                 "        slice_capacity(olen, wlen);",
+                 "        size_t count = 0U;", "        rm_qinfo_error_detail det = {0};"]
+        for typ, n in params:
+            if n in OUTPUTS and n not in {"detail", "count"}:
+                base = cplx if "complex" in typ else real
+                length = "wlen" if n == "work" else "d*d" if n == "vectors" else "olen"
+                code += [f"        {base} *{n} = mxCalloc(({length}) + 1U, sizeof({base}));"]
+        call = ["&det" if n == "detail" else "&count" if n == "count" else
+                "olen" if n in {"out_len", "values_len"} else "wlen" if n == "work_len" else
+                "d*d" if n == "vectors_len" else n for _, n in params]
+        suffix = "_f32" if sp else ""
+        code += [f"        int32_t status = rm_qinfo_{name}{suffix}({', '.join(call)});",
+                 "        if (status != 0) { raise_status(status, &det); }"]
+        primary = next(n for _, n in params if n in {"out", "result", "values"})
+        typ = next(t for t, n in params if n == primary)
+        trims = {"qubit_channel_kraus": "count*4U", "pauli_channel_kraus": "count*4U",
+                 "generalized_amplitude_damping_kraus": "count*4U",
+                 "kraus_from_choi": "count*d*d", "partial_trace_multi": "count*count"}
+        trim = trims.get(name, "olen")
+        code += [(f"        plhs[0] = slice_result({primary}, {sp}, "
+                 f"{int('complex' in typ)}, {trim});")]
+        if "vectors" in names:
+            code += [f"        if (nlhs > 1) {{ plhs[1] = slice_result(vectors, {sp}, 1, d*d); }}"]
+        elif "count" in names:
+            code += ["        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }"]
+        for typ, n in params:
+            if "*" in typ and n not in {"detail", "count"}:
+                code += [f"        mxFree({n});"]
+        code += ["        (void)count;", "        (void)wlen;", "    }"]
+    return "\n".join([*code,"    (void)nlhs;", "}"])
+
+
+def slice_wrapper(name: str, params: Params) -> str:
+    """Generate a wrapper with optional count or eigenvector output."""
+    args = ", ".join(n for _, n in slice_inputs(params))
+    return "\n".join([
+        f"function varargout = {name}({args})",
+        f"% {name.upper()}  C-order arguments, with dimensions and enum codes explicit.",
+        "%   Real slices use vectors; complex matrices use square arrays or C-order vectors.",
+        "%   Buffer outputs are columns in C order; optional output is count or eigenvectors.",
+        "%   Precision follows single inputs; errors use ricemath:qinfo:<kind>.", COPYRIGHT,
+        f"[varargout{{1:max(nargout, 1)}}] = ricemath_qinfo_call('{name}', {args});", "end", ""])
+
+
 def render() -> tuple[dict, list, list[str]]:
     """Return the generated files (path to text), the bound list and the skipped names."""
     bound, skipped = bind_all()
-    files = {TABLE: table_text(bound), OUT / "miss_hit.cfg": "enable: false\n",
+    extra = [(n, p) for n, p in parse(HEADER.read_text()) if n in skipped]
+    extra_text = "\n".join(slice_thunk(n, p) for n, p in extra)
+    extra_text += "\nstatic const slice_desc SLICE_TABLE[] = {\n"
+    extra_text += "\n".join(f'    {{"{n}", slice_{n}, {len(slice_inputs(p))}}},' for n, p in extra)
+    extra_text += "\n};\n#define SLICE_COUNT " + str(len(extra)) + "\n"
+    files = {TABLE: table_text(bound) + "\n" + extra_text, OUT / "miss_hit.cfg": "enable: false\n",
              WRAP / "version.m": version_text()}
     for n, _, d in bound:
         files[WRAP / (n + ".m")] = wrapper_text(n, d)
-    return files, bound, skipped
+    for n, p in extra:
+        files[WRAP / (n + ".m")] = slice_wrapper(n, p)
+    return files, bound + [(n, p, {}) for n, p in extra], []
 
 
 def check(files: dict) -> int:
@@ -234,7 +361,7 @@ def main(argv: list[str]) -> int:
     if "--list" in argv:
         print(*(n for n, _, _ in bound), sep="\n")
     elif "--list-skipped" in argv:
-        print(*skipped, sep="\n")
+        sys.stdout.write("".join(n + "\n" for n in skipped))
     elif "--check" in argv:
         return check(files)
     else:
