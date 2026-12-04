@@ -180,7 +180,7 @@ def wrapper_text(name: str, desc: dict) -> str:
         f"% {name.upper()}  Call rm_qinfo_{name} of the C library.",
         f"%   result = ricemath.qinfo.{name}({args})",
         f"%   Inputs: {args}; a double or single array (matrices are d x d, unitless).",
-        f"%   Output: result, in the class of the inputs{unit}.",
+        f"%   Output: result, in the class of the inputs{unit}; buffers are C-order columns.",
         "%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.",
         COPYRIGHT,
         f"result = ricemath_qinfo_call('{name}'{calls});",
