@@ -1,6 +1,6 @@
 /* MEX gateway over the ricemath-qinfo C library. The table of calls is generated. */
 #include <math.h>
-#include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -319,12 +319,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         ARG_ERR("the first argument must be a function name");
     }
     int command = strcmp(name, "version") == 0 || strcmp(name, "functions") == 0;
-    if ((command && nrhs != 1) || nlhs > (command || find_fn(name) != NULL ? 1 : 2)) {
+    if ((command && nrhs != 1) || nlhs > (command ? 1 : 3)) {
         ARG_ERR("wrong argument count");
     }
     for (size_t i = 0; i < (size_t)SLICE_COUNT; i++) {
         if (strcmp(name, SLICE_TABLE[i].name) == 0) {
-            if (nrhs != SLICE_TABLE[i].nin + 1 || nlhs > 3) { ARG_ERR("wrong argument count"); }
+            int outputs = strcmp(name, "error_kind") == 0 ? 1 : 3;
+            if (nrhs != SLICE_TABLE[i].nin + 1 || nlhs > outputs) { ARG_ERR("wrong argument count"); }
             SLICE_TABLE[i].call(nlhs, plhs, prhs + 1);
             return;
         }
@@ -338,6 +339,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         if (f == NULL) {
             ARG_ERR("unknown function name");
         } else {
+            if (nlhs > 2) { ARG_ERR("wrong argument count"); }
             run_call(f, nlhs, plhs, nrhs, prhs);
         }
     }
