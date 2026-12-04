@@ -23,6 +23,32 @@ buffers against core result bits. Private text tests cover zero and one-byte buf
 short capacity, NUL padding, and UTF-8 truncation. Oversized pointers are deliberately avoided:
 if the size check is mutated, those calls can construct invalid slices before any core validation.
 
+The existing regression tests were present on the starting head of this redo. The redo adds
+`mutant_regressions::detail_text_uses_exact_field_and_reason_capacities` and
+`mutant_regressions::detail_text_preserves_utf8_at_both_capacity_boundaries`: these check
+`Fault::detail()` against all bytes of the actual 32-byte and 128-byte arrays, covering
+ASCII below, at and above the text limit and a multibyte character crossing each limit.
+The five private regression tests and eight exported-function regression tests pass in
+0.00 seconds per suite; focused C API clippy also passes.
+Both redo mutation sweeps independently confirmed the same 55 caught, 8 unviable,
+1 timeout and zero missed results, including all four supplied survivors caught.
+`tools/gate.sh` exited 0 with final line `GATE GREEN`; `XDG_CACHE_HOME` and
+`GOLANGCI_LINT_CACHE` pointed inside `target/` to keep lint caches writable.
+The gate skipped XLL checks because the Windows Rust target was unavailable, and
+skipped the absent Excel add-in build script and manifest checks.
+
+The continuation also adds `mutant_regressions::empty_interior_ranges_do_not_overlap`,
+which checks both supplied zero-length overlap mutations without constructing slices,
+and `mutant_regressions::byte_length_limit_is_inclusive_and_multiplication_is_checked`,
+which checks the exact `isize::MAX` byte limit, an excessive byte count, and multiplication
+overflow using synthetic addresses that `precheck` never dereferences.
+Both continuation sweeps also tested 64 mutants: 55 caught, 8 unviable,
+1 timeout and zero missed. The seven private regression tests and eight exported
+regression tests each completed their suite in 0.00 seconds.
+The continuation gate exited 0 with last line `GATE GREEN`. It skipped checks
+requiring unavailable `thumbv7em-none-eabihf`, `wasm32-unknown-unknown`, and
+`x86_64-pc-windows-gnu` Rust targets, plus the absent Excel add-in script and manifest.
+
 ## Timeout
 
 | Location | Mutation | Loop limit |

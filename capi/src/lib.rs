@@ -951,8 +951,36 @@ mod tests {
 
 #[cfg(test)]
 mod mutant_regressions {
-    use super::{Complex, copy_text, esz};
+    use super::{Complex, Fault, copy_text, esz, precheck};
     use core::ptr::null;
+
+    #[test]
+    fn empty_interior_ranges_do_not_overlap() {
+        // Given an empty range inside a nonempty range, when checked in either
+        // direction, then no overlap is reported; addresses are never dereferenced.
+        let names = ["out", "input"];
+        for buffers in [
+            [("out", 16, 0, 8, true), ("input", 8, 4, 8, false)],
+            [("out", 8, 4, 8, true), ("input", 16, 0, 8, false)],
+        ] {
+            assert!(precheck(&names, &buffers).is_ok());
+        }
+    }
+
+    #[test]
+    fn byte_length_limit_is_inclusive_and_multiplication_is_checked() {
+        // Given synthetic buffer lengths, when precheck validates them, then
+        // the exact byte limit passes and excessive lengths fail before slicing.
+        let limit = isize::MAX.unsigned_abs();
+        let names = ["input"];
+        assert!(precheck(&names, &[("input", 8, limit, 1, false)]).is_ok());
+        for (count, size) in [(limit + 1, 1), (limit, 2), (usize::MAX, 2)] {
+            let fault = precheck(&names, &[("input", 8, count, size, false)]).unwrap_err();
+            assert_eq!(fault.code, 257);
+            assert_eq!(fault.field, "input");
+            assert_eq!(fault.reason, "the length is too large");
+        }
+    }
 
     #[test]
     fn entry_sizes_match_pointer_types() {
@@ -979,5 +1007,63 @@ mod mutant_regressions {
         assert_eq!(bytes, [97, 195, 169, 0]);
         assert_eq!(copy_text::<3>("aéz"), [97, 0, 0]);
         assert_eq!(copy_text::<2>("é"), [0, 0]);
+    }
+
+    #[test]
+    fn detail_text_uses_exact_field_and_reason_capacities() {
+        // Given ASCII at, below and above each capacity, the public detail method
+        // keeps at most capacity minus one bytes and terminates at the last byte.
+        let field = concat!("ffffffffffffffff", "ffffffffffffffff", "f");
+        let reason = concat!(
+            "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "r"
+        );
+        for (field_len, reason_len) in [(30, 126), (31, 127), (32, 128), (33, 129)] {
+            let detail = Fault {
+                code: 769,
+                field: field.get(..field_len).unwrap(),
+                reason: reason.get(..reason_len).unwrap(),
+            }
+            .detail();
+            let mut expected_field = [0; 32];
+            expected_field
+                .iter_mut()
+                .take(field_len.min(31))
+                .for_each(|c| *c = 102);
+            let mut expected_reason = [0; 128];
+            expected_reason
+                .iter_mut()
+                .take(reason_len.min(127))
+                .for_each(|c| *c = 114);
+            assert_eq!(detail.field, expected_field);
+            assert_eq!(detail.reason, expected_reason);
+            assert_eq!(detail.code, 769);
+            assert_eq!(detail.set, 0);
+        }
+    }
+
+    #[test]
+    fn detail_text_preserves_utf8_at_both_capacity_boundaries() {
+        // Given a multibyte character crossing either boundary, detail must
+        // remove the whole character and NUL-pad the remaining bytes.
+        let field = "ffffffffffffffffffffffffffffffé";
+        let reason = concat!(
+            "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "é"
+        );
+        let detail = Fault {
+            code: 1,
+            field,
+            reason,
+        }
+        .detail();
+        let mut expected_field = [0; 32];
+        expected_field.iter_mut().take(30).for_each(|c| *c = 102);
+        let mut expected_reason = [0; 128];
+        expected_reason.iter_mut().take(126).for_each(|c| *c = 114);
+        assert_eq!(detail.field, expected_field);
+        assert_eq!(detail.reason, expected_reason);
     }
 }
