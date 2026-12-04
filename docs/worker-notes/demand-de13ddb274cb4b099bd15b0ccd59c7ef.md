@@ -4,3 +4,4 @@ Use the explicitly authorized wasm scope extension only where existing bindings 
 Run focused Node checks and the repository gate; preserve generated fixtures and existing APIs.
 
 Replay test written first: confirmed missing bindings and missing results fail; adding implementation next.
+Added 25 Excel functions and eleven appended wasm bindings; preparing independent native fixture adapters.
