@@ -95,6 +95,7 @@ func eigenLower[T Float](d int, a []Complex[T], values []T, v, work []Complex[T]
 	}
 	return nil
 }
+
 func jacobiIterate[T Float](d int, w, v []Complex[T]) error {
 	fro := T(0)
 	for _, z := range w {
@@ -123,6 +124,7 @@ func jacobiIterate[T Float](d int, w, v []Complex[T]) error {
 		}
 	}
 }
+
 func jacobiRotate[T Float](d int, w, v []Complex[T], p, q int) {
 	apq := w[p*d+q]
 	g := apq.Abs()

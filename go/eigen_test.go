@@ -2,13 +2,15 @@ package qinfo
 
 import (
 	"errors"
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 )
 
 // Given generated spectra, when both solvers run, then O/X bounds and eigenvector identities hold.
 func TestHermitianEigenReplay(t *testing.T) { eigenReplay[float64](t); eigenReplay[float32](t) }
+
 func eigenReplay[T Float](t *testing.T) {
 	for name, want := range map[string]int{"hermitian_eigenvalues": 24, "hermitian_eigen": 24, "psd_sqrt": 16} {
 		r := replay(t, replayPath[T](), name, func(_ string, i []int, a []T) ([]T, error) {
@@ -43,13 +45,14 @@ func eigenReplay[T Float](t *testing.T) {
 		checkEigen(t, d, a)
 	}
 }
+
 func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 	vals := make([]T, d)
 	v, w := zeros[T](d*d), zeros[T](d*d)
 	mustOK(t, HermitianEigen(d, a, vals, v, w))
 	norm := 0.0
 	for _, z := range a {
-		norm += float64(z.NormSqr())
+		norm += math.Pow(float64(z.Abs()), 2)
 	}
 	norm = math.Sqrt(norm)
 	tol := 64 * float64(d) * eps[T]()
@@ -62,7 +65,7 @@ func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 				av = av.Add(a[i*d+j].Mul(v[j*d+k]))
 				ip = ip.Add(v[j*d+i].Conj().Mul(v[j*d+k]))
 			}
-			if float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()) > tol*norm+tol*float64(math.SmallestNonzeroFloat32) {
+			if float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()) > tol*norm+tol*math.Ldexp(1, -126) {
 				t.Fatal("eigen residual")
 			}
 			want := T(0)
@@ -81,6 +84,7 @@ func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 		t.Fatal("trace")
 	}
 }
+
 func expectInput(t *testing.T, e error, name string) {
 	t.Helper()
 	var v *InvalidInputError

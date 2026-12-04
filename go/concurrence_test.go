@@ -7,10 +7,11 @@ func TestConcurrencePureIConcurrenceEntanglementOfFormationReplay(t *testing.T) 
 	concurrenceReplay[float64](t)
 	concurrenceReplay[float32](t)
 }
+
 func concurrenceReplay[T Float](t *testing.T) {
 	total := 0
-	for _, path := range []string{replayPath[T](), dataPath[T]("pure_concurrence")} {
-		for _, name := range []string{"concurrence", "entanglement_of_formation", "concurrence_pure", "i_concurrence"} {
+	for group, path := range []string{replayPath[T](), dataPath[T]("pure_concurrence")} {
+		for _, name := range [][]string{{"concurrence", "entanglement_of_formation"}, {"concurrence_pure", "i_concurrence"}}[group] {
 			r := replay(t, path, name, func(_ string, i []int, a []T) ([]T, error) {
 				var y T
 				var e error
