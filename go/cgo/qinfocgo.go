@@ -164,10 +164,10 @@ func DensityFromKet(a int, b, c []z64) error { return f(3, a, b, c).err }
 func DensityFromKetF32(a int, b, c []z32) error { return g(3, a, b, c).err }
 
 // Purity calls the C purity function; buffers and errors follow qinfo.Purity.
-func Purity(a int, b []z64) (t64, error) { return f(4, a, b).v() }
+func Purity(a int, b []z64) (float64, error) { return f(4, a, b).v() }
 
 // PurityF32 calls the C purity function; buffers and errors follow qinfo.Purity.
-func PurityF32(a int, b []z32) (t32, error) { return g(4, a, b).v() }
+func PurityF32(a int, b []z32) (float32, error) { return g(4, a, b).v() }
 
 // Kron calls the C kron function; buffers and errors follow qinfo.Kron.
 func Kron(a int, b []z64, c int, d, e []z64) error { return f(5, a, c, b, d, e).err }
@@ -188,76 +188,76 @@ func PartialTranspose(a, b int, c sub, d, e []z64) error { return f(7, a, b, c, 
 func PartialTransposeF32(a, b int, c sub, d, e []z32) error { return g(7, a, b, c, d, e).err }
 
 // Negativity calls the C negativity function; buffers and errors follow qinfo.Negativity.
-func Negativity(a, b int, c, d []z64) (t64, error) { return f(8, a, b, c, d).v() }
+func Negativity(a, b int, c, d []z64) (float64, error) { return f(8, a, b, c, d).v() }
 
 // NegativityF32 calls the C negativity function; buffers and errors follow qinfo.Negativity.
-func NegativityF32(a, b int, c, d []z32) (t32, error) { return g(8, a, b, c, d).v() }
+func NegativityF32(a, b int, c, d []z32) (float32, error) { return g(8, a, b, c, d).v() }
 
 // LogNegativity calls the C log_negativity function; buffers and errors follow qinfo.LogNegativity.
-func LogNegativity(a, b int, c, d []z64) (t64, error) { return f(9, a, b, c, d).v() }
+func LogNegativity(a, b int, c, d []z64) (float64, error) { return f(9, a, b, c, d).v() }
 
 // LogNegativityF32 calls the C log_negativity function; buffers and errors follow qinfo.LogNegativity.
-func LogNegativityF32(a, b int, c, d []z32) (t32, error) { return g(9, a, b, c, d).v() }
+func LogNegativityF32(a, b int, c, d []z32) (float32, error) { return g(9, a, b, c, d).v() }
 
 // ShannonEntropy calls the C shannon_entropy function; buffers and errors follow qinfo.ShannonEntropy.
-func ShannonEntropy(a []t64) (t64, error) { return f(10, a).v() }
+func ShannonEntropy(a []t64) (float64, error) { return f(10, a).v() }
 
 // ShannonEntropyF32 calls the C shannon_entropy function; buffers and errors follow qinfo.ShannonEntropy.
-func ShannonEntropyF32(a []t32) (t32, error) { return g(10, a).v() }
+func ShannonEntropyF32(a []t32) (float32, error) { return g(10, a).v() }
 
 // VonNeumannEntropy calls the C von_neumann_entropy function; buffers and errors follow qinfo.VonNeumannEntropy.
-func VonNeumannEntropy(a int, b, c []z64) (t64, error) { return f(11, a, b, c).v() }
+func VonNeumannEntropy(a int, b, c []z64) (float64, error) { return f(11, a, b, c).v() }
 
 // VonNeumannEntropyF32 calls the C von_neumann_entropy function; buffers and errors follow qinfo.VonNeumannEntropy.
-func VonNeumannEntropyF32(a int, b, c []z32) (t32, error) { return g(11, a, b, c).v() }
+func VonNeumannEntropyF32(a int, b, c []z32) (float32, error) { return g(11, a, b, c).v() }
 
 // RenyiEntropy calls the C renyi_entropy function; buffers and errors follow qinfo.RenyiEntropy.
-func RenyiEntropy(a int, b t64, c, d []z64) (t64, error) { return f(12, a, b, c, d).v() }
+func RenyiEntropy(a int, b t64, c, d []z64) (float64, error) { return f(12, a, b, c, d).v() }
 
 // RenyiEntropyF32 calls the C renyi_entropy function; buffers and errors follow qinfo.RenyiEntropy.
-func RenyiEntropyF32(a int, b t32, c, d []z32) (t32, error) { return g(12, a, b, c, d).v() }
+func RenyiEntropyF32(a int, b t32, c, d []z32) (float32, error) { return g(12, a, b, c, d).v() }
 
 // RelativeEntropy calls the C relative_entropy function; buffers and errors follow qinfo.RelativeEntropy.
-func RelativeEntropy(a int, b, c, d []z64) (t64, error) { return f(13, a, b, c, d).v() }
+func RelativeEntropy(a int, b, c, d []z64) (float64, error) { return f(13, a, b, c, d).v() }
 
 // RelativeEntropyF32 calls the C relative_entropy function; buffers and errors follow qinfo.RelativeEntropy.
-func RelativeEntropyF32(a int, b, c, d []z32) (t32, error) { return g(13, a, b, c, d).v() }
+func RelativeEntropyF32(a int, b, c, d []z32) (float32, error) { return g(13, a, b, c, d).v() }
 
 // Fidelity calls the C fidelity function; buffers and errors follow qinfo.Fidelity.
-func Fidelity(a int, b, c, d []z64) (t64, error) { return f(14, a, b, c, d).v() }
+func Fidelity(a int, b, c, d []z64) (float64, error) { return f(14, a, b, c, d).v() }
 
 // FidelityF32 calls the C fidelity function; buffers and errors follow qinfo.Fidelity.
-func FidelityF32(a int, b, c, d []z32) (t32, error) { return g(14, a, b, c, d).v() }
+func FidelityF32(a int, b, c, d []z32) (float32, error) { return g(14, a, b, c, d).v() }
 
 // TraceDistance calls the C trace_distance function; buffers and errors follow qinfo.TraceDistance.
-func TraceDistance(a int, b, c, d []z64) (t64, error) { return f(15, a, b, c, d).v() }
+func TraceDistance(a int, b, c, d []z64) (float64, error) { return f(15, a, b, c, d).v() }
 
 // TraceDistanceF32 calls the C trace_distance function; buffers and errors follow qinfo.TraceDistance.
-func TraceDistanceF32(a int, b, c, d []z32) (t32, error) { return g(15, a, b, c, d).v() }
+func TraceDistanceF32(a int, b, c, d []z32) (float32, error) { return g(15, a, b, c, d).v() }
 
 // BuresDistance calls the C bures_distance function; buffers and errors follow qinfo.BuresDistance.
-func BuresDistance(a int, b, c, d []z64) (t64, error) { return f(16, a, b, c, d).v() }
+func BuresDistance(a int, b, c, d []z64) (float64, error) { return f(16, a, b, c, d).v() }
 
 // BuresDistanceF32 calls the C bures_distance function; buffers and errors follow qinfo.BuresDistance.
-func BuresDistanceF32(a int, b, c, d []z32) (t32, error) { return g(16, a, b, c, d).v() }
+func BuresDistanceF32(a int, b, c, d []z32) (float32, error) { return g(16, a, b, c, d).v() }
 
 // Concurrence calls the C concurrence function; buffers and errors follow qinfo.Concurrence.
-func Concurrence(a, b []z64) (t64, error) { return f(17, a, b).v() }
+func Concurrence(a, b []z64) (float64, error) { return f(17, a, b).v() }
 
 // ConcurrenceF32 calls the C concurrence function; buffers and errors follow qinfo.Concurrence.
-func ConcurrenceF32(a, b []z32) (t32, error) { return g(17, a, b).v() }
+func ConcurrenceF32(a, b []z32) (float32, error) { return g(17, a, b).v() }
 
 // EntanglementOfFormation calls the C entanglement_of_formation function; buffers and errors follow qinfo.EntanglementOfFormation.
-func EntanglementOfFormation(a, b []z64) (t64, error) { return f(18, a, b).v() }
+func EntanglementOfFormation(a, b []z64) (float64, error) { return f(18, a, b).v() }
 
 // EntanglementOfFormationF32 calls the C entanglement_of_formation function; buffers and errors follow qinfo.EntanglementOfFormation.
-func EntanglementOfFormationF32(a, b []z32) (t32, error) { return g(18, a, b).v() }
+func EntanglementOfFormationF32(a, b []z32) (float32, error) { return g(18, a, b).v() }
 
 // BlochVector calls the C bloch_vector function; buffers and errors follow qinfo.BlochVector.
-func BlochVector(a []z64) ([3]t64, error) { return f(19, a).b() }
+func BlochVector(a []z64) ([3]float64, error) { return f(19, a).b() }
 
 // BlochVectorF32 calls the C bloch_vector function; buffers and errors follow qinfo.BlochVector.
-func BlochVectorF32(a []z32) ([3]t32, error) { return g(19, a).b() }
+func BlochVectorF32(a []z32) ([3]float32, error) { return g(19, a).b() }
 
 // DensityFromBloch calls the C density_from_bloch function; buffers and errors follow qinfo.DensityFromBloch.
 func DensityFromBloch(a [3]t64, b []z64) error { return f(20, a[:], b).err }
@@ -266,10 +266,10 @@ func DensityFromBloch(a [3]t64, b []z64) error { return f(20, a[:], b).err }
 func DensityFromBlochF32(a [3]t32, b []z32) error { return g(20, a[:], b).err }
 
 // PauliExpectation calls the C pauli_expectation function; buffers and errors follow pauliExpectation.
-func PauliExpectation(a []pauli, b []z64) (t64, error) { return f(21, a, b).v() }
+func PauliExpectation(a []pauli, b []z64) (float64, error) { return f(21, a, b).v() }
 
 // PauliExpectationF32 calls the C pauli_expectation function; buffers and errors follow pauliExpectation.
-func PauliExpectationF32(a []pauli, b []z32) (t32, error) { return g(21, a, b).v() }
+func PauliExpectationF32(a []pauli, b []z32) (float32, error) { return g(21, a, b).v() }
 
 // QubitChannelKraus calls the C qubit_channel_kraus function; buffers and errors follow channelKraus.
 func QubitChannelKraus(a channel, b t64, c []z64) (int, error) { return f(22, a, b, c).c() }
@@ -350,16 +350,16 @@ func GeneralizedAmplitudeDampingKraus(a, b t64, c []z64) (int, error) { return f
 func GeneralizedAmplitudeDampingKrausF32(a, b t32, c []z32) (int, error) { return g(34, a, b, c).c() }
 
 // ProcessFidelity calls the C process_fidelity function; buffers and errors follow qinfo.ProcessFidelity.
-func ProcessFidelity(a int, b, c []z64) (t64, error) { return f(35, a, b, c).v() }
+func ProcessFidelity(a int, b, c []z64) (float64, error) { return f(35, a, b, c).v() }
 
 // ProcessFidelityF32 calls the C process_fidelity function; buffers and errors follow qinfo.ProcessFidelity.
-func ProcessFidelityF32(a int, b, c []z32) (t32, error) { return g(35, a, b, c).v() }
+func ProcessFidelityF32(a int, b, c []z32) (float32, error) { return g(35, a, b, c).v() }
 
 // AverageGateFidelity calls the C average_gate_fidelity function; buffers and errors follow qinfo.AverageGateFidelity.
-func AverageGateFidelity(a int, b, c []z64) (t64, error) { return f(36, a, b, c).v() }
+func AverageGateFidelity(a int, b, c []z64) (float64, error) { return f(36, a, b, c).v() }
 
 // AverageGateFidelityF32 calls the C average_gate_fidelity function; buffers and errors follow qinfo.AverageGateFidelity.
-func AverageGateFidelityF32(a int, b, c []z32) (t32, error) { return g(36, a, b, c).v() }
+func AverageGateFidelityF32(a int, b, c []z32) (float32, error) { return g(36, a, b, c).v() }
 
 // PartialTraceMulti calls the C partial_trace_multi function; buffers and errors follow qinfo.PartialTraceMulti.
 func PartialTraceMulti(a []int, b []bool, c, d []z64) (int, error) { return f(37, a, b, c, d).c() }
@@ -374,40 +374,40 @@ func PermuteSubsystems(a, b []int, c, d []z64) error { return f(38, a, b, c, d).
 func PermuteSubsystemsF32(a, b []int, c, d []z32) error { return g(38, a, b, c, d).err }
 
 // ConcurrencePure calls the C concurrence_pure function; buffers and errors follow qinfo.ConcurrencePure.
-func ConcurrencePure(a []z64) (t64, error) { return f(39, a).v() }
+func ConcurrencePure(a []z64) (float64, error) { return f(39, a).v() }
 
 // ConcurrencePureF32 calls the C concurrence_pure function; buffers and errors follow qinfo.ConcurrencePure.
-func ConcurrencePureF32(a []z32) (t32, error) { return g(39, a).v() }
+func ConcurrencePureF32(a []z32) (float32, error) { return g(39, a).v() }
 
 // IConcurrence calls the C i_concurrence function; buffers and errors follow qinfo.IConcurrence.
-func IConcurrence(a, b int, c []z64) (t64, error) { return f(40, a, b, c).v() }
+func IConcurrence(a, b int, c []z64) (float64, error) { return f(40, a, b, c).v() }
 
 // IConcurrenceF32 calls the C i_concurrence function; buffers and errors follow qinfo.IConcurrence.
-func IConcurrenceF32(a, b int, c []z32) (t32, error) { return g(40, a, b, c).v() }
+func IConcurrenceF32(a, b int, c []z32) (float32, error) { return g(40, a, b, c).v() }
 
 // ConditionalEntropy calls the C conditional_entropy function; buffers and errors follow qinfo.ConditionalEntropy.
-func ConditionalEntropy(a, b int, c, d []z64) (t64, error) { return f(41, a, b, c, d).v() }
+func ConditionalEntropy(a, b int, c, d []z64) (float64, error) { return f(41, a, b, c, d).v() }
 
 // ConditionalEntropyF32 calls the C conditional_entropy function; buffers and errors follow qinfo.ConditionalEntropy.
-func ConditionalEntropyF32(a, b int, c, d []z32) (t32, error) { return g(41, a, b, c, d).v() }
+func ConditionalEntropyF32(a, b int, c, d []z32) (float32, error) { return g(41, a, b, c, d).v() }
 
 // MutualInformation calls the C mutual_information function; buffers and errors follow qinfo.MutualInformation.
-func MutualInformation(a, b int, c, d []z64) (t64, error) { return f(42, a, b, c, d).v() }
+func MutualInformation(a, b int, c, d []z64) (float64, error) { return f(42, a, b, c, d).v() }
 
 // MutualInformationF32 calls the C mutual_information function; buffers and errors follow qinfo.MutualInformation.
-func MutualInformationF32(a, b int, c, d []z32) (t32, error) { return g(42, a, b, c, d).v() }
+func MutualInformationF32(a, b int, c, d []z32) (float32, error) { return g(42, a, b, c, d).v() }
 
 // HilbertSchmidtDistance calls the C hilbert_schmidt_distance function; buffers and errors follow qinfo.HilbertSchmidtDistance.
-func HilbertSchmidtDistance(a int, b, c []z64) (t64, error) { return f(43, a, b, c).v() }
+func HilbertSchmidtDistance(a int, b, c []z64) (float64, error) { return f(43, a, b, c).v() }
 
 // HilbertSchmidtDistanceF32 calls the C hilbert_schmidt_distance function; buffers and errors follow qinfo.HilbertSchmidtDistance.
-func HilbertSchmidtDistanceF32(a int, b, c []z32) (t32, error) { return g(43, a, b, c).v() }
+func HilbertSchmidtDistanceF32(a int, b, c []z32) (float32, error) { return g(43, a, b, c).v() }
 
 // JensenShannonDivergence calls the C jensen_shannon_divergence function; buffers and errors follow qinfo.JensenShannonDivergence.
-func JensenShannonDivergence(a int, b, c, d []z64) (t64, error) { return f(44, a, b, c, d).v() }
+func JensenShannonDivergence(a int, b, c, d []z64) (float64, error) { return f(44, a, b, c, d).v() }
 
 // JensenShannonDivergenceF32 calls the C jensen_shannon_divergence function; buffers and errors follow qinfo.JensenShannonDivergence.
-func JensenShannonDivergenceF32(a int, b, c, d []z32) (t32, error) { return g(44, a, b, c, d).v() }
+func JensenShannonDivergenceF32(a int, b, c, d []z32) (float32, error) { return g(44, a, b, c, d).v() }
 
 // Realign calls the C realign function; buffers and errors follow qinfo.Realign.
 func Realign(a, b int, c, d []z64) error { return f(45, a, b, c, d).err }
@@ -416,10 +416,10 @@ func Realign(a, b int, c, d []z64) error { return f(45, a, b, c, d).err }
 func RealignF32(a, b int, c, d []z32) error { return g(45, a, b, c, d).err }
 
 // CcnrNorm calls the C ccnr_norm function; buffers and errors follow qinfo.CcnrNorm.
-func CcnrNorm(a, b int, c, d []z64) (t64, error) { return f(46, a, b, c, d).v() }
+func CcnrNorm(a, b int, c, d []z64) (float64, error) { return f(46, a, b, c, d).v() }
 
 // CcnrNormF32 calls the C ccnr_norm function; buffers and errors follow qinfo.CcnrNorm.
-func CcnrNormF32(a, b int, c, d []z32) (t32, error) { return g(46, a, b, c, d).v() }
+func CcnrNormF32(a, b int, c, d []z32) (float32, error) { return g(46, a, b, c, d).v() }
 
 // SuperoperatorFromChoi calls the C superoperator_from_choi function; buffers and errors follow qinfo.SuperoperatorFromChoi.
 func SuperoperatorFromChoi(a int, b, c []z64) error { return f(47, a, b, c).err }
@@ -434,16 +434,16 @@ func ChoiFromSuperoperator(a int, b, c []z64) error { return f(48, a, b, c).err 
 func ChoiFromSuperoperatorF32(a int, b, c []z32) error { return g(48, a, b, c).err }
 
 // TracePreservingDefect calls the C trace_preserving_defect function; buffers and errors follow qinfo.TracePreservingDefect.
-func TracePreservingDefect(a int, b []z64) (t64, error) { return f(49, a, b).v() }
+func TracePreservingDefect(a int, b []z64) (float64, error) { return f(49, a, b).v() }
 
 // TracePreservingDefectF32 calls the C trace_preserving_defect function; buffers and errors follow qinfo.TracePreservingDefect.
-func TracePreservingDefectF32(a int, b []z32) (t32, error) { return g(49, a, b).v() }
+func TracePreservingDefectF32(a int, b []z32) (float32, error) { return g(49, a, b).v() }
 
 // UnitalDefect calls the C unital_defect function; buffers and errors follow qinfo.UnitalDefect.
-func UnitalDefect(a int, b []z64) (t64, error) { return f(50, a, b).v() }
+func UnitalDefect(a int, b []z64) (float64, error) { return f(50, a, b).v() }
 
 // UnitalDefectF32 calls the C unital_defect function; buffers and errors follow qinfo.UnitalDefect.
-func UnitalDefectF32(a int, b []z32) (t32, error) { return g(50, a, b).v() }
+func UnitalDefectF32(a int, b []z32) (float32, error) { return g(50, a, b).v() }
 
 // StinespringFromKraus calls the C stinespring_from_kraus function; buffers and errors follow qinfo.StinespringFromKraus.
 func StinespringFromKraus(a int, b, c []z64) (int, error) { return f(51, a, b, c).c() }
