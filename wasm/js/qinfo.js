@@ -61,6 +61,7 @@ const TABLE = [
   ["krausFromChoi", "kraus_from_choi", "iv", "k"],
   ["haarState", "haar_state", "iv", "a"],
   ["haarUnitary", "haar_unitary", "iv", "a"],
+  ["gellMannVector", "gell_mann_vector", "iv", "a"],
 ];
 
 /**
