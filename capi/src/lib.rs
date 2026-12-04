@@ -948,3 +948,36 @@ mod tests {
         let _: unsafe extern "C" fn(usize, *const f32, usize, *mut Complex<f32>, usize, *mut RmQinfoErrorDetail) -> i32 = rm_qinfo_haar_unitary_f32;
     }
 }
+
+#[cfg(test)]
+mod mutant_regressions {
+    use super::{Complex, copy_text, esz};
+    use core::ptr::null;
+
+    #[test]
+    fn entry_sizes_match_pointer_types() {
+        assert_eq!(esz(null::<Complex<f64>>()), 16);
+        assert_eq!(esz(null::<Complex<f32>>()), 8);
+        assert_eq!(esz(null::<f64>()), 8);
+        assert_eq!(esz(null::<f32>()), 4);
+        assert_eq!(esz(null::<usize>()), size_of::<usize>());
+    }
+
+    #[test]
+    fn copied_text_reserves_exactly_one_nul() {
+        assert_eq!(copy_text::<0>("abc"), []);
+        assert_eq!(copy_text::<1>("abc"), [0]);
+        assert_eq!(copy_text::<4>("abc"), [97, 98, 99, 0]);
+        assert_eq!(copy_text::<4>("abcd"), [97, 98, 99, 0]);
+        assert_eq!(copy_text::<5>("abc"), [97, 98, 99, 0, 0]);
+        assert_eq!(copy_text::<4>(""), [0; 4]);
+    }
+
+    #[test]
+    fn copied_text_truncates_at_utf8_boundary() {
+        let bytes = copy_text::<4>("aéz").map(|c| c.to_ne_bytes()[0]);
+        assert_eq!(bytes, [97, 195, 169, 0]);
+        assert_eq!(copy_text::<3>("aéz"), [97, 0, 0]);
+        assert_eq!(copy_text::<2>("é"), [0, 0]);
+    }
+}
