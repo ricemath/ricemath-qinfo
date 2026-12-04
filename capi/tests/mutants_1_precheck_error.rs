@@ -86,7 +86,7 @@ fn zero_length_out_inside_other_buffer_is_no_overlap() {
             2,
             rho.as_ptr(),
             16,
-            rho.as_ptr().add(4).cast_mut(),
+            rho.as_ptr().wrapping_add(4).cast_mut(),
             0,
             &raw mut d,
         )
