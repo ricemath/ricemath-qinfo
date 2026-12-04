@@ -1,5 +1,7 @@
 package qinfo
 
+import "errors"
+
 // ConcurrencePure returns dimensionless 2|psi0*psi3-psi1*psi2|/||psi||².
 // InvalidInputError names psi for length other than four, nonfinite entries or zero norm.
 func ConcurrencePure[T Float](psi []Complex[T]) (T, error) {
@@ -62,7 +64,8 @@ func Concurrence[T Float](rho, work []Complex[T]) (T, error) {
 	}
 	s, product, m, scratch := work[:16], work[16:32], work[32:48], work[48:64]
 	if e := PsdSqrt(4, rho, s, work[16:48]); e != nil {
-		if v, ok := e.(*InvalidInputError); ok && v.Name == "a" {
+		var v *InvalidInputError
+		if errors.As(e, &v) && v.Name == "a" {
 			return 0, &InvalidInputError{"rho", v.Reason}
 		}
 		return 0, e

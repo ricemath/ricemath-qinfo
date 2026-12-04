@@ -123,3 +123,37 @@ func TestHermitianEigenChecksAndLargestDimension(t *testing.T) {
 	}
 	checkEigen(t, MaxDim, a)
 }
+
+// Given positive, zero and indefinite matrices, when the square root runs, then it squares back or reports a.
+func TestHermitianEigenPsdSqrtIdentities(t *testing.T) {
+	sqrtIdentities[float64](t)
+	sqrtIdentities[float32](t)
+}
+
+func sqrtIdentities[T Float](t *testing.T) {
+	for _, a := range [][]Complex[T]{{{.5, 0}, {.125, -.25}, {.125, .25}, {.5, 0}}, {{.5, 0}, {.5, 0}, {.5, 0}, {.5, 0}}, zeros[T](4)} {
+		out, w := zeros[T](5), zeros[T](8)
+		out[4] = ComplexOne[T]()
+		mustOK(t, PsdSqrt(2, a, out, w))
+		for i := range 2 {
+			for j := range 2 {
+				s := out[i*2].Mul(out[j]).Add(out[i*2+1].Mul(out[2+j]))
+				if float64(s.Sub(a[i*2+j]).Abs()) > 64*eps[T]() {
+					t.Fatal("square root")
+				}
+			}
+		}
+		if !closeTo(out[4].Re, T(1), 0) {
+			t.Fatal("tail")
+		}
+	}
+	values := make([]T, 2)
+	mustOK(t, HermitianEigenvalues(1, []Complex[T]{{-2.5, 0}}, values, zeros[T](1)))
+	if !closeTo(values[0], T(-2.5), 0) {
+		t.Fatal(values)
+	}
+	a := []Complex[T]{{1, 0}, {0, 0}, {0, 0}, {-epsilon[T](), 0}}
+	mustOK(t, PsdSqrt(2, a, zeros[T](4), zeros[T](8)))
+	a[3].Re = -.0625
+	expectInput(t, PsdSqrt(2, a, zeros[T](4), zeros[T](8)), "a")
+}
