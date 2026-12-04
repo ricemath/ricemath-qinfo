@@ -117,6 +117,6 @@ int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[256];
-    if (action == NULL || action->xltype != xltypeInt || action->val.w != 1) { return error(RM_QINFO_UNKNOWN_ERROR); }
+    if (action == NULL || !((action->xltype == xltypeInt && action->val.w == 1) || (action->xltype == xltypeNum && action->val.num == 1))) { return error(RM_QINFO_UNKNOWN_ERROR); }
     text(&result, name, "ricemath qinfo"); return &result;
 }
