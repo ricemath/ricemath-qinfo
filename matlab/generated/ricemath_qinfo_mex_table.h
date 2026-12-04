@@ -66,6 +66,27 @@ static int32_t call_purity(int sp, size_t d, const void *const *in, const size_t
     return RM_QINFO_UNKNOWN_ERROR;
 }
 
+static int32_t call_shannon_entropy(int sp, size_t d, const void *const *in, const size_t *ilen,
+                       double s, void *out, size_t olen, void *work, size_t wlen,
+                       rm_qinfo_error_detail *det)
+{
+    (void)d;
+    (void)in;
+    (void)ilen;
+    (void)s;
+    (void)out;
+    (void)olen;
+    (void)work;
+    (void)wlen;
+    if (sp == 0) {
+        return rm_qinfo_shannon_entropy((const double *)in[0], ilen[0], (double *)out, det);
+    }
+    if (sp == 1) {
+        return rm_qinfo_shannon_entropy_f32((const float *)in[0], ilen[0], (float *)out, det);
+    }
+    return RM_QINFO_UNKNOWN_ERROR;
+}
+
 static int32_t call_von_neumann_entropy(int sp, size_t d, const void *const *in, const size_t *ilen,
                        double s, void *out, size_t olen, void *work, size_t wlen,
                        rm_qinfo_error_detail *det)
@@ -317,6 +338,7 @@ static const fn_desc FN_TABLE[] = {
     {"hermitian_eigenvalues", call_hermitian_eigenvalues, 1, 0, 1, 0, 0, 0u, 1u, 0u, 0u, 1},
     {"psd_sqrt", call_psd_sqrt, 1, 0, 1, 0, 1, 0u, 2u, 0u, 0u, 0},
     {"purity", call_purity, 1, 0, 1, 0, 0, 0u, 0u, 0u, 0u, 0},
+    {"shannon_entropy", call_shannon_entropy, 1, 0, 2, 1, 0, 0u, 0u, 0u, 0u, 0},
     {"von_neumann_entropy", call_von_neumann_entropy, 1, 0, 1, 0, 0, 0u, 1u, 0u, 0u, 0},
     {"renyi_entropy", call_renyi_entropy, 1, 1, 1, 0, 0, 0u, 1u, 0u, 0u, 0},
     {"relative_entropy", call_relative_entropy, 2, 0, 1, 0, 0, 0u, 3u, 0u, 0u, 0},
@@ -329,5 +351,5 @@ static const fn_desc FN_TABLE[] = {
     {"density_from_bloch", call_density_from_bloch, 1, 0, 0, 1, 1, 3u, 0u, 0u, 4u, 0},
     {"hilbert_schmidt_distance", call_hilbert_schmidt_distance, 2, 0, 1, 0, 0, 0u, 0u, 0u, 0u, 0},
 };
-#define FN_COUNT 14
+#define FN_COUNT 15
 #endif

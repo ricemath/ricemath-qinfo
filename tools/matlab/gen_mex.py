@@ -19,7 +19,7 @@ PROTO = re.compile(r"^int32_t rm_qinfo_(\w+)\((.*)\);$")
 WORK = {
     "hermitian_eigenvalues": 1, "psd_sqrt": 2, "von_neumann_entropy": 1,
     "renyi_entropy": 1, "relative_entropy": 3, "fidelity": 4, "trace_distance": 2,
-    "bures_distance": 4, "purity": 0, "hilbert_schmidt_distance": 0,
+    "bures_distance": 4, "purity": 0, "shannon_entropy": 0, "hilbert_schmidt_distance": 0,
 }
 # Fixed-size functions: (entries of the first input, scratch entries, out entries).
 FIXED = {
