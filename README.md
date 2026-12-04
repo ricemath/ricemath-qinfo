@@ -150,6 +150,8 @@ It exposes the 31 functions in f64 and f32, replayed bit for bit against the fix
 It is not published; see [docs/python.md](docs/python.md) for setup, API details, and a checked example.
 The Perl binding `Math::RiceMath::Qinfo` uses FFI::Platypus and the C library; it is not on CPAN. See [docs/perl.md](docs/perl.md).
 
+- [Excel XLL](docs/excel-xll.md)
+
 ## Citations and licence
 
 The [specs](spec/) record these mathematical citations with `read: none` and `locator: missing`:
