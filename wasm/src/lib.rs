@@ -7,7 +7,7 @@ use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
 /// Function numbers in C header order, covering all C functions.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 43] = [
+pub const FUNCTION_NAMES: [&CStr; 54] = [
     c"hermitian_eigenvalues", c"hermitian_eigen", c"psd_sqrt",
     c"density_from_ket", c"purity", c"kron",
     c"partial_trace", c"partial_transpose", c"negativity",
@@ -22,6 +22,7 @@ pub const FUNCTION_NAMES: [&CStr; 43] = [
     c"density_from_gell_mann", c"pauli_channel_kraus", c"generalized_amplitude_damping_kraus",
     c"process_fidelity", c"average_gate_fidelity", c"partial_trace_multi", c"permute_subsystems",
     c"concurrence_pure", c"i_concurrence", c"conditional_entropy", c"mutual_information",
+    c"hilbert_schmidt_distance", c"jensen_shannon_divergence", c"realign", c"ccnr_norm", c"superoperator_from_choi", c"choi_from_superoperator", c"trace_preserving_defect", c"unital_defect", c"stinespring_from_kraus", c"kraus_from_stinespring", c"complementary_channel",
 ];
 /// Malformed numbered call.
 pub const RM_QINFO_WASM_BAD_CALL: i32 = 100;
@@ -56,8 +57,8 @@ fn bad(detail: &mut RmQinfoErrorDetail, reason: &str) -> i32 {
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
     out.clear();
-    if (32..=42).contains(&function) { return extra::<T>(function, ints, args, out, detail); }
-    if function > 42 { return bad(detail, "unknown function"); }
+    if (32..=53).contains(&function) { return extra::<T>(function, ints, args, out, detail); }
+    if function > 53 { return bad(detail, "unknown function"); }
     let count = match function { 10 | 17..=20 => 0, 21 => ints.len(), 5 | 8 | 9 => 2, 6 | 7 => 3, _ => 1 };
     if ints.len() != count { return bad(detail, "wrong integer count"); }
     let dims = match function { 5..=9 => 2, 21 | 22 => 0, _ => count };
@@ -76,8 +77,8 @@ fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
 // Later core functions have no C export; keep their numbering after the original table.
 #[rustfmt::skip]
 fn extra<T: Float>(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
-    use ricemath_qinfo::{bloch, channel, composite, concurrence, entropy};
-    let count = match f { 33 | 34 | 39 => 0, 35 | 36 | 40..=42 => 2, 37 | 38 => ints.len(), _ => 1 };
+    use ricemath_qinfo::{bloch, channel, composite, concurrence, distance, entropy, ppt, represent};
+    let count = match f { 33 | 34 | 39 => 0, 35 | 36 | 40..=42 | 45 | 46 | 52 | 53 => 2, 37 | 38 => ints.len(), _ => 1 };
     if ints.len() != count || ints.iter().any(|v| *v < 0) { return bad(detail, "invalid integer arguments"); }
     let i: Vec<usize> = ints.iter().map(|v| usize::try_from(*v).unwrap_or(0)).collect();
     let d = i.first().copied().unwrap_or(0); let db = i.get(1).copied().unwrap_or(0);
@@ -107,7 +108,25 @@ fn extra<T: Float>(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detai
         39 => concurrence::concurrence_pure(&a).map(|v| (Some(v), 0, false)),
         40 => concurrence::i_concurrence(d, db, &a).map(|v| (Some(v), 0, false)),
         41 => entropy::conditional_entropy(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
-        _ => entropy::mutual_information(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
+        42 => entropy::mutual_information(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
+        43 | 44 => {
+            let (r, s) = args.split_at(d.saturating_mul(d).saturating_mul(2).min(args.len()));
+            let (r, s) = (cm::<T>(r), cm::<T>(s));
+            (if f == 43 { distance::hilbert_schmidt_distance(d, &r, &s) }
+            else { distance::jensen_shannon_divergence(d, &r, &s, &mut work) }).map(|v| (Some(v), 0, false))
+        }
+        45 => ppt::realign(d, db, &a, &mut matrix).map(|()| (None, a.len(), false)),
+        46 => ppt::ccnr_norm(d, db, &a, &mut work).map(|v| (Some(v), 0, false)),
+        47 => represent::superoperator_from_choi(d, &a, &mut matrix).map(|()| (None, a.len(), false)),
+        48 => represent::choi_from_superoperator(d, &a, &mut matrix).map(|()| (None, a.len(), false)),
+        49 => represent::trace_preserving_defect(d, &a).map(|v| (Some(v), 0, false)),
+        50 => represent::unital_defect(d, &a).map(|v| (Some(v), 0, false)),
+        51 => represent::stinespring_from_kraus(d, &a, &mut matrix).map(|_| (None, a.len(), false)),
+        52 => represent::kraus_from_stinespring(d, db, &a, &mut matrix).map(|()| (None, a.len(), false)),
+        _ => {
+            let (k, r) = args.split_at(db.saturating_mul(2).min(args.len()));
+            represent::complementary_channel(d, &cm::<T>(k), &cm::<T>(r), &mut matrix, &mut work).map(|n| (None, n*n, false))
+        }
     };
     *detail = zero_detail();
     match outcome {
