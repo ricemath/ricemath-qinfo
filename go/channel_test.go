@@ -15,9 +15,9 @@ func TestApplyKrausReplay(t *testing.T) {
 	replayPauliChannels[float64](t)
 	replayPauliChannels[float32](t)
 }
+
 func channelReplay[T Float](t *testing.T) {
 	t.Helper()
-	total := 0
 	for j, name := range []string{"qubit_channel_kraus", "apply_kraus", "depolarize"} {
 		r := replay(t, replayPath[T](), name, func(v string, i []int, a []T) ([]T, error) {
 			if name == "qubit_channel_kraus" {
@@ -36,19 +36,12 @@ func channelReplay[T Float](t *testing.T) {
 		if r.rows != []int{39, 12, 12}[j] || r.errorRows != []int{3, 3, 2}[j] {
 			t.Fatalf("counts: %+v", r)
 		}
-		total += r.rows
-	}
-	if total != 63 {
-		t.Fatal(total)
 	}
 }
+
 func replayGateFidelity[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/gate_fidelity"
-	if is32[T]() {
-		path += "_f32"
-	}
-	path += ".tsv"
+	path := dataPath[T]("gate_fidelity")
 	count := 0
 	for _, name := range []string{"process_fidelity", "average_gate_fidelity"} {
 		r := replay(t, path, name, func(_ string, i []int, a []T) ([]T, error) {
@@ -68,13 +61,10 @@ func replayGateFidelity[T Float](t *testing.T) {
 		t.Fatal(count)
 	}
 }
+
 func replayPauliChannels[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/pauli_channels"
-	if is32[T]() {
-		path += "_f32"
-	}
-	path += ".tsv"
+	path := dataPath[T]("pauli_channels")
 	count := 0
 	for _, name := range []string{"pauli_channel_kraus", "generalized_amplitude_damping_kraus"} {
 		r := replay(t, path, name, func(_ string, _ []int, a []T) ([]T, error) {
@@ -112,6 +102,7 @@ func nearMatrix[T Float](t *testing.T, a, b []Complex[T], k float64) {
 		}
 	}
 }
+
 func completeKraus[T Float](t *testing.T, k []Complex[T]) {
 	t.Helper()
 	sum := zeros[T](4)
@@ -126,6 +117,7 @@ func completeKraus[T Float](t *testing.T, k []Complex[T]) {
 	}
 	nearMatrix(t, sum, []Complex[T]{ComplexOne[T](), {}, {}, ComplexOne[T]()}, 16)
 }
+
 func actionKraus[T Float](t *testing.T, k, rho []Complex[T]) []Complex[T] {
 	t.Helper()
 	out := zeros[T](4)
@@ -161,6 +153,7 @@ func TestAverageGateFidelityDepolarizeProperties(t *testing.T) {
 	channelProperties[float64](t)
 	channelProperties[float32](t)
 }
+
 func channelProperties[T Float](t *testing.T) {
 	t.Helper()
 	id := identityMatrix[T](2)
@@ -218,4 +211,11 @@ func channelProperties[T Float](t *testing.T) {
 			nearMatrix(t, actionKraus(t, k, rho), actionKraus(t, q[:4*n], rho), 16)
 		}
 	}
+}
+
+func dataPath[T Float](name string) string {
+	if is32[T]() {
+		name += "_f32"
+	}
+	return "../tests/data/" + name + ".tsv"
 }
