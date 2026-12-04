@@ -104,9 +104,9 @@ await test("Given invalid integers and enums, when called, then Excel reports NU
     ["partial_trace_multi", [[[2, 2]], [[1, 2]], [[]]]],
     ["permute_subsystems", [[[2, 2]], [[0, 1.5]], [[]]]],
     ["hermitian_eigen", [Infinity, [[]]]],
-  ] as const) {
+  ] satisfies [string, (number | number[][])[]][]) {
     const fn = bound[name];
     assert.ok(fn);
-    assert.throws((): unknown => fn(...(args as (number | number[][])[])), /#NUM!:/);
+    assert.throws((): unknown => fn(...args), /#NUM!:/);
   }
 });
