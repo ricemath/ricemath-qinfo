@@ -1,10 +1,7 @@
 package qinfo
 
 func checkUnit[T Float](name string, p T) error {
-	if !isFinite(p) || p < 0 || p > 1 {
-		return &InvalidInputError{name, "must be finite and in [0, 1]"}
-	}
-	return nil
+	return invalidUnless(isFinite(p) && p >= 0 && p <= 1, name, "must be finite and in [0, 1]")
 }
 
 func checkKraus[T Float](d int, k []Complex[T]) error {
@@ -30,14 +27,9 @@ func fourKraus[T Float](out []Complex[T], entries [16]T) (int, error) {
 // PauliChannelKraus writes sqrt(((1-px)-py)-pz)I, sqrt(px)X, sqrt(py)Y, sqrt(pz)Z (unitless).
 // InvalidInputError checks px, py, pz in [0,1], remainder (pz), then out capacity 16.
 func PauliChannelKraus[T Float](px T, py T, pz T, out []Complex[T]) (int, error) {
-	for i, p := range [3]T{px, py, pz} {
-		if e := checkUnit([3]string{"px", "py", "pz"}[i], p); e != nil {
-			return 0, e
-		}
-	}
 	rest := ((1 - px) - py) - pz
-	if rest < 0 {
-		return 0, &InvalidInputError{"pz", "px + py + pz must not be above 1"}
+	if e := firstError(checkUnit("px", px), checkUnit("py", py), checkUnit("pz", pz), invalidUnless(rest >= 0, "pz", "px + py + pz must not be above 1")); e != nil {
+		return 0, e
 	}
 	a, b, c, d := sqrt(rest), sqrt(px), sqrt(py), sqrt(pz)
 	n, e := fourKraus(out, [16]T{0: a, 3: a, 5: b, 6: b, 12: d, 15: -d})
@@ -63,11 +55,8 @@ func GeneralizedAmplitudeDampingKraus[T Float](gamma T, p T, out []Complex[T]) (
 // QubitChannelKraus writes sqrt(1-p)I,sqrt(p)P for flips; diag(1,sqrt(1-p)),sqrt(p)|0><1| or sqrt(p)|1><1| for damping; sqrt(1-3p/4)I,sqrt(p/4){X,Y,Z} otherwise (unitless).
 // InvalidInputError checks p in [0,1], out capacity 16, then channel; returns 2 blocks (4 for depolarizing), preserving the tail.
 func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (int, error) {
-	if e := firstError(checkUnit("p", p), checkRoom("out", len(out), 16)); e != nil {
+	if e := firstError(checkUnit("p", p), checkRoom("out", len(out), 16), invalidUnless(channel >= QubitChannelBitFlip && channel <= QubitChannelPhaseDamping, "channel", "must be a known qubit channel")); e != nil {
 		return 0, e
-	}
-	if channel < QubitChannelBitFlip || channel > QubitChannelPhaseDamping {
-		return 0, &InvalidInputError{"channel", "must be a known qubit channel"}
 	}
 	n := 2
 	if channel == QubitChannelDepolarizing {
@@ -188,6 +177,13 @@ func firstError(errs ...error) error {
 		if e != nil {
 			return e
 		}
+	}
+	return nil
+}
+
+func invalidUnless(ok bool, name, reason string) error {
+	if !ok {
+		return &InvalidInputError{name, reason}
 	}
 	return nil
 }

@@ -14,16 +14,8 @@ func TestKronPartialTraceMultiReplay(t *testing.T) {
 
 func replayComposite[T Float](t *testing.T) {
 	replayGroup(t, replayPath[T](), 30, map[string]replayCall[T]{
-		"kron": func(_ string, i []int, a []T) ([]T, error) {
-			x, y := split(cm(a), i[0]*i[0])
-			out := zeros[T](i[0] * i[1] * i[0] * i[1])
-			return flatAfter(out, Kron(i[0], x, i[1], y, out))
-		},
-		"partial_trace": func(v string, i []int, a []T) ([]T, error) {
-			n := i[int(subsystem(v))]
-			out := zeros[T](n * n)
-			return flatAfter(out, PartialTrace(i[0], i[1], subsystem(v), cm(a), out))
-		},
+		"kron":          replayKron[T],
+		"partial_trace": replayPartialTrace[T],
 	})
 	path := dataPath[T]("multipartite")
 	table, e := fixture.Read(path)
@@ -57,4 +49,16 @@ func replayComposite[T Float](t *testing.T) {
 	if count != 24 {
 		t.Fatal(count)
 	}
+}
+
+func replayKron[T Float](_ string, i []int, a []T) ([]T, error) {
+	x, y := split(cm(a), i[0]*i[0])
+	out := zeros[T](i[0] * i[1] * i[0] * i[1])
+	return flatAfter(out, Kron(i[0], x, i[1], y, out))
+}
+
+func replayPartialTrace[T Float](v string, i []int, a []T) ([]T, error) {
+	n := i[int(subsystem(v))]
+	out := zeros[T](n * n)
+	return flatAfter(out, PartialTrace(i[0], i[1], subsystem(v), cm(a), out))
 }

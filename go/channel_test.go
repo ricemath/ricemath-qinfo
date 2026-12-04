@@ -16,45 +16,17 @@ func TestApplyKrausAverageGateFidelityDepolarizePauliChannelKrausReplay(t *testi
 
 func replayChannels[T Float](t *testing.T) {
 	replayGroup(t, replayPath[T](), 63, map[string]replayCall[T]{
-		"qubit_channel_kraus": func(v string, _ []int, a []T) ([]T, error) {
-			out := zeros[T](16)
-			n, e := QubitChannelKraus(qubitChannel(v), a[0], out)
-			return flat(out[:4*n]), e
-		},
-		"apply_kraus": func(_ string, i []int, a []T) ([]T, error) {
-			d := i[0]
-			k, rho := split(a, max(0, len(a)-2*d*d))
-			out := zeros[T](d * d)
-			return flatAfter(out, ApplyKraus(d, cm(k), cm(rho), out, zeros[T](d*d)))
-		},
-		"depolarize": func(_ string, i []int, a []T) ([]T, error) {
-			out := zeros[T](i[0] * i[0])
-			return flatAfter(out, Depolarize(i[0], a[0], cm(a[1:]), out))
-		},
+		"qubit_channel_kraus": replayQubitChannelKraus[T],
+		"apply_kraus":         replayApplyKraus[T],
+		"depolarize":          replayDepolarize[T],
 	})
 	replayGroup(t, dataPath[T]("gate_fidelity"), 380, map[string]replayCall[T]{
-		"process_fidelity": func(_ string, i []int, a []T) ([]T, error) {
-			k, u := split(cm(a), i[1])
-			y, e := ProcessFidelity(i[0], k, u)
-			return []T{y}, e
-		},
-		"average_gate_fidelity": func(_ string, i []int, a []T) ([]T, error) {
-			k, u := split(cm(a), i[1])
-			y, e := AverageGateFidelity(i[0], k, u)
-			return []T{y}, e
-		},
+		"process_fidelity":      replayProcessFidelity[T],
+		"average_gate_fidelity": replayAverageGateFidelity[T],
 	})
 	replayGroup(t, dataPath[T]("pauli_channels"), 33, map[string]replayCall[T]{
-		"pauli_channel_kraus": func(_ string, _ []int, a []T) ([]T, error) {
-			out := zeros[T](16)
-			_, e := PauliChannelKraus(a[0], a[1], a[2], out)
-			return flat(out), e
-		},
-		"generalized_amplitude_damping_kraus": func(_ string, _ []int, a []T) ([]T, error) {
-			out := zeros[T](16)
-			_, e := GeneralizedAmplitudeDampingKraus(a[0], a[1], out)
-			return flat(out), e
-		},
+		"pauli_channel_kraus":                 replayPauliChannelKraus[T],
+		"generalized_amplitude_damping_kraus": replayGeneralizedAmplitudeDampingKraus[T],
 	})
 }
 
@@ -86,4 +58,46 @@ func TestPauliChannelKrausInvalidInputs(t *testing.T) {
 			t.Fatal(c, e)
 		}
 	}
+}
+
+func replayQubitChannelKraus[T Float](v string, _ []int, a []T) ([]T, error) {
+	out := zeros[T](16)
+	n, e := QubitChannelKraus(qubitChannel(v), a[0], out)
+	return flat(out[:4*n]), e
+}
+
+func replayApplyKraus[T Float](_ string, i []int, a []T) ([]T, error) {
+	d := i[0]
+	k, rho := split(a, max(0, len(a)-2*d*d))
+	out := zeros[T](d * d)
+	return flatAfter(out, ApplyKraus(d, cm(k), cm(rho), out, zeros[T](d*d)))
+}
+
+func replayDepolarize[T Float](_ string, i []int, a []T) ([]T, error) {
+	out := zeros[T](i[0] * i[0])
+	return flatAfter(out, Depolarize(i[0], a[0], cm(a[1:]), out))
+}
+
+func replayProcessFidelity[T Float](_ string, i []int, a []T) ([]T, error) {
+	k, u := split(cm(a), i[1])
+	y, e := ProcessFidelity(i[0], k, u)
+	return []T{y}, e
+}
+
+func replayAverageGateFidelity[T Float](_ string, i []int, a []T) ([]T, error) {
+	k, u := split(cm(a), i[1])
+	y, e := AverageGateFidelity(i[0], k, u)
+	return []T{y}, e
+}
+
+func replayPauliChannelKraus[T Float](_ string, _ []int, a []T) ([]T, error) {
+	out := zeros[T](16)
+	_, e := PauliChannelKraus(a[0], a[1], a[2], out)
+	return flat(out), e
+}
+
+func replayGeneralizedAmplitudeDampingKraus[T Float](_ string, _ []int, a []T) ([]T, error) {
+	out := zeros[T](16)
+	_, e := GeneralizedAmplitudeDampingKraus(a[0], a[1], out)
+	return flat(out), e
 }

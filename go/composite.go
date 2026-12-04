@@ -1,13 +1,7 @@
 package qinfo
 
 func checkDB(da, db int) error {
-	if e := checkDim("db", db); e != nil {
-		return e
-	}
-	if da*db > MaxDim {
-		return &InvalidInputError{"db", "da * db must be at most MAX_DIM"}
-	}
-	return nil
+	return firstError(checkDim("db", db), invalidUnless(da*db <= MaxDim, "db", "da * db must be at most MAX_DIM"))
 }
 
 // Kron writes (a⊗b)[i*db+k,j*db+l]=a[i,j]b[k,l], in product units.
@@ -31,15 +25,8 @@ func Kron[T Float](da int, a []Complex[T], db int, b []Complex[T], out []Complex
 // PartialTrace sums rho over the removed subsystem in ascending order from zero, in rho units.
 // InvalidInputError checks da, db and product<=MaxDim, finite rho of length product², keep, then out capacity kept².
 func PartialTrace[T Float](da int, db int, keep Subsystem, rho []Complex[T], out []Complex[T]) error {
-	if e := firstError(checkDim("da", da), checkDB(da, db)); e != nil {
+	if e := firstError(checkDim("da", da), checkDB(da, db), checkValues("rho", rho, da*db*da*db), invalidUnless(keep == SubsystemA || keep == SubsystemB, "keep", "must be A or B")); e != nil {
 		return e
-	}
-	n := da * db
-	if e := checkValues("rho", rho, n*n); e != nil {
-		return e
-	}
-	if keep != SubsystemA && keep != SubsystemB {
-		return &InvalidInputError{"keep", "must be A or B"}
 	}
 	_, e := PartialTraceMulti([]int{da, db}, []bool{keep == SubsystemA, keep == SubsystemB}, rho, out)
 	return e
@@ -63,39 +50,33 @@ func mergeIndex(dims []int, keep []bool, kept, traced int) int {
 	index, stride := 0, 1
 	for s := len(dims) - 1; s >= 0; s-- {
 		d := dims[s]
-		digit := traced % d
+		digit := &traced
 		if keep[s] {
-			digit = kept % d
-			kept /= d
-		} else {
-			traced /= d
+			digit = &kept
 		}
-		index += digit * stride
+		index += (*digit % d) * stride
+		*digit /= d
 		stride *= d
 	}
 	return index
 }
 
-// PartialTrace sums rho over the removed subsystem in ascending order from zero, in rho units.
-// InvalidInputError checks da, db and product<=MaxDim, finite rho of length product², keep, then out capacity kept².
+// PartialTraceMulti sums rho over false keep flags in rho units, returning kept dimension; keeping all copies signed zeros.
+// InvalidInputError checks positive dims with product<=MaxDim, keep length, finite rho of length product², then out capacity kept².
 func PartialTraceMulti[T Float](dims []int, keep []bool, rho []Complex[T], out []Complex[T]) (int, error) {
 	n, e := checkDims(dims)
 	if e != nil {
 		return 0, e
 	}
-	if len(keep) != len(dims) {
-		return 0, &InvalidInputError{"keep", "need one entry for each subsystem"}
-	}
-	if e := checkValues("rho", rho, n*n); e != nil {
+	if e := firstError(invalidUnless(len(keep) == len(dims), "keep", "need one entry for each subsystem"), checkValues("rho", rho, n*n)); e != nil {
 		return 0, e
 	}
 	kept, all := 1, true
 	for s, d := range dims {
 		if keep[s] {
 			kept *= d
-		} else {
-			all = false
 		}
+		all = all && keep[s]
 	}
 	if e := checkRoom("out", len(out), kept*kept); e != nil {
 		return 0, e
@@ -119,13 +100,7 @@ func PartialTraceMulti[T Float](dims []int, keep []bool, rho []Complex[T], out [
 // InvalidInputError checks positive dims with product<=MaxDim, complete perm, finite rho of length product², then out capacity product².
 func PermuteSubsystems[T Float](dims []int, perm []int, rho []Complex[T], out []Complex[T]) error {
 	n, e := checkDims(dims)
-	if e != nil {
-		return e
-	}
-	if !validPermutation(dims, perm) {
-		return &InvalidInputError{"perm", "need a permutation of the subsystems"}
-	}
-	if e := firstError(checkValues("rho", rho, n*n), checkRoom("out", len(out), n*n)); e != nil {
+	if e := firstError(e, invalidUnless(validPermutation(dims, perm), "perm", "need a permutation of the subsystems"), checkValues("rho", rho, n*n), checkRoom("out", len(out), n*n)); e != nil {
 		return e
 	}
 	for row := range n {
