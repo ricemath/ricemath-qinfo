@@ -117,3 +117,9 @@ await test("Given custom function help, when read, then each JSDoc tag has its o
     assert.ok((line.match(/@(customfunction|param|returns)\b/g)?.length ?? 0) <= 1, line);
   }
 });
+
+await test("Given empty lists and IEEE bits, when decoded, then missing values stay empty and bits survive", (): void => {
+  assert.deepEqual(list("-"), []);
+  const patterns = bits([0, -0, Number.MIN_VALUE, Number.MAX_VALUE, Infinity, -Infinity]);
+  assert.deepEqual(bits(patterns.map(fromBits)), patterns);
+});

@@ -279,7 +279,7 @@ export function hermitian_eigen(d: number, a: number[][]): number[][] {
 /** Return the positive semidefinite matrix square root.
  * @customfunction PSD_SQRT
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param a Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @param a Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function psd_sqrt(d: number, a: number[][]): number[][] {
@@ -297,7 +297,7 @@ export function concurrence_pure(psi: number[][]): number {
  * @customfunction I_CONCURRENCE
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
  * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param psi Finite dimensionless ket with positive norm; four complex entries for two qubits.
+ * @param psi Exactly da*db finite dimensionless complex amplitudes with positive norm.
  * @returns Dimensionless value.
  */
 export function i_concurrence(da: number, db: number, psi: number[][]): number {
@@ -332,7 +332,7 @@ export function shannon_entropy(p: number[][]): number {
 /** Return von Neumann entropy with the eigenvalue cutoff.
  * @customfunction VON_NEUMANN_ENTROPY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Bits.
  */
 export function von_neumann_entropy(d: number, rho: number[][]): number {
@@ -342,7 +342,7 @@ export function von_neumann_entropy(d: number, rho: number[][]): number {
  * @customfunction RENYI_ENTROPY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
  * @param alpha Dimensionless finite positive order; 1 selects von Neumann entropy.
- * @param rho Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Bits.
  */
 export function renyi_entropy(d: number, alpha: number, rho: number[][]): number {
@@ -351,8 +351,8 @@ export function renyi_entropy(d: number, alpha: number, rho: number[][]): number
 /** Return directed relative entropy in bits.
  * @customfunction RELATIVE_ENTROPY
  * @param d Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian d by d matrix; trace unchecked.
- * @param sigma Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @param rho Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
+ * @param sigma Dimensionless finite Hermitian PSD d by d matrix; trace unchecked.
  * @returns Bits.
  */
 export function relative_entropy(d: number, rho: number[][], sigma: number[][]): number {
@@ -364,7 +364,7 @@ export function relative_entropy(d: number, rho: number[][], sigma: number[][]):
  * @customfunction CONDITIONAL_ENTROPY
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
  * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @param rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
  * @returns Bits.
  */
 export function conditional_entropy(da: number, db: number, rho: number[][]): number {
@@ -376,7 +376,7 @@ export function conditional_entropy(da: number, db: number, rho: number[][]): nu
  * @customfunction MUTUAL_INFORMATION
  * @param da Dimensionless integer 1 through 64; dimension products at most 64.
  * @param db Dimensionless integer 1 through 64; dimension products at most 64.
- * @param rho Dimensionless finite Hermitian d by d matrix; trace unchecked.
+ * @param rho Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked.
  * @returns Bits.
  */
 export function mutual_information(da: number, db: number, rho: number[][]): number {
