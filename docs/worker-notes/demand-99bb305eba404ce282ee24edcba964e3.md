@@ -2,3 +2,4 @@ Implement the Excel metadata generator, manifest, shared runtime registration an
 Read the repository plan and Excel conventions, then write failing Node tests before implementation.
 Keep changes within the named Excel files, plus this required worker record, and run the project gate.
 Validate metadata, manifest resource paths and complete function registration without adding dependencies.
+- 2026-12-04T16:57:34Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-99bb305eba404ce282ee24edcba964e3.md, excel/tests/addin.test.ts.
