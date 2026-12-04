@@ -10,3 +10,4 @@ Focused Node replay executed against rebuilt wasm; resolving replay or lint find
 Focused replay and clippy are running; native stream coverage includes six additional fixture pairs.
 Fixed malformed subsystem-list handling and TypeScript signatures; formatting and focused replay rerun.
 Fixed exported wasm function count to include appended bindings; updated count and unknown-function unit assertions.
+Excel replay passes 878 f64 bound rows and reports 171 unbound rows; added fractional/invalid integer and enum coverage, and fixture caching across all 22 files.
