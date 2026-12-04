@@ -13,3 +13,4 @@ Fixed exported wasm function count to include appended bindings; updated count a
 Excel replay passes 878 f64 bound rows and reports 171 unbound rows; added fractional/invalid integer and enum coverage, and fixture caching across all 22 files.
 Strict Excel lint and types passed; validating expanded replay and gate while preserving default stream compatibility.
 Preserved the original 1010-row native stream for existing language consumers; --extended adds the new fixture pairs for Excel and wasm replay.
+Checked TypeScript parses compact JSDoc tags; kept descriptions and complete parameter units while reducing the Excel change size.
