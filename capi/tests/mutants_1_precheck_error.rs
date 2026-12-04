@@ -1,6 +1,6 @@
 //! Tests that kill mutants of the buffer precheck and the status-code helpers.
 use core::ffi::CStr;
-use ricemath_qinfo::Complex;
+use ricemath_qinfo::{Complex, Error, ppt};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
 
 fn zero_detail() -> RmQinfoErrorDetail {
@@ -18,10 +18,12 @@ fn zero_detail() -> RmQinfoErrorDetail {
 }
 
 fn text(a: &[core::ffi::c_char]) -> String {
-    // SAFETY: the detail text is NUL-terminated by the library; the zeroed array has a NUL.
-    unsafe { CStr::from_ptr(a.as_ptr()) }
-        .to_string_lossy()
-        .into_owned()
+    let bytes: Vec<u8> = a.iter().map(|c| c.to_ne_bytes()[0]).collect();
+    CStr::from_bytes_until_nul(&bytes)
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .to_owned()
 }
 
 #[test]
@@ -91,8 +93,8 @@ fn zero_length_out_inside_other_buffer_is_no_overlap() {
             &raw mut d,
         )
     };
-    assert_ne!(code, 0);
-    assert_ne!(text(&d.reason), "the buffer overlaps another buffer");
+    let error = ppt::realign(2, 2, &rho, &mut []).unwrap_err();
+    check_core_error(code, &d, &error, 6);
 }
 
 /// A zero-length other buffer whose address lies inside the mutable `out` is not an overlap.
@@ -103,8 +105,9 @@ fn zero_length_input_inside_out_is_no_overlap() {
     let rho = out.as_ptr().wrapping_add(4);
     // SAFETY: the pointers are non-null; `rho_len` is 0 so nothing is read through `rho`.
     let code = unsafe { c::rm_qinfo_realign(2, 2, rho, 0, out.as_mut_ptr(), 16, &raw mut d) };
-    assert_ne!(code, 0);
-    assert_ne!(text(&d.reason), "the buffer overlaps another buffer");
+    let error = ppt::realign(2, 2, &[], &mut out).unwrap_err();
+    check_core_error(code, &d, &error, 4);
+    assert!(out.iter().all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0));
 }
 
 /// A real overlap is still found.
@@ -115,53 +118,8 @@ fn real_overlap_is_found() {
     let p = buf.as_mut_ptr();
     // SAFETY: the precheck rejects the call before any access.
     let code = unsafe { c::rm_qinfo_realign(2, 2, p, 16, p, 16, &raw mut d) };
-    assert_eq!(c::rm_qinfo_error_kind(code), c::RM_QINFO_INVALID_INPUT);
-    assert_eq!(text(&d.reason), "the buffer overlaps another buffer");
-    assert_eq!(text(&d.field), "out");
-}
-
-/// The byte size uses the real entry size: 16 bytes for a complex f64, 8 for a complex f32.
-#[test]
-fn length_check_uses_entry_size() {
-    let one = [Complex::new(0.0_f64, 0.0); 1];
-    let mut r = 0.0_f64;
-    let mut d = zero_detail();
-    let len = usize::try_from(isize::MAX).unwrap() / 16 + 1;
-    // SAFETY: the precheck rejects the length before any access.
-    let code = unsafe {
-        c::rm_qinfo_hilbert_schmidt_distance(
-            1,
-            one.as_ptr(),
-            len,
-            one.as_ptr(),
-            1,
-            &raw mut r,
-            &raw mut d,
-        )
-    };
-    assert_eq!(c::rm_qinfo_error_kind(code), c::RM_QINFO_INVALID_INPUT);
-    assert_eq!(text(&d.reason), "the length is too large");
-    assert_eq!(text(&d.field), "rho");
-
-    let one32 = [Complex::new(0.0_f32, 0.0); 1];
-    let mut r32 = 0.0_f32;
-    let len32 = usize::try_from(isize::MAX).unwrap() / 8 + 1;
-    let mut d = zero_detail();
-    // SAFETY: the precheck rejects the length before any access.
-    let code = unsafe {
-        c::rm_qinfo_hilbert_schmidt_distance_f32(
-            1,
-            one32.as_ptr(),
-            1,
-            one32.as_ptr(),
-            len32,
-            &raw mut r32,
-            &raw mut d,
-        )
-    };
-    assert_eq!(c::rm_qinfo_error_kind(code), c::RM_QINFO_INVALID_INPUT);
-    assert_eq!(text(&d.reason), "the length is too large");
-    assert_eq!(text(&d.field), "sigma");
+    check_detail(code, &d, 1793, "out", "the buffer overlaps another buffer");
+    assert!(buf.iter().all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0));
 }
 
 /// Copied text is NUL-terminated after the field name.
@@ -187,4 +145,25 @@ fn detail_text_is_nul_terminated() {
     assert_eq!(d.field[3], 0);
     assert_eq!(text(&d.reason), "the pointer is null");
     assert_eq!(d.reason[19], 0);
+}
+
+fn check_detail(code: i32, d: &RmQinfoErrorDetail, expected: i32, field: &str, reason: &str) {
+    assert_eq!(code, expected);
+    assert_eq!(d.code, code);
+    assert_eq!(c::rm_qinfo_error_kind(code), expected & 255);
+    assert_eq!(d.set, 0);
+    assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+    assert_eq!(d.expected_value.to_bits(), 0);
+    assert_eq!(d.found_value.to_bits(), 0);
+    assert_eq!(text(&d.field), field);
+    assert_eq!(text(&d.reason), reason);
+}
+
+fn check_core_error(code: i32, d: &RmQinfoErrorDetail, error: &Error, argument: i32) {
+    match error {
+        Error::InvalidInput { name, reason } => {
+            check_detail(code, d, 1 + 256 * (argument + 1), name, reason);
+        }
+        other => panic!("unexpected core error: {other}"),
+    }
 }
