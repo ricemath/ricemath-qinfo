@@ -3,6 +3,8 @@ package qinfo_test
 import (
 	"errors"
 	"fmt"
+
+	qinfo "github.com/ricemath/ricemath-qinfo-rust/go"
 )
 
 // Uses the first successful bloch_vector row of values.tsv.
