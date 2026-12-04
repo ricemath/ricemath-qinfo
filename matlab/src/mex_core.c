@@ -206,6 +206,10 @@ static void load_inputs(const fn_desc *f, job_t *job, const mxArray *prhs[])
     for (int i = 0; i < f->nin; i++) {
         size_t n = mxGetNumberOfElements(prhs[i + 1]);
         int cplx = (i > 0) || !f->a_real;
+        if (!cplx && (mxIsComplex(prhs[i + 1]) ||
+            (mxGetM(prhs[i + 1]) > 1U && mxGetN(prhs[i + 1]) > 1U))) {
+            ARG_ERR("expected a real vector");
+        }
         size_t side = cplx && mxGetM(prhs[i + 1]) == mxGetN(prhs[i + 1]) ? isqrt_exact(n) : 0U;
         job->in[i] = pack(prhs[i + 1], job->sp, cplx, side);
         job->ilen[i] = n;
