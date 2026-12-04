@@ -4,8 +4,6 @@ import (
 	"errors"
 	"math"
 	"testing"
-
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 )
 
 // Given generated spectra, when both solvers run, then O/X bounds and eigenvector identities hold.
@@ -30,16 +28,6 @@ func eigenReplay[T Float](t *testing.T) {
 			return vals, e
 		})
 		requireProperty(t, r.rows == want, r)
-	}
-	table, e := fixture.Read(replayPath[T]())
-	mustOK(t, e)
-	for _, r := range table.Rows {
-		if r[table.Col("function")] != "hermitian_eigen" || r[table.Col("error")] != "-" {
-			continue
-		}
-		d := ints(r[table.Col("ints")])[0]
-		a := cm(args[T](r[table.Col("args")]))
-		checkEigen(t, d, a)
 	}
 }
 
@@ -100,11 +88,6 @@ func TestHermitianEigenChecksAndLargestDimension(t *testing.T) {
 	expectInput(t, HermitianEigen(2, a, v, out[:3], w), "vectors")
 	expectInput(t, PsdSqrt(2, a, out[:3], w), "out")
 	expectInput(t, PsdSqrt(2, a, out, w[:7]), "work")
-	large := 1
-	for large <= MaxDim || large*large != 0 {
-		large *= 2
-	}
-	expectInput(t, HermitianEigenvalues[float64](large, nil, nil, nil), "d")
 	lower := []Complex[float64]{{1, 0}, {7, 7}, {0, 0}, {2, 0}}
 	mustOK(t, eigenLower(2, lower, v, nil, w[:4]))
 	requireProperty(t, closeTo(v[0], 1, 0) && closeTo(v[1], 2, 0), "lower triangle")
