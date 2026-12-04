@@ -345,13 +345,6 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/xll/fixture_results.tsv
 XLL_WINE_START=$SECONDS
-# wineserver needs a writable runtime directory. A missing /run/user entry
-# makes wine exit before the harness starts.
-if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -w "$XDG_RUNTIME_DIR" ]; then
-  XDG_RUNTIME_DIR="$PWD/target/xll/run"
-  mkdir -p "$XDG_RUNTIME_DIR"
-  export XDG_RUNTIME_DIR
-fi
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_qinfo.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL wine harness: $((SECONDS - XLL_WINE_START)) s"
 echo "XLL steps: $((SECONDS - XLL_START)) s"
