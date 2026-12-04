@@ -28,7 +28,6 @@ func concurrenceReplay[T Float](t *testing.T) {
 				return []T{y}, e
 			})
 			total += r.rows
-			t.Logf("%s %s %+v", path, name, r)
 		}
 	}
 	if total != 65 {
@@ -40,6 +39,8 @@ func concurrenceReplay[T Float](t *testing.T) {
 func TestConcurrenceProperties(t *testing.T) {
 	concurrenceProperties[float64](t)
 	concurrenceProperties[float32](t)
+	pureConcurrenceProperties[float64](t)
+	pureConcurrenceProperties[float32](t)
 }
 
 func concurrenceProperties[T Float](t *testing.T) {
@@ -66,6 +67,9 @@ func concurrenceProperties[T Float](t *testing.T) {
 		}
 		previous = formation
 	}
+}
+
+func pureConcurrenceProperties[T Float](t *testing.T) {
 	psi := []Complex[T]{{1, 0}, {0, 0}, {0, 0}, {1, 0}}
 	c, e := ConcurrencePure(psi)
 	mustOK(t, e)
