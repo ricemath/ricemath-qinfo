@@ -9,3 +9,4 @@ The mutation runner reproduced the supplied copy_text timeout (delete ! at line 
 - 2026-12-04T13:12:23Z launcher: no commit for 60 s; 337 s elapsed. Files changed so far: capi/src/lib.rs, docs/mutants/capi-1-precheck-error.md, docs/worker-notes/demand-f937dd03a61941cabe52fd0b84a1f1b4.md.
 First cargo-mutants 27.1.0 sweep completed: 64 tested, 55 caught, 8 unviable, 1 timeout, no missed mutants (exit 3 from the known timeout). Starting the required second sweep; the full gate continues.
 Verified structured mutation outcomes: both precheck >= mutations, esz returning 1 and error_kind returning 1 are CaughtMutant. Workspace tests including C API and wasm consumers passed; the gate has reached no_std host testing.
+Second mutation sweep passed its unmutated baseline and is testing 64 mutations with a 20-second per-test timeout. The gate is still running no_std host compilation; no new failure has appeared.
