@@ -20,3 +20,4 @@ The cache-adjusted gate has passed Rust, C, WebAssembly, and Python again and re
 Go static analysis reports zero issues and race tests pass with the temporary cache; gate is now on cross-builds before Perl/MATLAB/Excel checks.
 Cross-platform Go builds are still running; all completed checks remain green, with no further source edits.
 Go cross-builds passed; Perl syntax and critic checks also passed, and the full gate continues toward the MATLAB tests.
+Perl tests passed; MATLAB generation, miss_hit checks, gateway C lint, and both documentation scenarios passed in the full gate.
