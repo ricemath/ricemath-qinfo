@@ -1,8 +1,6 @@
 package qinfo
 
-// HaarState writes dimensionless z/||z|| from alternating real/imaginary standard normals.
-// InvalidInputError checks d, exactly 2*d finite normals, then out capacity d;
-// NoValueError means the samples have norm zero. The output tail is kept.
+// HaarState writes dimensionless z/||z|| from alternating real/imaginary standard normals. InvalidInputError checks d, exactly 2*d finite normals, then out capacity d; NoValueError means the samples have norm zero. The output tail is kept.
 func HaarState[T Float](d int, normals []T, out []Complex[T]) error {
 	if e := checkDim("d", d); e != nil {
 		return e
@@ -25,9 +23,7 @@ func HaarState[T Float](d int, normals []T, out []Complex[T]) error {
 	return nil
 }
 
-// HaarUnitary writes dimensionless Q from Z=QR with positive real R diagonal, using two projection passes.
-// InvalidInputError checks d, exactly 2*d² finite row-major normals, then out capacity d²;
-// NoValueError means a projected column has zero norm. The output tail is kept.
+// HaarUnitary writes dimensionless Q from Z=QR with positive real R diagonal, using two projection passes. InvalidInputError checks d, exactly 2*d² finite row-major normals, then out capacity d²; NoValueError means a projected column has zero norm. The output tail is kept.
 func HaarUnitary[T Float](d int, normals []T, out []Complex[T]) error {
 	if e := checkDim("d", d); e != nil {
 		return e
