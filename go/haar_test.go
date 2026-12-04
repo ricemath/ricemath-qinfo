@@ -1,6 +1,9 @@
 package qinfo
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 // Given generated samples, when Haar APIs run, then both precisions match O/X and error kinds.
 func TestHaarStateHaarUnitaryReplay(t *testing.T) { haarReplay[float64](t); haarReplay[float32](t) }
@@ -90,10 +93,23 @@ func haarProperties[T Float](t *testing.T) {
 	}
 	for _, f := range []func(int, []T, []Complex[T]) error{HaarState[T], HaarUnitary[T]} {
 		expectInput(t, f(0, nil, nil), "d")
+		expectInput(t, f(1, []T{T(math.NaN()), 0}, nil), "normals")
+		expectInput(t, f(MaxDim+1, nil, nil), "d")
 		expectInput(t, f(1, nil, nil), "normals")
 		expectInput(t, f(1, []T{1, 0}, nil), "out")
 	}
 	a, u := []T{-2, 0, 0, 0, 0, 0, -3, 0}, zeros[T](4)
 	mustOK(t, HaarUnitary(2, a, u))
 	requireProperty(t, closeTo(u[0].Re, T(-1), 0) && closeTo(u[3].Re, T(-1), 0), "negative diagonal phase")
+}
+
+// Given the maximum dimension, when a Haar state is normalized, then its norm is one.
+func TestHaarStateMaxDim(t *testing.T) {
+	a, out := haarGrid[float32](MaxDim)[:2*MaxDim], zeros[float32](MaxDim)
+	mustOK(t, HaarState(MaxDim, a, out))
+	norm := float32(0)
+	for _, z := range out {
+		norm += z.NormSqr()
+	}
+	requireProperty(t, closeTo(norm, float32(1), 64), norm)
 }

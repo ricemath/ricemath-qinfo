@@ -86,6 +86,7 @@ func pptProperties[T Float](t *testing.T) {
 func pptValues[T Float](t *testing.T) {
 	for _, p := range []T{0, .5, 1} {
 		rho, w := zeros[T](16), zeros[T](49)
+		w[48] = NewComplex(T(17), T(-19))
 		for i := range 4 {
 			rho[i*4+i].Re = (1 - p) / 4
 		}
@@ -98,10 +99,14 @@ func pptValues[T Float](t *testing.T) {
 		mustOK(t, e)
 		c, e := CcnrNorm(2, 2, rho, w)
 		mustOK(t, e)
+		requireProperty(t, closeTo(w[48].Im, T(-19), 0), "CCNR tail")
 		requireProperty(t, closeTo(n, fmax(T((T(3*p)-1)/4), 0), 64) && closeTo(l, log2(1+T(2*n)), 64) && closeTo(c, T(.5+T(1.5*p)), 32), "Werner")
 		out := zeros[T](17)
 		out[16] = NewComplex(T(17), T(-19))
+		rho[0].Im = epsilon[T]()
+		rho[3].Re += epsilon[T]()
 		mustOK(t, Realign(2, 2, rho, out))
+		requireProperty(t, closeTo(out[0].Im, T(0), 0) && closeTo(out[5].Re, rho[12].Re, 0), "Hermitian view")
 		norm := T(0)
 		for _, z := range out[:16] {
 			norm += z.NormSqr()
@@ -112,6 +117,10 @@ func pptValues[T Float](t *testing.T) {
 		}
 		requireProperty(t, closeTo(norm, pur, 32) && closeTo(out[16].Re, T(17), 0), "norm/tail")
 	}
+	pptBoundaries[T](t)
+}
+
+func pptBoundaries[T Float](t *testing.T) {
 	for _, scale := range []T{1, 2} {
 		rho := zeros[T](16)
 		rho[0].Re = scale
