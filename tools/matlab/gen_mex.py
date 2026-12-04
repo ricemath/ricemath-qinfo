@@ -1,8 +1,8 @@
-#!/usr/bin/env python3
 """Write the MEX gateway table and the MATLAB wrappers from the C header.
 
 Usage: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
 """
+
 import difflib
 import pathlib
 import re
@@ -27,9 +27,11 @@ FIXED = {
     "bloch_vector": (4, 0, 3), "density_from_bloch": (3, 0, 4),
 }
 ACCEPT = {"d", "detail", "out", "work", "result", "values"}
+LEN_NAMES = {"out_len": "olen", "work_len": "wlen", "values_len": "olen"}
+Params = list[tuple[str, str]]
 
 
-def parse(text):
+def parse(text: str) -> list[tuple[str, Params]]:
     """Return (name, [(ctype, pname)]) for each f64 export."""
     found = []
     for line in text.splitlines():
@@ -38,8 +40,7 @@ def parse(text):
             continue
         params = []
         for part in m.group(2).split(","):
-            part = part.strip()
-            ctype, pname = part.rsplit(" ", 1)
+            ctype, pname = part.strip().rsplit(" ", 1)
             if pname.startswith("*"):
                 ctype, pname = ctype + " *", pname[1:]
             params.append((ctype.replace("  ", " "), pname))
@@ -47,7 +48,7 @@ def parse(text):
     return found
 
 
-def describe(name, params):
+def describe(name: str, params: Params) -> dict | None:
     """Return a descriptor dict, or None when the function is left out."""
     ins = []
     scalars = 0
@@ -66,59 +67,61 @@ def describe(name, params):
         return None
     if name in FIXED:
         a, w, o = FIXED[name]
-        return {"ins": ins, "s": scalars, "rule": 0, "a": a, "w": w, "o": o, "oc": name == "density_from_bloch"}
+        return {"ins": ins, "s": scalars, "rule": 0, "a": a, "w": w, "o": o,
+                "oc": name == "density_from_bloch"}
     if name not in WORK:
         return None
     names = [p for _, p in params]
-    real_in = ins[0][1] == 1
     outc = "out" in names
     outv = "values" in names
-    return {"ins": ins, "s": scalars, "rule": 2 if real_in else 1, "a": 0, "w": WORK[name],
-            "o": 0, "oc": outc, "ov": outv, "ocount": "d*d" if outc else ("d" if outv else "1")}
+    return {"ins": ins, "s": scalars, "rule": 2 if ins[0][1] == 1 else 1, "a": 0,
+            "w": WORK[name], "o": 0, "oc": outc, "ov": outv}
 
 
-def thunk(name, params, d):
+def call_arg(ctype: str, pname: str, slot: int, single: bool) -> tuple[str, int]:
+    """Return the C argument text for one parameter and the next input slot."""
+    t = "float" if single else "double"
+    c = "rm_qinfo_complex_f32" if single else "rm_qinfo_complex"
+    fixed = {"d": "d", "detail": "det", "out": f"({c} *)out", "work": f"({c} *)work"}
+    if pname in fixed:
+        return fixed[pname], slot
+    if pname.endswith("_len"):
+        return LEN_NAMES.get(pname, f"ilen[{slot - 1}]"), slot
+    if ctype.startswith("const rm_qinfo_complex"):
+        return f"(const {c} *)in[{slot}]", slot + 1
+    if ctype.startswith("const double"):
+        return f"(const {t} *)in[{slot}]", slot + 1
+    if ctype == "double":
+        return f"({t})s", slot
+    return f"({t} *)out", slot
+
+
+def thunk(name: str, params: Params) -> str:
+    """Return the C call function of one export."""
     lines = []
     for sp in (0, 1):
-        t = "float" if sp else "double"
-        c = "rm_qinfo_complex_f32" if sp else "rm_qinfo_complex"
-        suffix = "_f32" if sp else ""
         args = []
         slot = 0
         for ctype, pname in params:
-            if pname == "d":
-                args.append("d")
-            elif pname == "detail":
-                args.append("det")
-            elif pname.endswith("_len"):
-                args.append({"out_len": "olen", "work_len": "wlen", "values_len": "olen"}.get(
-                    pname, "ilen[%d]" % (slot - 1)))
-            elif ctype.startswith("const rm_qinfo_complex"):
-                args.append("(const %s *)in[%d]" % (c, slot))
-                slot += 1
-            elif ctype.startswith("const double"):
-                args.append("(const %s *)in[%d]" % (t, slot))
-                slot += 1
-            elif ctype == "double":
-                args.append("(%s)s" % t)
-            elif pname == "out":
-                args.append("(%s *)out" % c)
-            elif pname == "work":
-                args.append("(%s *)work" % c)
-            else:
-                args.append("(%s *)out" % t)
-        lines.append("    if (sp == %d) {\n        return rm_qinfo_%s%s(%s);\n    }" % (
-            sp, name, suffix, ", ".join(args)))
-    del d
-    return ("static int32_t call_%s(int sp, size_t d, const void *const *in, const size_t *ilen,\n"
-            "                       double s, void *out, size_t olen, void *work, size_t wlen,\n"
-            "                       rm_qinfo_error_detail *det)\n{\n"
-            "    (void)d;\n    (void)in;\n    (void)ilen;\n    (void)s;\n    (void)out;\n"
-            "    (void)olen;\n    (void)work;\n    (void)wlen;\n%s\n    return RM_QINFO_UNKNOWN_ERROR;\n}\n"
-            % (name, "\n".join(lines)))
+            text, slot = call_arg(ctype, pname, slot, bool(sp))
+            args.append(text)
+        suffix = "_f32" if sp else ""
+        lines.append(f"    if (sp == {sp}) {{\n"
+                     f"        return rm_qinfo_{name}{suffix}({', '.join(args)});\n    }}")
+    body = "\n".join(lines)
+    return (
+        f"static int32_t call_{name}(int sp, size_t d, const void *const *in,"
+        " const size_t *ilen,\n"
+        "                       double s, void *out, size_t olen, void *work, size_t wlen,\n"
+        "                       rm_qinfo_error_detail *det)\n{\n"
+        "    (void)d;\n    (void)in;\n    (void)ilen;\n    (void)s;\n    (void)out;\n"
+        "    (void)olen;\n    (void)work;\n    (void)wlen;\n"
+        f"{body}\n    return RM_QINFO_UNKNOWN_ERROR;\n}}\n"
+    )
 
 
-def bind_all():
+def bind_all() -> tuple[list, list[str]]:
+    """Return the bound functions and the names left out."""
     bound, skipped = [], []
     for name, params in parse(HEADER.read_text()):
         desc = describe(name, params)
@@ -129,53 +132,60 @@ def bind_all():
     return bound, skipped
 
 
-def table_text(bound):
+def table_row(n: str, d: dict) -> str:
+    """Return the table row of one function."""
+    w = d["w"]
+    fields = [len(d["ins"]), d["s"], d["rule"], d["ins"][0][1], int(d["oc"])]
+    head = ", ".join(str(f) for f in fields)
+    tail = f"{d['a']}u, {w if d['rule'] else 0}u, {0 if d['rule'] else w}u, {d['o']}u"
+    return f'    {{"{n}", call_{n}, {head}, {tail}, {int(bool(d.get("ov")))}}},'
+
+
+def table_text(bound: list) -> str:
+    """Return the text of the gateway table header."""
     out = ["/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */",
            "#ifndef RICEMATH_QINFO_MEX_TABLE_H", "#define RICEMATH_QINFO_MEX_TABLE_H",
            '#include "ricemath_qinfo.h"', ""]
-    out += [thunk(n, p, d) for n, p, d in bound]
-    out.append("typedef int32_t (*call_fn)(int, size_t, const void *const *, const size_t *, double,\n"
-               "                         void *, size_t, void *, size_t, rm_qinfo_error_detail *);")
-    out.append("typedef struct {\n    const char *name;\n    call_fn call;\n    int nin;\n    int has_s;\n"
-               "    int rule;\n    int a_real;\n    int out_cplx;\n    size_t a_fixed;\n    size_t w_mul;\n"
+    out += [thunk(n, p) for n, p, _ in bound]
+    out.append("typedef int32_t (*call_fn)(int, size_t, const void *const *, const size_t *,"
+               " double,\n"
+               "                         void *, size_t, void *, size_t,"
+               " rm_qinfo_error_detail *);")
+    out.append("typedef struct {\n    const char *name;\n    call_fn call;\n    int nin;\n"
+               "    int has_s;\n    int rule;\n    int a_real;\n    int out_cplx;\n"
+               "    size_t a_fixed;\n    size_t w_mul;\n"
                "    size_t w_fixed;\n    size_t o_fixed;\n    int o_vec;\n} fn_desc;")
     out.append("static const fn_desc FN_TABLE[] = {")
-    for n, _, d in bound:
-        out.append('    {"%s", call_%s, %d, %d, %d, %d, %d, %du, %du, %du, %du, %d},' % (
-            n, n, len(d["ins"]), d["s"], d["rule"], d["ins"][0][1], 1 if d["oc"] else 0,
-            d["a"], d["w"] if d["rule"] else 0, d["w"] if not d["rule"] else 0, d["o"],
-            1 if d.get("ov") else 0))
+    out += [table_row(n, d) for n, _, d in bound]
     out.append("};")
-    out.append("#define FN_COUNT %d" % len(bound))
+    out.append(f"#define FN_COUNT {len(bound)}")
     out.append("#endif\n")
     return "\n".join(out)
 
 
-def wrapper_text(name, params, desc):
+def wrapper_text(name: str, desc: dict) -> str:
+    """Return the text of one MATLAB wrapper."""
     ins = [p for p, _ in desc["ins"]]
-    s = ["alpha"] if desc["s"] and name == "renyi_entropy" else (["p"] if desc["s"] else [])
-    args = ", ".join(ins + s)
+    scalar = (["alpha"] if name == "renyi_entropy" else ["p"]) if desc["s"] else []
+    names = ins + scalar
+    args = ", ".join(names)
     unit = " (bits)" if "entropy" in name else ""
+    calls = "".join(", " + a for a in names)
     return "\n".join([
-        "function result = %s(%s)" % (name, args),
-        "%% %s  Call rm_qinfo_%s of the C library." % (name.upper(), name),
-        "%%   result = ricemath.qinfo.%s(%s)" % (name, args),
-        "%%   Inputs: %s; a double or single array (matrices are d x d, unitless)." % ", ".join(ins + s),
-        "%%   Output: result, in the class of the inputs%s." % unit,
+        f"function result = {name}({args})",
+        f"% {name.upper()}  Call rm_qinfo_{name} of the C library.",
+        f"%   result = ricemath.qinfo.{name}({args})",
+        f"%   Inputs: {args}; a double or single array (matrices are d x d, unitless).",
+        f"%   Output: result, in the class of the inputs{unit}.",
         "%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.",
         COPYRIGHT,
-        "result = ricemath_qinfo_call('%s'%s);" % (name, "".join(", " + a for a in ins + s)),
+        f"result = ricemath_qinfo_call('{name}'{calls});",
         "end", ""])
 
 
-def cfg_text():
-    return "enable: false\n"
-
-
-def render():
-    bound, skipped = bind_all()
-    files = {TABLE: table_text(bound), OUT / "miss_hit.cfg": cfg_text()}
-    files[WRAP / "version.m"] = "\n".join([
+def version_text() -> str:
+    """Return the text of the version wrapper."""
+    return "\n".join([
         "function text = version()",
         "% VERSION  Version text of the ricemath-qinfo core behind the C library.",
         "%   text = ricemath.qinfo.version()",
@@ -184,30 +194,44 @@ def render():
         COPYRIGHT,
         "text = ricemath_qinfo_call('version');",
         "end", ""])
-    for n, p, d in bound:
-        files[WRAP / (n + ".m")] = wrapper_text(n, p, d)
+
+
+def render() -> tuple[dict, list, list[str]]:
+    """Return the generated files (path to text), the bound list and the skipped names."""
+    bound, skipped = bind_all()
+    files = {TABLE: table_text(bound), OUT / "miss_hit.cfg": "enable: false\n",
+             WRAP / "version.m": version_text()}
+    for n, _, d in bound:
+        files[WRAP / (n + ".m")] = wrapper_text(n, d)
     return files, bound, skipped
 
 
-def main(argv):
+def check(files: dict) -> int:
+    """Print a diff for each changed or stale file; return 1 when there is one."""
+    bad = 0
+    for path, text in files.items():
+        have = path.read_text() if path.exists() else ""
+        if have != text:
+            bad = 1
+            sys.stdout.writelines(difflib.unified_diff(
+                have.splitlines(keepends=True), text.splitlines(keepends=True),
+                str(path), "generated"))
+    for p in WRAP.glob("*.m") if WRAP.exists() else []:
+        if p not in files:
+            bad = 1
+            print(f"stale file: {p}")
+    return bad
+
+
+def main(argv: list[str]) -> int:
+    """Run the command given in argv."""
     files, bound, skipped = render()
     if "--list" in argv:
         print("\n".join(n for n, _, _ in bound))
     elif "--list-skipped" in argv:
         print("\n".join(skipped))
     elif "--check" in argv:
-        bad = False
-        for path, text in files.items():
-            have = path.read_text() if path.exists() else ""
-            if have != text:
-                bad = True
-                sys.stdout.writelines(difflib.unified_diff(
-                    have.splitlines(True), text.splitlines(True), str(path), "generated"))
-        stale = [p for p in WRAP.glob("*.m") if p not in files] if WRAP.exists() else []
-        for p in stale:
-            bad = True
-            print("stale file: %s" % p)
-        return 1 if bad else 0
+        return check(files)
     else:
         for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
