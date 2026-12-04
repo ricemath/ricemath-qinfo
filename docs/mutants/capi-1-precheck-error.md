@@ -30,6 +30,8 @@ The existing regression tests were present on the starting head of this redo. Th
 ASCII below, at and above the text limit and a multibyte character crossing each limit.
 The five private regression tests and eight exported-function regression tests pass in
 0.00 seconds per suite; focused C API clippy also passes.
+Both redo mutation sweeps independently confirmed the same 55 caught, 8 unviable,
+1 timeout and zero missed results, including all four supplied survivors caught.
 
 ## Timeout
 
