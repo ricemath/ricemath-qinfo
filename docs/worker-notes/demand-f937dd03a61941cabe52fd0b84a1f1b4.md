@@ -18,3 +18,4 @@ Gate stopped at Go staticcheck because its default cache is outside writable roo
 Rechecked second-run outcomes for each requested mutation: all four are CaughtMutant. Gate retry uses only target-local cache directories and has passed its initial checks again.
 Target-local caches resolved the gate failure: staticcheck and golangci-lint now report 0 issues. The retry has repeated Rust/no_std/C/wasm/Python checks successfully and is running Go race tests and benchmarks.
 Go race tests and the benchmark invocation passed. The gate is checking Go cross builds; no source changes were needed for the cache workaround.
+Go cross builds passed. The gate is running Perl syntax and policy checks, with syntax checks passing so far; all requested mutation verification is complete.
