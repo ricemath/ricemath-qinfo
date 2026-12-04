@@ -20,7 +20,8 @@ function argumentsFor(name: string, i: number[], a: number[]): (number | number[
     case "qubit_channel_kraus": return [d, a[0] ?? 0];
     case "pauli_channel_kraus": case "generalized_amplitude_damping_kraus": return a;
     case "renyi_entropy": case "depolarize": return [d, a[0] ?? 0, range(a.slice(1))];
-    case "apply_kraus": case "process_fidelity": case "average_gate_fidelity": return [d, range(a.slice(0, -size)), range(a.slice(-size))];
+    case "process_fidelity": case "average_gate_fidelity": return [d, range(a.slice(0, 2 * db)), range(a.slice(2 * db))];
+    case "apply_kraus": return [d, range(a.slice(0, -size)), range(a.slice(-size))];
     case "relative_entropy": return [d, range(a.slice(0, size)), range(a.slice(size))];
     case "conditional_entropy": case "mutual_information": case "i_concurrence": return [d, db, range(a)];
     default: return i.length ? [d, range(a)] : [range(a)];

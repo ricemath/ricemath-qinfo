@@ -77,7 +77,7 @@ fn cm<T: Float>(a: &[f64]) -> Vec<Complex<T>> {
 #[rustfmt::skip]
 fn extra<T: Float>(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detail: &mut RmQinfoErrorDetail) -> i32 {
     use ricemath_qinfo::{bloch, channel, composite, concurrence, entropy};
-    let count = match f { 33 | 34 | 39 => 0, 40..=42 => 2, 37 | 38 => ints.len(), _ => 1 };
+    let count = match f { 33 | 34 | 39 => 0, 35 | 36 | 40..=42 => 2, 37 | 38 => ints.len(), _ => 1 };
     if ints.len() != count || ints.iter().any(|v| *v < 0) { return bad(detail, "invalid integer arguments"); }
     let i: Vec<usize> = ints.iter().map(|v| usize::try_from(*v).unwrap_or(0)).collect();
     let d = i.first().copied().unwrap_or(0); let db = i.get(1).copied().unwrap_or(0);
@@ -92,7 +92,7 @@ fn extra<T: Float>(f: u32, ints: &[i32], args: &[f64], out: &mut Vec<f64>, detai
         33 => channel::pauli_channel_kraus(scalar(0), scalar(1), scalar(2), &mut matrix).map(|n| (None, 4 * n, true)),
         34 => channel::generalized_amplitude_damping_kraus(scalar(0), scalar(1), &mut matrix).map(|n| (None, 4 * n, true)),
         35 | 36 => {
-            let split = args.len().saturating_sub(2 * d.saturating_mul(d));
+            let split = (2 * db).min(args.len());
             let (k, target) = args.split_at(split);
             let (k, target) = (cm::<T>(k), cm::<T>(target));
             (if f == 35 { channel::process_fidelity(d, &k, &target) } else { channel::average_gate_fidelity(d, &k, &target) }).map(|v| (Some(v), 0, false))
