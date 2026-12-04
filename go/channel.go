@@ -26,8 +26,11 @@ func fourKraus[T Float](out []Complex[T], entries [16]T) (int, error) {
 
 // PauliChannelKraus writes sqrt(((1-px)-py)-pz)I, sqrt(px)X, sqrt(py)Y, sqrt(pz)Z (unitless). InvalidInputError checks px, py, pz in [0,1], remainder (pz), then out capacity 16.
 func PauliChannelKraus[T Float](px T, py T, pz T, out []Complex[T]) (int, error) {
+	if e := firstError(checkUnit("px", px), checkUnit("py", py), checkUnit("pz", pz)); e != nil {
+		return 0, e
+	}
 	rest := ((1 - px) - py) - pz
-	if e := firstError(checkUnit("px", px), checkUnit("py", py), checkUnit("pz", pz), invalidUnless(rest >= 0, "pz", "px + py + pz must not be above 1")); e != nil {
+	if e := invalidUnless(rest >= 0, "pz", "px + py + pz must not be above 1"); e != nil {
 		return 0, e
 	}
 	a, b, c, d := sqrt(rest), sqrt(px), sqrt(py), sqrt(pz)
