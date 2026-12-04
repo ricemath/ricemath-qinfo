@@ -67,18 +67,10 @@ func replayGroup[T Float](t *testing.T, path string, want int, calls map[string]
 			next++
 			out := zeros[T](size)
 			n, e := f(v, i, a, out)
-			if e != nil {
-				return nil, e
+			if e != nil || name == "process_fidelity" || name == "average_gate_fidelity" {
+				return []T{out[0].Re}, e
 			}
-			if name == "process_fidelity" || name == "average_gate_fidelity" {
-				return []T{out[0].Re}, nil
-			}
-			if name == "qubit_channel_kraus" || name == "pauli_channel_kraus" || name == "generalized_amplitude_damping_kraus" {
-				n *= 4
-			}
-			if name == "partial_trace_multi" {
-				n *= n
-			}
+			n *= max(1, map[string]int{"qubit_channel_kraus": 4, "pauli_channel_kraus": 4, "generalized_amplitude_damping_kraus": 4, "partial_trace_multi": n}[name])
 			return flat(out[:n]), nil
 		})
 		count += r.rows
