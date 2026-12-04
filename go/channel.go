@@ -65,7 +65,9 @@ func GeneralizedAmplitudeDampingKraus[T Float](gamma T, p T, out []Complex[T]) (
 
 // QubitChannelKraus writes dimensionless Kraus blocks: sqrt(1-p)I and sqrt(p)P
 // for flips, the standard damping sets, or sqrt(1-3p/4)I and sqrt(p/4){X,Y,Z}.
-// Returns two operators, or four for depolarizing; the unused tail is preserved.
+// Damping uses diag(1,sqrt(1-p)) and sqrt(p)|0><1| (amplitude)
+// or sqrt(p)|1><1| (phase). Returns two operators, four for depolarizing;
+// the unused tail is preserved.
 // InvalidInputError checks p in [0,1], out capacity 16, then a known channel.
 func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (int, error) {
 	if e := checkUnit("p", p); e != nil {
