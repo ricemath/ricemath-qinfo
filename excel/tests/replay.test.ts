@@ -25,12 +25,16 @@ function argumentsFor(name: string, i: number[], a: number[]): (number | number[
     partial_trace_multi: [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)],
     permute_subsystems: [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)],
     qubit_channel_kraus: [d, Number(a[0])],
-    pauli_channel_kraus: a, generalized_amplitude_damping_kraus: a,
+    pauli_channel_kraus: a,
+    generalized_amplitude_damping_kraus: a,
     renyi_entropy: [d, Number(a[0]), range(a.slice(1))],
     depolarize: [d, Number(a[0]), range(a.slice(1))],
-    process_fidelity: [d, ...split(2 * db)], average_gate_fidelity: [d, ...split(2 * db)],
-    apply_kraus: [d, ...split(a.length - size)], relative_entropy: [d, ...split(size)],
-    conditional_entropy: [d, db, range(a)], mutual_information: [d, db, range(a)],
+    process_fidelity: [d, ...split(2 * db)],
+    average_gate_fidelity: [d, ...split(2 * db)],
+    apply_kraus: [d, ...split(a.length - size)],
+    relative_entropy: [d, ...split(size)],
+    conditional_entropy: [d, db, range(a)],
+    mutual_information: [d, db, range(a)],
     i_concurrence: [d, db, range(a)],
   };
   return special[name] ?? (i.length ? [d, range(a)] : [range(a)]);
@@ -49,7 +53,10 @@ await test("Given native results, when replayed through custom functions, then b
   for (const row of rows) {
     const [, , name = "", id = "", ints = "-", args = "-", code = "0", output = "-"] = row;
     const fn = bound[name];
-    if (!fn) { unbound++; continue; }
+    if (!fn) {
+      unbound++;
+      continue;
+    }
     assert.equal((await fixture(id)).function, name, id);
     const invoke = (): number | number[][] =>
       fn(...argumentsFor(name, list(ints).map(Number), list(args).map(fromBits)));
@@ -67,8 +74,7 @@ await test("Given native results, when replayed through custom functions, then b
     seen.add(name);
     replayed++;
   }
-  for (const name of Object.keys(functions))
-    assert.ok(seen.has(name), `missing replay ${name}`);
+  for (const name of Object.keys(functions)) assert.ok(seen.has(name), `missing replay ${name}`);
   console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
 });
 await test("Given invalid integers and enums, when called, then Excel reports NUM", (): void => {

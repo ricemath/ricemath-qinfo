@@ -22,9 +22,13 @@ export async function results(): Promise<string[][]> {
   let text = await readFile(path, "utf8");
   // Other language replays retain the original stream; the native example also supplies extensions.
   if (text.trimEnd().endsWith("END 1010")) {
-    const binary = fileURLToPath(new URL("../../../target/debug/examples/fixture_results", import.meta.url));
+    const binary = fileURLToPath(
+      new URL("../../../target/debug/examples/fixture_results", import.meta.url),
+    );
     const extra = execFileSync(binary, ["--extended"], {
-      encoding: "utf8", timeout: 30000, maxBuffer: 16 * 1024 * 1024,
+      encoding: "utf8",
+      timeout: 30000,
+      maxBuffer: 16 * 1024 * 1024,
     });
     assert.ok(extra.startsWith(text.replace(/END 1010\s*$/, "")), "original rows preserved");
     text = extra;
@@ -32,19 +36,25 @@ export async function results(): Promise<string[][]> {
   const lines = text.trimEnd().split("\n");
   assert.equal(lines.pop(), "END 2098", "complete extended native stream");
   assert.equal(lines.length, 2098);
-  return lines.map((line: string): string[] => {
+  return lines
+    .map((line: string): string[] => {
       const row = line.split("\t");
       assert.equal(row[0], "R");
       assert.equal(row.length, 9);
       return row;
-  }).filter((row: string[]): boolean => row[1] === "f64");
+    })
+    .filter((row: string[]): boolean => row[1] === "f64");
 }
 export async function fixture(id: string): Promise<Record<string, string>> {
   const [name = "", line = "0"] = id.split(":");
   const folder = name.startsWith("values") ? "fixtures" : "data";
-  const lines = (await readFile(new URL(`../../../tests/${folder}/${name}`, import.meta.url), "utf8")).split("\n");
+  const lines = (
+    await readFile(new URL(`../../../tests/${folder}/${name}`, import.meta.url), "utf8")
+  ).split("\n");
   const header = lines.find((row: string): boolean => !row.startsWith("#"))?.split("\t") ?? [];
   const fields = lines[Number(line) - 1]?.split("\t") ?? [];
   assert.ok(fields.length >= header.length, `missing fixture ${id}`);
-  return Object.fromEntries(header.map((key: string, i: number): [string, string] => [key, fields[i] ?? ""]));
+  return Object.fromEntries(
+    header.map((key: string, i: number): [string, string] => [key, fields[i] ?? ""]),
+  );
 }
