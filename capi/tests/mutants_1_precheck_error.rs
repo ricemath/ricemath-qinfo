@@ -115,6 +115,31 @@ fn zero_length_input_inside_out_is_no_overlap() {
     );
 }
 
+/// Empty slices have the same overlap semantics in the f32 exports.
+#[test]
+fn zero_length_f32_buffers_preserve_output_bits() {
+    let mut storage = [Complex::new(0.25_f32, -0.5); 16];
+    let before = storage.map(|z| (z.re.to_bits(), z.im.to_bits()));
+    let pointer = storage.as_mut_ptr();
+    for (input_len, output_len, argument) in [(16, 0, 4), (0, 16, 2)] {
+        let mut detail = sentinel_detail();
+        let (input, output) = if input_len == 0 {
+            (pointer.wrapping_add(4).cast_const(), pointer)
+        } else {
+            (pointer.cast_const(), pointer.wrapping_add(4))
+        };
+        // SAFETY: both pointers are aligned and live; one slice is empty, so the slices do not overlap.
+        let code = unsafe {
+            c::rm_qinfo_realign_f32(2, 2, input, input_len, output, output_len, &raw mut detail)
+        };
+        let mut core_out = [Complex::zero(); 16];
+        let error =
+            ppt::realign(2, 2, &storage[..input_len], &mut core_out[..output_len]).unwrap_err();
+        check_core_error(code, &detail, &error, argument);
+        assert_eq!(storage.map(|z| (z.re.to_bits(), z.im.to_bits())), before);
+    }
+}
+
 /// A real overlap is still found.
 #[test]
 fn real_overlap_is_found() {
@@ -164,6 +189,8 @@ fn check_detail(code: i32, d: &RmQinfoErrorDetail, expected: i32, field: &str, r
     assert_eq!(d.found_value.to_bits(), 0);
     assert_eq!(text(&d.field), field);
     assert_eq!(text(&d.reason), reason);
+    assert!(d.field.iter().skip(field.len()).all(|byte| *byte == 0));
+    assert!(d.reason.iter().skip(reason.len()).all(|byte| *byte == 0));
 }
 
 fn check_core_error(code: i32, d: &RmQinfoErrorDetail, error: &Error, argument: i32) {
