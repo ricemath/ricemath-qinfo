@@ -428,7 +428,7 @@ mod tests {
         // SAFETY: all pointers refer to live disjoint values; the empty input has length zero.
         unsafe { c::rm_qinfo_purity(0, [].as_ptr(), 0, &raw mut value, &raw mut direct); }
         assert_eq!(d, direct); assert_eq!(text(&d.field), "d"); assert_eq!(out.len(), 0);
-        for (f, ints, reason) in [(43, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension")] {
+        for (f, ints, reason) in [(54, vec![], "unknown function"), (4, vec![2, 2], "wrong integer count"), (4, vec![-1], "negative dimension")] {
             out.push(1.0); assert_eq!(call::<f64>(f, &ints, &[], &mut out, &mut d), 100);
             assert_eq!(out.len(), 0); assert_eq!(text(&d.reason), reason);
             let mut expected = zero_detail(); expected.code = 100;
@@ -459,6 +459,6 @@ mod tests {
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C library returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(c::rm_qinfo_version()) }.to_str().unwrap(), q::VERSION);
-        assert_eq!(rm_qinfo_wasm_function_count(), 43); assert_eq!(rm_qinfo_wasm_function_name(43), 0);
+        assert_eq!(rm_qinfo_wasm_function_count(), 54); assert_eq!(rm_qinfo_wasm_function_name(54), 0);
     }
 }
