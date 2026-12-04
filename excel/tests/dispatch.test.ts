@@ -33,16 +33,30 @@ await test("Given ranges, when dispatched, then all four functions equal wrapper
     bits([pauli_expectation([[2]], range)]),
     bits([q.f64.pauliExpectation("Y", rho)]),
   );
-  assert.deepEqual(bits(gell_mann_vector(2, range).flat()), bits(q.f64.gellMannVector(2, rho)));
+  for (const d of [2, 3, 64]) {
+    const matrix = Array.from({ length: d }, (_: unknown, i: number): number[] =>
+      Array.from({ length: 2 * d }, (_: unknown, j: number): number =>
+        j === 2 * i ? (i + 1) / d : 0,
+      ),
+    );
+    assert.deepEqual(
+      bits(gell_mann_vector(d, matrix).flat()),
+      bits(q.f64.gellMannVector(d, matrix.flat())),
+    );
+  }
 });
 await test("Given invalid inputs, when called, then NUM errors name the input", (): void => {
-  for (const fn of [
-    (): unknown => bloch_vector([[NaN]]),
-    (): unknown => density_from_bloch([[1, 2]]),
-    (): unknown => pauli_expectation([[1.5]], range),
-    (): unknown => gell_mann_vector(2.5, range),
-  ]) {
-    assert.throws(fn, /#NUM!.*(rho|r|paulis|d)/);
+  for (const [field, fn] of [
+    ["rho", (): unknown => bloch_vector([[NaN]])],
+    ["r", (): unknown => density_from_bloch([[1, 2]])],
+    ["r", (): unknown => density_from_bloch([[1, Infinity, 0]])],
+    ["paulis", (): unknown => pauli_expectation([[1.5]], range)],
+    ["paulis", (): unknown => pauli_expectation([[4]], range)],
+    ["d", (): unknown => gell_mann_vector(2.5, range)],
+    ["d", (): unknown => gell_mann_vector(Infinity, range)],
+    ["d", (): unknown => gell_mann_vector(65, range)],
+  ] as const) {
+    assert.throws(fn, new RegExp(`#NUM!: ${field}:`));
   }
 });
 await test("Given error kinds, when mapped, then factory receives Excel codes", (): void => {
@@ -57,7 +71,7 @@ await test("Given error kinds, when mapped, then factory receives Excel codes", 
         call((): never => {
           throw new QinfoError(kind, "kind", "rho", "reason");
         }),
-      new RegExp(`${code.replaceAll("!", "!")}.*rho`),
+      new RegExp(`${code}.*rho`),
     );
   }
   const other = new Error("other");
