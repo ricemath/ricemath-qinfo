@@ -7,3 +7,4 @@ Implemented the example and temporary package staging; isolated pkg operations i
 Wrote the complete API/build/validation document and README bullet; package installation passes, and example output has been captured from Octave.
 Focused tests pass: both documentation checks and isolated package installation; fixed the single miss_hit indentation finding before the full gate.
 Added archive metadata/content and checkout-output rejection checks; a path-with-spaces test exposed Octave tar quoting, so the builder now quotes explicit tar arguments.
+Archive checks now pass with spaces in the output path, all wrapper names and licences included, staging removed, and checkout destinations rejected before creation; full gate remains running.
