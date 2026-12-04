@@ -21,3 +21,4 @@ Go static analysis reports zero issues and race tests pass with the temporary ca
 Cross-platform Go builds are still running; all completed checks remain green, with no further source edits.
 Go cross-builds passed; Perl syntax and critic checks also passed, and the full gate continues toward the MATLAB tests.
 Perl tests passed; MATLAB generation, miss_hit checks, gateway C lint, and both documentation scenarios passed in the full gate.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN using a temporary XDG cache. All Octave tests passed in the 18-second MATLAB step, including package installation and 1010 equal-bit replay rows. README adds exactly one line; task files are complete.
