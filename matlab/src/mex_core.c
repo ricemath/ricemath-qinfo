@@ -201,6 +201,10 @@ static void check_sizes(const fn_desc *f, job_t *job, const mxArray *prhs[])
     if (f->rule == 1 && job->d == 0U && na > 0U) {
         job->d = (size_t)ceil(sqrt((double)na));
     }
+    /* The fixed Bloch input has no length parameter in the C ABI. */
+    if (f->rule == 0 && f->out_cplx && na != f->a_fixed) {
+        ARG_ERR("the Bloch vector must have three entries");
+    }
     if (job->d > 64U || na > 1048576U) { ARG_ERR("input size exceeds limit"); }
     job->nout = out_count(f, job->d);
 }
