@@ -59,7 +59,7 @@ static XLOPER12 *density(XLOPER12 *r) {
     for (size_t i = 0; i < 4; ++i) { flat[2*i] = matrix[i].re; flat[2*i+1] = matrix[i].im; } return answer(0, flat, 8);
 }
 static XLOPER12 *pauli(XLOPER12 *paulis, XLOPER12 *rho) {
-    double values[6]; double value = 0; int32_t codes[6]; size_t n = 0; size_t m = 0; rm_qinfo_complex matrix[4096];
+    double values[6]; double value = 0; int32_t codes[6] = {0}; size_t n = 0; size_t m = 0; rm_qinfo_complex matrix[4096];
     if (!read_slice(paulis, values, 6, &n) || !read_matrix(rho, matrix, &m)) { return error(RM_QINFO_INVALID_INPUT); }
     for (size_t i = 0; i < n && i < 6; ++i) {
         if (values[i] < 0 || values[i] > 3 || floor(values[i]) != values[i]) { return error(RM_QINFO_INVALID_INPUT); } codes[i] = (int32_t)values[i];
@@ -84,7 +84,8 @@ static XLOPER12 *gell(double d, XLOPER12 *rho) {
 #include "udf_list.h"
 #undef UDF
 static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
-    size_t n = 0; while (n < 255 && source[n] != '\0') { buffer[n+1] = (unsigned char)source[n]; ++n; }
+    size_t n = strlen(source); if (n > 255) { n = 255; }
+    for (size_t i = 0; i < n; ++i) { buffer[i+1] = (unsigned char)source[i]; }
     buffer[0] = (XCHAR)n; value->xltype = xltypeStr; value->val.str = buffer;
 }
 #define TYPE_vector "QQ$"
@@ -95,8 +96,9 @@ static int register_udf(XLOPER12 *module, const char *proc, const char *type, co
     XLOPER12 values[9] = {0}; XLOPER12 registered = {0}; XCHAR strings[9][256];
     const char *texts[] = {proc, type, name, "", "", "ricemath qinfo", "", "", help};
     XLOPER12 *args[10]; args[0] = module;
-    for (size_t i = 0; i < 9; ++i) { text(&values[i], strings[i], texts[i]); args[i+1] = &values[i]; }
+    for (size_t i = 0; i < 9; ++i) { text(&values[i], strings[i], texts[i]); }
     values[4].xltype = xltypeNum; values[4].val.num = 1;
+    for (size_t i = 0; i < 9; ++i) { args[i+1] = &values[i]; }
     return callback(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
@@ -112,8 +114,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[256];
     if (action == NULL || action->xltype != xltypeInt || action->val.w != 1) { return error(RM_QINFO_UNKNOWN_ERROR); }
     text(&result, name, "ricemath qinfo"); return &result;
