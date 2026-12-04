@@ -33,8 +33,8 @@ const TABLE = [
   ["densityFromGellMann", "density_from_gell_mann", "iv", "a"],
   ["pauliChannelKraus", "pauli_channel_kraus", "fff", "k"],
   ["generalizedAmplitudeDampingKraus", "generalized_amplitude_damping_kraus", "ff", "k"],
-  ["processFidelity", "process_fidelity", "ivv", "n"],
-  ["averageGateFidelity", "average_gate_fidelity", "ivv", "n"],
+  ["processFidelity", "process_fidelity", "ikv", "n"],
+  ["averageGateFidelity", "average_gate_fidelity", "ikv", "n"],
   ["partialTraceMulti", "partial_trace_multi", "llv", "a"],
   ["permuteSubsystems", "permute_subsystems", "llv", "a"],
   ["concurrencePure", "concurrence_pure", "v", "n"],
@@ -88,6 +88,11 @@ function shape(kinds, values) {
     const k = kinds[n];
     const v = values[n];
     if (k === "i") ints.push(/** @type {number} */ (v));
+    else if (k === "k") {
+      const list = Array.from(/** @type {ArrayLike<number>} */ (v));
+      ints.push(Math.floor(list.length / 2));
+      args = args.concat(list);
+    }
     else if (k === "l") {
       const list = Array.from(/** @type {ArrayLike<number>} */ (v));
       if (n === 0) ints.push(list.length);
