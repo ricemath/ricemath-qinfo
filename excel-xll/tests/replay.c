@@ -2,16 +2,16 @@
 #include <stdlib.h>
 static unsigned replay_seen[54];
 static size_t integer_replay(double value) { return value >= 0 && value <= 64 ? (size_t)value : 0; }
-static XLOPER12 *invoke_BB(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double); memcpy(&fn, &address, sizeof(fn)); (void)q; return fn(b[0], b[1]); }
-static XLOPER12 *invoke_BBB(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double, double); memcpy(&fn, &address, sizeof(fn)); (void)q; return fn(b[0], b[1], b[2]); }
-static XLOPER12 *invoke_BBBQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double, double, XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); return fn(b[0], b[1], b[2], &q[0]); }
-static XLOPER12 *invoke_BBQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double, XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); return fn(b[0], b[1], &q[0]); }
-static XLOPER12 *invoke_BQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); return fn(b[0], &q[0]); }
-static XLOPER12 *invoke_BQBQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, double, XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); return fn(b[0], &q[0], b[1], &q[1]); }
-static XLOPER12 *invoke_BQQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); return fn(b[0], &q[0], &q[1]); }
-static XLOPER12 *invoke_Q(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); (void)b; return fn(&q[0]); }
-static XLOPER12 *invoke_QQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); (void)b; return fn(&q[0], &q[1]); }
-static XLOPER12 *invoke_QQQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); memcpy(&fn, &address, sizeof(fn)); (void)b; return fn(&q[0], &q[1], &q[2]); }
+static XLOPER12 *invoke_BB(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)q; return fn(b[0], b[1]); }
+static XLOPER12 *invoke_BBB(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double, double); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)q; return fn(b[0], b[1], b[2]); }
+static XLOPER12 *invoke_BBBQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double, double, XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(b[0], b[1], b[2], &q[0]); }
+static XLOPER12 *invoke_BBQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, double, XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(b[0], b[1], &q[0]); }
+static XLOPER12 *invoke_BQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(b[0], &q[0]); }
+static XLOPER12 *invoke_BQBQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, double, XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(b[0], &q[0], b[1], &q[1]); }
+static XLOPER12 *invoke_BQQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(b[0], &q[0], &q[1]); }
+static XLOPER12 *invoke_Q(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)b; return fn(&q[0]); }
+static XLOPER12 *invoke_QQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)b; return fn(&q[0], &q[1]); }
+static XLOPER12 *invoke_QQQ(FARPROC address, const double *b, XLOPER12 *q) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)b; return fn(&q[0], &q[1], &q[2]); }
 static XLOPER12 *invoke(HMODULE dll, const char *name, const double *b, XLOPER12 *q) {
     char proc[128]; (void)snprintf(proc, sizeof(proc), "xll_%s", name); FARPROC address = symbol(dll, proc); if (address == NULL) { return NULL; }
     static const char *const procedures[] = {"bloch_vector","density_from_bloch","pauli_expectation","gell_mann_vector","hermitian_eigenvalues","hermitian_eigen","psd_sqrt","density_from_ket","purity","kron","partial_trace","partial_transpose","negativity","log_negativity","shannon_entropy","von_neumann_entropy","renyi_entropy","relative_entropy","fidelity","trace_distance","bures_distance","concurrence","entanglement_of_formation","qubit_channel_kraus","apply_kraus","depolarize","choi_from_kraus","superoperator_from_kraus","ptm_from_kraus","kraus_from_choi","haar_state","haar_unitary","density_from_gell_mann","pauli_channel_kraus","generalized_amplitude_damping_kraus","process_fidelity","average_gate_fidelity","partial_trace_multi","permute_subsystems","concurrence_pure","i_concurrence","conditional_entropy","mutual_information","hilbert_schmidt_distance","jensen_shannon_divergence","realign","ccnr_norm","superoperator_from_choi","choi_from_superoperator","trace_preserving_defect","unital_defect","stinespring_from_kraus","kraus_from_stinespring","complementary_channel"};
@@ -19,7 +19,7 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, const double *b, XLOPER12
     for (size_t i = 0; i < sizeof(procedures)/sizeof(*procedures); ++i) { if (strcmp(name, procedures[i]) == 0) { ++replay_seen[i]; return invokers[i](address, b, q); } } return NULL;
 }
 static XLOPER12 *replay_call(HMODULE dll, const char *name, const double *ints, size_t ni, const double *args, size_t na) {
-    double b[3] = {0}; XLOPER12 q[3] = {0}; static XLOPER12 storage[3][8192]; double codes[64]; size_t offset = 0, split = 0;
+    double b[3] = {0}; XLOPER12 q[3] = {0}; static XLOPER12 storage[3][8192]; double codes[64]; size_t offset = 0; size_t split = 0;
     for (size_t i = 0; i < ni && i < 3; ++i) { b[i] = ints[i]; }
     if (strcmp(name, "pauli_expectation") == 0) { for (size_t i = 0; i < ni; ++i) { codes[i] = ints[i]; } q[0] = cells(codes, ni, storage[0]); q[1] = cells(args, na, storage[1]); return invoke(dll, name, b, q); }
     if (strcmp(name, "renyi_entropy") == 0 || strcmp(name, "depolarize") == 0) { if (na == 0) { return NULL; } b[1] = args[0]; offset = 1; }
@@ -49,17 +49,17 @@ static size_t parse_values(char *text, double *values, size_t capacity, int hexa
 }
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)printf("missing results file: %s\n", path); return 0; }
-    char line[300000]; unsigned rows = 0, skipped = 0, differences = 0, total = 0, end_count = 0; int ended = 0;
+    char line[300000]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0; unsigned total = 0; unsigned end_count = 0; int ended = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { check(ended == 0); ended = 1; end_count = (unsigned)strtoul(line + 4, NULL, 10); continue; }
         char *fields[9]; char *context = NULL; size_t count = 0;
         for (char *field = strtok_s(line, "\t\r\n", &context); field != NULL && count < 9; field = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = field; }
-        if (count != 9 || strcmp(fields[0], "R") != 0 || ended != 0) { ++differences; continue; } ++total;
+        if (!(count == 9 && strcmp(fields[0], "R") == 0 && ended == 0)) { ++differences; continue; } ++total;
         if (strcmp(fields[1], "f64") != 0) { continue; }
         char proc[128]; (void)snprintf(proc, sizeof(proc), "xll_%s", fields[2]); FARPROC address = GetProcAddress(dll, proc);
         if (address == NULL) { ++skipped; continue; }
-        double ints[64], args[8192], expected[8257];
-        size_t ni = parse_values(fields[4], ints, 64, 0), na = parse_values(fields[5], args, 8192, 1), ne = parse_values(fields[7], expected, 8257, 1);
+        double ints[64]; double args[8192]; double expected[8257];
+        size_t ni = parse_values(fields[4], ints, 64, 0); size_t na = parse_values(fields[5], args, 8192, 1); size_t ne = parse_values(fields[7], expected, 8257, 1);
         if (ni > 64 || na > 8192 || ne > 8257) { ++differences; continue; }
         XLOPER12 *actual = replay_call(dll, fields[2], ints, ni, args, na);
         int32_t code = (int32_t)strtol(fields[6], NULL, 10); int equal = replay_equal(actual, code, expected, ne);

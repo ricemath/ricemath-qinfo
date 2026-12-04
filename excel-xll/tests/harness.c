@@ -1,3 +1,4 @@
+#include <stddef.h>
 /* Exercise the real DLL through the same callback ABI used by Excel. */
 #include "xll_abi.h"
 #include "ricemath_qinfo.h"
@@ -7,8 +8,6 @@
 #include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <windows.h>
-#include <stddef.h>
-#include <crtdefs.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -60,7 +59,7 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
     check(result->val.array.rows == 1 && result->val.array.columns == (int32_t)n);
     for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(bits(result->val.array.lparray[i].val.num) == bits(expected[i])); }
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 4) { return 1; }
     wchar_t path[1024];
