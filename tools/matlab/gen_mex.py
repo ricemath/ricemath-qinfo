@@ -241,7 +241,8 @@ def slice_load(ins: Params, sp: int) -> list[str]:
     for i, (typ, n) in enumerate(ins):
         if "*" not in typ:
             limit = {"size_t": "64.0", "int32_t": "2147483647.0"}.get(typ, "-1.0")
-            code += [f"        {typ} {n} = ({typ})slice_number(args[{i}], {limit});"]
+            base = real if typ == "double" else typ
+            code += [f"        {base} {n} = ({base})slice_number(args[{i}], {limit});"]
             if typ == "size_t":
                 code += [f'        if ({n} == 0U) {{ ARG_ERR("dimension must be positive"); }}']
         else:

@@ -778,7 +778,7 @@ static void slice_qubit_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
     }
     if (slice_single(2, args) == 1) {
         int32_t channel = (int32_t)slice_number(args[0], 2147483647.0);
-        double p = (double)slice_number(args[1], -1.0);
+        float p = (float)slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
         if (olen > 1048576U || wlen > 2097152U) {
@@ -876,7 +876,7 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
     if (slice_single(3, args) == 1) {
         size_t d = (size_t)slice_number(args[0], 64.0);
         if (d == 0U) { ARG_ERR("dimension must be positive"); }
-        double p = (double)slice_number(args[1], -1.0);
+        float p = (float)slice_number(args[1], -1.0);
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
         size_t olen = d*d;
@@ -1284,9 +1284,9 @@ static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
         (void)wlen;
     }
     if (slice_single(3, args) == 1) {
-        double px = (double)slice_number(args[0], -1.0);
-        double py = (double)slice_number(args[1], -1.0);
-        double pz = (double)slice_number(args[2], -1.0);
+        float px = (float)slice_number(args[0], -1.0);
+        float py = (float)slice_number(args[1], -1.0);
+        float pz = (float)slice_number(args[2], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
         if (olen > 1048576U || wlen > 2097152U) {
@@ -1325,8 +1325,8 @@ static void slice_generalized_amplitude_damping_kraus(int nlhs, mxArray **plhs, 
         (void)wlen;
     }
     if (slice_single(2, args) == 1) {
-        double gamma = (double)slice_number(args[0], -1.0);
-        double p = (double)slice_number(args[1], -1.0);
+        float gamma = (float)slice_number(args[0], -1.0);
+        float p = (float)slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
         if (olen > 1048576U || wlen > 2097152U) {
