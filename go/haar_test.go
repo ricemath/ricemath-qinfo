@@ -99,9 +99,8 @@ func haarProperties[T Float](t *testing.T) {
 		expectInput(t, f(1, []T{1, 0}, nil), "out")
 	}
 
-	a, out := haarGrid[T](MaxDim)[:2*MaxDim], zeros[T](MaxDim)
+	a, out, norm := haarGrid[T](MaxDim)[:2*MaxDim], zeros[T](MaxDim), T(0)
 	mustOK(t, HaarState(MaxDim, a, out))
-	norm := T(0)
 	for _, z := range out {
 		norm += z.NormSqr()
 	}
