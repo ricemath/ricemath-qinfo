@@ -18,3 +18,4 @@ All Octave tests pass: errors 5/5, part1 9/9, replay 2/2, shapes 7/7. Replay 101
 Reviewed the final source diff; bounded gateway output writes for direct MEX calls requesting fewer outputs.
 Added regression checks for the count-before-error convention of both channel wrappers. Gate passed Go staticcheck with the writable cache.
 Final generator consistency and whitespace checks pass. Gate is completing Go cross-build checks before Perl and MATLAB.
+Gate continues; all completed source, fixture, Rust, C, WASM, Python, and Go checks have passed.
