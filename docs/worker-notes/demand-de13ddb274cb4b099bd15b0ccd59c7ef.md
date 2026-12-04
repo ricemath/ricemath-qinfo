@@ -2,3 +2,5 @@ Implement the Excel part 2 bindings and fixture replay after inspecting the exis
 Write replay tests first and prove failures before adding missing implementation.
 Use the explicitly authorized wasm scope extension only where existing bindings lack required functions.
 Run focused Node checks and the repository gate; preserve generated fixtures and existing APIs.
+
+Replay test written first: confirmed missing bindings and missing results fail; adding implementation next.
