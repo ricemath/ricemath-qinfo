@@ -1,0 +1,9 @@
+function result = density_from_bloch(r)
+% DENSITY_FROM_BLOCH  Call rm_qinfo_density_from_bloch of the C library.
+%   result = ricemath.qinfo.density_from_bloch(r)
+%   Inputs: r; a double or single array (matrices are d x d, unitless).
+%   Output: result, in the class of the inputs.
+%   Errors: ricemath:qinfo:invalid_input, no_value, null_pointer, panic, unknown_error.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_qinfo_call('density_from_bloch', r);
+end
