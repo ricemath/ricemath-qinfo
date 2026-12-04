@@ -9,7 +9,7 @@ function varargout = ricemath_qinfo_call(name, varargin)
     end
     multiple = {'hermitian_eigen', 'qubit_channel_kraus', 'kraus_from_choi', ...
                 'pauli_channel_kraus', 'generalized_amplitude_damping_kraus', ...
-                'partial_trace_multi'};
+                'partial_trace_multi', 'stinespring_from_kraus'};
     outputs = 1 + any(strcmp(name, multiple));
     values = cell(1, outputs + 1);
     [values{:}] = ricemath_qinfo_mex(name, varargin{:});
