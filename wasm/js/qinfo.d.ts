@@ -14,6 +14,17 @@ export declare class QinfoError extends Error {
   reason: string;
 }
 export interface Functions {
+  densityFromGellMann(d: number, r: Matrix): Float64Array;
+  pauliChannelKraus(px: number, py: number, pz: number): Kraus;
+  generalizedAmplitudeDampingKraus(gamma: number, p: number): Kraus;
+  processFidelity(d: number, kraus: Matrix, target: Matrix): number;
+  averageGateFidelity(d: number, kraus: Matrix, target: Matrix): number;
+  partialTraceMulti(dims: Matrix, keep: ArrayLike<boolean>): Float64Array;
+  permuteSubsystems(dims: Matrix, perm: Matrix): Float64Array;
+  concurrencePure(psi: Matrix): number;
+  iConcurrence(da: number, db: number, psi: Matrix): number;
+  conditionalEntropy(da: number, db: number, rho: Matrix): number;
+  mutualInformation(da: number, db: number, rho: Matrix): number;
   call(name: string, ints: ArrayLike<number>, args: ArrayLike<number>): Float64Array;
   hermitianEigenvalues(d: number, a: Matrix): Float64Array;
   hermitianEigen(d: number, a: Matrix): Eigen;

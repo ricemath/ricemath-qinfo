@@ -73,7 +73,7 @@ export function density_from_gell_mann(d: number, r: number[][]): number[][] {
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function pauli_channel_kraus(px: number, py: number, pz: number): number[][] {
-  return call((): number[][] => column(engine().f64.pauliChannelKraus(px, py, pz)));
+  return call((): number[][] => { const value = engine().f64.pauliChannelKraus(px, py, pz); return [[value.count, ...value.operators]]; });
 }
 
 /**
@@ -84,7 +84,7 @@ export function pauli_channel_kraus(px: number, py: number, pz: number): number[
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function generalized_amplitude_damping_kraus(gamma: number, p: number): number[][] {
-  return call((): number[][] => column(engine().f64.generalizedAmplitudeDampingKraus(gamma, p)));
+  return call((): number[][] => { const value = engine().f64.generalizedAmplitudeDampingKraus(gamma, p); return [[value.count, ...value.operators]]; });
 }
 
 /**
