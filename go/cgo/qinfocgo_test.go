@@ -325,7 +325,7 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func benchmark(b *testing.B, name string, f any) {
+func benchmark(b *testing.B, name string, cgo bool) {
 	path := "../../tests/fixtures/values.tsv"
 	if name == "superoperator_from_choi" {
 		path = "../../tests/data/choi_superop.tsv"
@@ -338,30 +338,37 @@ func benchmark(b *testing.B, name string, f any) {
 		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
 			continue
 		}
-		inputs, _ := arguments[float64](name, row[table.Col("variant")], numbers(row[table.Col("ints")]), numbers(row[table.Col("args")]))
-		args := make([]reflect.Value, len(inputs))
-		for i, v := range inputs {
-			args[i] = reflect.ValueOf(v)
-		}
-		fun := reflect.ValueOf(f)
-		b.ResetTimer()
-		for b.Loop() {
-			r := fun.Call(args)
-			if !r[len(r)-1].IsNil() {
-				b.Fatal(r[len(r)-1].Interface())
+		a := complexValues[float64](numbers(row[table.Col("args")]))
+		if name == "bloch_vector" {
+			f := qinfo.BlochVector[float64]
+			if cgo {
+				f = BlochVector
+			}
+			b.ResetTimer()
+			for b.Loop() {
+				if _, err := f(a); err != nil {
+					b.Fatal(err)
+				}
+			}
+		} else {
+			d := int(numbers(row[table.Col("ints")])[0])
+			out := make([]qinfo.Complex[float64], len(a))
+			f := qinfo.SuperoperatorFromChoi[float64]
+			if cgo {
+				f = SuperoperatorFromChoi
+			}
+			b.ResetTimer()
+			for b.Loop() {
+				if err := f(d, a, out); err != nil {
+					b.Fatal(err)
+				}
 			}
 		}
 		return
 	}
 	b.Fatal("no benchmark row", name)
 }
-
-func BenchmarkBlochVectorGo(b *testing.B)  { benchmark(b, "bloch_vector", qinfo.BlochVector[float64]) }
-func BenchmarkBlochVectorCgo(b *testing.B) { benchmark(b, "bloch_vector", BlochVector) }
-func BenchmarkSuperoperatorFromChoiGo(b *testing.B) {
-	benchmark(b, "superoperator_from_choi", qinfo.SuperoperatorFromChoi[float64])
-}
-
-func BenchmarkSuperoperatorFromChoiCgo(b *testing.B) {
-	benchmark(b, "superoperator_from_choi", SuperoperatorFromChoi)
-}
+func BenchmarkBlochVectorGo(b *testing.B)            { benchmark(b, "bloch_vector", false) }
+func BenchmarkBlochVectorCgo(b *testing.B)           { benchmark(b, "bloch_vector", true) }
+func BenchmarkSuperoperatorFromChoiGo(b *testing.B)  { benchmark(b, "superoperator_from_choi", false) }
+func BenchmarkSuperoperatorFromChoiCgo(b *testing.B) { benchmark(b, "superoperator_from_choi", true) }
