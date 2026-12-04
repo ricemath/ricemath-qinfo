@@ -1,9 +1,11 @@
 /* Exercise the real DLL through the same callback ABI used by Excel. */
 #include "xll_abi.h"
 #include "ricemath_qinfo.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
 static unsigned failures, registrations, frees;
 static unsigned seen[4];
 static const char *const names[] = {
@@ -37,42 +39,43 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC address = GetProcAddress(module, name); check(address != NULL); return address;
 }
-static XLOPER12 cells(double *values, size_t n, XLOPER12 *storage) {
+static XLOPER12 cells(const double *values, size_t n, XLOPER12 *storage) {
     for (size_t i = 0; i < n; ++i) { storage[i].xltype = xltypeNum; storage[i].val.num = values[i]; }
     XLOPER12 array = {0}; array.xltype = xltypeMulti;
     array.val.array.lparray = storage; array.val.array.rows = 1; array.val.array.columns = (int32_t)n; return array;
 }
+static uint64_t bits(double value) { uint64_t representation = 0; memcpy(&representation, &value, sizeof(value)); return representation; }
 static void equal_result(const XLOPER12 *result, const double *expected, size_t n) {
-    if (n == 1) { check(result->xltype == xltypeNum); check(memcmp(&result->val.num, expected, sizeof(double)) == 0); return; }
+    if (n == 1) { check(result->xltype == xltypeNum); check(bits(result->val.num) == bits(*expected)); return; }
     check(result->xltype == xltypeMulti);
     if (result->xltype != xltypeMulti) { return; }
     check(result->val.array.rows == 1 && result->val.array.columns == (int32_t)n);
-    for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(memcmp(&result->val.array.lparray[i].val.num, &expected[i], sizeof(double)) == 0); }
+    for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(bits(result->val.array.lparray[i].val.num) == bits(expected[i])); }
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    int (WINAPI *open_addin)(void); FARPROC address = symbol(dll, "xlAutoOpen"); memcpy(&open_addin, &address, sizeof(address));
+    int (WINAPI *open_addin)(void); FARPROC address = symbol(dll, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof(address));
     if (open_addin == NULL) { return 1; } check(open_addin() == 1); check(registrations == 4);
     for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
-    double raw[] = {0.75, 0, 0.125, -0.25, 0.125, 0.25, 0.25, 0}, r[] = {0.25, 0.5, 0.5}, p[] = {2};
-    rm_qinfo_complex rho[] = {{0.75, 0}, {0.125, -0.25}, {0.125, 0.25}, {0.25, 0}}, out[4];
-    XLOPER12 storage[8], rs[3], ps[1], a = cells(raw, 8, storage), b = cells(r, 3, rs), c = cells(p, 1, ps);
+    double raw[] = {0.75, 0, 0.125, -0.25, 0.125, 0.25, 0.25, 0}; double r[] = {0.25, 0.5, 0.5}; double p[] = {2};
+    rm_qinfo_complex rho[] = {{0.75, 0}, {0.125, -0.25}, {0.125, 0.25}, {0.25, 0}}; rm_qinfo_complex out[4];
+    XLOPER12 storage[8]; XLOPER12 rs[3]; XLOPER12 ps[1]; XLOPER12 a = cells(raw, 8, storage); XLOPER12 b = cells(r, 3, rs); XLOPER12 c = cells(p, 1, ps);
     double expected[8]; int32_t pauli = 2;
     XLOPER12 * (WINAPI *one)(XLOPER12 *); XLOPER12 * (WINAPI *two)(XLOPER12 *, XLOPER12 *); XLOPER12 * (WINAPI *dim)(double, XLOPER12 *);
-    address = symbol(dll, "xll_bloch_vector"); memcpy(&one, &address, sizeof(address)); if (one == NULL) { return 1; }
+    address = symbol(dll, "xll_bloch_vector"); memcpy((void *)&one, (const void *)&address, sizeof(address)); if (one == NULL) { return 1; }
     check(rm_qinfo_bloch_vector(rho, 4, expected, NULL) == 0); equal_result(one(&a), expected, 3);
     XLOPER12 bad = a; bad.val.array.columns = 7; check(one(&bad)->val.err == xlerrNum);
-    address = symbol(dll, "xll_density_from_bloch"); memcpy(&one, &address, sizeof(address)); if (one == NULL) { return 1; }
+    address = symbol(dll, "xll_density_from_bloch"); memcpy((void *)&one, (const void *)&address, sizeof(address)); if (one == NULL) { return 1; }
     check(rm_qinfo_density_from_bloch(r, out, 4, NULL) == 0);
     for (size_t i = 0; i < 4; ++i) { expected[2*i] = out[i].re; expected[2*i+1] = out[i].im; }
     equal_result(one(&b), expected, 8); bad = b; bad.val.array.columns = 2; check(one(&bad)->val.err == xlerrNum);
-    address = symbol(dll, "xll_pauli_expectation"); memcpy(&two, &address, sizeof(address)); if (two == NULL) { return 1; }
+    address = symbol(dll, "xll_pauli_expectation"); memcpy((void *)&two, (const void *)&address, sizeof(address)); if (two == NULL) { return 1; }
     check(rm_qinfo_pauli_expectation(&pauli, 1, rho, 4, expected, NULL) == 0); equal_result(two(&c, &a), expected, 1);
     ps[0].val.num = 4; check(two(&c, &a)->val.err == xlerrNum);
-    address = symbol(dll, "xll_gell_mann_vector"); memcpy(&dim, &address, sizeof(address)); if (dim == NULL) { return 1; }
+    address = symbol(dll, "xll_gell_mann_vector"); memcpy((void *)&dim, (const void *)&address, sizeof(address)); if (dim == NULL) { return 1; }
     check(rm_qinfo_gell_mann_vector(2, rho, 4, expected, 3, NULL) == 0); equal_result(dim(2, &a), expected, 3); check(dim(1.5, &a)->val.err == xlerrNum);
     check(frees > 0); check(FreeLibrary(dll) != 0);
     (void)printf("XLL harness: %u registrations, %u failures\n", registrations, failures); return failures == 0 ? 0 : 1;
