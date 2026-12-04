@@ -6,3 +6,4 @@ Read the gateway and local Octave package documentation; added failing documenta
 Implemented the example and temporary package staging; isolated pkg operations in a child Octave to avoid restoring nonexistent user registry files.
 Wrote the complete API/build/validation document and README bullet; package installation passes, and example output has been captured from Octave.
 Focused tests pass: both documentation checks and isolated package installation; fixed the single miss_hit indentation finding before the full gate.
+Added archive metadata/content and checkout-output rejection checks; a path-with-spaces test exposed Octave tar quoting, so the builder now quotes explicit tar arguments.

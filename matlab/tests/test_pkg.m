@@ -6,7 +6,8 @@ function test_pkg(isolated)
     if nargin == 0
         here = fileparts(mfilename('fullpath'));
         command = sprintf(['octave --no-gui --no-window-system --norc --quiet ' ...
-                           '--eval "addpath(''%s''); test_pkg(true)"'], here);
+                           '--eval "try; addpath(''%s''); test_pkg(true); ' ...
+                           'catch err; disp(err.message); exit(1); end; exit(0)"'], here);
         assert(system(command), 0, 'isolated package test failed');
         return
     end
@@ -46,7 +47,8 @@ function check_archive(archive, scratch, root)
     % Check staged inputs and generated INDEX independently of installation.
     unpacked = fullfile(scratch, 'unpacked');
     mkdir(unpacked);
-    untar(archive, unpacked);
+    copyfile(archive, fullfile(scratch, 'package.tar.gz'));
+    untar(fullfile(scratch, 'package.tar.gz'), unpacked);
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, '(?m)^Version: (\S+)', 'tokens', 'once');
     package = fullfile(unpacked, ['ricemath-qinfo-' version{1}]);
