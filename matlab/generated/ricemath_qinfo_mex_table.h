@@ -353,3 +353,1843 @@ static const fn_desc FN_TABLE[] = {
 };
 #define FN_COUNT 15
 #endif
+
+static void slice_hermitian_eigen(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t a_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *a = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d;
+        size_t wlen = d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *values = mxCalloc((olen) + 1U, sizeof(double));
+        rm_qinfo_complex *vectors = mxCalloc((d*d) + 1U, sizeof(rm_qinfo_complex));
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_hermitian_eigen(d, a, a_len, values, olen, vectors, d*d, work, wlen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(values, 0, 0, olen);
+        if (nlhs > 1) { plhs[1] = slice_result(vectors, 0, 1, d*d); }
+        mxFree(a);
+        mxFree(values);
+        mxFree(vectors);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t a_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *a = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d;
+        size_t wlen = d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *values = mxCalloc((olen) + 1U, sizeof(float));
+        rm_qinfo_complex_f32 *vectors = mxCalloc((d*d) + 1U, sizeof(rm_qinfo_complex_f32));
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_hermitian_eigen_f32(d, a, a_len, values, olen, vectors, d*d, work, wlen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(values, 1, 0, olen);
+        if (nlhs > 1) { plhs[1] = slice_result(vectors, 1, 1, d*d); }
+        mxFree(a);
+        mxFree(values);
+        mxFree(vectors);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_density_from_ket(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t ket_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *ket = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_density_from_ket(d, ket, ket_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(ket);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t ket_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *ket = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_density_from_ket_f32(d, ket, ket_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(ket);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_kron(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(4, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t a_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *a = slice_pack(args[1], 0, 1, 0);
+        size_t db = (size_t)slice_number(args[2], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t b_len = mxGetNumberOfElements(args[3]);
+        rm_qinfo_complex *b = slice_pack(args[3], 0, 1, 0);
+        size_t olen = da*da*db*db;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_kron(da, a, a_len, db, b, b_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(a);
+        mxFree(b);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(4, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t a_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *a = slice_pack(args[1], 1, 1, 0);
+        size_t db = (size_t)slice_number(args[2], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t b_len = mxGetNumberOfElements(args[3]);
+        rm_qinfo_complex_f32 *b = slice_pack(args[3], 1, 1, 0);
+        size_t olen = da*da*db*db;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_kron_f32(da, a, a_len, db, b, b_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(a);
+        mxFree(b);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_partial_trace(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(4, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        int32_t keep = (int32_t)slice_number(args[2], 2147483647.0);
+        size_t rho_len = mxGetNumberOfElements(args[3]);
+        rm_qinfo_complex *rho = slice_pack(args[3], 0, 1, 0);
+        size_t olen = (keep == 0 ? da*da : db*db);
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_partial_trace(da, db, keep, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(4, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        int32_t keep = (int32_t)slice_number(args[2], 2147483647.0);
+        size_t rho_len = mxGetNumberOfElements(args[3]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[3], 1, 1, 0);
+        size_t olen = (keep == 0 ? da*da : db*db);
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_partial_trace_f32(da, db, keep, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_partial_transpose(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(4, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        int32_t which = (int32_t)slice_number(args[2], 2147483647.0);
+        size_t rho_len = mxGetNumberOfElements(args[3]);
+        rm_qinfo_complex *rho = slice_pack(args[3], 0, 1, 0);
+        size_t olen = da*da*db*db;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_partial_transpose(da, db, which, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(4, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        int32_t which = (int32_t)slice_number(args[2], 2147483647.0);
+        size_t rho_len = mxGetNumberOfElements(args[3]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[3], 1, 1, 0);
+        size_t olen = da*da*db*db;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_partial_transpose_f32(da, db, which, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_negativity(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 2*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_negativity(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 2*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_negativity_f32(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_log_negativity(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 2*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_log_negativity(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 2*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_log_negativity_f32(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_pauli_expectation(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t paulis_len = mxGetNumberOfElements(args[0]);
+        int32_t *paulis = slice_pack(args[0], 0, 0, 1);
+        size_t rho_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *rho = slice_pack(args[1], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_pauli_expectation(paulis, paulis_len, rho, rho_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(paulis);
+        mxFree(rho);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t paulis_len = mxGetNumberOfElements(args[0]);
+        int32_t *paulis = slice_pack(args[0], 1, 0, 1);
+        size_t rho_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[1], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_pauli_expectation_f32(paulis, paulis_len, rho, rho_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(paulis);
+        mxFree(rho);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_qubit_channel_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        int32_t channel = (int32_t)slice_number(args[0], 2147483647.0);
+        double p = slice_number(args[1], -1.0);
+        size_t olen = 16;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_qubit_channel_kraus(channel, p, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, count*4U);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        int32_t channel = (int32_t)slice_number(args[0], 2147483647.0);
+        float p = (float)slice_number(args[1], -1.0);
+        size_t olen = 16;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_qubit_channel_kraus_f32(channel, p, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, count*4U);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_apply_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = d*d;
+        size_t wlen = olen;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_apply_kraus(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(kraus);
+        mxFree(rho);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = d*d;
+        size_t wlen = olen;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_apply_kraus_f32(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(kraus);
+        mxFree(rho);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        double p = slice_number(args[1], -1.0);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_depolarize(d, p, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        float p = (float)slice_number(args[1], -1.0);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_depolarize_f32(d, p, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_choi_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_choi_from_kraus(d, kraus, kraus_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(kraus);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_choi_from_kraus_f32(d, kraus, kraus_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(kraus);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_superoperator_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_superoperator_from_kraus(d, kraus, kraus_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(kraus);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_superoperator_from_kraus_f32(d, kraus, kraus_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(kraus);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_ptm_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t n_qubits = (size_t)slice_number(args[0], 64.0);
+        if (n_qubits == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }
+        size_t d = (size_t)1U << n_qubits;
+        size_t olen = d*d*d*d;
+        size_t wlen = 3*d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *out = mxCalloc((olen) + 1U, sizeof(double));
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_ptm_from_kraus(n_qubits, kraus, kraus_len, out, olen, work, wlen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 0, olen);
+        mxFree(kraus);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t n_qubits = (size_t)slice_number(args[0], 64.0);
+        if (n_qubits == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        if (n_qubits > 3U) { ARG_ERR("n_qubits exceeds 3"); }
+        size_t d = (size_t)1U << n_qubits;
+        size_t olen = d*d*d*d;
+        size_t wlen = 3*d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *out = mxCalloc((olen) + 1U, sizeof(float));
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_ptm_from_kraus_f32(n_qubits, kraus, kraus_len, out, olen, work, wlen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 0, olen);
+        mxFree(kraus);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_kraus_from_choi(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 2*d*d*d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_kraus_from_choi(d, choi, choi_len, out, olen, work, wlen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, count*d*d);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(choi);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 2*d*d*d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_kraus_from_choi_f32(d, choi, choi_len, out, olen, work, wlen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, count*d*d);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(choi);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_haar_state(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t normals_len = mxGetNumberOfElements(args[1]);
+        double *normals = slice_pack(args[1], 0, 0, 0);
+        size_t olen = d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_haar_state(d, normals, normals_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(normals);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t normals_len = mxGetNumberOfElements(args[1]);
+        float *normals = slice_pack(args[1], 1, 0, 0);
+        size_t olen = d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_haar_state_f32(d, normals, normals_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(normals);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_haar_unitary(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t normals_len = mxGetNumberOfElements(args[1]);
+        double *normals = slice_pack(args[1], 0, 0, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_haar_unitary(d, normals, normals_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(normals);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t normals_len = mxGetNumberOfElements(args[1]);
+        float *normals = slice_pack(args[1], 1, 0, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_haar_unitary_f32(d, normals, normals_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(normals);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_gell_mann_vector(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *rho = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d*d-1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *out = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_gell_mann_vector(d, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 0, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d*d-1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *out = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_gell_mann_vector_f32(d, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 0, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t r_len = mxGetNumberOfElements(args[1]);
+        double *r = slice_pack(args[1], 0, 0, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_density_from_gell_mann(d, r, r_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(r);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t r_len = mxGetNumberOfElements(args[1]);
+        float *r = slice_pack(args[1], 1, 0, 0);
+        size_t olen = d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_density_from_gell_mann_f32(d, r, r_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(r);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        double px = slice_number(args[0], -1.0);
+        double py = slice_number(args[1], -1.0);
+        double pz = slice_number(args[2], -1.0);
+        size_t olen = 16;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_pauli_channel_kraus(px, py, pz, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, count*4U);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        float px = (float)slice_number(args[0], -1.0);
+        float py = (float)slice_number(args[1], -1.0);
+        float pz = (float)slice_number(args[2], -1.0);
+        size_t olen = 16;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_pauli_channel_kraus_f32(px, py, pz, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, count*4U);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_generalized_amplitude_damping_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        double gamma = slice_number(args[0], -1.0);
+        double p = slice_number(args[1], -1.0);
+        size_t olen = 16;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_generalized_amplitude_damping_kraus(gamma, p, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, count*4U);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        float gamma = (float)slice_number(args[0], -1.0);
+        float p = (float)slice_number(args[1], -1.0);
+        size_t olen = 16;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_generalized_amplitude_damping_kraus_f32(gamma, p, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, count*4U);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_process_fidelity(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        size_t target_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *target = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_process_fidelity(d, kraus, kraus_len, target, target_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(kraus);
+        mxFree(target);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        size_t target_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *target = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_process_fidelity_f32(d, kraus, kraus_len, target, target_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(kraus);
+        mxFree(target);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_average_gate_fidelity(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        size_t target_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *target = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_average_gate_fidelity(d, kraus, kraus_len, target, target_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(kraus);
+        mxFree(target);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        size_t target_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *target = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_average_gate_fidelity_f32(d, kraus, kraus_len, target, target_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(kraus);
+        mxFree(target);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_partial_trace_multi(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t dims_len = mxGetNumberOfElements(args[0]);
+        size_t *dims = slice_pack(args[0], 0, 0, 2);
+        size_t keep_len = mxGetNumberOfElements(args[1]);
+        int32_t *keep = slice_pack(args[1], 0, 0, 1);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = rho_len;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_partial_trace_multi(dims, dims_len, keep, keep_len, rho, rho_len, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, count*count);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(dims);
+        mxFree(keep);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t dims_len = mxGetNumberOfElements(args[0]);
+        size_t *dims = slice_pack(args[0], 1, 0, 2);
+        size_t keep_len = mxGetNumberOfElements(args[1]);
+        int32_t *keep = slice_pack(args[1], 1, 0, 1);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = rho_len;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_partial_trace_multi_f32(dims, dims_len, keep, keep_len, rho, rho_len, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, count*count);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(dims);
+        mxFree(keep);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_permute_subsystems(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t dims_len = mxGetNumberOfElements(args[0]);
+        size_t *dims = slice_pack(args[0], 0, 0, 2);
+        size_t perm_len = mxGetNumberOfElements(args[1]);
+        size_t *perm = slice_pack(args[1], 0, 0, 2);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = rho_len;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_permute_subsystems(dims, dims_len, perm, perm_len, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(dims);
+        mxFree(perm);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t dims_len = mxGetNumberOfElements(args[0]);
+        size_t *dims = slice_pack(args[0], 1, 0, 2);
+        size_t perm_len = mxGetNumberOfElements(args[1]);
+        size_t *perm = slice_pack(args[1], 1, 0, 2);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = rho_len;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_permute_subsystems_f32(dims, dims_len, perm, perm_len, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(dims);
+        mxFree(perm);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_concurrence_pure(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(1, args) == 0) {
+        size_t psi_len = mxGetNumberOfElements(args[0]);
+        rm_qinfo_complex *psi = slice_pack(args[0], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_concurrence_pure(psi, psi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(psi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(1, args) == 1) {
+        size_t psi_len = mxGetNumberOfElements(args[0]);
+        rm_qinfo_complex_f32 *psi = slice_pack(args[0], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_concurrence_pure_f32(psi, psi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(psi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_i_concurrence(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t psi_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *psi = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_i_concurrence(da, db, psi, psi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(psi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t psi_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *psi = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_i_concurrence_f32(da, db, psi, psi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(psi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_conditional_entropy(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 3*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_conditional_entropy(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 3*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_conditional_entropy_f32(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_mutual_information(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 3*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_mutual_information(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 3*da*da*db*db;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_mutual_information_f32(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_jensen_shannon_divergence(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *rho = slice_pack(args[1], 0, 1, 0);
+        size_t sigma_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *sigma = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 2*d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_jensen_shannon_divergence(d, rho, rho_len, sigma, sigma_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(rho);
+        mxFree(sigma);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[1], 1, 1, 0);
+        size_t sigma_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *sigma = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 2*d*d;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_jensen_shannon_divergence_f32(d, rho, rho_len, sigma, sigma_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(rho);
+        mxFree(sigma);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_realign(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = da*da*db*db;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_realign(da, db, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = da*da*db*db;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_realign_f32(da, db, rho, rho_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(rho);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_ccnr_norm(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = da*da*db*db+2*da*da*da*da;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_ccnr_norm(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t da = (size_t)slice_number(args[0], 64.0);
+        if (da == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t db = (size_t)slice_number(args[1], 64.0);
+        if (db == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = da*da*db*db+2*da*da*da*da;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_ccnr_norm_f32(da, db, rho, rho_len, work, wlen, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(rho);
+        mxFree(work);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_superoperator_from_choi(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_superoperator_from_choi(d, choi, choi_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(choi);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_superoperator_from_choi_f32(d, choi, choi_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(choi);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_choi_from_superoperator(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t superop_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *superop = slice_pack(args[1], 0, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_choi_from_superoperator(d, superop, superop_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(superop);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t superop_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *superop = slice_pack(args[1], 1, 1, 0);
+        size_t olen = d*d*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_choi_from_superoperator_f32(d, superop, superop_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(superop);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_trace_preserving_defect(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_trace_preserving_defect(d, choi, choi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(choi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_trace_preserving_defect_f32(d, choi, choi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(choi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_unital_defect(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *choi = slice_pack(args[1], 0, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        double *result = mxCalloc((olen) + 1U, sizeof(double));
+        int32_t status = rm_qinfo_unital_defect(d, choi, choi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 0, 0, olen);
+        mxFree(choi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t choi_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *choi = slice_pack(args[1], 1, 1, 0);
+        size_t olen = 1;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        float *result = mxCalloc((olen) + 1U, sizeof(float));
+        int32_t status = rm_qinfo_unital_defect_f32(d, choi, choi_len, result, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(result, 1, 0, olen);
+        mxFree(choi);
+        mxFree(result);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_stinespring_from_kraus(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(2, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        size_t olen = kraus_len;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_stinespring_from_kraus(d, kraus, kraus_len, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(kraus);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(2, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        size_t olen = kraus_len;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_stinespring_from_kraus_f32(d, kraus, kraus_len, out, olen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(kraus);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_kraus_from_stinespring(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t n = (size_t)slice_number(args[1], 64.0);
+        if (n == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t v_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *v = slice_pack(args[2], 0, 1, 0);
+        size_t olen = n*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_kraus_from_stinespring(d, n, v, v_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        mxFree(v);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t n = (size_t)slice_number(args[1], 64.0);
+        if (n == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t v_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *v = slice_pack(args[2], 1, 1, 0);
+        size_t olen = n*d*d;
+        size_t wlen = 0;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_kraus_from_stinespring_f32(d, n, v, v_len, out, olen, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        mxFree(v);
+        mxFree(out);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_complementary_channel(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    if (slice_single(3, args) == 0) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex *kraus = slice_pack(args[1], 0, 1, 0);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
+        size_t olen = (kraus_len/(d*d))*(kraus_len/(d*d));
+        size_t wlen = kraus_len;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex));
+        rm_qinfo_complex *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex));
+        int32_t status = rm_qinfo_complementary_channel(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 0, 1, olen);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(kraus);
+        mxFree(rho);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    if (slice_single(3, args) == 1) {
+        size_t d = (size_t)slice_number(args[0], 64.0);
+        if (d == 0U) { ARG_ERR("dimension must be positive"); }
+        size_t kraus_len = mxGetNumberOfElements(args[1]);
+        rm_qinfo_complex_f32 *kraus = slice_pack(args[1], 1, 1, 0);
+        size_t rho_len = mxGetNumberOfElements(args[2]);
+        rm_qinfo_complex_f32 *rho = slice_pack(args[2], 1, 1, 0);
+        size_t olen = (kraus_len/(d*d))*(kraus_len/(d*d));
+        size_t wlen = kraus_len;
+        slice_capacity(olen, wlen);
+        size_t count = 0U;
+        rm_qinfo_error_detail det = {0};
+        rm_qinfo_complex_f32 *out = mxCalloc((olen) + 1U, sizeof(rm_qinfo_complex_f32));
+        rm_qinfo_complex_f32 *work = mxCalloc((wlen) + 1U, sizeof(rm_qinfo_complex_f32));
+        int32_t status = rm_qinfo_complementary_channel_f32(d, kraus, kraus_len, rho, rho_len, out, olen, work, wlen, &count, &det);
+        if (status != 0) { raise_status(status, &det); }
+        plhs[0] = slice_result(out, 1, 1, olen);
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleScalar((double)count); }
+        mxFree(kraus);
+        mxFree(rho);
+        mxFree(out);
+        mxFree(work);
+        (void)count;
+        (void)wlen;
+    }
+    (void)nlhs;
+}
+static void slice_error_kind(int nlhs, mxArray **plhs, const mxArray **args)
+{
+    int32_t code = (int32_t)slice_number(args[0], 2147483647.0);
+    plhs[0] = mxCreateDoubleScalar((double)rm_qinfo_error_kind(code));
+    (void)nlhs;
+}
+static const slice_desc SLICE_TABLE[] = {
+    {"hermitian_eigen", slice_hermitian_eigen, 2},
+    {"density_from_ket", slice_density_from_ket, 2},
+    {"kron", slice_kron, 4},
+    {"partial_trace", slice_partial_trace, 4},
+    {"partial_transpose", slice_partial_transpose, 4},
+    {"negativity", slice_negativity, 3},
+    {"log_negativity", slice_log_negativity, 3},
+    {"pauli_expectation", slice_pauli_expectation, 2},
+    {"qubit_channel_kraus", slice_qubit_channel_kraus, 2},
+    {"apply_kraus", slice_apply_kraus, 3},
+    {"depolarize", slice_depolarize, 3},
+    {"choi_from_kraus", slice_choi_from_kraus, 2},
+    {"superoperator_from_kraus", slice_superoperator_from_kraus, 2},
+    {"ptm_from_kraus", slice_ptm_from_kraus, 2},
+    {"kraus_from_choi", slice_kraus_from_choi, 2},
+    {"haar_state", slice_haar_state, 2},
+    {"haar_unitary", slice_haar_unitary, 2},
+    {"gell_mann_vector", slice_gell_mann_vector, 2},
+    {"density_from_gell_mann", slice_density_from_gell_mann, 2},
+    {"pauli_channel_kraus", slice_pauli_channel_kraus, 3},
+    {"generalized_amplitude_damping_kraus", slice_generalized_amplitude_damping_kraus, 2},
+    {"process_fidelity", slice_process_fidelity, 3},
+    {"average_gate_fidelity", slice_average_gate_fidelity, 3},
+    {"partial_trace_multi", slice_partial_trace_multi, 3},
+    {"permute_subsystems", slice_permute_subsystems, 3},
+    {"concurrence_pure", slice_concurrence_pure, 1},
+    {"i_concurrence", slice_i_concurrence, 3},
+    {"conditional_entropy", slice_conditional_entropy, 3},
+    {"mutual_information", slice_mutual_information, 3},
+    {"jensen_shannon_divergence", slice_jensen_shannon_divergence, 3},
+    {"realign", slice_realign, 3},
+    {"ccnr_norm", slice_ccnr_norm, 3},
+    {"superoperator_from_choi", slice_superoperator_from_choi, 2},
+    {"choi_from_superoperator", slice_choi_from_superoperator, 2},
+    {"trace_preserving_defect", slice_trace_preserving_defect, 2},
+    {"unital_defect", slice_unital_defect, 2},
+    {"stinespring_from_kraus", slice_stinespring_from_kraus, 2},
+    {"kraus_from_stinespring", slice_kraus_from_stinespring, 3},
+    {"complementary_channel", slice_complementary_channel, 3},
+    {"error_kind", slice_error_kind, 1},
+};
+#define SLICE_COUNT 40
