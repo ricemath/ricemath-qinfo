@@ -14,3 +14,4 @@ Excel replay passes 878 f64 bound rows and reports 171 unbound rows; added fract
 Strict Excel lint and types passed; validating expanded replay and gate while preserving default stream compatibility.
 Preserved the original 1010-row native stream for existing language consumers; --extended adds the new fixture pairs for Excel and wasm replay.
 Checked TypeScript parses compact JSDoc tags; kept descriptions and complete parameter units while reducing the Excel change size.
+Full Rust workspace tests passed; no_std gate step is compiling. Rerunning final focused replay against the completed native stream.
