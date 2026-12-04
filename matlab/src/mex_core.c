@@ -7,7 +7,7 @@
 #include "mex.h"
 #include "ricemath_qinfo.h"
 
-#define ARG_ERR(msg) do { mexErrMsgIdAndTxt("ricemath:qinfo:invalid_input", "%s", (msg)); abort(); } while (0)
+#define ARG_ERR(msg) (mexErrMsgIdAndTxt("ricemath:qinfo:invalid_input", "%s", (msg)), abort())
 
 typedef struct {
     int sp;

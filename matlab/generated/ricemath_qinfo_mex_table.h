@@ -744,7 +744,7 @@ static void slice_qubit_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
 {
     if (slice_single(2, args) == 0) {
         int32_t channel = (int32_t)slice_number(args[0], 2147483647.0);
-        double p = (double)slice_number(args[1], -1.0);
+        double p = slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
         slice_capacity(olen, wlen);
@@ -835,7 +835,7 @@ static void slice_depolarize(int nlhs, mxArray **plhs, const mxArray **args)
     if (slice_single(3, args) == 0) {
         size_t d = (size_t)slice_number(args[0], 64.0);
         if (d == 0U) { ARG_ERR("dimension must be positive"); }
-        double p = (double)slice_number(args[1], -1.0);
+        double p = slice_number(args[1], -1.0);
         size_t rho_len = mxGetNumberOfElements(args[2]);
         rm_qinfo_complex *rho = slice_pack(args[2], 0, 1, 0);
         size_t olen = d*d;
@@ -1227,9 +1227,9 @@ static void slice_density_from_gell_mann(int nlhs, mxArray **plhs, const mxArray
 static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(3, args) == 0) {
-        double px = (double)slice_number(args[0], -1.0);
-        double py = (double)slice_number(args[1], -1.0);
-        double pz = (double)slice_number(args[2], -1.0);
+        double px = slice_number(args[0], -1.0);
+        double py = slice_number(args[1], -1.0);
+        double pz = slice_number(args[2], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
         slice_capacity(olen, wlen);
@@ -1267,8 +1267,8 @@ static void slice_pauli_channel_kraus(int nlhs, mxArray **plhs, const mxArray **
 static void slice_generalized_amplitude_damping_kraus(int nlhs, mxArray **plhs, const mxArray **args)
 {
     if (slice_single(2, args) == 0) {
-        double gamma = (double)slice_number(args[0], -1.0);
-        double p = (double)slice_number(args[1], -1.0);
+        double gamma = slice_number(args[0], -1.0);
+        double p = slice_number(args[1], -1.0);
         size_t olen = 16;
         size_t wlen = 0;
         slice_capacity(olen, wlen);
