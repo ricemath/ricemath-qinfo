@@ -1,0 +1,51 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const view = new DataView(new ArrayBuffer(8));
+export const list = (text: string): string[] => (text === "-" ? [] : text.split(","));
+export function bits(values: number[]): string[] {
+  return values.map((value: number): string => {
+    view.setFloat64(0, value);
+    return view.getBigUint64(0).toString(16).padStart(16, "0");
+  });
+}
+export function fromBits(hex: string): number {
+  view.setBigUint64(0, BigInt(`0x${hex}`));
+  return view.getFloat64(0);
+}
+export async function results(): Promise<string[][]> {
+  const path = process.env.RICEMATH_QINFO_RESULTS;
+  assert.ok(path, "RICEMATH_QINFO_RESULTS must name the native results file");
+  let text = await readFile(path, "utf8");
+  // Other language replays retain the original stream; the native example also supplies extensions.
+  if (text.trimEnd().endsWith("END 1010")) {
+    const binary = fileURLToPath(
+      new URL("../../../target/debug/examples/fixture_results", import.meta.url),
+    );
+    const extra = execFileSync(binary, ["--extended"], {
+      encoding: "utf8",
+      timeout: 30000,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    assert.ok(extra.startsWith(text.replace(/END 1010\s*$/, "")), "original rows preserved");
+    text = extra;
+  }
+  const lines = text.trimEnd().split("\n");
+  assert.equal(lines.pop(), "END 2098", "complete extended native stream");
+  assert.equal(lines.length, 2098);
+  const rows = lines.map((line: string): string[] => line.split("\t"));
+  assert.ok(rows.every((row: string[]): boolean => row[0] === "R" && row.length === 9));
+  return rows.filter((row: string[]): boolean => row[1] === "f64");
+}
+export async function fixture(id: string): Promise<string> {
+  const [name = "", line = "0"] = id.split(":");
+  const folder = name.startsWith("values") ? "fixtures" : "data";
+  const lines = (
+    await readFile(new URL(`../../../tests/${folder}/${name}`, import.meta.url), "utf8")
+  ).split("\n");
+  const fields = lines[Number(line) - 1]?.split("\t");
+  assert.ok(fields && !fields[0]?.startsWith("#"), `missing fixture ${id}`);
+  return fields[0] ?? "";
+}
