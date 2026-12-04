@@ -22,6 +22,9 @@ func eigenReplay[T Float](t *testing.T) {
 			}
 			if name == "hermitian_eigen" {
 				e := HermitianEigen(d, cm(a), vals, v, w)
+				if e == nil {
+					checkEigen(t, d, cm(a))
+				}
 				return vals, e
 			}
 			e := HermitianEigenvalues(d, cm(a), vals, w)
@@ -54,15 +57,15 @@ func checkEigen[T Float](t *testing.T, d int, a []Complex[T]) {
 				av = av.Add(a[i*d+j].Mul(v[j*d+k]))
 				ip = ip.Add(v[j*d+i].Conj().Mul(v[j*d+k]))
 			}
-			requireProperty(t, !(float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()) > tol*norm+tol*floor), "eigen residual")
+			requireProperty(t, within(float64(av.Sub(v[i*d+k].Scale(vals[k])).Abs()), tol*norm+tol*floor), "eigen residual")
 			want := T(0)
 			if i == k {
 				want = 1
 			}
-			requireProperty(t, !(float64(ip.Sub(ComplexReal(want)).Abs()) > tol), "orthogonality")
+			requireProperty(t, within(float64(ip.Sub(ComplexReal(want)).Abs()), tol), "orthogonality")
 		}
 	}
-	requireProperty(t, !(math.Abs(trace) > 4*tol*math.Max(norm, 1e-300)), "trace")
+	requireProperty(t, within(math.Abs(trace), 4*tol*math.Max(norm, 1e-300)), "trace")
 }
 
 func expectInput(t *testing.T, e error, name string) {
@@ -121,7 +124,7 @@ func sqrtIdentities[T Float](t *testing.T) {
 		for i := range 2 {
 			for j := range 2 {
 				s := out[i*2].Mul(out[j]).Add(out[i*2+1].Mul(out[2+j]))
-				requireProperty(t, !(float64(s.Sub(a[i*2+j]).Abs()) > 64*eps[T]()), "square root")
+				requireProperty(t, within(float64(s.Sub(a[i*2+j]).Abs()), 64*eps[T]()), "square root")
 			}
 		}
 		requireProperty(t, closeTo(out[4].Re, T(1), 0), "tail")
