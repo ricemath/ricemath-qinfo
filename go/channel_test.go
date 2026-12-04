@@ -69,6 +69,12 @@ func replayGroup[T Float](t *testing.T, path string, want int, calls map[string]
 			next++
 			out := zeros[T](size)
 			n, e := f(v, i, a, out)
+			if e == nil && (name == "pauli_channel_kraus" || name == "generalized_amplitude_damping_kraus") {
+				if n != 4 {
+					t.Fatalf("%s returned %d operators, want 4", name, n)
+				}
+				completeChannel(t, out[:4*n])
+			}
 			if e != nil || name == "process_fidelity" || name == "average_gate_fidelity" {
 				return []T{out[0].Re}, e
 			}
@@ -165,8 +171,9 @@ func channelBits[T Float](t *testing.T, got, want []Complex[T]) {
 	if len(got) != len(want) {
 		t.Fatalf("lengths %d != %d", len(got), len(want))
 	}
+	wantFlat := flat(want)
 	for i, g := range flat(got) {
-		if math.Float64bits(float64(g)) != math.Float64bits(float64(flat(want)[i])) {
+		if math.Float64bits(float64(g)) != math.Float64bits(float64(wantFlat[i])) {
 			t.Fatalf("component %d: bits differ", i)
 		}
 	}
