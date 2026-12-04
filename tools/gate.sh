@@ -247,4 +247,40 @@ else
   RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+M_BAD=$( { grep -rn 'mh:ignore_style' matlab --include='*.m' --exclude-dir=generated | grep -vE 'mh:ignore_style -- [^ ]'; grep -rnE 'pragma Justify\([^)]*, *"" *\)' matlab --include='*.m' --exclude-dir=generated; } || true)
+if [ -n "$M_BAD" ]; then echo "$M_BAD"; echo "a lint exception needs a reason"; exit 1; fi
+for t in mh_style mh_lint mh_metric; do
+  if have "$t"; then
+    if "$t" --help | grep -- '--ci' >/dev/null; then
+      "$t" --ci matlab
+    else
+      "$t" matlab
+    fi
+  fi
+done
+
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  M_SYS="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_SYS"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --language=c -U__cplusplus --quiet $M_INC -I "$M_SYS" matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  M_START=$SECONDS
+  cargo build --offline --locked $J --release -p ricemath-qinfo-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_qinfo_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_qinfo_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_QINFO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+  echo "MATLAB steps: $((SECONDS - M_START)) s"
+fi
+
 printf '\nGATE GREEN\n'
