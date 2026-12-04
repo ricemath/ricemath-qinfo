@@ -168,6 +168,12 @@ cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+# Keep Go tool caches in the workspace. A shared home cache is not always
+# writable, and golangci-lint's lock lives there, so two gates exit 3.
+export GOCACHE="$PWD/target/go-build"
+export STATICCHECK_CACHE="$PWD/target/staticcheck"
+export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint"
+mkdir -p "$GOCACHE" "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
