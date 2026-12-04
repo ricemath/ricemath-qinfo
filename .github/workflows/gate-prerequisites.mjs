@@ -170,3 +170,123 @@ exit 0`);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(readFileSync(count, 'utf8').trim(), '1');
 });
+
+function releaseCheck({ citation = readFileSync('CITATION.cff', 'utf8'), zenodo = readFileSync('.zenodo.json', 'utf8') } = {}) {
+  const cwd = mkdtempSync(join(root, 'release-'));
+  writeFileSync(join(cwd, 'CITATION.cff'), citation);
+  writeFileSync(join(cwd, '.zenodo.json'), zenodo);
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, 'gate must validate release files');
+  const end = source.indexOf('\nstep ', start + 1);
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end < 0 ? undefined : end)}`], {
+    cwd, encoding: 'utf8', timeout: 5000,
+  });
+}
+
+test('release files pass with empty owner fields', () => {
+  const result = releaseCheck();
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('release files reject a filled DOI in CITATION.cff', () => {
+  const result = releaseCheck({ citation: `${readFileSync('CITATION.cff', 'utf8')}\ndoi: "10.0000/example"\n` });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
+test('release files reject a filled DOI in .zenodo.json', () => {
+  const zenodo = JSON.parse(readFileSync('.zenodo.json', 'utf8'));
+  zenodo.doi = '10.0000/example';
+  const result = releaseCheck({ zenodo: JSON.stringify(zenodo) });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
+for (const [label, change] of [
+  ['title mismatch', (value) => { value.title = 'other'; }],
+  ['wrong license', (value) => { value.license = 'MIT'; }],
+  ['filled publication date', (value) => { value.publication_date = '2026-01-01'; }],
+  ['missing DOI', (value) => { delete value.doi; }],
+  ['filled creator ORCID', (value) => { value.creators[0].orcid = 'example'; }],
+  ['filled second creator ORCID', (value) => { value.creators.push({ name: 'Example', orcid: 'example' }); }],
+  ['missing creators', (value) => { delete value.creators; }],
+  ['empty creators', (value) => { value.creators = []; }],
+]) {
+  test(`release files reject Zenodo ${label}`, () => {
+    const value = JSON.parse(readFileSync('.zenodo.json', 'utf8'));
+    change(value);
+    const result = releaseCheck({ zenodo: JSON.stringify(value) });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+for (const [label, change] of [
+  ['wrong CFF version', (value) => value.replace('cff-version: 1.2.0', 'cff-version: 1.1.0')],
+  ['missing title', (value) => value.replace(/^title:.*\n/m, '')],
+  ['wrong license', (value) => value.replace('MIT OR Apache-2.0', 'MIT')],
+  ['filled release date', (value) => `${value}\ndate-released: "2026-01-01"\n`],
+  ['filled author ORCID', (value) => value.replace('authors:', 'authors:\n  - orcid: "example"')],
+]) {
+  test(`release files reject citation ${label}`, () => {
+    const result = releaseCheck({ citation: change(readFileSync('CITATION.cff', 'utf8')) });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test('release files accept explicitly empty citation owner fields', () => {
+  const citation = `${readFileSync('CITATION.cff', 'utf8')}\norcid: ""\ndoi: ""\ndate-released: ""\n`;
+  const result = releaseCheck({ citation });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('release files reject malformed Zenodo JSON', () => {
+  const result = releaseCheck({ zenodo: '{' });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: release files:/);
+});
+
+test('CI runs setup, prerequisite tests and gate on pushes and pull requests', () => {
+  const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
+  const result = workflowCheck(workflow);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const failure of [undefined, 'rustup']) {
+  test(`CI setup ${failure ? 'stops on installation failure' : 'installs prerequisites before offline fetches'}`, () => {
+    const home = mkdtempSync(join(root, 'setup-'));
+    const bin = join(home, 'bin');
+    mkdirSync(bin);
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
+      executable(join(bin, tool), `printf '%s\\n' "${tool} $*"\n${tool === failure ? 'exit 7' : 'exit 0'}`);
+    }
+    const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
+      encoding: 'utf8', timeout: 5000, env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, failure ? 7 : 0, result.stdout + result.stderr);
+    if (failure) {
+      assert.doesNotMatch(result.stdout, /cargo fetch/);
+      return;
+    }
+    for (const target of targets) assert.ok(result.stdout.includes(target), target);
+    assert.match(result.stdout, /sudo apt-get install -y .*libffi-platypus-perl.*libtest2-suite-perl.*wine64/);
+    assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 miss_hit==0\.9\.44/);
+    assert.match(result.stdout, /sudo npm install --global typescript@5\.9\.3/);
+    assert.match(result.stdout, /go install mvdan\.cc\/gofumpt@v0\.8\.0/);
+    assert.match(result.stdout, /go install golang\.org\/x\/tools\/cmd\/goimports@v0\.31\.0/);
+    assert.match(result.stdout, /go install honnef\.co\/go\/tools\/cmd\/staticcheck@v0\.8\.2/);
+    assert.match(result.stdout, /go install github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v2\.15\.0/);
+    assert.match(result.stdout, /npm install --prefix .*eslint@9 prettier@3 typescript-eslint@8 @types\/node@22/);
+    assert.match(result.stdout, /cargo fetch --locked\ncargo fetch --locked --manifest-path capi\/Cargo\.toml\n$/);
+  });
+}

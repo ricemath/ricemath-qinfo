@@ -61,6 +61,53 @@ for (const name of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 WORKFLOW_PINS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I <<'RELEASE_FILES'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    fields = {}
+    for line in citation.splitlines():
+        match = re.fullmatch(r"([a-z-]+):\s*(.*)", line)
+        if match:
+            key, value = match.groups()
+            require(key not in fields, f"duplicate citation field {key}")
+            fields[key] = value.strip()
+        owner = re.fullmatch(r'\s*(?:-\s*)?(orcid|doi|date-released):\s*(.*)', line)
+        if owner:
+            require(owner[2] == '""', f"citation {owner[1]} must be absent or an empty string")
+
+    def scalar(key):
+        value = fields.get(key, "")
+        return json.loads(value) if value.startswith('"') else value
+
+    require(scalar("cff-version") == "1.2.0", "citation cff-version must be 1.2.0")
+    title = scalar("title")
+    require(isinstance(title, str) and bool(title.strip()), "citation title is required")
+    require(fields.get("license") == '"MIT OR Apache-2.0"', "citation license must be MIT OR Apache-2.0")
+    zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+    require(isinstance(zenodo, dict), "Zenodo metadata must be an object")
+    require(zenodo.get("title") == title, "release titles must match")
+    require(zenodo.get("license") == "MIT OR Apache-2.0", "Zenodo license must be MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        require(zenodo.get(key) == "", f"Zenodo {key} must be an empty string")
+    creators = zenodo.get("creators")
+    require(isinstance(creators, list) and bool(creators), "Zenodo creators are required")
+    for creator in creators:
+        require(isinstance(creator, dict) and creator.get("orcid") == "", "creator orcid must be an empty string")
+except (OSError, ValueError, TypeError) as error:
+    raise SystemExit(f"gate: ERROR: release files: {error}") from error
+RELEASE_FILES
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
