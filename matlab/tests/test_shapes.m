@@ -34,6 +34,21 @@ end
 %! choi = [1 0 0 1 0 0 0 0 0 0 0 0 1 0 0 1];
 %! unit = [1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1];
 %! cases = { ...
+%!   'hermitian_eigenvalues', {[1 0 0 0]}, 'AB', 'AA', 1;
+%!   'psd_sqrt', {[1 0 0 0]}, 'BAAA', 'AAAA', 1;
+%!   'purity', {[1 0 0 0]}, 'B', 'A', 1;
+%!   'bloch_vector', {[1 0 0 0]}, 'AAB', 'AAA', 1;
+%!   'density_from_bloch', {[0 0 1]}, 'BAAA', 'AAAA', 1;
+%!   'concurrence', {pure}, 'A', 'A', 1;
+%!   'entanglement_of_formation', {pure}, 'A', 'A', 1;
+%!   'shannon_entropy', {[1]}, 'A', 'A', 1;
+%!   'von_neumann_entropy', {[1 0 0 0]}, 'A', 'A', 1;
+%!   'renyi_entropy', {[1 0 0 0], 2}, 'A', 'A', 1;
+%!   'relative_entropy', {[1 0 0 0], [1 0 0 0]}, 'A', 'A', 1;
+%!   'fidelity', {[1 0 0 0], [1 0 0 0]}, 'B', 'A', 1;
+%!   'trace_distance', {[1 0 0 0], [1 0 0 0]}, 'A', 'A', 1;
+%!   'bures_distance', {[1 0 0 0], [1 0 0 0]}, 'A', 'A', 1;
+%!   'hilbert_schmidt_distance', {[1 0 0 0], [1 0 0 0]}, 'A', 'A', 1;
 %!   'hermitian_eigen', {2, [1 0 0 0]}, 'AB', 'AA', 2;
 %!   'density_from_ket', {2, [1 0]}, 'BAAA', 'AAAA', 2;
 %!   'kron', {2, [1 0 0 0], 2, [1 0 0 0]}, 'BAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 4;
