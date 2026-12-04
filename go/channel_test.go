@@ -3,6 +3,7 @@ package qinfo
 import (
 	"errors"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
@@ -156,26 +157,19 @@ func completeChannel[T Float](t *testing.T, k []Complex[T]) {
 
 func channelNear[T Float](t *testing.T, got, want []Complex[T], factor float64) {
 	t.Helper()
-	if len(got) != len(want) {
-		t.Fatalf("lengths %d != %d", len(got), len(want))
-	}
-	for i, g := range got {
-		if !closeTo(g.Re, want[i].Re, factor) || !closeTo(g.Im, want[i].Im, factor) {
-			t.Fatalf("entry %d: %v, want %v", i, g, want[i])
-		}
+	if !slices.EqualFunc(got, want, func(a, b Complex[T]) bool {
+		return closeTo(a.Re, b.Re, factor) && closeTo(a.Im, b.Im, factor)
+	}) {
+		t.Fatalf("got %v, want %v (bound %g eps)", got, want, factor)
 	}
 }
 
 func channelBits[T Float](t *testing.T, got, want []Complex[T]) {
 	t.Helper()
-	if len(got) != len(want) {
-		t.Fatalf("lengths %d != %d", len(got), len(want))
-	}
-	wantFlat := flat(want)
-	for i, g := range flat(got) {
-		if math.Float64bits(float64(g)) != math.Float64bits(float64(wantFlat[i])) {
-			t.Fatalf("component %d: bits differ", i)
-		}
+	if !slices.EqualFunc(flat(got), flat(want), func(a, b T) bool {
+		return math.Float64bits(float64(a)) == math.Float64bits(float64(b))
+	}) {
+		t.Fatal("components differ by bits")
 	}
 }
 
