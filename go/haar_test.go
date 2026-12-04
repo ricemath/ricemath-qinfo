@@ -4,6 +4,7 @@ import "testing"
 
 // Given generated samples, when Haar APIs run, then both precisions match O/X and error kinds.
 func TestHaarStateHaarUnitaryReplay(t *testing.T) { haarReplay[float64](t); haarReplay[float32](t) }
+
 func haarReplay[T Float](t *testing.T) {
 	for _, unitary := range []bool{false, true} {
 		name, want := "haar_state", 7
@@ -32,6 +33,7 @@ func TestHaarStateHaarUnitaryProperties(t *testing.T) {
 	haarProperties[float64](t)
 	haarProperties[float32](t)
 }
+
 func haarGrid[T Float](d int) []T {
 	a := make([]T, 2*d*d)
 	for k := range a {
@@ -45,6 +47,7 @@ func haarGrid[T Float](d int) []T {
 	}
 	return a
 }
+
 func haarProperties[T Float](t *testing.T) {
 	for _, d := range []int{1, 2, 3, 8} {
 		a, u, psi, first := haarGrid[T](d), zeros[T](d*d+1), zeros[T](d+1), make([]T, 2*d)

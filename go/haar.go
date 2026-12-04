@@ -60,6 +60,7 @@ func HaarUnitary[T Float](d int, normals []T, out []Complex[T]) error {
 	}
 	return nil
 }
+
 func checkNormals[T Float](normals []T, n int) error {
 	if len(normals) != n {
 		return &InvalidInputError{"normals", "has the wrong length"}

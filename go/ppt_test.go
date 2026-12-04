@@ -7,6 +7,7 @@ func TestLogNegativityCcnrNormPartialTransposeRealignReplay(t *testing.T) {
 	pptReplay[float64](t)
 	pptReplay[float32](t)
 }
+
 func pptReplay[T Float](t *testing.T) {
 	for group, names := range [][]string{{"partial_transpose", "negativity", "log_negativity"}, {"realign", "ccnr_norm"}} {
 		path, want := replayPath[T](), 47
@@ -56,6 +57,7 @@ func TestLogNegativityCcnrNormProperties(t *testing.T) {
 	pptProperties[float64](t)
 	pptProperties[float32](t)
 }
+
 func pptProperties[T Float](t *testing.T) {
 	for _, dims := range [][2]int{{1, 1}, {2, 2}, {2, 3}, {3, 2}} {
 		da, db := dims[0], dims[1]
@@ -78,6 +80,10 @@ func pptProperties[T Float](t *testing.T) {
 			}
 		}
 	}
+	pptValues[T](t)
+}
+
+func pptValues[T Float](t *testing.T) {
 	for _, p := range []T{0, .5, 1} {
 		rho, w := zeros[T](16), zeros[T](49)
 		for i := range 4 {

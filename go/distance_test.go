@@ -7,6 +7,7 @@ func TestFidelityBuresDistanceHilbertSchmidtDistanceJensenShannonDivergenceRepla
 	distanceReplay[float64](t)
 	distanceReplay[float32](t)
 }
+
 func distanceReplay[T Float](t *testing.T) {
 	for group, names := range [][]string{{"fidelity", "trace_distance", "bures_distance"}, {"hilbert_schmidt_distance", "jensen_shannon_divergence"}} {
 		path, want := replayPath[T](), 42
@@ -29,6 +30,7 @@ func distanceReplay[T Float](t *testing.T) {
 		requireProperty(t, total == want, total, want)
 	}
 }
+
 func distanceCall[T Float](name string, d int, r, s, w []Complex[T]) (T, error) {
 	switch name {
 	case "fidelity":
@@ -49,6 +51,7 @@ func TestFidelityBuresDistanceProperties(t *testing.T) {
 	distanceProperties[float64](t)
 	distanceProperties[float32](t)
 }
+
 func distanceProperties[T Float](t *testing.T) {
 	states := [][]Complex[T]{{{1, 0}, {0, 0}, {0, 0}, {0, 0}}, {{0, 0}, {0, 0}, {0, 0}, {1, 0}}, {{.5, 0}, {.5, 0}, {.5, 0}, {.5, 0}}, {{.5, 0}, {0, 0}, {0, 0}, {.5, 0}}, {{.75, 0}, {0, 0}, {0, 0}, {.25, 0}}, {{2, 0}, {0, 0}, {0, 0}, {2, 0}}, {{.625, 0}, {.125, -.25}, {.125, .25}, {.375, 0}}}
 	w := zeros[T](16)
@@ -88,6 +91,7 @@ func distanceProperties[T Float](t *testing.T) {
 	}
 	distanceErrors(t, states[3], w)
 }
+
 func distanceErrors[T Float](t *testing.T, r, w []Complex[T]) {
 	bad := []Complex[T]{{1, 0}, {0, 0}, {0, 0}, {-.125, 0}}
 	for _, name := range []string{"fidelity", "bures_distance", "jensen_shannon_divergence"} {

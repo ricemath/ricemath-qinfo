@@ -60,6 +60,7 @@ func prepareDistance[T Float](d int, rho, sigma, work []Complex[T], blocks int) 
 	}
 	return firstError(checkHermitian("rho", d, rho), checkHermitian("sigma", d, sigma), checkRoom("work", len(work), blocks*d*d))
 }
+
 func renameInput(e error, old, name string) error {
 	var bad *InvalidInputError
 	if errors.As(e, &bad) && bad.Name == old {
@@ -67,6 +68,7 @@ func renameInput(e error, old, name string) error {
 	}
 	return e
 }
+
 func fidelitySum[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	dd := d * d
 	s, t, middle := work[:dd], work[dd:2*dd], work[2*dd:3*dd]
