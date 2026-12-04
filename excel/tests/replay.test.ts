@@ -17,38 +17,23 @@ function argumentsFor(name: string, i: number[], a: number[]): (number | number[
   const d = Number(i[0]),
     db = Number(i[1]),
     size = 2 * d * d;
-  switch (name) {
-    case "kron":
-      return [d, range(a.slice(0, size)), db, range(a.slice(size))];
-    case "partial_trace":
-      return [d, db, Number(i[2]), range(a)];
-    case "pauli_expectation":
-      return [range(i), range(a)];
-    case "partial_trace_multi":
-    case "permute_subsystems":
-      return [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)];
-    case "qubit_channel_kraus":
-      return [d, Number(a[0])];
-    case "pauli_channel_kraus":
-    case "generalized_amplitude_damping_kraus":
-      return a;
-    case "renyi_entropy":
-    case "depolarize":
-      return [d, Number(a[0]), range(a.slice(1))];
-    case "process_fidelity":
-    case "average_gate_fidelity":
-      return [d, range(a.slice(0, 2 * db)), range(a.slice(2 * db))];
-    case "apply_kraus":
-      return [d, range(a.slice(0, -size)), range(a.slice(-size))];
-    case "relative_entropy":
-      return [d, range(a.slice(0, size)), range(a.slice(size))];
-    case "conditional_entropy":
-    case "mutual_information":
-    case "i_concurrence":
-      return [d, db, range(a)];
-    default:
-      return i.length ? [d, range(a)] : [range(a)];
-  }
+  const split = (n: number): number[][][] => [range(a.slice(0, n)), range(a.slice(n))];
+  const special: Record<string, (number | number[][])[]> = {
+    kron: [d, range(a.slice(0, size)), db, range(a.slice(size))],
+    partial_trace: [d, db, Number(i[2]), range(a)],
+    pauli_expectation: [range(i), range(a)],
+    partial_trace_multi: [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)],
+    permute_subsystems: [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)],
+    qubit_channel_kraus: [d, Number(a[0])],
+    pauli_channel_kraus: a, generalized_amplitude_damping_kraus: a,
+    renyi_entropy: [d, Number(a[0]), range(a.slice(1))],
+    depolarize: [d, Number(a[0]), range(a.slice(1))],
+    process_fidelity: [d, ...split(2 * db)], average_gate_fidelity: [d, ...split(2 * db)],
+    apply_kraus: [d, ...split(a.length - size)], relative_entropy: [d, ...split(size)],
+    conditional_entropy: [d, db, range(a)], mutual_information: [d, db, range(a)],
+    i_concurrence: [d, db, range(a)],
+  };
+  return special[name] ?? (i.length ? [d, range(a)] : [range(a)]);
 }
 await test("Given the part 2 API, when inspected, then all 25 functions exist", (): void => {
   for (const name of required) assert.equal(typeof bound[name], "function", name);
@@ -64,18 +49,12 @@ await test("Given native results, when replayed through custom functions, then b
   for (const row of rows) {
     const [, , name = "", id = "", ints = "-", args = "-", code = "0", output = "-"] = row;
     const fn = bound[name];
-    if (!fn) {
-      unbound++;
-      continue;
-    }
-    const source = await fixture(id);
-    assert.equal(source.function, name, id);
+    if (!fn) { unbound++; continue; }
+    assert.equal((await fixture(id)).function, name, id);
     const invoke = (): number | number[][] =>
       fn(...argumentsFor(name, list(ints).map(Number), list(args).map(fromBits)));
     if (Number(code)) {
-      const kind = Number(code) & 255;
-      const expected = kind === 1 || kind === 2 ? /#NUM!:/ : /#VALUE!:/;
-      assert.throws(invoke, expected, id);
+      assert.throws(invoke, (Number(code) & 255) <= 2 ? /#NUM!:/ : /#VALUE!:/, id);
     } else {
       const value = invoke();
       if (typeof value !== "number") {
@@ -88,17 +67,10 @@ await test("Given native results, when replayed through custom functions, then b
     seen.add(name);
     replayed++;
   }
-  for (const name of [
-    ...required,
-    "bloch_vector",
-    "density_from_bloch",
-    "pauli_expectation",
-    "gell_mann_vector",
-  ])
+  for (const name of Object.keys(functions))
     assert.ok(seen.has(name), `missing replay ${name}`);
   console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
 });
-
 await test("Given invalid integers and enums, when called, then Excel reports NUM", (): void => {
   for (const [name, args] of [
     ["qubit_channel_kraus", [-1, 0.5]],
@@ -115,14 +87,12 @@ await test("Given invalid integers and enums, when called, then Excel reports NU
     assert.throws((): unknown => fn(...args), /#NUM!:/);
   }
 });
-
 await test("Given custom function help, when read, then each JSDoc tag has its own line", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const line of source.split("\n")) {
     assert.ok((line.match(/@(customfunction|param|returns)\b/g)?.length ?? 0) <= 1, line);
   }
 });
-
 await test("Given empty lists and IEEE bits, when decoded, then missing values stay empty and bits survive", (): void => {
   assert.deepEqual(list("-"), []);
   const patterns = bits([0, -0, Number.MIN_VALUE, Number.MAX_VALUE, Infinity, -Infinity]);
