@@ -10,3 +10,4 @@ All 9 Node tests pass; 1292 Excel rows and 2584 wasm rows match native bits. Cor
 The full gate found one duplicate match arm in the native producer; merged it. The direct tests also needed two condition simplifications to meet the existing complexity limit, with no lint exceptions.
 JavaScript strict lint is clean. Full gate has passed fixture/spec checks, rustfmt, clippy, and lint baselines; awaiting remaining language checks.
 Strict TypeScript checks pass for source and tests; diff whitespace is clean. No dependency or fixture changes; the gate is compiling the workspace tests with two jobs.
+Workspace testing exposed two stale wasm metadata/error assertions at the former function-count boundary. Updated them from 43 to 54; running the wasm library tests before restarting the gate.
