@@ -17,6 +17,7 @@ function argumentsFor(name: string, i: number[], a: number[]): (number | number[
   const special: Record<string, (number | number[][])[]> = {
     kron: [d, range(a.slice(0, size)), db, range(a.slice(size))],
     partial_trace: [d, db, Number(i[2]), range(a)],
+    partial_transpose: [d, db, Number(i[2]), range(a)],
     pauli_expectation: [range(i), range(a)],
     partial_trace_multi: [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)],
     permute_subsystems: [range(i.slice(1, 1 + d)), range(i.slice(1 + d)), range(a)],
@@ -29,6 +30,17 @@ function argumentsFor(name: string, i: number[], a: number[]): (number | number[
     average_gate_fidelity: [d, ...split(2 * db)],
     apply_kraus: [d, ...split(a.length - size)],
     relative_entropy: [d, ...split(size)],
+    fidelity: [d, ...split(size)],
+    trace_distance: [d, ...split(size)],
+    bures_distance: [d, ...split(size)],
+    hilbert_schmidt_distance: [d, ...split(size)],
+    jensen_shannon_divergence: [d, ...split(size)],
+    negativity: [d, db, range(a)],
+    log_negativity: [d, db, range(a)],
+    realign: [d, db, range(a)],
+    ccnr_norm: [d, db, range(a)],
+    kraus_from_stinespring: [d, db, range(a)],
+    complementary_channel: [d, ...split(2 * db)],
     conditional_entropy: [d, db, range(a)],
     mutual_information: [d, db, range(a)],
     i_concurrence: [d, db, range(a)],
@@ -36,21 +48,18 @@ function argumentsFor(name: string, i: number[], a: number[]): (number | number[
   return special[name] ?? (i.length ? [d, range(a)] : [range(a)]);
 }
 await test("Given native results, when replayed through custom functions, then bits and Excel errors agree", async (): Promise<void> => {
-  assert.equal(Object.keys(bound).length, 29, "four existing and 25 new custom functions");
   const rows = await results();
   const path = process.env.RICEMATH_QINFO_WASM;
   assert.ok(path, "RICEMATH_QINFO_WASM must name the wasm module");
-  setEngine(await load(await readFile(path)));
-  let replayed = 0,
-    unbound = 0;
+  const q = await load(await readFile(path));
+  setEngine(q);
+  requireBindings(Object.keys(q.f64), bound);
+  let replayed = 0;
   const seen = new Set<string>();
   for (const row of rows) {
     const [, , name = "", id = "", ints = "-", args = "-", code = "0", output = "-"] = row;
     const fn = bound[name];
-    if (!fn) {
-      unbound++;
-      continue;
-    }
+    assert.ok(fn, `missing custom function ${name}`);
     assert.equal(await fixture(id), name, id);
     const invoke = (): number | number[][] =>
       fn(...argumentsFor(name, list(ints).map(Number), list(args).map(fromBits)));
@@ -59,7 +68,15 @@ await test("Given native results, when replayed through custom functions, then b
     } else {
       const value = invoke();
       if (typeof value !== "number") {
-        if ((name.endsWith("_kraus") && name !== "apply_kraus") || name === "hermitian_eigen")
+        if (
+          [
+            "qubit_channel_kraus",
+            "pauli_channel_kraus",
+            "generalized_amplitude_damping_kraus",
+            "kraus_from_choi",
+            "hermitian_eigen",
+          ].includes(name)
+        )
           assert.equal(value.length, 1, id);
         else for (const column of value) assert.equal(column.length, 1, id);
       }
@@ -69,7 +86,8 @@ await test("Given native results, when replayed through custom functions, then b
     replayed++;
   }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `missing replay ${name}`);
-  console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
+  assert.equal(replayed, rows.length);
+  console.log(`Excel replay: ${String(replayed)} f64 lines; all members bound`);
 });
 await test("Given invalid integers and enums, when called, then Excel reports NUM", (): void => {
   for (const [name, args] of [
@@ -86,4 +104,17 @@ await test("Given invalid integers and enums, when called, then Excel reports NU
     assert.ok(fn);
     assert.throws((): unknown => fn(...args), /#NUM!:/);
   }
+});
+
+function requireBindings(members: string[], bindings: Record<string, Binding>): void {
+  for (const member of members.filter((name: string): boolean => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+    assert.ok(Object.hasOwn(bindings, name), `missing custom function ${member}`);
+  }
+}
+await test("Given an unbound wrapper member, when coverage is checked, then its name is reported", (): void => {
+  assert.throws(
+    (): void => requireBindings(["call", "traceDistance"], {}),
+    /missing custom function traceDistance/,
+  );
 });
