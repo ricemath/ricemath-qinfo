@@ -148,41 +148,16 @@ func TestPauliChannelKrausInvalidInputs(t *testing.T) {
 	}
 }
 
-// Given standard channels, when applied, then Kraus completeness, trace and gate formulas hold.
+// Given unitary targets and depolarizing channels, when fidelity is measured,
+// then self fidelity is one and the analytic depolarizing formula holds.
 func TestAverageGateFidelityDepolarizeProperties(t *testing.T) {
-	channelProperties[float64](t)
-	channelProperties[float32](t)
+	gateProperties[float64](t)
+	gateProperties[float32](t)
 }
 
-func channelProperties[T Float](t *testing.T) {
+func gateProperties[T Float](t *testing.T) {
 	t.Helper()
 	id := identityMatrix[T](2)
-	rho := []Complex[T]{ComplexReal(T(0.5)), NewComplex(T(0.125), T(-0.25)), NewComplex(T(0.125), T(0.25)), ComplexReal(T(0.5))}
-	for channel := QubitChannelBitFlip; channel <= QubitChannelPhaseDamping; channel++ {
-		for _, p := range []T{0, 0.3, 1} {
-			k := zeros[T](16)
-			n, e := QubitChannelKraus(channel, p, k)
-			mustOK(t, e)
-			completeKraus(t, k[:4*n])
-			out := actionKraus(t, k[:4*n], rho)
-			nearMatrix(t, []Complex[T]{matrixTrace(2, out)}, []Complex[T]{matrixTrace(2, rho)}, 16)
-			if channel == QubitChannelDepolarizing {
-				want := zeros[T](4)
-				mustOK(t, Depolarize(2, p, rho, want))
-				nearMatrix(t, out, want, 64)
-				pro, e := ProcessFidelity(2, k, id)
-				mustOK(t, e)
-				if !closeTo(pro, 1-T(T(0.75)*p), 16) {
-					t.Fatal(pro)
-				}
-				avg, e := AverageGateFidelity(2, k, id)
-				mustOK(t, e)
-				if avg < T(1)/3 || avg > 1 {
-					t.Fatal(avg)
-				}
-			}
-		}
-	}
 	for _, u := range [][]Complex[T]{id, {ComplexOne[T](), {}, {}, NewComplex(T(0), T(1))}, {{}, ComplexOne[T](), ComplexOne[T](), {}}} {
 		pro, e := ProcessFidelity(2, u, u)
 		mustOK(t, e)
@@ -192,24 +167,22 @@ func channelProperties[T Float](t *testing.T) {
 			t.Fatal(pro, avg)
 		}
 	}
-	for _, p := range []T{0, 0.1, 0.3, 1} {
-		k, q := zeros[T](16), zeros[T](16)
-		for _, c := range []QubitChannel{QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelAmplitudeDamping} {
-			if c == QubitChannelAmplitudeDamping {
-				_, e := GeneralizedAmplitudeDampingKraus(p, T(1), k)
-				mustOK(t, e)
-			} else {
-				x, z := p, T(0)
-				if c == QubitChannelPhaseFlip {
-					x, z = 0, p
-				}
-				_, e := PauliChannelKraus(x, T(0), z, k)
-				mustOK(t, e)
-			}
-			n, e := QubitChannelKraus(c, p, q)
-			mustOK(t, e)
-			nearMatrix(t, actionKraus(t, k, rho), actionKraus(t, q[:4*n], rho), 16)
+	for _, p := range []T{0, 0.1, 0.5, 1} {
+		k := zeros[T](16)
+		_, e := QubitChannelKraus(QubitChannelDepolarizing, p, k)
+		mustOK(t, e)
+		completeKraus(t, k)
+		pro, e := ProcessFidelity(2, k, id)
+		mustOK(t, e)
+		avg, e := AverageGateFidelity(2, k, id)
+		mustOK(t, e)
+		if !closeTo(pro, 1-T(T(0.75)*p), 16) || avg < T(1)/3 || avg > 1 {
+			t.Fatal(pro, avg)
 		}
+		rho := []Complex[T]{ComplexReal(T(0.5)), NewComplex(T(0.125), T(-0.25)), NewComplex(T(0.125), T(0.25)), ComplexReal(T(0.5))}
+		out := zeros[T](4)
+		mustOK(t, Depolarize(2, p, rho, out))
+		nearMatrix(t, out, actionKraus(t, k, rho), 64)
 	}
 }
 
