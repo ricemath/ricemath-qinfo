@@ -7,7 +7,14 @@ import (
 )
 
 // Given the reference tables, when each channel API runs, then O/X bounds and error names hold.
-func TestApplyKrausReplay(t *testing.T) { channelReplay[float64](t); channelReplay[float32](t) }
+func TestApplyKrausReplay(t *testing.T) {
+	channelReplay[float64](t)
+	channelReplay[float32](t)
+	replayGateFidelity[float64](t)
+	replayGateFidelity[float32](t)
+	replayPauliChannels[float64](t)
+	replayPauliChannels[float32](t)
+}
 func channelReplay[T Float](t *testing.T) {
 	t.Helper()
 	total := 0
@@ -34,6 +41,9 @@ func channelReplay[T Float](t *testing.T) {
 	if total != 63 {
 		t.Fatal(total)
 	}
+}
+func replayGateFidelity[T Float](t *testing.T) {
+	t.Helper()
 	path := "../tests/data/gate_fidelity"
 	if is32[T]() {
 		path += "_f32"
@@ -57,12 +67,15 @@ func channelReplay[T Float](t *testing.T) {
 	if count != 380 {
 		t.Fatal(count)
 	}
-	path = "../tests/data/pauli_channels"
+}
+func replayPauliChannels[T Float](t *testing.T) {
+	t.Helper()
+	path := "../tests/data/pauli_channels"
 	if is32[T]() {
 		path += "_f32"
 	}
 	path += ".tsv"
-	count = 0
+	count := 0
 	for _, name := range []string{"pauli_channel_kraus", "generalized_amplitude_damping_kraus"} {
 		r := replay(t, path, name, func(_ string, _ []int, a []T) ([]T, error) {
 			out := zeros[T](16)
@@ -139,6 +152,70 @@ func TestPauliChannelKrausInvalidInputs(t *testing.T) {
 			if z != ComplexOne[float64]() {
 				t.Fatal("output changed on error")
 			}
+		}
+	}
+}
+
+// Given standard channels, when applied, then Kraus completeness, trace and gate formulas hold.
+func TestAverageGateFidelityDepolarizeProperties(t *testing.T) {
+	channelProperties[float64](t)
+	channelProperties[float32](t)
+}
+func channelProperties[T Float](t *testing.T) {
+	t.Helper()
+	id := identityMatrix[T](2)
+	rho := []Complex[T]{ComplexReal(T(0.5)), NewComplex(T(0.125), T(-0.25)), NewComplex(T(0.125), T(0.25)), ComplexReal(T(0.5))}
+	for channel := QubitChannelBitFlip; channel <= QubitChannelPhaseDamping; channel++ {
+		for _, p := range []T{0, 0.3, 1} {
+			k := zeros[T](16)
+			n, e := QubitChannelKraus(channel, p, k)
+			mustOK(t, e)
+			completeKraus(t, k[:4*n])
+			out := actionKraus(t, k[:4*n], rho)
+			nearMatrix(t, []Complex[T]{matrixTrace(2, out)}, []Complex[T]{matrixTrace(2, rho)}, 16)
+			if channel == QubitChannelDepolarizing {
+				want := zeros[T](4)
+				mustOK(t, Depolarize(2, p, rho, want))
+				nearMatrix(t, out, want, 64)
+				pro, e := ProcessFidelity(2, k, id)
+				mustOK(t, e)
+				if !closeTo(pro, 1-T(T(0.75)*p), 16) {
+					t.Fatal(pro)
+				}
+				avg, e := AverageGateFidelity(2, k, id)
+				mustOK(t, e)
+				if avg < T(1)/3 || avg > 1 {
+					t.Fatal(avg)
+				}
+			}
+		}
+	}
+	for _, u := range [][]Complex[T]{id, {ComplexOne[T](), {}, {}, NewComplex(T(0), T(1))}, {{}, ComplexOne[T](), ComplexOne[T](), {}}} {
+		pro, e := ProcessFidelity(2, u, u)
+		mustOK(t, e)
+		avg, e := AverageGateFidelity(2, u, u)
+		mustOK(t, e)
+		if !closeTo(pro, 1, 16) || !closeTo(avg, 1, 16) {
+			t.Fatal(pro, avg)
+		}
+	}
+	for _, p := range []T{0, 0.1, 0.3, 1} {
+		k, q := zeros[T](16), zeros[T](16)
+		for _, c := range []QubitChannel{QubitChannelBitFlip, QubitChannelPhaseFlip, QubitChannelAmplitudeDamping} {
+			if c == QubitChannelAmplitudeDamping {
+				_, e := GeneralizedAmplitudeDampingKraus(p, T(1), k)
+				mustOK(t, e)
+			} else {
+				x, z := p, T(0)
+				if c == QubitChannelPhaseFlip {
+					x, z = 0, p
+				}
+				_, e := PauliChannelKraus(x, T(0), z, k)
+				mustOK(t, e)
+			}
+			n, e := QubitChannelKraus(c, p, q)
+			mustOK(t, e)
+			nearMatrix(t, actionKraus(t, k, rho), actionKraus(t, q[:4*n], rho), 16)
 		}
 	}
 }
