@@ -15,7 +15,7 @@ and does not call the C library. The module is not published.
 | 6 | Partial transpose, negativity and realignment | done |
 | 7 | Channel representations and state functions; complete API coverage | done |
 | 8 | User guide, checked examples and README link | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -222,3 +222,39 @@ Invalid input: true
 Argument: d; reason: must be in 1 ..= MAX_DIM
 Error: invalid input d: must be in 1 ..= MAX_DIM
 ```
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-qinfo-rust/go/cgo` (package `qinfocgo`) returns the Rust results
+through the C library. Build the static library from the repository root before building a cgo caller:
+
+```sh
+cargo build --release -p ricemath-qinfo-capi
+```
+
+A C compiler and cgo are required. Import the existing `qinfo` package for complex numbers and enum types.
+All 54 computation functions currently declared in the C header have wrappers: unsuffixed functions use `float64`,
+and the `F32` suffix selects `float32`. The header has grown beyond the earlier 34-function scope; no current
+computation function is restricted to pure Go. Error types and input names are those of `qinfo`.
+Each call owns its error record; callers supply output and scratch slices, which must not overlap mutable buffers.
+With `CGO_ENABLED=0`, only the package documentation is built and no C archive is linked.
+
+The agreement test replays all 505 main fixture rows in both precisions against the oracle and pure Go.
+Of the 411 value rows per precision, 348 in float64 and 369 in float32 had identical result bits in this run.
+Kraus decompositions are compared through the Choi matrices they rebuild, as specified by the fixtures.
+The test also checks invalid-input names and no-value errors, and eight concurrent callers check per-call details.
+
+One run with `go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Intel(R) Xeon(R) CPU E5-2650 v4 @ 2.20GHz:
+
+| Benchmark | ns/op |
+| --- | ---: |
+| BlochVectorGo | 11978 |
+| BlochVectorCgo | 21755 |
+| SuperoperatorFromChoiGo | 1991 |
+| SuperoperatorFromChoiCgo | 31771 |
+
+The timed loops call the functions directly; fixture loading and buffer creation happen before timing.
+Bloch uses the first good row in `values.tsv`; reshuffling uses the first good row in `tests/data/choi_superop.tsv`,
+because it has no row in `values.tsv`. A single iteration includes first-call costs and does not predict steady-state speed.
+Choose pure Go by default for simple builds, portability and small-call overhead. Choose cgo when exact Rust
+computation results are needed and a host C toolchain and the Rust static archive are available.
