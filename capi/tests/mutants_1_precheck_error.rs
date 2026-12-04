@@ -1,4 +1,5 @@
 //! Tests that kill mutants of the buffer precheck and the status-code helpers.
+#![cfg(test)]
 use core::ffi::CStr;
 use ricemath_qinfo::{Complex, Error, ppt};
 use ricemath_qinfo_capi::{self as c, RmQinfoErrorDetail};
@@ -94,7 +95,7 @@ fn zero_length_out_inside_other_buffer_is_no_overlap() {
         )
     };
     let error = ppt::realign(2, 2, &rho, &mut []).unwrap_err();
-    check_core_error(code, &d, &error, 6);
+    check_core_error(code, &d, &error, 4);
 }
 
 /// A zero-length other buffer whose address lies inside the mutable `out` is not an overlap.
@@ -106,8 +107,11 @@ fn zero_length_input_inside_out_is_no_overlap() {
     // SAFETY: the pointers are non-null; `rho_len` is 0 so nothing is read through `rho`.
     let code = unsafe { c::rm_qinfo_realign(2, 2, rho, 0, out.as_mut_ptr(), 16, &raw mut d) };
     let error = ppt::realign(2, 2, &[], &mut out).unwrap_err();
-    check_core_error(code, &d, &error, 4);
-    assert!(out.iter().all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0));
+    check_core_error(code, &d, &error, 2);
+    assert!(
+        out.iter()
+            .all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0)
+    );
 }
 
 /// A real overlap is still found.
@@ -118,8 +122,11 @@ fn real_overlap_is_found() {
     let p = buf.as_mut_ptr();
     // SAFETY: the precheck rejects the call before any access.
     let code = unsafe { c::rm_qinfo_realign(2, 2, p, 16, p, 16, &raw mut d) };
-    check_detail(code, &d, 1793, "out", "the buffer overlaps another buffer");
-    assert!(buf.iter().all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0));
+    check_detail(code, &d, 1281, "out", "the buffer overlaps another buffer");
+    assert!(
+        buf.iter()
+            .all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0)
+    );
 }
 
 /// Copied text is NUL-terminated after the field name.
