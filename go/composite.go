@@ -56,27 +56,8 @@ func PartialTrace[T Float](da int, db int, keep Subsystem, rho []Complex[T], out
 	if keep != SubsystemA && keep != SubsystemB {
 		return &InvalidInputError{"keep", "must be A or B"}
 	}
-	kept, traced := da, db
-	if keep == SubsystemB {
-		kept, traced = db, da
-	}
-	if e := checkRoom("out", len(out), kept*kept); e != nil {
-		return e
-	}
-	for i := range kept {
-		for j := range kept {
-			sum := ComplexZero[T]()
-			for k := range traced {
-				row, col := i*db+k, j*db+k
-				if keep == SubsystemB {
-					row, col = k*db+i, k*db+j
-				}
-				sum = sum.Add(rho[row*n+col])
-			}
-			out[i*kept+j] = sum
-		}
-	}
-	return nil
+	_, e := PartialTraceMulti([]int{da, db}, []bool{keep == SubsystemA, keep == SubsystemB}, rho, out)
+	return e
 }
 
 func checkDims(dims []int) (int, error) {
@@ -183,17 +164,10 @@ func validPermutation(dims, perm []int) bool {
 	if len(perm) != len(dims) {
 		return false
 	}
-	for s := range dims {
-		found := false
-		for _, p := range perm {
-			if p == s {
-				found = true
-				break
-			}
-		}
-		if !found {
-			return false
-		}
+	seen := make([]bool, len(dims))
+	for _, p := range perm {
+		if p < 0 || p >= len(dims) || seen[p] { return false }
+		seen[p] = true
 	}
 	return true
 }
