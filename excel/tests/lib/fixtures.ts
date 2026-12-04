@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 export const list = (text: string, separator = ","): string[] =>
   text === "-" ? [] : text.split(separator);
@@ -52,31 +52,12 @@ export async function results(): Promise<string[][]> {
     })
     .filter((row: string[]): boolean => row[1] === "f64");
 }
-const fixtures = new Map<string, Record<string, string>>();
 export async function fixture(id: string): Promise<Record<string, string>> {
-  if (!fixtures.size) {
-    for (const folder of ["fixtures", "data"]) {
-      const base = new URL(`../../../tests/${folder}/`, import.meta.url);
-      for (const name of (await readdir(base)).filter((name: string): boolean =>
-        name.endsWith(".tsv"),
-      )) {
-        const lines = (await readFile(new URL(name, base), "utf8")).split("\n");
-        const header =
-          lines.find((row: string): boolean => !row.startsWith("#"))?.split("\t") ?? [];
-        lines.forEach((line: string, i: number): void => {
-          if (!line || line.startsWith("#") || line.startsWith("function\t")) return;
-          const fields = line.split("\t");
-          fixtures.set(
-            `${name}:${String(i + 1)}`,
-            Object.fromEntries(
-              header.map((key: string, j: number): [string, string] => [key, fields[j] ?? ""]),
-            ),
-          );
-        });
-      }
-    }
-  }
-  const row = fixtures.get(id);
-  assert.ok(row, `missing fixture ${id}`);
-  return row;
+  const [name = "", line = "0"] = id.split(":");
+  const folder = name.startsWith("values") ? "fixtures" : "data";
+  const lines = (await readFile(new URL(`../../../tests/${folder}/${name}`, import.meta.url), "utf8")).split("\n");
+  const header = lines.find((row: string): boolean => !row.startsWith("#"))?.split("\t") ?? [];
+  const fields = lines[Number(line) - 1]?.split("\t") ?? [];
+  assert.ok(fields.length >= header.length, `missing fixture ${id}`);
+  return Object.fromEntries(header.map((key: string, i: number): [string, string] => [key, fields[i] ?? ""]));
 }

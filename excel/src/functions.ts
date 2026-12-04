@@ -78,7 +78,7 @@ export function gell_mann_vector(d: number, rho: number[][]): number[][] {
 type Range = number[][];
 type Inputs<T> = { [P in keyof T]: T[P] extends number ? number : Range };
 type Methods = ReturnType<typeof engine>["f64"];
-function bind<K extends keyof Methods>(name: K, kinds: string, row = false) {
+function bind<K extends keyof Methods>(name: K, kinds: string) {
   return (...args: Inputs<Parameters<Methods[K]>>): number | Range =>
     call((): number | Range => {
       const values = args.map((v: number | Range, i: number) => {
@@ -95,14 +95,14 @@ function bind<K extends keyof Methods>(name: K, kinds: string, row = false) {
           return n;
         });
       });
-      const fn = engine().f64[name] as (...values: typeof values) =>
+      const fn = engine().f64[name] as (...parameters: typeof values) =>
         number | ArrayLike<number> | { count: number; operators: ArrayLike<number> } |
         { values: ArrayLike<number>; vectors: ArrayLike<number> };
       const value = fn(...values);
       if (typeof value === "number") return value;
       if ("count" in value) return [[value.count, ...Array.from(value.operators)]];
       if ("vectors" in value) return [[...Array.from(value.values), ...Array.from(value.vectors)]];
-      return row ? [Array.from(value)] : column(value);
+      return column(value);
     });
 }
 /** Build a matrix from generalized Bloch coordinates.
