@@ -158,3 +158,14 @@ func requireProperty(t *testing.T, condition bool, message ...any) {
 		t.Fatal(message...)
 	}
 }
+
+// Given excess scratch capacity, when solving, then its unused tail cannot affect convergence.
+func TestHermitianEigenWorkTail(t *testing.T) {
+	a := []Complex[float64]{{2, 0}, {0, -1}, {0, 1}, {2, 0}}
+	w := zeros[float64](5)
+	w[4] = ComplexReal(math.Inf(1))
+	values := make([]float64, 2)
+	mustOK(t, HermitianEigenvalues(2, a, values, w))
+	requireProperty(t, closeTo(values[0], 1, 8) && closeTo(values[1], 3, 8), values)
+	requireProperty(t, math.IsInf(w[4].Re, 1), "scratch tail changed")
+}
