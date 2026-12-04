@@ -35,7 +35,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		if !ok || fn.Body == nil {
 			continue
 		}
-		body := source[fn.Body.Lbrace:fn.Body.Rbrace-1]
+		body := source[fn.Body.Lbrace : fn.Body.Rbrace-1]
 		if !strings.Contains(body, "// docs:start") {
 			continue
 		}
