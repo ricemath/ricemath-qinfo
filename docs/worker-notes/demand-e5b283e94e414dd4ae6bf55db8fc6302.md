@@ -14,3 +14,4 @@ Workspace testing exposed two stale wasm metadata/error assertions at the former
 All 11 wasm library tests now pass, including the updated function-count boundary assertions. The full gate is running again; requested replay totals remain 1292 f64 and 1292 f32 rows.
 Workspace and no_std tests pass, including 65 doctests; rustdoc checks are proceeding. Final scope review shows only authorized Excel/wasm files and this required note, with 373 added lines so far.
 The gate reached Go lint and hit a read-only external staticcheck cache. Retrying with XDG and golangci caches under /tmp, preserving repository settings.
+The cache-scoped gate rerun has repeated the Rust, C, wasm, and Python checks successfully; continuing through Go and the remaining bindings.
