@@ -151,7 +151,6 @@ It is not published; see [docs/python.md](docs/python.md) for setup, API details
 The Perl binding `Math::RiceMath::Qinfo` uses FFI::Platypus and the C library; it is not on CPAN. See [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions in `ricemath.qinfo` bind the C library; see [docs/matlab.md](docs/matlab.md).
-
 ## Citations and licence
 
 The [specs](spec/) record these mathematical citations with `read: none` and `locator: missing`:

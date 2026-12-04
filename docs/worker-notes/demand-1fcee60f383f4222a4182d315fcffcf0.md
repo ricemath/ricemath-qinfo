@@ -8,3 +8,5 @@ Wrote the complete API/build/validation document and README bullet; package inst
 Focused tests pass: both documentation checks and isolated package installation; fixed the single miss_hit indentation finding before the full gate.
 Added archive metadata/content and checkout-output rejection checks; a path-with-spaces test exposed Octave tar quoting, so the builder now quotes explicit tar arguments.
 Archive checks now pass with spaces in the output path, all wrapper names and licences included, staging removed, and checkout destinations rejected before creation; full gate remains running.
+Confirmed the README diff against the dependency head; reduced it to exactly one added MATLAB bullet, with no other line changes.
+All new MATLAB lint and metric checks pass; README is exactly one added line. Waiting for the CPU-limited full gate compilation and test run.
