@@ -240,7 +240,46 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
     if count != 505 || failed { return Err(format!("{file}: {count} rows, failed={failed}").into()); }
     Ok(count)
 }
+fn prove_gell_mann() -> Result<()> {
+    for d in [2, 3, 8, 64] {
+        let rho: Vec<_> = (0..d * d)
+            .map(|i| {
+                Complex::real(if i / d == i % d {
+                    f64::from(u32::try_from(i / d + 1).unwrap_or(0)) / 128.0
+                } else {
+                    0.0
+                })
+            })
+            .collect();
+        let mut expected = vec![0.0; d * d - 1];
+        q::bloch::gell_mann_vector(d, &rho, &mut expected)?;
+        let mut actual = Vec::new();
+        let mut detail = RmQinfoErrorDetail {
+            code: 0,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        let code = call::<f64>(
+            31,
+            &[i32::try_from(d)?],
+            &flat(&rho),
+            &mut actual,
+            &mut detail,
+        );
+        if code != 0 || bits(&actual) != bits(&expected) {
+            return Err("Gell-Mann dispatcher bits".into());
+        }
+    }
+    Ok(())
+}
 fn main() -> Result<()> {
+    prove_gell_mann()?;
     let mut out = io::stdout().lock();
     let wide = replay::<f64>(
         "values.tsv",
