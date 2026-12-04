@@ -1,6 +1,7 @@
 package qinfo
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -91,7 +92,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"bloch", "channel", "composite", "concurrence", "distance", "eigen", "entropy", "haar", "ppt", "represent", "state"} {
-		b, e := os.ReadFile("../src/" + module + ".rs")
+		b, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		mustOK(t, e)
 		for _, m := range re.FindAllStringSubmatch(strings.SplitN(string(b), "#[cfg(test)]", 2)[0], -1) {
 			requireProperty(t, !names[m[1]], "duplicate", m[1])
