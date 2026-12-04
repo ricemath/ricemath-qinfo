@@ -108,6 +108,12 @@ test('only repository file guards may skip a gate check', () => {
   }
 });
 
+test('XLL link embeds libgcc so wine can load the add-in', () => {
+  const source = readFileSync(gate, 'utf8');
+  assert.match(source, /-static-libgcc -shared excel-xll\/src\/xll\.c/);
+  assert.match(source, /-static-libgcc excel-xll\/tests\/harness\.c/);
+});
+
 for (const lintStatus of [0, 7]) {
   test(`Go lint waits for another runner and preserves lint status ${lintStatus}`, () => {
     const cwd = mkdtempSync(join(root, 'go-lint-'));
@@ -133,3 +139,34 @@ exit ${lintStatus}`);
     assert.equal(result.status, lintStatus, result.stdout + result.stderr);
   });
 }
+
+test('Go lint retries when the shared lock answers 3', () => {
+  const cwd = mkdtempSync(join(root, 'go-lint-retry-'));
+  const bin = join(cwd, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(cwd, 'go'));
+  const count = join(cwd, 'count');
+  writeFileSync(count, '0');
+  executable(join(bin, 'staticcheck'), 'exit 0');
+  executable(join(bin, 'golangci-lint'), `
+if [ "$*" != 'run --allow-serial-runners ./...' ]; then
+  echo 'parallel golangci-lint is running' >&2
+  exit 3
+fi
+seen=$(cat ${JSON.stringify(count)})
+if [ "$seen" = 0 ]; then
+  printf '1\\n' > ${JSON.stringify(count)}
+  echo 'parallel golangci-lint is running' >&2
+  exit 3
+fi
+exit 0`);
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "Go: staticcheck and golangci-lint"');
+  const end = source.indexOf('\nstep ', start + 1);
+  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+    cwd, encoding: 'utf8', timeout: 15000, env: { PATH: `${bin}:/usr/bin:/bin` },
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(readFileSync(count, 'utf8').trim(), '1');
+});
