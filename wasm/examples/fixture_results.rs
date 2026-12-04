@@ -340,14 +340,16 @@ fn main() -> Result<()> {
         count += replay::<f64>(concat!($name, ".tsv"), include_str!(concat!("../../tests/data/", $name, ".tsv")), &mut out)?;
         count += replay::<f32>(concat!($name, "_f32.tsv"), include_str!(concat!("../../tests/data/", $name, "_f32.tsv")), &mut out)?;
     )* }; }
-    more!(
-        "bipartite_entropy",
-        "gell_mann",
-        "pauli_channels",
-        "gate_fidelity",
-        "multipartite",
-        "pure_concurrence"
-    );
+    if std::env::args().any(|arg| arg == "--extended") {
+        more!(
+            "bipartite_entropy",
+            "gell_mann",
+            "pauli_channels",
+            "gate_fidelity",
+            "multipartite",
+            "pure_concurrence"
+        );
+    }
     writeln!(out, "END {count}")?;
     Ok(())
 }
