@@ -66,14 +66,18 @@ fn kind_names_are_exact() {
         assert_eq!(consts[i], k);
         for code in [k, k + 256, k + 7 * 256] {
             assert_eq!(c::rm_qinfo_error_kind(code), k);
+            let pointer = c::rm_qinfo_error_kind_name(code);
+            assert!(!pointer.is_null());
             // SAFETY: the function returns a static NUL-terminated string.
-            let s = unsafe { CStr::from_ptr(c::rm_qinfo_error_kind_name(code)) };
+            let s = unsafe { CStr::from_ptr(pointer) };
             assert_eq!(s.to_str().unwrap(), *name, "code {code}");
         }
     }
     for code in [6, 255, -1, 256 + 6] {
+        let pointer = c::rm_qinfo_error_kind_name(code);
+        assert!(!pointer.is_null());
         // SAFETY: the function returns a static NUL-terminated string.
-        let s = unsafe { CStr::from_ptr(c::rm_qinfo_error_kind_name(code)) };
+        let s = unsafe { CStr::from_ptr(pointer) };
         assert_eq!(s.to_str().unwrap(), "unknown", "code {code}");
     }
 }
