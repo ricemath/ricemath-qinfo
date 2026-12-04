@@ -61,7 +61,9 @@ export function gell_mann_vector(d: number, rho: number[][]): number[][] {
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function density_from_gell_mann(d: number, r: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.densityFromGellMann(integer(d, "d", 2, 64), r.flat())));
+  return call((): number[][] =>
+    column(engine().f64.densityFromGellMann(integer(d, "d", 2, 64), r.flat())),
+  );
 }
 
 /**
@@ -73,7 +75,10 @@ export function density_from_gell_mann(d: number, r: number[][]): number[][] {
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function pauli_channel_kraus(px: number, py: number, pz: number): number[][] {
-  return call((): number[][] => { const value = engine().f64.pauliChannelKraus(px, py, pz); return [[value.count, ...value.operators]]; });
+  return call((): number[][] => {
+    const value = engine().f64.pauliChannelKraus(px, py, pz);
+    return [[value.count, ...value.operators]];
+  });
 }
 
 /**
@@ -84,7 +89,10 @@ export function pauli_channel_kraus(px: number, py: number, pz: number): number[
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function generalized_amplitude_damping_kraus(gamma: number, p: number): number[][] {
-  return call((): number[][] => { const value = engine().f64.generalizedAmplitudeDampingKraus(gamma, p); return [[value.count, ...value.operators]]; });
+  return call((): number[][] => {
+    const value = engine().f64.generalizedAmplitudeDampingKraus(gamma, p);
+    return [[value.count, ...value.operators]];
+  });
 }
 
 /**
@@ -95,7 +103,22 @@ export function generalized_amplitude_damping_kraus(gamma: number, p: number): n
  * @returns One row: count, then consecutive row-major interleaved real/imaginary operators.
  */
 export function qubit_channel_kraus(channel: number, p: number): number[][] {
-  return call((): number[][] => { const value = engine().f64.qubitChannelKraus((["BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "AmplitudeDamping", "PhaseDamping"] as const)[integer(channel, "channel", 0, 5)]!, p); return [[value.count, ...value.operators]]; });
+  return call((): number[][] => {
+    const value = engine().f64.qubitChannelKraus(
+      (
+        [
+          "BitFlip",
+          "PhaseFlip",
+          "BitPhaseFlip",
+          "Depolarizing",
+          "AmplitudeDamping",
+          "PhaseDamping",
+        ] as const
+      )[integer(channel, "channel", 0, 5)]!,
+      p,
+    );
+    return [[value.count, ...value.operators]];
+  });
 }
 
 /**
@@ -107,7 +130,9 @@ export function qubit_channel_kraus(channel: number, p: number): number[][] {
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function apply_kraus(d: number, kraus: number[][], rho: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.applyKraus(integer(d, "d", 1, 64), kraus.flat(), rho.flat())));
+  return call((): number[][] =>
+    column(engine().f64.applyKraus(integer(d, "d", 1, 64), kraus.flat(), rho.flat())),
+  );
 }
 
 /**
@@ -119,7 +144,9 @@ export function apply_kraus(d: number, kraus: number[][], rho: number[][]): numb
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function depolarize(d: number, p: number, rho: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.depolarize(integer(d, "d", 1, 64), p, rho.flat())));
+  return call((): number[][] =>
+    column(engine().f64.depolarize(integer(d, "d", 1, 64), p, rho.flat())),
+  );
 }
 
 /**
@@ -131,7 +158,9 @@ export function depolarize(d: number, p: number, rho: number[][]): number[][] {
  * @returns Dimensionless value.
  */
 export function process_fidelity(d: number, kraus: number[][], target: number[][]): number {
-  return call((): number => engine().f64.processFidelity(integer(d, "d", 1, 64), kraus.flat(), target.flat()));
+  return call((): number =>
+    engine().f64.processFidelity(integer(d, "d", 1, 64), kraus.flat(), target.flat()),
+  );
 }
 
 /**
@@ -143,7 +172,9 @@ export function process_fidelity(d: number, kraus: number[][], target: number[][
  * @returns Dimensionless value.
  */
 export function average_gate_fidelity(d: number, kraus: number[][], target: number[][]): number {
-  return call((): number => engine().f64.averageGateFidelity(integer(d, "d", 1, 64), kraus.flat(), target.flat()));
+  return call((): number =>
+    engine().f64.averageGateFidelity(integer(d, "d", 1, 64), kraus.flat(), target.flat()),
+  );
 }
 
 /**
@@ -156,7 +187,11 @@ export function average_gate_fidelity(d: number, kraus: number[][], target: numb
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function kron(da: number, a: number[][], db: number, b: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.kron(integer(da, "da", 1, 64), a.flat(), integer(db, "db", 1, 64), b.flat())));
+  return call((): number[][] =>
+    column(
+      engine().f64.kron(integer(da, "da", 1, 64), a.flat(), integer(db, "db", 1, 64), b.flat()),
+    ),
+  );
 }
 
 /**
@@ -169,7 +204,16 @@ export function kron(da: number, a: number[][], db: number, b: number[][]): numb
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function partial_trace(da: number, db: number, keep: number, rho: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.partialTrace(integer(da, "da", 1, 64), integer(db, "db", 1, 64), integer(keep, "keep", 0, 1) === 0 ? "A" : "B", rho.flat())));
+  return call((): number[][] =>
+    column(
+      engine().f64.partialTrace(
+        integer(da, "da", 1, 64),
+        integer(db, "db", 1, 64),
+        integer(keep, "keep", 0, 1) === 0 ? "A" : "B",
+        rho.flat(),
+      ),
+    ),
+  );
 }
 
 /**
@@ -180,8 +224,20 @@ export function partial_trace(da: number, db: number, keep: number, rho: number[
  * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function partial_trace_multi(dims: number[][], keep: number[][], rho: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.partialTraceMulti(dims.flat().map((v: number): number => integer(v, "dims", 1, 64)), keep.flat().map((v: number): boolean => integer(v, "keep", 0, 1) === 1), rho.flat())));
+export function partial_trace_multi(
+  dims: number[][],
+  keep: number[][],
+  rho: number[][],
+): number[][] {
+  return call((): number[][] =>
+    column(
+      engine().f64.partialTraceMulti(
+        dims.flat().map((v: number): number => integer(v, "dims", 1, 64)),
+        keep.flat().map((v: number): boolean => integer(v, "keep", 0, 1) === 1),
+        rho.flat(),
+      ),
+    ),
+  );
 }
 
 /**
@@ -192,8 +248,20 @@ export function partial_trace_multi(dims: number[][], keep: number[][], rho: num
  * @param rho Dimensionless finite row-major interleaved real/imaginary entries.
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
-export function permute_subsystems(dims: number[][], perm: number[][], rho: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.permuteSubsystems(dims.flat().map((v: number): number => integer(v, "dims", 1, 64)), perm.flat().map((v: number): number => integer(v, "perm", 0, dims.flat().length - 1)), rho.flat())));
+export function permute_subsystems(
+  dims: number[][],
+  perm: number[][],
+  rho: number[][],
+): number[][] {
+  return call((): number[][] =>
+    column(
+      engine().f64.permuteSubsystems(
+        dims.flat().map((v: number): number => integer(v, "dims", 1, 64)),
+        perm.flat().map((v: number): number => integer(v, "perm", 0, dims.flat().length - 1)),
+        rho.flat(),
+      ),
+    ),
+  );
 }
 
 /**
@@ -204,7 +272,9 @@ export function permute_subsystems(dims: number[][], perm: number[][], rho: numb
  * @returns Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
  */
 export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
-  return call((): number[][] => column(engine().f64.hermitianEigenvalues(integer(d, "d", 1, 64), a.flat())));
+  return call((): number[][] =>
+    column(engine().f64.hermitianEigenvalues(integer(d, "d", 1, 64), a.flat())),
+  );
 }
 
 /**
@@ -215,7 +285,10 @@ export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
  * @returns One row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns).
  */
 export function hermitian_eigen(d: number, a: number[][]): number[][] {
-  return call((): number[][] => { const value = engine().f64.hermitianEigen(integer(d, "d", 1, 64), a.flat()); return [[...value.values, ...value.vectors]]; });
+  return call((): number[][] => {
+    const value = engine().f64.hermitianEigen(integer(d, "d", 1, 64), a.flat());
+    return [[...value.values, ...value.vectors]];
+  });
 }
 
 /**
@@ -248,7 +321,9 @@ export function concurrence_pure(psi: number[][]): number {
  * @returns Dimensionless value.
  */
 export function i_concurrence(da: number, db: number, psi: number[][]): number {
-  return call((): number => engine().f64.iConcurrence(integer(da, "da", 1, 64), integer(db, "db", 1, 64), psi.flat()));
+  return call((): number =>
+    engine().f64.iConcurrence(integer(da, "da", 1, 64), integer(db, "db", 1, 64), psi.flat()),
+  );
 }
 
 /**
@@ -312,8 +387,10 @@ export function renyi_entropy(d: number, alpha: number, rho: number[][]): number
  * @param sigma Dimensionless finite Hermitian d by d matrix; entropy and square root require PSD; trace unchecked.
  * @returns Bits.
  */
-export function relative_entropy(d: number, rho: number[][], sigma: number): number {
-  return call((): number => engine().f64.relativeEntropy(integer(d, "d", 1, 64), rho.flat(), sigma));
+export function relative_entropy(d: number, rho: number[][], sigma: number[][]): number {
+  return call((): number =>
+    engine().f64.relativeEntropy(integer(d, "d", 1, 64), rho.flat(), sigma.flat()),
+  );
 }
 
 /**
@@ -325,7 +402,9 @@ export function relative_entropy(d: number, rho: number[][], sigma: number): num
  * @returns Bits.
  */
 export function conditional_entropy(da: number, db: number, rho: number[][]): number {
-  return call((): number => engine().f64.conditionalEntropy(integer(da, "da", 1, 64), integer(db, "db", 1, 64), rho.flat()));
+  return call((): number =>
+    engine().f64.conditionalEntropy(integer(da, "da", 1, 64), integer(db, "db", 1, 64), rho.flat()),
+  );
 }
 
 /**
@@ -337,5 +416,7 @@ export function conditional_entropy(da: number, db: number, rho: number[][]): nu
  * @returns Bits.
  */
 export function mutual_information(da: number, db: number, rho: number[][]): number {
-  return call((): number => engine().f64.mutualInformation(integer(da, "da", 1, 64), integer(db, "db", 1, 64), rho.flat()));
+  return call((): number =>
+    engine().f64.mutualInformation(integer(da, "da", 1, 64), integer(db, "db", 1, 64), rho.flat()),
+  );
 }

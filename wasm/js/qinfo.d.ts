@@ -19,8 +19,8 @@ export interface Functions {
   generalizedAmplitudeDampingKraus(gamma: number, p: number): Kraus;
   processFidelity(d: number, kraus: Matrix, target: Matrix): number;
   averageGateFidelity(d: number, kraus: Matrix, target: Matrix): number;
-  partialTraceMulti(dims: Matrix, keep: ArrayLike<boolean>): Float64Array;
-  permuteSubsystems(dims: Matrix, perm: Matrix): Float64Array;
+  partialTraceMulti(dims: Matrix, keep: ArrayLike<boolean>, rho: Matrix): Float64Array;
+  permuteSubsystems(dims: Matrix, perm: Matrix, rho: Matrix): Float64Array;
   concurrencePure(psi: Matrix): number;
   iConcurrence(da: number, db: number, psi: Matrix): number;
   conditionalEntropy(da: number, db: number, rho: Matrix): number;
