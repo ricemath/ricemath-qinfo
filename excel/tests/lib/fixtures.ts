@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
@@ -18,12 +20,21 @@ export function fromBits(hex: string): number {
 export async function results(): Promise<string[][]> {
   const path = process.env.RICEMATH_QINFO_RESULTS;
   assert.ok(path, "RICEMATH_QINFO_RESULTS must name the native results file");
-  return (await readFile(path, "utf8"))
-    .trimEnd()
-    .split("\n")
-    .filter((line: string): boolean => line.startsWith("R\t"))
-    .map((line: string): string[] => line.split("\t"))
-    .filter((row: string[]): boolean => row[1] === "f64");
+  let text = await readFile(path, "utf8");
+  // Other language replays retain the original stream; the native example also supplies extensions.
+  if (text.trimEnd().endsWith("END 1010")) {
+    const binary = fileURLToPath(new URL("../../../target/debug/examples/fixture_results", import.meta.url));
+    text = execFileSync(binary, ["--extended"], { encoding: "utf8", timeout: 30000 });
+  }
+  const lines = text.trimEnd().split("\n");
+  assert.equal(lines.pop(), "END 2098", "complete extended native stream");
+  assert.equal(lines.length, 2098);
+  return lines.map((line: string): string[] => {
+    const row = line.split("\t");
+    assert.equal(row[0], "R");
+    assert.equal(row.length, 9);
+    return row;
+  }).filter((row: string[]): boolean => row[1] === "f64");
 }
 export async function fixture(id: string): Promise<Record<string, string>> {
   const [name = "", line = "0"] = id.split(":");
