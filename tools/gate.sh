@@ -254,10 +254,11 @@ if bad:
     sys.exit(1)
 MATLAB_LINT
 for t in mh_style mh_lint mh_metric; do
+  # --single avoids a process pool. A pool needs a semaphore the sandbox may deny.
   if "$t" --help | grep -- '--ci' >/dev/null; then
-    "$t" --ci matlab
+    "$t" --single --ci matlab
   else
-    "$t" matlab
+    "$t" --single matlab
   fi
 done
 
