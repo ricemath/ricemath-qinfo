@@ -49,6 +49,7 @@ func PsdSqrt[T Float](d int, a []Complex[T], out []Complex[T], work []Complex[T]
 }
 func cutoff[T Float](d int, top T) T { return T(T(8*d)*epsilon[T]()) * top }
 func eigenLower[T Float](d int, a []Complex[T], values []T, v, work []Complex[T]) error {
+	work = work[:d*d]
 	m := T(0)
 	for i := range d {
 		for j := 0; j <= i; j++ {
