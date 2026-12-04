@@ -1,11 +1,17 @@
 /* Exercise the real DLL through the same callback ABI used by Excel. */
 #include "xll_abi.h"
 #include "ricemath_qinfo.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <wchar.h>
+#include <stringapiset.h>
+#include <errhandlingapi.h>
 #include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <winnls.h>
 static unsigned failures, registrations, frees;
 static unsigned seen[4];
 static const char *const names[] = {
