@@ -140,3 +140,11 @@ end
 %!     assert(err.identifier, 'ricemath:qinfo:invalid_input');
 %!   end
 %! end
+
+% Given a singleton state and 65 environment entries, when converted, then no dimension cap
+% is imposed on the operator count (only the system dimension is bounded by MAX_DIM).
+%!test
+%! v = ones(65, 1);
+%! ops = ricemath.qinfo.kraus_from_stinespring(1, 65, v);
+%! assert(size(ops), [65 1]);
+%! assert(ops, v);
