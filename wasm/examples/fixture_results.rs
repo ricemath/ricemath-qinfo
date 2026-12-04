@@ -188,7 +188,6 @@ fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
     }
 }
 
-
 #[rustfmt::skip]
 fn numbers<T: core::str::FromStr>(s: &str) -> Result<Vec<T>>
 where T::Err: StdError + 'static {
