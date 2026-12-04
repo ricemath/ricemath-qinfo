@@ -32,6 +32,10 @@ The five private regression tests and eight exported-function regression tests p
 0.00 seconds per suite; focused C API clippy also passes.
 Both redo mutation sweeps independently confirmed the same 55 caught, 8 unviable,
 1 timeout and zero missed results, including all four supplied survivors caught.
+`tools/gate.sh` exited 0 with final line `GATE GREEN`; `XDG_CACHE_HOME` and
+`GOLANGCI_LINT_CACHE` pointed inside `target/` to keep lint caches writable.
+The gate skipped XLL checks because the Windows Rust target was unavailable, and
+skipped the absent Excel add-in build script and manifest checks.
 
 ## Timeout
 
