@@ -79,10 +79,13 @@ type Range = number[][];
 type Inputs<T> = { [P in keyof T]: T[P] extends number ? number : Range };
 type Methods = ReturnType<typeof engine>["f64"];
 type Output<K extends keyof Methods> = ReturnType<Methods[K]> extends number ? number : Range;
-function bind<K extends keyof Methods>(name: K, kinds: string) {
+function bind<K extends keyof Methods>(
+  name: K,
+  kinds: string,
+): (...args: Inputs<Parameters<Methods[K]>>) => Output<K> {
   return (...args: Inputs<Parameters<Methods[K]>>): Output<K> =>
     call((): number | Range => {
-      const values = args.map((v: number | Range, i: number) => {
+      const values = args.map((v: number | Range, i: number): number | string | (number | boolean)[] => {
         const kind = kinds.charAt(i);
         if (typeof v === "number") {
           if (kind === "c") return channels[integer(v, "channel", 0, 5)] ?? "BitFlip";
