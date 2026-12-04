@@ -29,7 +29,7 @@ func eigenReplay[T Float](t *testing.T) {
 			e := HermitianEigenvalues(d, cm(a), vals, w)
 			return vals, e
 		})
-		requireProperty(t, !(r.rows != want), r)
+		requireProperty(t, r.rows == want, r)
 	}
 	table, e := fixture.Read(replayPath[T]())
 	mustOK(t, e)

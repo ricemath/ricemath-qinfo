@@ -30,7 +30,7 @@ func concurrenceReplay[T Float](t *testing.T) {
 			total += r.rows
 		}
 	}
-	requireProperty(t, !(total != 65), total)
+	requireProperty(t, total == 65, total)
 }
 
 // Given Bell, product and Werner states, when concurrence is evaluated, then identities, monotonicity and argument order hold.
@@ -58,7 +58,7 @@ func concurrenceProperties[T Float](t *testing.T) {
 		requireProperty(t, closeTo(c, want, 64), c, want)
 		formation, e := EntanglementOfFormation(rho, zeros[T](64))
 		mustOK(t, e)
-		requireProperty(t, !(formation < previous), "monotonicity")
+		requireProperty(t, formation >= previous, "monotonicity")
 		previous = formation
 	}
 }
