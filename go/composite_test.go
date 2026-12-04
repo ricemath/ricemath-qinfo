@@ -2,8 +2,6 @@ package qinfo
 
 import (
 	"testing"
-
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 )
 
 func replayComposite[T Float](t *testing.T) {
@@ -15,38 +13,20 @@ func replayComposite[T Float](t *testing.T) {
 			return i[int(subsystem(v))] * i[int(subsystem(v))], PartialTrace(i[0], i[1], subsystem(v), cm(a), o)
 		},
 	})
-	path := dataPath[T]("multipartite")
-	table, e := fixture.Read(path)
-	mustOK(t, e)
-	count := 0
-	for _, name := range []string{"partial_trace_multi", "permute_subsystems"} {
-		next := 0
-		r := replay(t, path, name, func(_ string, i []int, a []T) ([]T, error) {
-			for table.Rows[next][table.Col("function")] != name {
-				next++
-			}
-			caseName := table.Rows[next][table.Col("case")]
-			next++
-			dims, tail := i[1:1+i[0]], i[1+i[0]:]
-			out := zeros[T](4096)
-			if name == "permute_subsystems" {
-				return flatAfter(out[:len(a)/2], PermuteSubsystems(dims, tail, cm(a), out))
-			}
-			keep := make([]bool, len(tail))
-			for j, v := range tail {
-				keep[j] = v != 0
-			}
-			if caseName == "out-short" {
-				out = out[:3]
-			}
-			n, e := PartialTraceMulti(dims, keep, cm(a), out)
-			return flat(out[:n*n]), e
-		})
-		count += r.rows
-	}
-	if count != 24 {
-		t.Fatal(count)
-	}
+	replayGroup(t, dataPath[T]("multipartite"), 24, map[string]replayCall[T]{
+		"partial_trace_multi": func(_ string, i []int, a []T, o []Complex[T]) (int, error) {
+			return PartialTraceMulti(i[1:1+i[0]], keepFlags(i[1+i[0]:]), cm(a), o)
+		},
+		"permute_subsystems": func(_ string, i []int, a []T, o []Complex[T]) (int, error) {
+			return len(a) / 2, PermuteSubsystems(i[1:1+i[0]], i[1+i[0]:], cm(a), o)
+		},
+	})
 }
 
-func flatAfter[T Float](out []Complex[T], err error) ([]T, error) { return flat(out), err }
+func keepFlags(a []int) []bool {
+	keep := make([]bool, len(a))
+	for i, v := range a {
+		keep[i] = v != 0
+	}
+	return keep
+}

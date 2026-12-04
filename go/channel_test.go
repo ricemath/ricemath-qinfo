@@ -2,6 +2,8 @@ package qinfo
 
 import (
 	"testing"
+
+	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
 )
 
 type replayCall[T Float] func(string, []int, []T, []Complex[T]) (int, error)
@@ -49,10 +51,21 @@ func replayChannels[T Float](t *testing.T) {
 }
 
 func replayGroup[T Float](t *testing.T, path string, want int, calls map[string]replayCall[T]) {
+	table, e := fixture.Read(path)
+	mustOK(t, e)
 	count := 0
 	for name, f := range calls {
+		next := 0
 		r := replay(t, path, name, func(v string, i []int, a []T) ([]T, error) {
-			out := zeros[T](4096)
+			for table.Rows[next][table.Col("function")] != name {
+				next++
+			}
+			size := 4096
+			if table.Rows[next][table.Col("case")] == "out-short" {
+				size = 3
+			}
+			next++
+			out := zeros[T](size)
 			n, e := f(v, i, a, out)
 			if e != nil {
 				return nil, e
@@ -62,6 +75,9 @@ func replayGroup[T Float](t *testing.T, path string, want int, calls map[string]
 			}
 			if name == "qubit_channel_kraus" || name == "pauli_channel_kraus" || name == "generalized_amplitude_damping_kraus" {
 				n *= 4
+			}
+			if name == "partial_trace_multi" {
+				n *= n
 			}
 			return flat(out[:n]), nil
 		})

@@ -1,22 +1,20 @@
 package qinfo
 
+import "slices"
+
 func checkDB(da, db int) error {
 	return firstError(checkDim("db", db), invalidUnless(da*db <= MaxDim, "db", "da * db must be at most MAX_DIM"))
 }
 
 // Kron writes (a⊗b)[i*db+k,j*db+l]=a[i,j]b[k,l], in product units. InvalidInputError checks da, finite a of length da², db and da*db<=MaxDim, finite b of length db², then out capacity (da*db)².
 func Kron[T Float](da int, a []Complex[T], db int, b []Complex[T], out []Complex[T]) error {
-	if e := firstError(checkDim("da", da), checkValues("a", a, da*da), checkDB(da, db), checkValues("b", b, db*db)); e != nil {
+	if e := firstError(checkDim("da", da), checkValues("a", a, da*da), checkDB(da, db), checkValues("b", b, db*db), checkRoom("out", len(out), da*db*da*db)); e != nil {
 		return e
 	}
 	n := da * db
-	if e := checkRoom("out", len(out), n*n); e != nil {
-		return e
-	}
-	for row := range n {
-		for col := range n {
-			out[row*n+col] = a[(row/db)*da+col/db].Mul(b[(row%db)*db+col%db])
-		}
+	for at := range n * n {
+		row, col := at/n, at%n
+		out[at] = a[(row/db)*da+col/db].Mul(b[(row%db)*db+col%db])
 	}
 	return nil
 }
@@ -105,17 +103,12 @@ func PermuteSubsystems[T Float](dims []int, perm []int, rho []Complex[T], out []
 }
 
 func validPermutation(dims, perm []int) bool {
-	if len(perm) != len(dims) {
-		return false
-	}
-	seen := make([]bool, len(dims))
-	for _, p := range perm {
-		if p < 0 || p >= len(dims) || seen[p] {
+	for s := range dims {
+		if !slices.Contains(perm, s) {
 			return false
 		}
-		seen[p] = true
 	}
-	return true
+	return len(dims) == len(perm)
 }
 
 func permutationSource(dims, perm []int, index int) int {
