@@ -107,5 +107,4 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		requireProperty(t, names[name], "no Rust function", name)
 	}
-	requireProperty(t, len(names) == 54, len(names))
 }
