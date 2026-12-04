@@ -141,10 +141,12 @@ end
 %!   end
 %! end
 
-% Given a singleton state and 65 environment entries, when converted, then no dimension cap
-% is imposed on the operator count (only the system dimension is bounded by MAX_DIM).
+% Given caller-buffer functions from the first wrapper group, when called, then their
+% results follow the same C-order column convention as the remaining buffer functions.
 %!test
-%! v = ones(65, 1);
-%! ops = ricemath.qinfo.kraus_from_stinespring(1, 65, v);
-%! assert(size(ops), [65 1]);
-%! assert(ops, v);
+%! rho = ricemath.qinfo.density_from_bloch([0 0 1]);
+%! root = ricemath.qinfo.psd_sqrt(diag([1 0]));
+%! assert(size(rho), [4 1]);
+%! assert(size(root), [4 1]);
+%! assert(rho, [1; 0; 0; 0]);
+%! assert(root, [1; 0; 0; 0]);
