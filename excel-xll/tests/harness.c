@@ -1,4 +1,7 @@
 #include <stddef.h>
+#ifdef __clang__
+#include <__stddef_size_t.h>
+#endif
 /* Exercise the real DLL through the same callback ABI used by Excel. */
 #include "xll_abi.h"
 #include "ricemath_qinfo.h"
@@ -22,7 +25,7 @@ static const char *const names[] = {
 static const char *const types[] = {"QQ$","QQ$","QQQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQBQ$","QBBBQ$","QBBBQ$","QBBQ$","QBBQ$","QQ$","QBQ$","QBBQ$","QBQQ$","QBQQ$","QBQQ$","QBQQ$","QQ$","QQ$","QBB$","QBQQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBB$","QBB$","QBQQ$","QBQQ$","QQQQ$","QQQQ$","QQ$","QBBQ$","QBBQ$","QBBQ$","QBQQ$","QBQQ$","QBBQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBQ$","QBQQ$"};
 static void check(int condition) { if (!condition) { ++failures; } }
 static int matches(const XLOPER12 *value, const char *text) {
-    size_t n = strlen(text); // NOLINT(misc-include-cleaner): stddef.h supplies size_t; cross-target analysis loses its provider.
+    size_t n = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
@@ -59,7 +62,8 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
     check(result->val.array.rows == 1 && result->val.array.columns == (int32_t)n);
     for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(bits(result->val.array.lparray[i].val.num) == bits(expected[i])); }
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit.
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
 int main(int argc, char **argv) {
     if (argc < 4) { return 1; }
     wchar_t path[1024];
