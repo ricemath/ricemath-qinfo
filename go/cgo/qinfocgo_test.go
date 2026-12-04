@@ -83,6 +83,7 @@ func numbers(s string) []float64 {
 	}
 	return v
 }
+
 func complexValues[T qinfo.Float](a []float64) []qinfo.Complex[T] {
 	z := make([]qinfo.Complex[T], len(a)/2)
 	for i := range z {
@@ -311,7 +312,9 @@ func agreement[T qinfo.Float](t *testing.T, suffix string, eps float64) {
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for id := range 8 {
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			for range 20 {
 				rho := []qinfo.Complex[float64]{{Re: float64(id + 1)}, {}, {}, {}}
 				y, e := Purity(2, rho)
@@ -328,7 +331,7 @@ func TestConcurrentCalls(t *testing.T) {
 					t.Error(id, e)
 				}
 			}
-		})
+		}()
 	}
 	wg.Wait()
 }
@@ -359,6 +362,7 @@ func benchmark(b *testing.B, name string, f any) {
 	}
 	b.Fatal("no benchmark row", name)
 }
+
 func BenchmarkBlochVectorGo(b *testing.B)  { benchmark(b, "bloch_vector", qinfo.BlochVector[float64]) }
 func BenchmarkBlochVectorCgo(b *testing.B) { benchmark(b, "bloch_vector", BlochVector) }
 func BenchmarkSuperoperatorFromChoiGo(b *testing.B) {
