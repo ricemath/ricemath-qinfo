@@ -100,7 +100,6 @@ def points(rng):
         yield "entanglement_of_formation", "-", [], rand_state(rng, 4)
     for p in (0.07, 0.5, 0.97):
         yield "depolarize", "-", [3], [f32(p)] + rand_state(rng, 3)
-        yield "depolarize", "-", [64], [f32(p)] + rand_state(rng, 64)[:0] if False else [f32(p)] + rand_state(rng, 3)[:0] or [f32(p)] + []
 
 
 def main():
@@ -121,8 +120,6 @@ def main():
                     fixture_rows.add((f[0], f[3], f[4]))
     rows = []
     for fn, var, ints, args in points(rng):
-        if fn == "depolarize" and ints == [64]:
-            continue
         key = (fn, ";".join(map(str, ints)) or "-", ";".join(fmt(a) for a in args) or "-")
         if key in fixture_rows:
             continue
