@@ -1,0 +1,24 @@
+# Proposed spec (not checked by tools/check_specs.py); see docs/sverif/expansion.md.
+name: pauli_channel
+module: channel
+status: proposed
+row: expansion
+functions: [pauli_channel_kraus]
+signatures: |
+  pub fn pauli_channel_kraus<T: Float>(p: &[T; 4], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the Kraus operators of a general one-qubit Pauli channel"
+fixture: none
+formula: "K_i = sqrt(p_i) sigma_i for sigma in (I, X, Y, Z)"
+range_note: "p entries finite and not below 0, sum 1 within a tolerance; out at least 16 entries"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from tools/oracle/formulas.py; fixtures from a new generator, never typed by hand"
+    test: tests/pauli_channel.rs
+  - route: P
+    what: "sum K^dagger K = I; p = (1,0,0,0) gives the identity; the QubitChannel cases are special cases"
+    test: tests/pauli_channel.rs
+types: [f32, f64]

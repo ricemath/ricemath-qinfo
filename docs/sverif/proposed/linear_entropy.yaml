@@ -1,0 +1,24 @@
+# Proposed spec (not checked by tools/check_specs.py); see docs/sverif/expansion.md.
+name: linear_entropy
+module: state
+status: proposed
+row: expansion
+functions: [linear_entropy]
+signatures: |
+  pub fn linear_entropy<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>
+summary: "the linear entropy 1 - Tr(rho^2) of a state"
+fixture: none
+formula: "1 - purity(rho)"
+range_note: "d in 1..=MAX_DIM; rho Hermitian with d*d finite entries"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from tools/oracle/formulas.py; fixtures from a new generator, never typed by hand"
+    test: tests/linear_entropy.rs
+  - route: P
+    what: "zero for a pure state; 1 - 1/d for I/d; equals 1 - purity"
+    test: tests/linear_entropy.rs
+types: [f32, f64]
