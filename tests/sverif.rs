@@ -1,5 +1,5 @@
-//! SVERIF-2 checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv, made by
-//! tools/sverif/fresh_points.py) and tests of dod.md statements that had no test.
+//! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
+//! `tools/sverif/fresh_points.py`) and tests of dod.md statements that had no test.
 //!
 //! Tolerance of a fresh point: `k * eps * scale`, where `scale` is the rule of the fixture
 //! header and `k` is the largest `k` that the fixture of the same type holds for the function
@@ -163,7 +163,7 @@ fn name_of(e: Result<impl core::fmt::Debug, Error>) -> String {
     }
 }
 
-/// D3.4: renyi alpha = 0, negative, NaN and inf give InvalidInput alpha.
+/// D3.4: renyi alpha = 0, negative, NaN and inf give `InvalidInput` alpha.
 #[test]
 fn renyi_alpha_errors() {
     let rho = &rho2::<f64>()[..4];
@@ -194,7 +194,7 @@ fn renyi_alpha_one_is_continuous() {
     }
 }
 
-/// D3.5: shannon_entropy of an empty slice, a negative entry and a NaN entry name `p`.
+/// D3.5: `shannon_entropy` of an empty slice, a negative entry and a NaN entry name `p`.
 #[test]
 fn shannon_errors() {
     assert_eq!(name_of(shannon_entropy::<f64>(&[])), "p");
@@ -203,7 +203,7 @@ fn shannon_errors() {
     assert_eq!(shannon_entropy(&[1.0, 0.0]).unwrap(), 0.0);
 }
 
-/// D3.1: d = 0 and d above MAX_DIM give InvalidInput d for purity.
+/// D3.1: d = 0 and d above `MAX_DIM` give `InvalidInput` d for purity.
 #[test]
 fn dimension_edges() {
     assert_eq!(name_of(purity::<f64>(0, &[])), "d");
@@ -213,7 +213,7 @@ fn dimension_edges() {
     assert_eq!(purity(1, &one).unwrap(), 1.0);
 }
 
-/// D3.14: depolarize at p = 0, 1, -0.0 passes and p above 1 gives InvalidInput p.
+/// D3.14: depolarize at p = 0, 1, -0.0 passes and p above 1 gives `InvalidInput` p.
 #[test]
 fn depolarize_p_edges() {
     let rho = rho2::<f64>();
@@ -221,12 +221,12 @@ fn depolarize_p_edges() {
     for p in [0.0, 1.0, -0.0] {
         assert!(depolarize(4, p, &rho, &mut out).is_ok(), "p {p}");
     }
-    assert_eq!(name_of(depolarize(4, 1.0000001, &rho, &mut out)), "p");
+    assert_eq!(name_of(depolarize(4, 1.000_000_1, &rho, &mut out)), "p");
     depolarize(4, 1.0, &rho, &mut out).unwrap();
     assert!((out[0].re - 0.25).abs() < 1e-15);
 }
 
-/// D3.12: a too-short out slice gives InvalidInput out, a longer one keeps its tail.
+/// D3.12: a too-short out slice gives `InvalidInput` out, a longer one keeps its tail.
 #[test]
 fn out_slice_lengths() {
     let rho = rho2::<f64>();
@@ -234,7 +234,11 @@ fn out_slice_lengths() {
     assert_eq!(name_of(depolarize(4, 0.5, &rho, &mut short)), "out");
     let mut long = vec![Complex::new(7.0_f64, 7.0); 19];
     depolarize(4, 0.5, &rho, &mut long).unwrap();
-    assert!(long[16..].iter().all(|c| c.re == 7.0 && c.im == 7.0));
+    assert!(
+        long[16..]
+            .iter()
+            .all(|c| c.re.to_bits() == 7.0_f64.to_bits() && c.im.to_bits() == 7.0_f64.to_bits())
+    );
 }
 
 /// D4.9: the partial trace of a Bell-diagonal-free product keeps the trace.
