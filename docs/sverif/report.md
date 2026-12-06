@@ -27,12 +27,12 @@ Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed,
 | D6.7 | yes | grep above |
 | D7.1 | yes | gate: `python3 -I tools/check_fixtures.py` reports 5 files match MANIFEST |
 | D7.2, D7.3, D7.4, D7.5, D7.6 | SKIPPED | not checked independently |
-| D7.7 | SKIPPED | the gate command was refused by the permission rule of this run; not run |
+| D7.7 | SKIPPED | gate ran through XLL static analysis, then exited 1: Wine could not create its server directory (`Read-only file system`). Full completion requires a writable Wine runtime; no gate check was weakened |
 
 ## Findings
 
 - F1 (B), D2.8, D3.4: near alpha = 1 (0.999, 1.001) renyi_entropy differs from the oracle by about 500 eps (f64: 1.9e-13 at d = 4; f32: 1.1e-4), above the fixture k. It is the 1/\|1 - alpha\| amplification of the spec formula; spec/entropy.yaml says the case is not in the fixtures. Docs of renyi_entropy should state the loss.
-- F2 (B), SKIPPED group: D1.8, D1.9, D2.2, D2.3, D2.4 (ket), D2.5, D2.12 to D2.15, D2.17, D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17, D4.x, D5.x, D6.1 to D6.6, D7.2 to D7.7. Route X (scipy) also SKIPPED.
+- F2 (B), SKIPPED group: D1.8, D1.9, D2.2, D2.3, D2.4 (ket), D2.5, D2.12 to D2.15, D2.17, D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17, D4.x, D5.x, D6.1 to D6.6, D7.2 to D7.6; D7.7 is blocked by the Wine runtime filesystem. Route X (scipy) also SKIPPED.
 - F3 (B), D1.10, D1.11: PLAN.md calls Stinespring and multipartite/Pauli-channel items "not in 0.1" while src/ has them.
 
 No finding of grade C, D or F, so no test is ignored; `cargo test --offline --test sverif -- --ignored` runs 0 tests.
@@ -44,5 +44,9 @@ mpmath 1.3.0 (PROVENANCE.md pins 2.5.5 and 1.4.1); cargo-llvm-cov and cargo-publ
 The continuation environment lacks mpmath, so oracle regeneration was SKIPPED; the existing generated values were retained.
 The seeded candidate input stream was compared before and after the generator lint corrections and is identical.
 All 62 retained rows were checked against both fixture files after f32 and f64 rounding: no collision.
+
+Continuation gate evidence: formatting, workspace Clippy, lint standard v1 and its self-test, workspace and no_std tests, doctests, docs, microcontroller builds, C smoke (898 checks), wasm replay (2584 rows), Python (19 tests), Go race tests and cross builds, Perl (667 tests), MATLAB replay (1010 rows), Excel (19 tests) and XLL build/static analysis passed.
+The final XLL Wine harness could not start: `wineserver: mkdir ...: Read-only file system`.
+A workspace runtime environment override did not change that result; a process-local directory mapping was unavailable (`No permissions to create a new namespace`). The remaining Wine harness check is SKIPPED, not correctness evidence; the gate did not print `GATE GREEN`.
 
 SVERIF: B 2026-12-06 dbecd555
