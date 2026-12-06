@@ -16,7 +16,7 @@ func Purity[T Float](d int, rho []Complex[T]) (T, error) {
 	if e := checkSpectralInput("rho", d, rho); e != nil {
 		return 0, e
 	}
-	s := T(0)
+	var s T
 	for at := range d * d {
 		s += hermAt(rho, d, at/d, at%d).NormSqr()
 	}
