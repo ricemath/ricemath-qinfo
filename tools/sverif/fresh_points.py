@@ -1,22 +1,22 @@
-#!/usr/bin/env python3
 """Fresh oracle points for SVERIF-2: inputs that are not in tests/fixtures/.
 
 Route O comes from tools/oracle/formulas.py (read, not changed). scipy may be absent: then
 route X is skipped and a stub module lets the oracle import; every x column is '-'.
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE]
 """
+
 import argparse
+import importlib
 import importlib.util
-import math
-import os
-import random
 import struct
 import sys
 import types
+from collections.abc import Iterator
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "tools", "oracle"))
-sys.path.insert(0, ROOT)
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "oracle"))
+sys.path.insert(0, str(ROOT))
 
 SCIPY_MISSING = importlib.util.find_spec("scipy") is None
 if SCIPY_MISSING:
@@ -25,26 +25,32 @@ if SCIPY_MISSING:
     sys.modules["scipy"] = stub
     sys.modules["scipy.linalg"] = stub.linalg
 
-import mpmath as mp  # noqa: E402
-import formulas  # noqa: E402
+# Load optional oracle dependencies after configuring the isolated import path.
+mp = importlib.import_module("mpmath")
+formulas = importlib.import_module("formulas")
+random = importlib.import_module("random")
 
 mp.mp.dps = 60
 
 
-def f32(x):
+def f32(x: float) -> float:
     """Round to binary32 (every input of the crate fixtures is an f32 value)."""
     return struct.unpack("f", struct.pack("f", x))[0]
 
 
-def fmt(x):
+def fmt(x: float) -> str:
+    """Format a binary input without losing digits."""
     return repr(float(x))
 
 
-def rand_state(rng, d, rank=None):
-    """A Hermitian trace-one matrix as re;im pairs (row-major), entries f32 values."""
+def rand_state(rng: random.Random, d: int, rank: int | None = None) -> list[float]:
+    """Generate a Hermitian trace-one matrix as re;im pairs (row-major), entries f32 values."""
     rank = rank or d
     g = [[complex(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in range(rank)] for _ in range(d)]
-    m = [[sum(g[i][k] * g[j][k].conjugate() for k in range(rank)) for j in range(d)] for i in range(d)]
+    m = [
+        [sum(g[i][k] * g[j][k].conjugate() for k in range(rank)) for j in range(d)]
+        for i in range(d)
+    ]
     t = sum(m[i][i].real for i in range(d))
     out = []
     for i in range(d):
@@ -59,7 +65,7 @@ def rand_state(rng, d, rank=None):
     return out
 
 
-def werner(p, d=2):
+def werner(p: float) -> list[float]:
     """Two-qubit Werner-like state p |Phi+><Phi+| + (1-p) I/4 with f32 entries."""
     q = (1 - p) / 4
     m = [[0.0] * 4 for _ in range(4)]
@@ -71,7 +77,7 @@ def werner(p, d=2):
     return [f32(v) for row in m for v in (row[0], 0.0, row[1], 0.0, row[2], 0.0, row[3], 0.0)]
 
 
-def points(rng):
+def points(rng: random.Random) -> Iterator[tuple[str, str, list[int], list[float]]]:
     """Yield (function, variant, ints, args) rows: main range, range ends, regime changes."""
     for d in (1, 2, 3, 5, 7, 8):
         yield "hermitian_eigenvalues", "-", [d], rand_state(rng, d)
@@ -82,7 +88,7 @@ def points(rng):
         rho = rand_state(rng, d)
         # alpha on each side of the regime change at 1 (0.3, 0.5, 2, 7 and 1 -/+ 1e-3)
         for alpha in (0.3, 0.5, 0.999, 1.001, 2.0, 7.0):
-            yield "renyi_entropy", "-", [d], [f32(alpha)] + rho
+            yield "renyi_entropy", "-", [d], [f32(alpha), *rho]
     for n in (1, 2, 5, 9):
         p = [rng.random() + 0.01 for _ in range(n)]
         s = sum(p)
@@ -99,13 +105,14 @@ def points(rng):
         yield "concurrence", "-", [], rand_state(rng, 4)
         yield "entanglement_of_formation", "-", [], rand_state(rng, 4)
     for p in (0.07, 0.5, 0.97):
-        yield "depolarize", "-", [3], [f32(p)] + rand_state(rng, 3)
+        yield "depolarize", "-", [3], [f32(p), *rand_state(rng, 3)]
 
 
-def main():
+def main() -> None:
+    """Write reproducible fresh oracle points without invoking the crate."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-    ap.add_argument("--out", default=os.path.join(ROOT, "tests", "sverif", "generated", "fresh_points.tsv"))
+    ap.add_argument("--out", type=Path, default=ROOT / "tests/sverif/generated/fresh_points.tsv")
     ns = ap.parse_args()
     upstream = "none"
     if ns.upstream_src:
@@ -113,7 +120,7 @@ def main():
     rng = random.Random(20261206)
     fixture_rows = set()
     for name in ("values.tsv", "values_f32.tsv"):
-        with open(os.path.join(ROOT, "tests", "fixtures", name)) as fh:
+        with (ROOT / "tests/fixtures" / name).open(encoding="utf-8") as fh:
             for line in fh:
                 if not line.startswith("#"):
                     f = line.rstrip("\n").split("\t")
@@ -124,12 +131,16 @@ def main():
         if key in fixture_rows:
             continue
         vals = formulas.ROUTES[fn][0](var, ints, [float(a) for a in args])
-        o = ";".join("%.17g" % float(v) for v in vals)
+        o = ";".join(f"{float(v):.17g}" for v in vals)
         rows.append("\t".join([fn, var, key[1], key[2], o, "-"]))
-    os.makedirs(os.path.dirname(ns.out), exist_ok=True)
-    with open(ns.out, "w") as fh:
-        fh.write("# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath %s upstream %s\n" % (mp.__version__, upstream))
-        fh.write("# route X (scipy): %s\n" % ("SKIPPED: scipy not installed" if SCIPY_MISSING else "not used here"))
+    ns.out.parent.mkdir(parents=True, exist_ok=True)
+    with ns.out.open("w", encoding="utf-8") as fh:
+        fh.write(
+            f"# generator: tools/sverif/fresh_points.py 2026-12-06 "
+            f"mpmath {mp.__version__} upstream {upstream}\n"
+        )
+        route_x = "SKIPPED: scipy not installed" if SCIPY_MISSING else "not used here"
+        fh.write(f"# route X (scipy): {route_x}\n")
         fh.write("function\tvariant\tints\targs\to\tx\n")
         fh.write("\n".join(rows) + "\n")
     print("rows:", len(rows))
