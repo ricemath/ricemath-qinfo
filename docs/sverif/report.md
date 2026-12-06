@@ -3,7 +3,7 @@
 Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed, 0 ignored); tests/sverif/generated/fresh_points.tsv
 (62 fresh rows, route O, mpmath 1.3.0); `grep -rnE 'todo!|unimplemented!|panic!' src/` (no hit);
 `grep -L 'status: implemented' spec/*.yaml` (no hit); `python3 -I tools/lint/check_fn_docs.py` (ok); `grep -rn '/home/\|/Users/' docs src README.md`
-(only the quoted command in dod.md). No code was changed.
+(only the quoted command in dod.md). No library code was changed. The retained SVERIF test and generator were corrected to satisfy formatting and lint rules; the generator candidate inputs are unchanged.
 
 ## Statements
 
@@ -25,13 +25,14 @@ Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed,
 | D5.1 to D5.13 | SKIPPED | binding replay tests not read in this run (turn budget) |
 | D6.1, D6.2, D6.3, D6.4, D6.5, D6.6 | SKIPPED | only check_fn_docs.py (section check, ok) ran |
 | D6.7 | yes | grep above |
-| D7.1, D7.2, D7.3, D7.4, D7.5, D7.6 | SKIPPED | not run |
+| D7.1 | yes | gate: `python3 -I tools/check_fixtures.py` reports 5 files match MANIFEST |
+| D7.2, D7.3, D7.4, D7.5, D7.6 | SKIPPED | not checked independently |
 | D7.7 | SKIPPED | the gate command was refused by the permission rule of this run; not run |
 
 ## Findings
 
 - F1 (B), D2.8, D3.4: near alpha = 1 (0.999, 1.001) renyi_entropy differs from the oracle by about 500 eps (f64: 1.9e-13 at d = 4; f32: 1.1e-4), above the fixture k. It is the 1/\|1 - alpha\| amplification of the spec formula; spec/entropy.yaml says the case is not in the fixtures. Docs of renyi_entropy should state the loss.
-- F2 (B), SKIPPED group: D1.8, D1.9, D2.2, D2.3, D2.4 (ket), D2.5, D2.12 to D2.15, D2.17, D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17, D4.x, D5.x, D6.1 to D6.6, D7.1 to D7.7. Route X (scipy) also SKIPPED.
+- F2 (B), SKIPPED group: D1.8, D1.9, D2.2, D2.3, D2.4 (ket), D2.5, D2.12 to D2.15, D2.17, D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17, D4.x, D5.x, D6.1 to D6.6, D7.2 to D7.7. Route X (scipy) also SKIPPED.
 - F3 (B), D1.10, D1.11: PLAN.md calls Stinespring and multipartite/Pauli-channel items "not in 0.1" while src/ has them.
 
 No finding of grade C, D or F, so no test is ignored; `cargo test --offline --test sverif -- --ignored` runs 0 tests.
