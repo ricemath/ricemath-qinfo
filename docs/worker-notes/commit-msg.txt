@@ -1,0 +1,3 @@
+QINFO-REFACTORY-7-REPLAY: make replay.c compile standalone
+
+Add a preamble guarded by XLL_TEST_SOURCE (defined only by harness.c) so the fragment compiles alone under the v1 gcc flags. Harness build is unchanged.
