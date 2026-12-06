@@ -1,0 +1,25 @@
+# Proposed spec (not checked by tools/check_specs.py); see docs/sverif/expansion.md.
+name: mutual_information
+module: entropy
+status: proposed
+row: expansion
+functions: [mutual_information, conditional_entropy]
+signatures: |
+  pub fn mutual_information<T: Float>(da: usize, db: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn conditional_entropy<T: Float>(da: usize, db: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the mutual information and the conditional entropy of a bipartite state"
+fixture: none
+formula: "I = S(A) + S(B) - S(AB); S(A|B) = S(AB) - S(B)"
+range_note: "da, db in 1..=MAX_DIM; rho Hermitian with (da db)^2 finite entries; the work length is stated in the doc"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from tools/oracle/formulas.py; fixtures from a new generator, never typed by hand"
+    test: tests/mutual_information.rs
+  - route: P
+    what: "I is 0 for a product state, 2 S(A) for a pure entangled state, symmetric, not below 0"
+    test: tests/mutual_information.rs
+types: [f32, f64]

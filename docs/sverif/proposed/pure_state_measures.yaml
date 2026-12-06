@@ -1,0 +1,25 @@
+# Proposed spec (not checked by tools/check_specs.py); see docs/sverif/expansion.md.
+name: pure_state_measures
+module: distance
+status: proposed
+row: expansion
+functions: [fidelity_pure, trace_distance_pure]
+signatures: |
+  pub fn fidelity_pure<T: Float>(d: usize, psi: &[Complex<T>], sigma: &[Complex<T>]) -> Result<T, Error>
+  pub fn trace_distance_pure<T: Float>(d: usize, psi: &[Complex<T>], phi: &[Complex<T>]) -> Result<T, Error>
+summary: "the fidelity of a ket with a state and the trace distance of two kets"
+fixture: none
+formula: "F = <psi|sigma|psi>; D = sqrt(1 - |<psi|phi>|^2) for normalized kets"
+range_note: "d in 1..=MAX_DIM; kets of d finite entries with norm 1 within a tolerance; sigma Hermitian"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from tools/oracle/formulas.py; fixtures from a new generator, never typed by hand"
+    test: tests/pure_state_measures.rs
+  - route: P
+    what: "fidelity_pure agrees with fidelity of |psi><psi| and sigma; D is 0 for equal kets and 1 for orthogonal kets"
+    test: tests/pure_state_measures.rs
+types: [f32, f64]
