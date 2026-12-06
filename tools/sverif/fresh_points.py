@@ -8,6 +8,7 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE
 import argparse
 import importlib
 import importlib.util
+import random
 import struct
 import sys
 import types
@@ -28,7 +29,6 @@ if SCIPY_MISSING:
 # Load optional oracle dependencies after configuring the isolated import path.
 mp = importlib.import_module("mpmath")
 formulas = importlib.import_module("formulas")
-random = importlib.import_module("random")
 
 mp.mp.dps = 60
 
@@ -40,7 +40,7 @@ def f32(x: float) -> float:
 
 def fmt(x: float) -> str:
     """Format a binary input without losing digits."""
-    return repr(float(x))
+    return repr(x)
 
 
 def rand_state(rng: random.Random, d: int, rank: int | None = None) -> list[float]:
@@ -130,7 +130,7 @@ def main() -> None:
         key = (fn, ";".join(map(str, ints)) or "-", ";".join(fmt(a) for a in args) or "-")
         if key in fixture_rows:
             continue
-        vals = formulas.ROUTES[fn][0](var, ints, [float(a) for a in args])
+        vals = formulas.ROUTES[fn][0](var, ints, args)
         o = ";".join(f"{float(v):.17g}" for v in vals)
         rows.append("\t".join([fn, var, key[1], key[2], o, "-"]))
     ns.out.parent.mkdir(parents=True, exist_ok=True)
