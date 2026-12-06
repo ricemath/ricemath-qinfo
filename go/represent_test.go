@@ -126,7 +126,8 @@ func representationProperties[T Float](t *testing.T) {
 	for _, i := range []int{0, 5, 11, 14} {
 		cnot[i] = ComplexOne[T]()
 	}
-	for i, k := range append(representationOperators[T]()[:2], cnot) {
+	ops := representationOperators[T]()
+	for i, k := range append(append([][]Complex[T]{}, ops[:2]...), cnot) {
 		n := 1
 		if i == 2 {
 			n = 2
