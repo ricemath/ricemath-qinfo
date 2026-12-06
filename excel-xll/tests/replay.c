@@ -1,4 +1,23 @@
 /* Given fixture results, registered UDFs must return identical bits or mapped errors. */
+#ifndef XLL_TEST_SOURCE
+/* Standalone build for lint: harness.c defines XLL_TEST_SOURCE and supplies these helpers itself. */
+#include <stddef.h>
+#include "xll_abi.h"
+#include "ricemath_qinfo.h"
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+static unsigned failures;
+static void check(int condition) { if (!condition) { ++failures; } }
+static FARPROC symbol(HMODULE module, const char *name) { return GetProcAddress(module, name); }
+static XLOPER12 cells(const double *values, size_t n, XLOPER12 *storage) {
+    for (size_t i = 0; i < n; ++i) { storage[i].xltype = xltypeNum; storage[i].val.num = values[i]; }
+    XLOPER12 array = {0}; array.xltype = xltypeMulti;
+    array.val.array.lparray = storage; array.val.array.rows = 1; array.val.array.columns = (int32_t)n; return array;
+}
+static uint64_t bits(double value) { uint64_t representation = 0; memcpy(&representation, &value, sizeof(value)); return representation; }
+#endif
 #include <stdlib.h>
 static unsigned replay_seen[54];
 static size_t integer_replay(double value) { return value >= 0 && value <= 64 ? (size_t)value : 0; }
@@ -129,3 +148,7 @@ static void valid_checks(HMODULE dll) {
     valid_data.k[0].re = 1; valid_data.k[3].re = 1; valid_data.normals[0] = 1; valid_data.normals[6] = 1; valid_data.dims[0] = 2; valid_data.dims[1] = 2; valid_data.perm[0] = 1; valid_data.keep_codes[0] = 1; valid_data.ds[0] = 2; valid_data.ds[1] = 2; valid_data.ks[0] = 1;
     valid_hermitian_eigenvalues(dll); valid_hermitian_eigen(dll); valid_psd_sqrt(dll); valid_density_from_ket(dll); valid_purity(dll); valid_kron(dll); valid_partial_trace(dll); valid_partial_transpose(dll); valid_negativity(dll); valid_log_negativity(dll); valid_shannon_entropy(dll); valid_von_neumann_entropy(dll); valid_renyi_entropy(dll); valid_relative_entropy(dll); valid_fidelity(dll); valid_trace_distance(dll); valid_bures_distance(dll); valid_concurrence(dll); valid_entanglement_of_formation(dll); valid_qubit_channel_kraus(dll); valid_apply_kraus(dll); valid_depolarize(dll); valid_choi_from_kraus(dll); valid_superoperator_from_kraus(dll); valid_ptm_from_kraus(dll); valid_kraus_from_choi(dll); valid_haar_state(dll); valid_haar_unitary(dll); valid_density_from_gell_mann(dll); valid_pauli_channel_kraus(dll); valid_generalized_amplitude_damping_kraus(dll); valid_process_fidelity(dll); valid_average_gate_fidelity(dll); valid_partial_trace_multi(dll); valid_permute_subsystems(dll); valid_concurrence_pure(dll); valid_i_concurrence(dll); valid_conditional_entropy(dll); valid_mutual_information(dll); valid_hilbert_schmidt_distance(dll); valid_jensen_shannon_divergence(dll); valid_realign(dll); valid_ccnr_norm(dll); valid_superoperator_from_choi(dll); valid_choi_from_superoperator(dll); valid_trace_preserving_defect(dll); valid_unital_defect(dll); valid_stinespring_from_kraus(dll); valid_kraus_from_stinespring(dll); valid_complementary_channel(dll);
 }
+#ifndef XLL_TEST_SOURCE
+int replay_standalone(HMODULE dll, const char *path);
+int replay_standalone(HMODULE dll, const char *path) { valid_checks(dll); return replay(dll, path) && failures == 0; }
+#endif
