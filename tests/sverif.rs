@@ -9,10 +9,10 @@
 mod common;
 
 use ricemath_qinfo::{
-    Complex, Error, Float, Subsystem, concurrence, depolarize, entanglement_of_formation,
-    fidelity, hermitian_eigenvalues, log_negativity, negativity, partial_trace, purity,
-    relative_entropy, renyi_entropy, shannon_entropy, trace_distance, von_neumann_entropy,
-    bures_distance,
+    Complex, Error, Float, Subsystem, bures_distance, concurrence, depolarize,
+    entanglement_of_formation, fidelity, hermitian_eigenvalues, log_negativity, negativity,
+    partial_trace, purity, relative_entropy, renyi_entropy, shannon_entropy, trace_distance,
+    von_neumann_entropy,
 };
 
 /// The largest `k` of the fixture rows of `function` for the type `T`.
@@ -38,7 +38,12 @@ fn run<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         }
         "purity" => one(purity(i[0], &common::cm(a))),
         "von_neumann_entropy" => one(von_neumann_entropy(i[0], &common::cm(a), &mut w(i[0]))),
-        "renyi_entropy" => one(renyi_entropy(i[0], a[0], &common::cm(&a[1..]), &mut w(i[0]))),
+        "renyi_entropy" => one(renyi_entropy(
+            i[0],
+            a[0],
+            &common::cm(&a[1..]),
+            &mut w(i[0]),
+        )),
         "shannon_entropy" => one(shannon_entropy(a)),
         "fidelity" | "trace_distance" | "bures_distance" | "relative_entropy" => {
             let (r, s) = common::split(a, 2 * i[0] * i[0]);
@@ -54,9 +59,10 @@ fn run<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         "negativity" => one(negativity(i[0], i[1], &common::cm(a), &mut w(4))),
         "log_negativity" => one(log_negativity(i[0], i[1], &common::cm(a), &mut w(4))),
         "concurrence" => one(concurrence(&common::cm(a), &mut common::zeros(64))),
-        "entanglement_of_formation" => {
-            one(entanglement_of_formation(&common::cm(a), &mut common::zeros(64)))
-        }
+        "entanglement_of_formation" => one(entanglement_of_formation(
+            &common::cm(a),
+            &mut common::zeros(64),
+        )),
         "depolarize" => {
             let mut out = common::zeros::<T>(i[0] * i[0]);
             depolarize(i[0], a[0], &common::cm(&a[1..]), &mut out)?;
@@ -100,12 +106,17 @@ fn fresh<T: Float>() -> usize {
         };
         let bound = amp * kmax::<T>(&r[cf]) * common::eps::<T>() * top.max(norm);
         let err = if y.len() == o.len() {
-            y.iter().zip(&o).fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
+            y.iter()
+                .zip(&o)
+                .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
         } else {
             f64::INFINITY
         };
         if !common::within(err, bound) {
-            failures.push(format!("{} {} {}: error {err:e}, bound {bound:e}", r[cf], r[cv], r[ci]));
+            failures.push(format!(
+                "{} {} {}: error {err:e}, bound {bound:e}",
+                r[cf], r[cv], r[ci]
+            ));
         }
     }
     common::finish("fresh_points.tsv", &failures);
