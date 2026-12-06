@@ -49,4 +49,6 @@ Continuation gate evidence: formatting, workspace Clippy, lint standard v1 and i
 The final XLL Wine harness could not start: `wineserver: mkdir ...: Read-only file system`.
 A workspace runtime environment override did not change that result; a process-local directory mapping was unavailable (`No permissions to create a new namespace`). The remaining Wine harness check is SKIPPED, not correctness evidence; the gate did not print `GATE GREEN`.
 
+Post-check correction: `Random` is imported for type checking, so the two generator annotations use a type rather than a dynamically imported variable. The scipy stub uses its module namespace, and redundant conversions of float inputs were removed. `pyright tools/sverif/fresh_points.py` reports `0 errors, 0 warnings, 0 informations`; Refurb and Ruff pass. `cargo fmt --all --check` passes. The focused SVERIF suite passes all 10 tests in 0.20 seconds; the ignored-only run has 0 tests. Candidate generation remains unchanged (63 candidates before fixture exclusion).
+
 SVERIF: B 2026-12-06 dbecd555
