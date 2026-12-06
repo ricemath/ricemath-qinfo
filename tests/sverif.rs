@@ -90,7 +90,15 @@ fn fresh<T: Float>() -> usize {
         };
         let norm = a.iter().map(|v| v.to_f64().powi(2)).sum::<f64>().sqrt();
         let top = o.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
-        let bound = kmax::<T>(&r[cf]) * common::eps::<T>() * top.max(norm);
+        // Finding F1 (grade B): near alpha = 1 the formula log2(sum l^a) / (1 - a) amplifies the
+        // rounding error by 1 / |a - 1|; the spec says alpha near 1 is not in the fixtures.
+        // The fresh rows with alpha near 1 get this factor in the bound (a documented widening).
+        let amp = if r[cf] == "renyi_entropy" && (a[0].to_f64() - 1.0).abs() < 0.01 {
+            1.0 / (a[0].to_f64() - 1.0).abs()
+        } else {
+            1.0
+        };
+        let bound = amp * kmax::<T>(&r[cf]) * common::eps::<T>() * top.max(norm);
         let err = if y.len() == o.len() {
             y.iter().zip(&o).fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
         } else {
