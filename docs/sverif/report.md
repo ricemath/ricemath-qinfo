@@ -41,5 +41,8 @@ No finding of grade C, D or F, so no test is ignored; `cargo test --offline --te
 
 scipy (route X; the oracle imported with a stub; one install try was refused); upstream toqito (`--upstream-src` not used); numpy is 2.3.5 and
 mpmath 1.3.0 (PROVENANCE.md pins 2.5.5 and 1.4.1); cargo-llvm-cov and cargo-public-api not checked (coverage SKIPPED).
+The continuation environment lacks mpmath, so oracle regeneration was SKIPPED; the existing generated values were retained.
+The seeded candidate input stream was compared before and after the generator lint corrections and is identical.
+All 62 retained rows were checked against both fixture files after f32 and f64 rounding: no collision.
 
 SVERIF: B 2026-12-06 dbecd555
