@@ -154,7 +154,10 @@ fn renyi_alpha_errors() {
 #[test]
 fn renyi_alpha_one_is_continuous() {
     let rho = [
-        Complex::new(0.7_f64, 0.0), Complex::zero(), Complex::zero(), Complex::new(0.3, 0.0),
+        Complex::new(0.7_f64, 0.0),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::new(0.3, 0.0),
     ];
     let mut w = common::zeros(64);
     let vn = von_neumann_entropy(2, &rho, &mut w).unwrap();
