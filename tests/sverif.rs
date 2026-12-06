@@ -126,10 +126,22 @@ fn rho2<T: Float>() -> Vec<Complex<T>> {
     let h = T::from_f64(0.5);
     let z = T::ZERO;
     vec![
-        Complex::new(h, z), Complex::zero(), Complex::zero(), Complex::zero(),
-        Complex::zero(), Complex::zero(), Complex::zero(), Complex::zero(),
-        Complex::zero(), Complex::zero(), Complex::zero(), Complex::zero(),
-        Complex::zero(), Complex::zero(), Complex::zero(), Complex::new(h, z),
+        Complex::new(h, z),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::new(h, z),
     ]
 }
 
@@ -146,7 +158,11 @@ fn renyi_alpha_errors() {
     let rho = &rho2::<f64>()[..4];
     for alpha in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         let mut w = common::zeros(64);
-        assert_eq!(name_of(renyi_entropy(2, alpha, rho, &mut w)), "alpha", "alpha {alpha}");
+        assert_eq!(
+            name_of(renyi_entropy(2, alpha, rho, &mut w)),
+            "alpha",
+            "alpha {alpha}"
+        );
     }
 }
 
