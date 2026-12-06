@@ -8,12 +8,15 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE
 import argparse
 import importlib
 import importlib.util
-import random
 import struct
 import sys
 import types
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from random import Random
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -22,13 +25,14 @@ sys.path.insert(0, str(ROOT))
 SCIPY_MISSING = importlib.util.find_spec("scipy") is None
 if SCIPY_MISSING:
     stub = types.ModuleType("scipy")
-    stub.linalg = types.ModuleType("scipy.linalg")
+    stub.__dict__["linalg"] = types.ModuleType("scipy.linalg")
     sys.modules["scipy"] = stub
-    sys.modules["scipy.linalg"] = stub.linalg
+    sys.modules["scipy.linalg"] = stub.__dict__["linalg"]
 
 # Load optional oracle dependencies after configuring the isolated import path.
 mp = importlib.import_module("mpmath")
 formulas = importlib.import_module("formulas")
+random = importlib.import_module("random")
 
 mp.mp.dps = 60
 
@@ -43,7 +47,7 @@ def fmt(x: float) -> str:
     return repr(x)
 
 
-def rand_state(rng: random.Random, d: int, rank: int | None = None) -> list[float]:
+def rand_state(rng: "Random", d: int, rank: int | None = None) -> list[float]:
     """Generate a Hermitian trace-one matrix as re;im pairs (row-major), entries f32 values."""
     rank = rank or d
     g = [[complex(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in range(rank)] for _ in range(d)]
@@ -77,7 +81,7 @@ def werner(p: float) -> list[float]:
     return [f32(v) for row in m for v in (row[0], 0.0, row[1], 0.0, row[2], 0.0, row[3], 0.0)]
 
 
-def points(rng: random.Random) -> Iterator[tuple[str, str, list[int], list[float]]]:
+def points(rng: "Random") -> Iterator[tuple[str, str, list[int], list[float]]]:
     """Yield (function, variant, ints, args) rows: main range, range ends, regime changes."""
     for d in (1, 2, 3, 5, 7, 8):
         yield "hermitian_eigenvalues", "-", [d], rand_state(rng, d)
