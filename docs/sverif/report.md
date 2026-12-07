@@ -54,3 +54,22 @@ Post-check correction: `Random` is imported for type checking, so the two genera
 Post-check gate rerun: with the requested run-local temporary/cache directories, `tools/gate.sh` passed every stage through XLL cross-build and static analysis, then exited 1 at `XLL: UDF harness under wine`: `wineserver: mkdir ...: Read-only file system`. D7.7 remains SKIPPED; `GATE GREEN` was not printed. The runtime directory is outside the writable checkout; no gate or protected file was changed.
 
 SVERIF: B 2026-12-06 dbecd555
+
+## F1 and F3 resolution
+
+F1: `renyi_entropy` now documents the accepted finite positive orders, the approximate
+`1 / |1 - alpha|` rounding-error amplification for orders near one, and the `f32` rule:
+use `f32::EPSILON / |1 - alpha|` to assess accuracy, prefer `f64` when necessary, and
+expect the von Neumann path if the supplied order rounds to exactly one. The entropy spec
+records the same guidance. `tests/sverif.rs` checks the documentation and the generated
+near-one rows on both sides of one at dimensions two and four, for both float types,
+using the stated factor. It also checks the exact-one path after `f32` order rounding.
+No entropy implementation or generated reference value changed.
+
+F3: PLAN.md's scope, adjustments 2, 3 and 5, and Later list now reflect the implemented
+Stinespring conversions, multipartite partial trace, general Pauli channel and generalized
+amplitude damping APIs. The Stinespring entry records the existing system-major convention
+and dimension limit. `plan_lists_implemented_extensions` guards this inventory.
+
+Validation: `cargo test --offline --locked -j 2 --test sverif`: 15 passed, 0 ignored,
+0.25 s. The documentation and inventory checks failed before their respective corrections.
