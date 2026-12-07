@@ -81,7 +81,9 @@ fn g_density_from_ket<T: Real>(m: &Module<'_>, d: i64, ket: &Any<'_>) -> Out {
 /// Purity of a density matrix.
 fn g_purity<T: Real>(m: &Module<'_>, d: i64, rho: &Any<'_>) -> Out {
     let rho = complexes::<T>(rho)?;
-    let value = run(m, "d rho rho_len result", || ricemath_qinfo::purity(size(d), &rho))?;
+    let value = run(m, "d rho rho_len result", || {
+        ricemath_qinfo::purity(size(d), &rho)
+    })?;
     Ok(scalar(m.py(), value))
 }
 
