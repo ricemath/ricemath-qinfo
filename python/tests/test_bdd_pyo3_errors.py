@@ -77,8 +77,10 @@ def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
             sys.executable,
             "-I",
             "-c",
-            "import os; os.execvp('cargo', ['cargo', 'metadata', '--offline', '--no-deps', "
-            "'--format-version', '1'])",
+            (
+                "import os; os.execvp('cargo', ['cargo', 'metadata', '--offline', '--no-deps', "
+                "'--format-version', '1'])"
+            ),
         ],
         cwd=ROOT,
         capture_output=True,
