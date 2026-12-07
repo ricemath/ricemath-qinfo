@@ -5,3 +5,4 @@ I will run the focused Rust tests and the declared project gate, recording resul
 Confirmed F1's existing widened fresh-row bound and F3's implemented APIs; next add failing documentation checks and explicit near-one coverage without changing fixtures or runtime code.
 Documentation and plan checks failed on the original content as intended. Updated docs/spec and inventory; added both-type generated near-one checks and an f32 rounding-to-one case; focused test run started.
 Focused SVERIF passed all 15 tests in 0.25 s. Gate prerequisite tests, fixture hashes, specs, documentation sections and formatting passed; workspace Clippy is running.
+- 2026-12-07T01:10:59Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: PLAN.md, docs/worker-notes/demand-70a20c8bb7204cbbb160a120fffb7f90.md, spec/entropy.yaml, src/entropy.rs, tests/sverif.rs.
