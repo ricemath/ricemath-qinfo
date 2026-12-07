@@ -198,18 +198,17 @@ fn real_zeros<T: Real>(n: usize) -> Vec<T> {
 /// entries), else `complex(item)` of each item, as the ctypes layer packs them.
 fn complexes<T: Real>(input: &Any<'_>) -> PyResult<Vec<Complex<T>>> {
     let py = input.py();
-    let pairs: Vec<(f64, f64)> = match PyBuffer::<f64>::get(input) {
-        Ok(buffer) => buffer.to_vec(py)?.into_iter().map(|x| (x, 0.0)).collect(),
-        Err(_) => {
-            let complex = py.get_type::<PyComplex>();
-            input
-                .try_iter()?
-                .map(|item| {
-                    let z = complex.call1((item?,))?.cast_into::<PyComplex>()?;
-                    Ok((z.real(), z.imag()))
-                })
-                .collect::<PyResult<_>>()?
-        }
+    let pairs: Vec<(f64, f64)> = if let Ok(buffer) = PyBuffer::<f64>::get(input) {
+        buffer.to_vec(py)?.into_iter().map(|x| (x, 0.0)).collect()
+    } else {
+        let complex = py.get_type::<PyComplex>();
+        input
+            .try_iter()?
+            .map(|item| {
+                let z = complex.call1((item?,))?.cast_into::<PyComplex>()?;
+                Ok((z.real(), z.imag()))
+            })
+            .collect::<PyResult<_>>()?
     };
     Ok(pairs
         .into_iter()
