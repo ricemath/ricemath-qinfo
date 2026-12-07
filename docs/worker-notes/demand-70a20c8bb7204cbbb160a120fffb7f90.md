@@ -10,3 +10,4 @@ Workspace Clippy, lint baseline/self-test, C analysis, JavaScript/Python/shell l
 Gate continues through workspace tests; no new failure reported. Runtime entropy behavior and oracle data remain unchanged; waiting for complete integration results.
 Full workspace tests and doctests passed, including entropy and SVERIF; generated validation report matches. Gate is checking no_std and downstream bindings next.
 no_std tests, warning-free rustdoc, microcontroller builds and 898 C smoke checks passed. Gate advanced to WebAssembly build and fixture replay; no check was changed or bypassed.
+WebAssembly replay passed 2584 rows with identical bits; Python passed 19 binding tests. Go build/vet/format passed and static analysis is running.
