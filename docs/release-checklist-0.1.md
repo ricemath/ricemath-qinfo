@@ -92,7 +92,7 @@ Cargo's live listing with every file under `tests/fixtures/`, `tests/common/`, `
 `Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` checks
 `cargo package --list --allow-dirty --offline` against the allowed paths and the archive size
 (limit 5000000 bytes). Output line on this repository:
-`crates.io package: 142 files, archive 781413 bytes`.
+`crates.io package: 142 files, archive 782544 bytes` (gate run of this row; the size moves a little with each document edit).
 
 Extra paths of the `include` list (each is read by a test; `EXTRA` in `tools/gate.sh`):
 
