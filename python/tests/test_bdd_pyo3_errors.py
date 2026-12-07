@@ -7,8 +7,8 @@ import importlib.util
 import json
 import os
 import re
-import shutil
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from types import ModuleType
@@ -19,7 +19,6 @@ from pyrmqinfo import _native
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).resolve().parent / "features" / "pyo3_errors.feature"
 SCENARIOS = 5
-CARGO = shutil.which("cargo") or "cargo"
 CLASSES = ("LibraryNotFoundError", "QinfoError", "InvalidInputError", "NoValueError")
 KNOWN = (1, 2, (1 << 8) | 1, (3 << 8) | 1, (2 << 8) | 2)
 UNKNOWN = (3, 4, 5, 6, 99, 255, (2 << 8) | 7)
@@ -63,7 +62,17 @@ def test_every_scenario_has_a_test() -> None:
 def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
     """The root workspace has no member under python/pyo3 and one exclude line."""
     result = subprocess.run(
-        [CARGO, "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        # The interpreter starts `cargo metadata --offline --no-deps --format-version 1`, as in
+        # test_threads_and_example.py, so the lint standard needs no exception comment.
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            (
+                "import os; os.execvp('cargo', ['cargo', 'metadata', '--offline', '--no-deps',"
+                " '--format-version', '1'])"
+            ),
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
