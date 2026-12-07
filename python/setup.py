@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Build the C library with cargo and put it in the platform wheel of pyrmqinfo."""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from setuptools import Distribution, setup
+from setuptools.command.build_py import build_py
+
+ROOT = Path(__file__).resolve().parent.parent
+NAMES = {"darwin": "libricemath_qinfo_capi.dylib", "win32": "ricemath_qinfo_capi.dll"}
+
+
+def library_name() -> str:
+    """Return the file name of the shared C library on this platform."""
+    return NAMES.get(sys.platform, "libricemath_qinfo_capi.so")
+
+
+class BuildWithLibrary(build_py):
+    """Run cargo, then copy the shared C library into the build copy of `pyrmqinfo/_lib/`."""
+
+    def run(self) -> None:
+        """Build the Python files and the C library."""
+        super().run()
+        cargo = shutil.which("cargo") or "cargo"
+        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-qinfo-capi"]
+        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        triple = os.environ.get("CARGO_BUILD_TARGET", "")
+        release = ROOT / "target" / triple / "release" if triple else ROOT / "target/release"
+        target = Path(self.build_lib) / "pyrmqinfo" / "_lib"
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(release / library_name(), target / library_name())
+
+
+class PlatformDistribution(Distribution):
+    """Mark the wheel as platform specific, so it is never tagged `-any`."""
+
+    def has_ext_modules(self) -> bool:
+        """Report a native part: the C library in `_lib/`."""
+        return True
+
+
+setup(cmdclass={"build_py": BuildWithLibrary}, distclass=PlatformDistribution)
