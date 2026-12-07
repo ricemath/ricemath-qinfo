@@ -67,15 +67,25 @@ PROTOTYPES = dict(item.split(":") for item in ABI_TABLE.split())
 
 
 def load() -> ct.CDLL:
-    """Load the override, or the repository release library, and declare every ABI."""
+    """Load the override, the wheel library, or the repository release library."""
     filename = {"darwin": "libricemath_qinfo_capi.dylib", "win32": "ricemath_qinfo_capi.dll"}
-    root = Path(__file__).resolve().parents[2] / "target/release"
-    fallback = root / filename.get(sys.platform, "libricemath_qinfo_capi.so")
+    name = filename.get(sys.platform, "libricemath_qinfo_capi.so")
+    bundled = Path(__file__).resolve().parent / "_lib" / name
+    fallback = Path(__file__).resolve().parents[2] / "target/release" / name
     override = os.environ.get("RICEMATH_QINFO_LIB")
+    if override:
+        path = override
+    elif bundled.is_file():
+        path = str(bundled)
+    else:
+        path = str(fallback)
     try:
-        library = ct.CDLL(str(override or fallback))
+        library = ct.CDLL(path)
     except OSError as exc:
-        message = f"RICEMATH_QINFO_LIB={override!r}; repository library: {fallback}: {exc}"
+        message = (
+            f"RICEMATH_QINFO_LIB={override!r}; wheel library: {bundled}; "
+            f"repository library: {fallback}: {exc}"
+        )
         raise LibraryNotFoundError(message) from exc
     for suffix, real, entry in (("", ct.c_double, Complex), ("_f32", ct.c_float, ComplexF32)):
         types = {"z": ct.c_size_t, "i": ct.c_int32, "r": real, "c": entry, "e": Detail}

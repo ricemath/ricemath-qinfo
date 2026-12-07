@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 from typing import cast
 
+import pyrmqinfo as q
 import pytest
-import ricemath_qinfo as q
 
 ROW_COUNT = 1010
 FUNCTION_COUNT = 31

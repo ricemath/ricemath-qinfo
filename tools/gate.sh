@@ -213,6 +213,31 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 \
+  || fail "the wheel step needs the Python packages setuptools and wheel"
+{
+  mkdir -p target/wheels target/wheel-run
+  find target/wheels -maxdepth 1 -name 'pyrmqinfo-*.whl' -delete
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  WHEELS=(target/wheels/pyrmqinfo-0.1.0-py3-none-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmqinfo-0.1.0-py3-none-*.whl"
+  WHEEL="${WHEELS[0]}"
+  case "$WHEEL" in *-any.whl) fail "the wheel $WHEEL is not platform specific" ;; esac
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names))' "$WHEEL" \
+    || fail "the wheel $WHEEL holds no C library in pyrmqinfo/_lib/"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
+  (
+    cd target/wheel-run
+    unset RICEMATH_QINFO_LIB PYTHONPATH
+    VENV_PYTHON="$OLDPWD/target/wheel-venv/bin/python"
+    "$VENV_PYTHON" -c 'import pathlib, sys, pyrmqinfo; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmqinfo.__file__).resolve().parents)' \
+      || fail "pyrmqinfo is not imported from the wheel virtual environment"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$VENV_PYTHON" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+}
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 # Keep Go tool caches in the workspace. A shared home cache is not always
