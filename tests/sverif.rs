@@ -966,7 +966,7 @@ fn pauli_and_ptm_count_edges() {
         );
     }
     for n in 1..=3_usize {
-        let d = 1 << n;
+        let d: usize = 1 << n;
         let mut out = vec![0.0_f64; d.pow(4)];
         let id = diag(&vec![1.0; d]);
         ptm_from_kraus(n, &id, &mut out, &mut w).unwrap();
