@@ -1121,8 +1121,24 @@ fn d5_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String])
             v.join(", ")
         }
     };
-    let fns: Vec<&str> =
-        functions.iter().map(String::as_str).filter(|f| !text.contains(f)).collect();
+    // A binding may spell a name in camelCase (JavaScript) or upper case (Excel).
+    let camel = |f: &str| {
+        let mut out = String::new();
+        for (i, part) in f.split('_').enumerate() {
+            let mut chars = part.chars();
+            match (i, chars.next()) {
+                (0, Some(c)) => out.push(c),
+                (_, Some(c)) => out.push(c.to_ascii_uppercase()),
+                _ => {}
+            }
+            out.extend(chars);
+        }
+        out
+    };
+    let named = |f: &str| {
+        text.contains(f) || text.contains(&camel(f)) || text.contains(&f.to_ascii_uppercase())
+    };
+    let fns: Vec<&str> = functions.iter().map(String::as_str).filter(|f| !named(f)).collect();
     let vars: Vec<&str> = ["InvalidInput", "NoValue"]
         .into_iter()
         .filter(|v| !text.contains(v) && !text.contains(&v.to_ascii_uppercase()))
