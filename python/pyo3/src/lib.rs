@@ -247,8 +247,8 @@ fn code_at(kind: i32, names: &str, name: &str) -> i32 {
 /// Runs a core call with the GIL released and maps its error to the class and status that the
 /// C library and the ctypes layer give, with the C argument `names` of the function.
 fn run<R: Send>(
-    module: &Bound<'_, PyModule>,
-    names: &[&str],
+    module: &Module<'_>,
+    names: &str,
     call: impl FnOnce() -> Result<R, Error> + Send,
 ) -> PyResult<R> {
     module.py().detach(call).map_err(|error| {
@@ -269,53 +269,47 @@ fn scalar<T: Real>(py: Python<'_>, x: T) -> Py<PyAny> {
 }
 
 /// A tuple of Python floats.
-fn vector<T: Real>(py: Python<'_>, values: &[T]) -> PyResult<Py<PyAny>> {
+fn vector<T: Real>(py: Python<'_>, values: &[T]) -> Out {
     let items = values.iter().map(|x| Into::<f64>::into(*x));
     Ok(PyTuple::new(py, items)?.into_any().unbind())
 }
 
 /// A tuple of Python complex numbers.
-fn matrix<T: Real>(py: Python<'_>, values: &[Complex<T>]) -> PyResult<Py<PyAny>> {
+fn matrix<T: Real>(py: Python<'_>, values: &[Complex<T>]) -> Out {
     let items = values
         .iter()
         .map(|z| PyComplex::from_doubles(py, z.re.into(), z.im.into()));
     Ok(PyTuple::new(py, items)?.into_any().unbind())
 }
 
-/// `count` tuples of `block` complex entries each, cut as the ctypes layer cuts them.
-fn operators<T: Real>(
-    py: Python<'_>,
-    values: &[Complex<T>],
-    count: usize,
-    block: usize,
-) -> PyResult<Py<PyAny>> {
-    let len = values.len();
-    let blocks = (0..count)
-        .map(|i| {
-            let start = i.saturating_mul(block).min(len);
-            let end = (i + 1).saturating_mul(block).min(len);
-            matrix(py, values.get(start..end).unwrap_or_default())
-        })
-        .collect::<PyResult<Vec<_>>>()?;
-    Ok(PyTuple::new(py, blocks)?.into_any().unbind())
-}
+/// The f64 and the f32 Python function of each generic adapter (with an optional core function
+/// as the last argument), and `register`, which adds them all to the module.
+macro_rules! functions {
+    ($($generic:ident $([$core:path])? => $n64:ident, $n32:ident ($($arg:ident: $ty:ty),*);)*) => {
+        $(
+            #[doc = concat!("`", stringify!($n64), "` of the ctypes layer, in f64.")]
+            #[pyfunction]
+            #[pyo3(pass_module)]
+            fn $n64(module: &Module<'_>, $($arg: $ty),*) -> Out {
+                $generic::<f64>(module, $($arg),* $(, $core::<f64>)?)
+            }
 
-/// The f64 and the f32 Python function of one generic adapter.
-macro_rules! forms {
-    ($generic:ident => $n64:ident, $n32:ident ($($arg:ident: $ty:ty),*)) => {
-        #[doc = concat!("`", stringify!($n64), "` of the ctypes layer, in f64.")]
-        #[pyfunction]
-        #[pyo3(pass_module)]
-        pub(crate) fn $n64(module: &Bound<'_, PyModule>, $($arg: $ty),*) -> PyResult<Py<PyAny>> {
-            $generic::<f64>(module, $($arg),*)
-        }
+            #[doc = concat!("`", stringify!($n32), "` of the ctypes layer, in f32.")]
+            #[pyfunction]
+            #[pyo3(pass_module)]
+            fn $n32(module: &Module<'_>, $($arg: $ty),*) -> Out {
+                $generic::<f32>(module, $($arg),* $(, $core::<f32>)?)
+            }
+        )*
 
-        #[doc = concat!("`", stringify!($n32), "` of the ctypes layer, in f32.")]
-        #[pyfunction]
-        #[pyo3(pass_module)]
-        pub(crate) fn $n32(module: &Bound<'_, PyModule>, $($arg: $ty),*) -> PyResult<Py<PyAny>> {
-            $generic::<f32>(module, $($arg),*)
+        /// Adds the functions of this source module to the Python module.
+        pub(crate) fn register(module: &Module<'_>) -> PyResult<()> {
+            $(
+                module.add_function(wrap_pyfunction!($n64, module)?)?;
+                module.add_function(wrap_pyfunction!($n32, module)?)?;
+            )*
+            Ok(())
         }
     };
 }
-use forms;
+use functions;

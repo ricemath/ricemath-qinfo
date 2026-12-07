@@ -6,7 +6,11 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Eigen:
-    """Eigenvalues and row-major eigenvector columns."""
+    """Eigenvalues and row-major eigenvector columns (d values, d * d vector entries)."""
 
     values: tuple[float, ...]
     vectors: tuple[complex, ...]
+
+    def __post_init__(self) -> None:
+        if len(self.vectors) != len(self.values) ** 2:
+            raise ValueError("Eigen needs d * d vector entries for d values")
