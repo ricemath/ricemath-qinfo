@@ -209,10 +209,17 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: pyo3 module (python/pyo3, its own workspace): fmt, clippy -D warnings, build"
+PYO3_ARGS="--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+PYO3_PYTHON=python3 cargo clippy $PYO3_ARGS --all-targets -- -D warnings
+PYO3_PYTHON=python3 cargo build $PYO3_ARGS
+mkdir -p target/pyo3/module
+cp target/pyo3/debug/libpyrmqinfo_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+step "Python: package tests under pytest (ctypes over the C library, pyo3 errors)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+RICEMATH_QINFO_PYO3="$PWD/target/pyo3/module/_native_pyo3.abi3.so" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 \
   || fail "the wheel step needs the Python packages setuptools and wheel"
