@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-import ricemath_qinfo as q
+import pyrmqinfo as q
 
 ROW_COUNT = 1010
 FUNCTION_COUNT = 31
