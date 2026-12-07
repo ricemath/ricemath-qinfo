@@ -1144,10 +1144,12 @@ fn d5_binding_names_listed_in_report() {
     assert!(functions.len() >= 50, "found {} public functions", functions.len());
     let report = include_str!("../docs/sverif/report.md");
     let section = report.split("## Fix R2-3").nth(1).expect("report has no Fix R2-3 section");
-    for (binding, folder, suffixes) in BINDING_TESTS {
-        let line = d5_line(binding, folder, suffixes, &functions);
-        assert!(section.contains(&line), "report misses line:\n{line}");
-    }
+    let missing: Vec<String> = BINDING_TESTS
+        .into_iter()
+        .map(|(binding, folder, suffixes)| d5_line(binding, folder, suffixes, &functions))
+        .filter(|line| !section.contains(line.as_str()))
+        .collect();
+    assert!(missing.is_empty(), "report misses lines:\n{}", missing.join("\n"));
 }
 
 /// D5.11: given each binding, when its replay tests ran, then the report holds the count of
