@@ -110,28 +110,16 @@ fn raise_core(module: &Bound<'_, PyModule>, kind: &str, position: i32) -> PyResu
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let builtins = py.import("builtins")?;
-    for (name, bases, doc) in [
-        (
-            "LibraryNotFoundError",
-            "OSError",
-            "The selected shared library could not be loaded.",
-        ),
-        (
-            "QinfoError",
-            "Exception",
-            "Native failure with the argument position and core explanation.",
-        ),
-        (
-            "InvalidInputError",
-            "QinfoError ValueError",
-            "Invalid native input (kind 1).",
-        ),
-        (
-            "NoValueError",
-            "QinfoError ArithmeticError",
-            "The requested value does not exist (kind 2).",
-        ),
+    for row in [
+        "LibraryNotFoundError|OSError|The selected shared library could not be loaded.",
+        "QinfoError|Exception|Native failure with the argument position and core explanation.",
+        "InvalidInputError|QinfoError ValueError|Invalid native input (kind 1).",
+        "NoValueError|QinfoError ArithmeticError|The requested value does not exist (kind 2).",
     ] {
+        let cells: Vec<&str> = row.split('|').collect();
+        let [name, bases, doc] = cells[..] else {
+            return Err(pyo3::exceptions::PyValueError::new_err(row.to_owned()));
+        };
         let bases = bases
             .split(' ')
             .map(|base| module.getattr(base).or_else(|_| builtins.getattr(base)))
