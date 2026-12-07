@@ -40,52 +40,78 @@ def pack(values: Sequence[complex | float], entry: type) -> ct.Array:
     return (entry * len(values))(*items)
 
 
+DIMENSIONS = ("d", "da", "db")
+
+
+def sizes(name: str, bound: dict) -> tuple[int, int]:
+    """Return the side n and the output matrix size, both 0 for an invalid dimension."""
+    dimensions = [bound[key] for key in DIMENSIONS if key in bound]
+    n = dimensions[0] if len(dimensions) == 1 else dimensions[0] * dimensions[1]
+    if not (all(0 <= dim <= MAX_DIM for dim in dimensions) and n <= MAX_DIM):
+        return 0, 0
+    if name == "partial_trace":
+        return n, bound["da" if bound["keep"] == 0 else "db"] ** 2
+    return n, n * n
+
+
+def inputs(names: list[str], bound: dict, entry: type) -> list:
+    """Return the native input arguments: integers as is, sequences as (array, length)."""
+    native: list = []
+    for key in names:
+        if key in DIMENSIONS or key in {"keep", "which"}:
+            native.append(bound[key])
+        else:
+            array = pack(bound[key], entry)
+            native.extend((array, len(array)))
+    return native
+
+
+def outputs(result: str, n: int, size: int, work: int, kinds: tuple[type, type]) -> tuple:
+    """Return (output arguments, values, matrix, scalar) with fresh storage."""
+    entry, real = kinds
+    values, matrix, scalar = (real * n)(), (entry * size)(), real()
+    native: list = []
+    if result in {"v", "e"}:
+        native.extend((values, len(values)))
+    if result in {"m", "e"}:
+        native.extend((matrix, len(matrix)))
+    if work:
+        scratch = (entry * (work * n * n))()
+        native.extend((scratch, len(scratch)))
+    if result == "r":
+        native.append(ct.byref(scalar))
+    return native, values, matrix, scalar
+
+
+def convert(result: str, values: ct.Array, matrix: ct.Array, scalar: object) -> object:
+    """Convert the native outputs to the Python result."""
+    output = tuple(complex(z.re, z.im) for z in matrix)
+    if result == "v":
+        return tuple(values)
+    if result == "e":
+        return Eigen(tuple(values), output)
+    return scalar.value if result == "r" else output
+
+
 def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Callable:
     """Create a signature-checked adapter with fresh storage for every call."""
-    annotations = dict.fromkeys(("d", "da", "db"), int)
+    annotations = dict.fromkeys(DIMENSIONS, int)
     annotations.update(keep=Subsystem | int, which=Subsystem | int)
     returns = {"r": float, "v": tuple[float, ...], "e": Eigen, "m": tuple[complex, ...]}
     param, names = inspect.Parameter, parameters.split()
     kind = param.POSITIONAL_OR_KEYWORD
     params = [param(k, kind, annotation=annotations.get(k, Sequence[complex])) for k in names]
     signature = inspect.Signature(params, return_annotation=returns[result])
-    entry, real = (ComplexF32, ct.c_float) if suffix else (Complex, ct.c_double)
+    kinds = (ComplexF32, ct.c_float) if suffix else (Complex, ct.c_double)
+    function = getattr(LIB, "rm_qinfo_" + name + suffix)
 
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
-        dimensions = [bound[key] for key in ("d", "da", "db") if key in bound]
-        n = dimensions[0] if len(dimensions) == 1 else dimensions[0] * dimensions[1]
-        valid = all(0 <= dim <= MAX_DIM for dim in dimensions) and n <= MAX_DIM
-        n = n if valid else 0
-        size = n * n
-        if name == "partial_trace":
-            size = bound["da" if bound["keep"] == 0 else "db"] ** 2 if valid else 0
-        native = []
-        for key in parameters.split():
-            value = bound[key]
-            if key in annotations:
-                native.append(value)
-            else:
-                array = pack(value, entry)
-                native.extend((array, len(array)))
-        values, matrix = (real * (n if valid else 0))(), (entry * size)()
-        if result in {"v", "e"}:
-            native.extend((values, len(values)))
-        if result in {"m", "e"}:
-            native.extend((matrix, len(matrix)))
-        if work:
-            scratch = (entry * (work * n * n))()
-            native.extend((scratch, len(scratch)))
-        scalar, detail = real(), Detail()
-        if result == "r":
-            native.append(ct.byref(scalar))
-        check(getattr(LIB, "rm_qinfo_" + name + suffix)(*native, ct.byref(detail)), detail)
-        output = tuple(complex(z.re, z.im) for z in matrix)
-        if result == "v":
-            return tuple(values)
-        if result == "e":
-            return Eigen(tuple(values), output)
-        return scalar.value if result == "r" else output
+        n, size = sizes(name, bound)
+        extra, values, matrix, scalar = outputs(result, n, size, work, kinds)
+        detail = Detail()
+        check(function(*inputs(names, bound, kinds[0]), *extra, ct.byref(detail)), detail)
+        return convert(result, values, matrix, scalar)
 
     invoke.__name__, invoke.__qualname__ = name + suffix, name + suffix
     invoke.__doc__ = f"Compute {name}; matrices are row-major, dimensions at most {MAX_DIM}."

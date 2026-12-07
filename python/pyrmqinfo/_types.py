@@ -13,4 +13,5 @@ class Eigen:
 
     def __post_init__(self) -> None:
         if len(self.vectors) != len(self.values) ** 2:
-            raise ValueError("Eigen needs d * d vector entries for d values")
+            message = "Eigen needs d * d vector entries for d values"
+            raise ValueError(message)
