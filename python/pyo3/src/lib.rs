@@ -166,12 +166,8 @@ impl Real for f64 {
 }
 
 impl Real for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "ctypes c_float rounds a Python float to the nearest f32 in the same way"
-    )]
     fn of(x: f64) -> Self {
-        x as f32
+        <Self as Float>::from_f64(x)
     }
 }
 
