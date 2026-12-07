@@ -327,12 +327,12 @@ fn fresh_points_f32() {
 }
 
 /// Coarse agreement of route X (numpy and scipy, float64) with route O: the `X_TOL` of
-/// tools/oracle/gen_fixtures.py.
+/// `tools/oracle/gen_fixtures.py`.
 const X_TOL: f64 = 1e-6;
 
 /// Given scipy was importable when the fresh rows were drawn, when the route X values are read,
 /// then every row of a function with an X route has one, and it agrees with route O within
-/// `X_TOL * scale` (scale as in tools/oracle/gen_fixtures.py `scale_of`).
+/// `X_TOL * scale` (scale as in `tools/oracle/gen_fixtures.py` `scale_of`).
 #[test]
 fn fresh_points_route_x() {
     let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
