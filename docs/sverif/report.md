@@ -1,0 +1,56 @@
+# SVERIF-2 report: release 0.1 against docs/sverif/dod.md
+
+Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed, 0 ignored); tests/sverif/generated/fresh_points.tsv
+(62 fresh rows, route O, mpmath 1.3.0); `grep -rnE 'todo!|unimplemented!|panic!' src/` (no hit);
+`grep -L 'status: implemented' spec/*.yaml` (no hit); `python3 -I tools/lint/check_fn_docs.py` (ok); `grep -rn '/home/\|/Users/' docs src README.md`
+(only the quoted command in dod.md). No library code was changed. The retained SVERIF test and generator were corrected to satisfy formatting and lint rules; the generator candidate inputs are unchanged.
+
+## Statements
+
+| Ids | Result | Evidence |
+|---|---|---|
+| D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.12 | yes | each name is a `pub fn` in its module and a `pub use` of src/lib.rs; the fresh-point test calls them through the crate root |
+| D1.8 | SKIPPED | `src/{float,complex,error,types}.rs` item list not compared |
+| D1.9 | SKIPPED | spec `module` fields not compared; the 10 functions of those specs exist inside the 11 modules (for example gell_mann_vector in bloch.rs) |
+| D1.10 | yes | stinespring_from_kraus is in src/represent.rs while PLAN.md adjustment 2 says not in 0.1: doc finding F3 |
+| D1.11 | no | partial_trace_multi, pauli_channel_kraus, generalized_amplitude_damping_kraus exist: plan-versus-code finding F3 |
+| D1.13 | yes | the stub grep and the `status: implemented` grep print nothing |
+| D1.14 | yes | fresh_points_f32 and fresh_points_f64 run 14 functions in both types |
+| D2.1, D2.4 (purity), D2.6 (negativity, log_negativity), D2.7, D2.8, D2.9 (route O), D2.10 (route O), D2.11 | yes | fresh_points tests pass; Renyi near alpha = 1 needs the 1/\|alpha-1\| factor (F1) |
+| D2.2, D2.3, D2.4 (density_from_ket), D2.5, D2.12, D2.13 (channels), D2.14, D2.15, D2.17 | SKIPPED | no fresh points drawn (turn budget) |
+| D2.16 | yes | the bound is k eps scale with the widest k of the fixture of the function; only F1 widens it |
+| D3.1 (purity d = 0, 1, 65), D3.4, D3.5, D3.12 (depolarize out), D3.14 (depolarize) | yes | tests renyi_alpha_errors, renyi_alpha_one_is_continuous, shannon_errors, dimension_edges, out_slice_lengths, depolarize_p_edges |
+| D3.2, D3.3, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.13, D3.15, D3.16, D3.17 | SKIPPED | no probe written |
+| D4.1 to D4.20 | SKIPPED | no property test written, except D4.9 (partial trace keeps the trace: test partial_trace_keeps_trace, yes) |
+| D5.1 to D5.13 | SKIPPED | binding replay tests not read in this run (turn budget) |
+| D6.1, D6.2, D6.3, D6.4, D6.5, D6.6 | SKIPPED | only check_fn_docs.py (section check, ok) ran |
+| D6.7 | yes | grep above |
+| D7.1 | yes | gate: `python3 -I tools/check_fixtures.py` reports 5 files match MANIFEST |
+| D7.2, D7.3, D7.4, D7.5, D7.6 | SKIPPED | not checked independently |
+| D7.7 | SKIPPED | gate ran through XLL static analysis, then exited 1: Wine could not create its server directory (`Read-only file system`). Full completion requires a writable Wine runtime; no gate check was weakened |
+
+## Findings
+
+- F1 (B), D2.8, D3.4: near alpha = 1 (0.999, 1.001) renyi_entropy differs from the oracle by about 500 eps (f64: 1.9e-13 at d = 4; f32: 1.1e-4), above the fixture k. It is the 1/\|1 - alpha\| amplification of the spec formula; spec/entropy.yaml says the case is not in the fixtures. Docs of renyi_entropy should state the loss.
+- F2 (B), SKIPPED group: D1.8, D1.9, D2.2, D2.3, D2.4 (ket), D2.5, D2.12 to D2.15, D2.17, D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17, D4.x, D5.x, D6.1 to D6.6, D7.2 to D7.6; D7.7 is blocked by the Wine runtime filesystem. Route X (scipy) also SKIPPED.
+- F3 (B), D1.10, D1.11: PLAN.md calls Stinespring and multipartite/Pauli-channel items "not in 0.1" while src/ has them.
+
+No finding of grade C, D or F, so no test is ignored; `cargo test --offline --test sverif -- --ignored` runs 0 tests.
+
+## Tools missing
+
+scipy (route X; the oracle imported with a stub; one install try was refused); upstream toqito (`--upstream-src` not used); numpy is 2.3.5 and
+mpmath 1.3.0 (PROVENANCE.md pins 2.5.5 and 1.4.1); cargo-llvm-cov and cargo-public-api not checked (coverage SKIPPED).
+The continuation environment lacks mpmath, so oracle regeneration was SKIPPED; the existing generated values were retained.
+The seeded candidate input stream was compared before and after the generator lint corrections and is identical.
+All 62 retained rows were checked against both fixture files after f32 and f64 rounding: no collision.
+
+Continuation gate evidence: formatting, workspace Clippy, lint standard v1 and its self-test, workspace and no_std tests, doctests, docs, microcontroller builds, C smoke (898 checks), wasm replay (2584 rows), Python (19 tests), Go race tests and cross builds, Perl (667 tests), MATLAB replay (1010 rows), Excel (19 tests) and XLL build/static analysis passed.
+The final XLL Wine harness could not start: `wineserver: mkdir ...: Read-only file system`.
+A workspace runtime environment override did not change that result; a process-local directory mapping was unavailable (`No permissions to create a new namespace`). The remaining Wine harness check is SKIPPED, not correctness evidence; the gate did not print `GATE GREEN`.
+
+Post-check correction: `Random` is imported for type checking, so the two generator annotations use a type rather than a dynamically imported variable. The scipy stub uses its module namespace, and redundant conversions of float inputs were removed. `pyright tools/sverif/fresh_points.py` reports `0 errors, 0 warnings, 0 informations`; Refurb and Ruff pass. `cargo fmt --all --check` passes. The focused SVERIF suite passes all 10 tests in 0.20 seconds; the ignored-only run has 0 tests. Candidate generation remains unchanged (63 candidates before fixture exclusion).
+
+Post-check gate rerun: with the requested run-local temporary/cache directories, `tools/gate.sh` passed every stage through XLL cross-build and static analysis, then exited 1 at `XLL: UDF harness under wine`: `wineserver: mkdir ...: Read-only file system`. D7.7 remains SKIPPED; `GATE GREEN` was not printed. The runtime directory is outside the writable checkout; no gate or protected file was changed.
+
+SVERIF: B 2026-12-06 dbecd555
