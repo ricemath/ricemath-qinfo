@@ -130,6 +130,13 @@ pub fn von_neumann_entropy<T: Float>(
 /// Eigenvalues at most `c = 8 d eps max |lambda|` count as zero; those below `-c` fail.
 /// Supply a trace-1 state: normalization is not checked. `work` needs at least `d * d`
 /// complex entries and is overwritten. Only exactly `alpha = 1` uses the von Neumann path.
+/// For other orders near 1, rounding error is amplified by about `1 / |1 - alpha|`:
+/// expect an error scale of `eps / |1 - alpha|`, rather than `eps`, before dimension
+/// and input-scale factors. All finite positive orders are accepted, but accuracy degrades
+/// as this ratio grows; the ordinary fixture bounds exclude orders near 1 other than 1.
+/// For `f32`, use `eps = f32::EPSILON` in this rule and prefer `f64` when the ratio is
+/// too large for the required accuracy. If a requested `f32` order rounds to exactly 1,
+/// the result is the von Neumann entropy at the rounded order, not the requested order.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `"d"` for an out-of-range dimension; `"alpha"` for a

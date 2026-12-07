@@ -55,6 +55,34 @@ Post-check gate rerun: with the requested run-local temporary/cache directories,
 
 SVERIF: B 2026-12-06 dbecd555
 
+## F1 and F3 resolution
+
+F1: `renyi_entropy` now documents the accepted finite positive orders, the approximate
+`1 / |1 - alpha|` rounding-error amplification for orders near one, and the `f32` rule:
+use `f32::EPSILON / |1 - alpha|` to assess accuracy, prefer `f64` when necessary, and
+expect the von Neumann path if the supplied order rounds to exactly one. The entropy spec
+records the same guidance. `tests/sverif.rs` checks the documentation and the generated
+near-one rows on both sides of one at dimensions two and four, for both float types,
+using the stated factor. It also checks the exact-one path after `f32` order rounding.
+No entropy implementation or generated reference value changed.
+
+F3: PLAN.md's scope, adjustments 2, 3 and 5, and Later list now reflect the implemented
+Stinespring conversions, multipartite partial trace, general Pauli channel and generalized
+amplitude damping APIs. The Stinespring entry records the existing system-major convention
+and dimension limit. `plan_lists_implemented_extensions` guards this inventory.
+
+Validation: `cargo test --offline --locked -j 2 --test sverif`: 15 passed, 0 ignored,
+0.25 s. The documentation and inventory checks failed before their respective corrections.
+
+Resolution gate run: `nice -n 10 tools/gate.sh` passed prerequisites, fixtures, specs,
+formatting, workspace Clippy, lint checks, workspace and no_std tests, doctests,
+validation-report comparison, rustdoc, microcontroller builds, C, WebAssembly, Python,
+Go (including race tests and cross-builds), Perl, MATLAB, Excel, and XLL build/static
+analysis. It exited 1 at the final XLL Wine harness: `wineserver: mkdir
+/run/user/1000/wine/server-*: Read-only file system`. Retrying the unchanged harness
+with checkout-local `XDG_RUNTIME_DIR` and `TMPDIR` failed identically. `GATE GREEN`
+was not reached; the Wine runtime check still requires a writable runtime environment.
+
 ## Fix 1 (QINFO-SVERIF-FIX-1): checks that SVERIF-2 skipped
 
 - D2 fresh points: tools/sverif/fresh_points.py now draws rows for hermitian_eigen (values), psd_sqrt, kron, partial_trace (A and B), qubit_channel_kraus (6 channels), apply_kraus, choi_from_kraus, superoperator_from_kraus, ptm_from_kraus, haar_state and haar_unitary; the new draws come after the old ones, so the 62 old rows are unchanged. tests/sverif/generated/fresh_points.tsv has 105 rows (mpmath 1.4.1, route O). The tests `fresh_points_f32`, `fresh_points_f64` and `fresh_file_covers_skipped_functions` pass. kraus_from_choi has a gauge freedom and has no fresh row; route X is still SKIPPED.
@@ -63,3 +91,16 @@ SVERIF: B 2026-12-06 dbecd555
 - Binding replay tests (name search of function and error names, not a run): python/tests name none of these functions: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, superoperator_from_choi, trace_preserving_defect, unital_defect. python/tests do not name the error variants InvalidInput or NoValue, and go/*_test.go (outside go/cgo) do not name them either. capi/tests and the go tests name every function.
 - Evidence: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all 16 tests, 0 ignored, in 0.34 s. The two E501 lines in tools/sverif/fresh_points.py were reformatted without changing the generated inputs; `python3 tools/lint/check_lints.py` passes with the existing 2 baseline exceptions.
 - Continuation gate: `nice -n 10 tools/gate.sh` passed all stages before the XLL Wine harness, including workspace Clippy, lint standard v1 and its self-test, workspace and no_std tests, fixture integrity, C/wasm/Python/Go/Perl/MATLAB/Excel checks, and XLL cross-build and static analysis. It exited 1 at `XLL: UDF harness under wine`: wineserver could not create its server directory under `/run/user/1000/wine` (`Read-only file system`). A writable workspace `XDG_RUNTIME_DIR`, unsetting that variable, and the wine64 entry point produced the same failure. D7.7 remains blocked by the runtime filesystem; no gate check was skipped or weakened and no `GATE GREEN` result is claimed.
+
+## Combined merge validation
+
+Both the F1/F3 resolution and Fix 1 evidence above are retained. The near-one Renyi
+probe now passes the generated row's variant to the helper extended by Fix 1.
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all 21 tests,
+0 ignored, in 0.32 s. No library implementation or generated reference value changed.
+
+The combined gate passed all stages through XLL cross-build and static analysis,
+including workspace and no_std tests, doctests, C, WebAssembly, Python, Go, Perl,
+MATLAB, and Excel checks. It exited 1 at the final XLL Wine harness because Wine
+could not create its server directory on the read-only runtime filesystem.
+`GATE GREEN` was not reached; the Wine harness still needs a writable runtime.

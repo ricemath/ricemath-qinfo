@@ -13,16 +13,16 @@ Small dense quantum-information math for `f32` and `f64`. Matrices are `d x d` w
 - The Hermitian eigen decomposition (cyclic complex Jacobi method) and the square root of a positive
   semidefinite matrix (seed).
 - The density matrix of a ket and the purity (seed).
-- The Kronecker product and the partial trace of a bipartite matrix.
+- The Kronecker product and partial traces of bipartite and multipartite matrices.
 - The partial transpose, the negativity and the logarithmic negativity.
 - The Shannon, von Neumann, Renyi and relative entropies, in bits.
 - The fidelity, the trace distance and the Bures distance.
 - The concurrence and the entanglement of formation of two qubits.
 - The Bloch vector of a qubit and back; the expectation value of a Pauli string (up to 6 qubits).
-- The Kraus operators of six common qubit channels; the action of Kraus operators; the depolarizing
-  channel of any dimension.
+- The Kraus operators of six common qubit channels, general Pauli channels and generalized amplitude
+  damping; the action of Kraus operators; the depolarizing channel of any dimension.
 - The Choi matrix, the superoperator and the Pauli transfer matrix from Kraus operators; Kraus
-  operators from a Choi matrix.
+  operators from a Choi matrix; Stinespring dilations from Kraus operators and back.
 - Haar random pure states and unitary matrices from caller-supplied standard normal samples.
 
 Owner rules: licence `MIT OR Apache-2.0`, copyright holder Kevin J. Rice; all transcendental math
@@ -38,22 +38,26 @@ Adjustments to the plan row QUANTUM-2 (2026-12-01):
    general (non-Hermitian) eigen solver. Every function is written so that it needs only Hermitian
    eigen decompositions (for example the fidelity through `sqrt(rho) sigma sqrt(rho)`, the concurrence
    through `sqrt(rho) rho~ sqrt(rho)`).
-2. Stinespring dilations are not in 0.1 (the plan row lists them): they need a choice of the
-   environment basis and a convention that the plan does not state.
-3. The partial trace and the partial transpose are for two subsystems (`da x db`). More subsystems are
-   a later row (the caller can group subsystems today).
+2. Stinespring dilations are present: `represent::stinespring_from_kraus` packs Kraus blocks into
+   the system-major matrix `V[(i n + m) d + j] = K_m[i d + j]`, with environment basis indexed by
+   Kraus operator `m`; `kraus_from_stinespring` reverses this convention. The dimension obeys
+   `d n <= MAX_DIM`; trace preservation and the isometry condition are not checked.
+3. The bipartite partial trace and partial transpose use `da x db`.
+   `composite::partial_trace_multi` also traces any chosen subsystems of a multipartite matrix,
+   with the first subsystem most significant and total dimension at most `MAX_DIM`.
 4. Random numbers: the crate has no generator. `haar_state` and `haar_unitary` take standard normal
    samples from the caller (2 per complex entry).
-5. The qubit channels are the six one-parameter channels of `QubitChannel`. General Pauli channels and
-   generalized amplitude damping are later rows.
+5. The qubit channels include the six one-parameter channels of `QubitChannel`, general Pauli
+   channels via `channel::pauli_channel_kraus`, and generalized amplitude damping via
+   `channel::generalized_amplitude_damping_kraus` (four Kraus operators each).
 6. The relative entropy uses only Hermitian eigen decompositions:
    `Tr rho log rho - sum_ij |<r_i|s_j>|^2 lambda_i log mu_j`.
 7. Route X is numpy and scipy in float64. The plan names toqito (MIT) and Qiskit `quantum_info` as
    comparison packages: they are not in the oracle environment, they were not installed (owner rule:
    no installs), and their code and documentation were not read.
 
-Later, not in 0.1: Stinespring dilations; multipartite partial traces; general Pauli channels; a
-complex linear-algebra dependency (not used, owner rule libm only); the diamond norm and other SDP
+Later, not in 0.1: a complex linear-algebra dependency (not used, owner rule libm only);
+the diamond norm and other SDP
 measures (plan row QUANTUM-5); unitary decompositions (QUANTUM-3); the Python package (its own
 repository), calculator pages, other languages, the platform matrix of the owner decision
 of 2026-11-28 (a row of its own after 0.1).
