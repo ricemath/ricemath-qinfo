@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import tomllib
 from pathlib import Path
@@ -18,6 +19,7 @@ from pyrmqinfo import _native
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).resolve().parent / "features" / "pyo3_errors.feature"
 SCENARIOS = 5
+CARGO = shutil.which("cargo") or "cargo"
 CLASSES = ("LibraryNotFoundError", "QinfoError", "InvalidInputError", "NoValueError")
 KNOWN = (1, 2, (1 << 8) | 1, (3 << 8) | 1, (2 << 8) | 2)
 UNKNOWN = (3, 4, 5, 6, 99, 255, (2 << 8) | 7)
@@ -45,7 +47,7 @@ def native_pyo3() -> ModuleType:
 
 def raised(function: object, *arguments: object) -> BaseException:
     """Return the exception that function(*arguments) raises."""
-    with pytest.raises(Exception) as info:  # noqa: PT011 - the test compares the class
+    with pytest.raises(Exception, match=r"\(code -?\d+\)$") as info:
         function(*arguments)  # type: ignore[operator]
     return info.value
 
@@ -61,7 +63,7 @@ def test_every_scenario_has_a_test() -> None:
 def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
     """The root workspace has no member under python/pyo3 and one exclude line."""
     result = subprocess.run(
-        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],  # noqa: S607
+        [CARGO, "metadata", "--offline", "--no-deps", "--format-version", "1"],
         cwd=ROOT,
         capture_output=True,
         text=True,
