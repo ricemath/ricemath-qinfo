@@ -12,7 +12,17 @@ signatures: |
 summary: "the Shannon entropy of a probability vector and the von Neumann, Renyi and relative entropies of states, in bits"
 fixture: values.tsv shannon_entropy
 formula: "H(p) = -sum p_i log2 p_i; S(rho) = -sum lambda log2 lambda; S_alpha = log2(sum lambda^alpha) / (1 - alpha); S(rho||sigma) = Tr rho (log2 rho - log2 sigma); eigenvalues at most the cutoff count as 0"
-range_note: "p not empty, finite and >= 0 (else InvalidInput p); d in 1..=MAX_DIM; alpha finite > 0 (else InvalidInput alpha); rho, sigma Hermitian with no eigenvalue below the cutoff (else InvalidInput rho or sigma); relative_entropy NoValue when rho has weight outside the support of sigma; alpha near 1 (other than 1) is not in the fixtures"
+range_note: "p not empty, finite and >= 0 (else InvalidInput p); d in 1..=MAX_DIM; alpha finite > 0 (else InvalidInput alpha); rho, sigma Hermitian with no eigenvalue below the cutoff (else InvalidInput rho or sigma); relative_entropy NoValue when rho has weight outside the support of sigma"
+accuracy_note: >-
+  `alpha` must be finite and positive; exactly alpha = 1 uses the von Neumann path.
+  Other orders near 1 amplify rounding error by about 1 / |1 - alpha|, giving an
+  error scale of eps / |1 - alpha| before dimension and input-scale factors.
+  All finite positive orders are accepted; ordinary fixture bounds exclude orders
+  near 1 other than 1. For `f32`, use eps = f32::EPSILON and prefer `f64` if
+  this ratio is too large for the required accuracy. If a requested `f32` order
+  rounds to exactly 1, the result is the von Neumann entropy at the rounded order.
+  tests/sverif.rs checks the existing generated near-one rows in both types with
+  the factor 1 / |1 - alpha| for 0 < |1 - alpha| < 0.01.
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
     locator: "missing"
