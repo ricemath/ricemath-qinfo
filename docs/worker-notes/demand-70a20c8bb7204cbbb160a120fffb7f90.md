@@ -16,3 +16,6 @@ Go race tests and single-run benchmarks passed. Gate is cross-building the Go ta
 Go cross-builds are still running without new errors. No further source changes are needed; continue waiting for the unmodified full gate.
 Go cross-builds and all 667 Perl tests passed. MATLAB generated-file and style/lint/metric checks passed; MEX gateway checks are in progress.
 MATLAB MEX build and initial Octave documentation, errors, API and package tests passed. Remaining gate stages continue; no task regression has appeared.
+MATLAB replay passed 1010 rows with zero differences, and all 19 Excel tests passed. Gate reached final XLL cross-build, static analysis and Wine harness checks.
+Full gate exited 1 only at the final Wine harness: wineserver cannot create /run/user/1000/wine/server-* on the read-only filesystem. Retrying the unchanged harness with checkout-local XDG_RUNTIME_DIR and TMPDIR.
+Final: all requested docs/spec/plan and tests are written; focused tests passed (15), all gate stages before final Wine harness passed. Local runtime/temp override failed identically; recorded environment blocker in report. No gate checks weakened, fixtures altered, or runtime entropy code changed.
