@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from setuptools import Distribution, setup
+from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +41,14 @@ class BuildWithLibrary(build_py):
         shutil.copy2(release / library_name(), target / library_name())
 
 
+class PlatformWheel(bdist_wheel):
+    """Tag the wheel `py3-none-<platform>`: ctypes needs no Python ABI, the C library a platform."""
+
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform tag; use `py3` and `none` for the Python and ABI tags."""
+        return ("py3", "none", super().get_tag()[2])
+
+
 class PlatformDistribution(Distribution):
     """Mark the wheel as platform specific, so it is never tagged `-any`."""
 
@@ -52,7 +61,7 @@ class PlatformDistribution(Distribution):
 BUILD = ROOT / "target" / "python-wheel"
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
-    cmdclass={"build_py": BuildWithLibrary},
+    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     distclass=PlatformDistribution,
     options={"build": {"build_base": str(BUILD / "build")}, "egg_info": {"egg_base": str(BUILD)}},
 )
