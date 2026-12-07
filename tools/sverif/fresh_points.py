@@ -119,7 +119,7 @@ def points(rng: "Random") -> Iterator[tuple[str, str, list[int], list[float]]]:
 
 
 def extra_points(rng: "Random") -> Iterator[tuple[str, str, list[int], list[float]]]:
-    """Yield the rows of the D2 statements that SVERIF-2 skipped (appended: earlier rows keep their draws)."""
+    """Append the skipped D2 rows while preserving earlier random draws."""
     for d in (1, 2, 3, 5):
         yield "hermitian_eigen", "-", [d], rand_state(rng, d)
         yield "psd_sqrt", "-", [d], rand_state(rng, d)
@@ -129,7 +129,9 @@ def extra_points(rng: "Random") -> Iterator[tuple[str, str, list[int], list[floa
         rho = rand_state(rng, da * db)
         yield "partial_trace", "A", [da, db], rho
         yield "partial_trace", "B", [da, db], rho
-    for kind in ("BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "AmplitudeDamping", "PhaseDamping"):
+    for kind in (
+        "BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "AmplitudeDamping", "PhaseDamping"
+    ):
         for p in (0.11, 0.5, 0.89):
             yield "qubit_channel_kraus", kind, [], [f32(p)]
     for d in (2, 3):
