@@ -285,20 +285,20 @@ fn matrix<T: Real>(py: Python<'_>, values: &[Complex<T>]) -> Out {
 /// The f64 and the f32 Python function of each generic adapter (with an optional core function
 /// as the last argument), and `register`, which adds them all to the module.
 macro_rules! functions {
-    ($($generic:ident $([$core:path])? => $n64:ident, $n32:ident ($($arg:ident: $ty:ty),*);)*) => {
+    ($($generic:ident $([$($core:ident)::+])? => $n64:ident, $n32:ident ($($arg:ident: $ty:ty),*);)*) => {
         $(
             #[doc = concat!("`", stringify!($n64), "` of the ctypes layer, in f64.")]
             #[pyfunction]
             #[pyo3(pass_module)]
             fn $n64(module: &Module<'_>, $($arg: $ty),*) -> Out {
-                $generic::<f64>(module, $($arg),* $(, $core::<f64>)?)
+                $generic::<f64>(module, $($arg),* $(, $($core)::+::<f64>)?)
             }
 
             #[doc = concat!("`", stringify!($n32), "` of the ctypes layer, in f32.")]
             #[pyfunction]
             #[pyo3(pass_module)]
             fn $n32(module: &Module<'_>, $($arg: $ty),*) -> Out {
-                $generic::<f32>(module, $($arg),* $(, $core::<f32>)?)
+                $generic::<f32>(module, $($arg),* $(, $($core)::+::<f32>)?)
             }
         )*
 

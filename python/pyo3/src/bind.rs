@@ -111,12 +111,12 @@ fn g_partial_trace<T: Real>(m: &Module<'_>, da: i64, db: i64, keep: i32, rho: &A
 }
 
 /// Partial transpose.
-fn g_partial_transpose<T: Real>(m: &Module<'_>, da: i64, db: i64, which: i32, rho: &Any<'_>) -> Out {
+fn g_partial_transpose<T: Real>(m: &Module<'_>, da: i64, db: i64, side: i32, rho: &Any<'_>) -> Out {
     let (n, _) = storage(&[da, db]);
     let rho = complexes::<T>(rho)?;
     let mut out = zeros::<T>(n * n);
     let names = "da db which rho rho_len out out_len";
-    let which = subsystem(m, names, "which", which)?;
+    let which = subsystem(m, names, "which", side)?;
     run(m, names, || {
         ricemath_qinfo::partial_transpose(size(da), size(db), which, &rho, &mut out)
     })?;
