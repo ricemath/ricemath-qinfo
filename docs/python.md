@@ -4,8 +4,30 @@
 
 Python binding parts 1 to 4 are done: package loading and adapters, the complete
 API, fixture replay, and thread checks with a documented example. The package
-`pyrmqinfo` is in `python/`. Its platform wheels hold the C library in
-`pyrmqinfo/_lib/`; `.github/workflows/wheels.yml` builds them.
+`pyrmqinfo` is in `python/`. maturin builds its platform wheels
+(`.github/workflows/wheels.yml`, and the wheel step of `tools/gate.sh`). Each
+wheel holds two layers:
+
+- the compiled pyo3 module `pyrmqinfo._native_pyo3` (abi3, CPython 3.11 and
+  later), built from `python/pyo3/`;
+- the ctypes layer, with the C library in `pyrmqinfo/_lib/`.
+
+When the wheel is installed, `import pyrmqinfo` uses the compiled module:
+each public function that `pyrmqinfo._native_pyo3` has replaces the ctypes
+function of the same name, and `pyrmqinfo.NATIVE_PYO3` is that module. The
+pyo3 module raises the error classes of the ctypes layer, with the same
+`code`, `field` and `reason`. The other public functions use the ctypes layer.
+A source checkout without the compiled module uses the ctypes layer only
+(`pyrmqinfo.NATIVE_PYO3` is `None`).
+
+### ctypes and pyo3 call overhead
+
+A ctypes call converts each argument to a ctypes object, allocates the output,
+scratch and error-detail buffers in Python, and then calls the C library. A
+pyo3 call reads the Python arguments in Rust and calls the Rust core directly.
+For small inputs the call overhead is most of the time. Measured with
+`python -m timeit` on `purity(2, (0.5, 0, 0, 0.5))` (Linux x86_64, CPython
+3.14): MEASURED_NUMBERS.
 
 ## Why ctypes
 
@@ -31,7 +53,9 @@ import pyrmqinfo
 The package looks for the C library in this order: the path in
 `RICEMATH_QINFO_LIB`, then `_lib/` next to `_native.py` (an installed wheel),
 then this checkout's `target/release/`. To build a wheel from this checkout,
-run `python3 -m pip wheel --no-deps -w target/wheels ./python`.
+build the C library (`cargo build --release -p ricemath-qinfo-capi`), copy it
+to `python/pyrmqinfo/_lib/`, and run
+`maturin build --release -m python/pyproject.toml -o target/wheels`.
 
 ## Setup
 
