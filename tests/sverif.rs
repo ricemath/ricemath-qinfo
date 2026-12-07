@@ -665,3 +665,259 @@ fn haar_outputs_are_normalised() {
         assert!((n - 1.0).abs() < 1e-14);
     }
 }
+
+// Fix R2-2 (finding F2): checks of D1.8, D1.9, D6.4, D7.2, D7.4 and D7.5.
+
+/// The repository root of the crate.
+fn root() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// Returns the files under `dir` with one of `exts`, skipping build and package folders.
+fn files_under(dir: &std::path::Path, exts: &[&str], out: &mut Vec<std::path::PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if path.is_dir() {
+            if !matches!(name.as_str(), "target" | "node_modules" | "pkg" | ".venv") {
+                files_under(&path, exts, out);
+            }
+        } else if path
+            .extension()
+            .is_some_and(|e| exts.iter().any(|x| e == *x))
+        {
+            out.push(path);
+        }
+    }
+}
+
+/// Returns the list of names of a `key: [a, b]` line of a spec.
+fn spec_list(text: &str, key: &str) -> Vec<String> {
+    let line = text
+        .lines()
+        .find(|l| l.starts_with(&format!("{key}:")))
+        .unwrap_or_else(|| panic!("spec has no {key}"));
+    let value = line.split_once(':').unwrap().1.trim();
+    value
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .split(',')
+        .map(|s| s.trim().trim_matches('"').to_owned())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+/// Returns the spec files.
+fn specs() -> Vec<(String, String)> {
+    let mut paths = Vec::new();
+    files_under(&root().join("spec"), &["yaml"], &mut paths);
+    paths.sort();
+    paths
+        .into_iter()
+        .map(|p| {
+            let text = std::fs::read_to_string(&p).unwrap();
+            (p.display().to_string(), text)
+        })
+        .collect()
+}
+
+/// Takes any value that implements the core error trait.
+fn as_core_error(e: &dyn core::error::Error) -> String {
+    e.to_string()
+}
+
+/// Given src/{float,complex,error,types}.rs, when the item list is compared with D1.8, then
+/// every type, method, operator, variant and constant of D1.8 exists.
+#[test]
+fn d1_8_core_items_exist() {
+    let z = Complex::new(3.0_f64, -4.0);
+    assert_eq!(Complex::real(2.0_f64), Complex::new(2.0, 0.0));
+    assert_eq!(Complex::<f64>::zero() + Complex::one(), Complex::one());
+    assert_eq!(z.conj(), Complex::new(3.0, 4.0));
+    assert_eq!(z.norm_sqr(), 25.0);
+    assert_eq!(z.abs(), 5.0);
+    assert_eq!(z.scale(2.0), Complex::new(6.0, -8.0));
+    assert!(z.is_finite());
+    assert_eq!(z - z, Complex::zero());
+    assert_eq!(z * Complex::one(), z);
+    assert_eq!(-z, Complex::new(-3.0, 4.0));
+    assert_eq!(ricemath_qinfo::MAX_DIM, 64);
+    let invalid = Error::InvalidInput {
+        name: "rho",
+        reason: "r",
+    };
+    let none = Error::NoValue { reason: "r" };
+    assert!(as_core_error(&invalid).contains("rho"));
+    assert!(!as_core_error(&none).is_empty());
+    let _ = (Subsystem::A, ricemath_qinfo::Pauli::X, QubitChannel::Depolarizing);
+    let float = include_str!("../src/float.rs");
+    assert!(float.contains("+ private::Sealed"));
+    assert_eq!(float.matches("impl Sealed for").count(), 2);
+    assert!(float.contains("impl Sealed for f32") && float.contains("impl Sealed for f64"));
+    let error = include_str!("../src/error.rs");
+    assert!(error.contains("#[non_exhaustive]\npub enum Error"));
+}
+
+/// Given the spec files, when each `module` field is compared with D1.9, then every spec
+/// names a public module of src/lib.rs that holds each function of the spec.
+#[test]
+fn d1_9_spec_modules_exist() {
+    let lib = include_str!("../src/lib.rs");
+    let all = specs();
+    assert_eq!(all.len(), 21, "spec file count");
+    for (path, text) in all {
+        assert!(text.contains("\nstatus: implemented"), "{path}: status");
+        let module = text
+            .lines()
+            .find_map(|l| l.strip_prefix("module:"))
+            .unwrap_or_else(|| panic!("{path}: no module"))
+            .trim();
+        assert!(lib.contains(&format!("pub mod {module};")), "{path}: {module}");
+        let source = std::fs::read_to_string(root().join(format!("src/{module}.rs"))).unwrap();
+        for name in spec_list(&text, "functions") {
+            assert!(
+                source.contains(&format!("pub fn {name}")),
+                "{path}: {name} not in src/{module}.rs"
+            );
+        }
+    }
+}
+
+/// Given D6.4, when each public function of src/ is read, then its doc has an Examples
+/// section with a code block (the doctests run them).
+#[test]
+fn d6_4_every_public_function_has_an_example() {
+    let mut paths = Vec::new();
+    files_under(&root().join("src"), &["rs"], &mut paths);
+    let mut count = 0;
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            if !(t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
+                continue;
+            }
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                let p = prev.trim_start();
+                if p.starts_with("///") {
+                    doc.push(p);
+                } else if !p.starts_with("#[") {
+                    break;
+                }
+            }
+            let doc = doc.join("\n");
+            assert!(
+                doc.contains("# Examples") && doc.contains("```"),
+                "{}:{}: no example",
+                path.display(),
+                i + 1
+            );
+            count += 1;
+        }
+    }
+    assert!(count >= 63, "public functions found: {count}");
+}
+
+/// Given D7.2, when the oracle sources are read, then no import names the crate or a binding.
+#[test]
+fn d7_2_oracle_does_not_import_the_crate() {
+    let mut paths = Vec::new();
+    files_under(&root().join("tools/oracle"), &["py"], &mut paths);
+    assert!(!paths.is_empty());
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap();
+        for line in text.lines() {
+            let t = line.trim_start();
+            if t.starts_with("import ") || t.starts_with("from ") {
+                assert!(
+                    !t.contains("ricemath") && !t.contains("qinfo"),
+                    "{}: {t}",
+                    path.display()
+                );
+            }
+        }
+    }
+}
+
+/// Given D7.4, when the tests of Rust, C, Go, Python and wasm are read, then no test is
+/// ignored or skipped.
+#[test]
+fn d7_4_no_ignored_or_skipped_test() {
+    // The markers are built at run time so that this file does not match itself.
+    let markers = [
+        format!("#[{}", "ignore"),
+        format!("t.{}(", "Skip"),
+        format!("t.{}Now(", "Skip"),
+        format!("pytest.mark.{}", "skip"),
+        format!("unittest.{}", "skip"),
+        format!("it.{}(", "skip"),
+        format!("test.{}(", "skip"),
+        format!("describe.{}(", "skip"),
+    ];
+    let mut paths = Vec::new();
+    for dir in ["tests", "capi", "go", "python", "wasm"] {
+        files_under(
+            &root().join(dir),
+            &["rs", "c", "h", "go", "py", "js", "mjs", "ts"],
+            &mut paths,
+        );
+    }
+    assert!(paths.len() > 20, "files read: {}", paths.len());
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        for m in &markers {
+            assert!(!text.contains(m.as_str()), "{}: {m}", path.display());
+        }
+    }
+}
+
+/// Returns the (function, variant, case, ints, args) keys of the rows of a fixture file.
+fn fixture_keys(text: &str) -> Vec<String> {
+    text.lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .map(|l| l.split('\t').take(5).collect::<Vec<_>>().join("\t"))
+        .collect()
+}
+
+/// Given D7.5, when the fixtures are read, then the f64 and f32 files hold the same inputs
+/// and every function of every spec has a row in both types.
+#[test]
+fn d7_5_fixtures_cover_every_spec_function() {
+    let mut pairs = vec![(
+        std::fs::read_to_string(root().join("tests/fixtures/values.tsv")).unwrap(),
+        std::fs::read_to_string(root().join("tests/fixtures/values_f32.tsv")).unwrap(),
+    )];
+    let mut data = Vec::new();
+    files_under(&root().join("tests/data"), &["tsv"], &mut data);
+    for path in data {
+        let name = path.to_string_lossy().into_owned();
+        if let Some(stem) = name.strip_suffix("_f32.tsv") {
+            pairs.push((
+                std::fs::read_to_string(format!("{stem}.tsv")).unwrap(),
+                std::fs::read_to_string(&path).unwrap(),
+            ));
+        }
+    }
+    let mut covered = std::collections::BTreeSet::new();
+    for (f64_text, f32_text) in &pairs {
+        let keys = fixture_keys(f64_text);
+        assert_eq!(keys, fixture_keys(f32_text), "f64 and f32 inputs differ");
+        for key in keys {
+            covered.insert(key.split('\t').next().unwrap().to_owned());
+        }
+    }
+    let mut count = 0;
+    for (path, text) in specs() {
+        for name in spec_list(&text, "functions") {
+            assert!(covered.contains(&name), "{path}: no fixture row for {name}");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 54, "spec function count");
+}
