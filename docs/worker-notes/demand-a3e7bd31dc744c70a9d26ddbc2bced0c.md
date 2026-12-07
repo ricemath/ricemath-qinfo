@@ -4,3 +4,4 @@ Plan: find the allow/expect attribute in lib.rs, remove it with a code fix (not 
 - replaced #[expect] cast in Real for f32 with Float::from_f64; running gate
 - 2026-12-07T21:19:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a3e7bd31dc744c70a9d26ddbc2bced0c.md, python/pyo3/src/lib.rs.
 - 2026-12-07T21:20:05Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/worker-notes/demand-a3e7bd31dc744c70a9d26ddbc2bced0c.md, python/pyo3/src/lib.rs.
+- 2026-12-07T21:21:07Z launcher: no commit for 61 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-a3e7bd31dc744c70a9d26ddbc2bced0c.md, python/pyo3/src/lib.rs.
