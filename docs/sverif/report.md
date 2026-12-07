@@ -122,3 +122,10 @@ No test of tests/sverif.rs is ignored, so no `#[ignore]` was removed. No library
 The code is not shown wrong by any check; open items are missing checks, not failed ones.
 
 SVERIF: B 2026-12-06 b9239c72
+
+## Fix R2 4 (QINFO-SVERIF-FIX-R2-4-ROUTE-X-AND-WINE)
+
+Base commit d634cb2d, 2026-12-07. This row changes tests only; no library code, fixture or gate check was changed.
+
+- Route X (F2, D2): this box has scipy 1.16.3 and numpy 2.3.5 importable by `python3 -I` (mpmath 1.3.0). tools/sverif/fresh_points.py now writes the x column from `formulas.XROUTES` (read, not changed); a function with no X route (qubit_channel_kraus) keeps `-`. The rerun writes the same 105 rows with the same o column (compared field by field with the previous file); 93 rows have a route X value. The header line names the scipy and numpy versions. New test `fresh_points_route_x` in tests/sverif.rs checks that every row of a function with an X route has a value, that each value agrees with route O within `1e-6 * scale` (the `X_TOL` and `scale_of` of tools/oracle/gen_fixtures.py), and that at least 90 rows are checked. `cargo test --offline --test sverif`: 34 passed, 0 ignored. Route X is no longer SKIPPED.
+- D7.7 (Wine): GATE_RESULT_PLACEHOLDER
