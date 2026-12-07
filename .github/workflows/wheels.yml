@@ -1,0 +1,58 @@
+name: wheels
+# Platform wheels of the Python package pyrmqinfo (the C library of capi/ in pyrmqinfo/_lib/).
+# Builds and tests only: no publish step and no secret. The wheels are a workflow artifact.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+          - os: macos-13
+            arch: x86_64
+          - os: macos-14
+            arch: arm64
+          - os: windows-2022
+            arch: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Fixture results for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --quiet -p ricemath-qinfo-wasm --example fixture_results > target/python/fixture_results.tsv
+      - uses: pypa/cibuildwheel@8d2b08b68458a16aeb24b64e68a09ab1c8e82084 # v3.4.1
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_BUILD: cp310-*
+          CIBW_SKIP: '*-win32 *_i686'
+          # Linux builds run in manylinux and musllinux containers: install Rust there.
+          CIBW_BEFORE_ALL_LINUX: curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: rustup show
+          CIBW_BEFORE_ALL_WINDOWS: rustup show
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" RICEMATH_QINFO_RESULTS=/project/target/python/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: RICEMATH_QINFO_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_QINFO_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
+          CIBW_ENVIRONMENT_PASS_LINUX: GITHUB_WORKSPACE
+          # The test runs the installed wheel from a folder outside the checkout,
+          # with RICEMATH_QINFO_LIB unset.
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl

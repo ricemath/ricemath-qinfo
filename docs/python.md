@@ -4,7 +4,8 @@
 
 Python binding parts 1 to 4 are done: package loading and adapters, the complete
 API, fixture replay, and thread checks with a documented example. The package
-`ricemath_qinfo` is in `python/`. It is not published; no wheel is provided.
+`pyrmqinfo` is in `python/`. Its platform wheels hold the C library in
+`pyrmqinfo/_lib/`; `.github/workflows/wheels.yml` builds them.
 
 ## Why ctypes
 
@@ -13,6 +14,24 @@ the Python standard library only. Users of a built shared library need no
 compiler. Building that library from this checkout requires Rust and Cargo.
 The wrapper packs inputs and owns output, scratch, and error-detail storage
 for each call. The mathematical routines run in the Rust core through C.
+
+## Install
+
+The PyPI package is `pyrmqinfo`. Each platform wheel holds the C library, so it
+needs no compiler and has no runtime dependency:
+
+```sh
+pip install pyrmqinfo
+```
+
+```python
+import pyrmqinfo
+```
+
+The package looks for the C library in this order: the path in
+`RICEMATH_QINFO_LIB`, then `_lib/` next to `_native.py` (an installed wheel),
+then this checkout's `target/release/`. To build a wheel from this checkout,
+run `python3 -m pip wheel --no-deps -w target/wheels ./python`.
 
 ## Setup
 
@@ -38,7 +57,7 @@ There is no NumPy dependency, extension compilation, or package download step.
 
 ## API
 
-Import with `import ricemath_qinfo as q`. Each computation has an f64 function
+Import with `import pyrmqinfo as q`. Each computation has an f64 function
 and an `_f32` twin with the same arguments and return layout. The latter rounds
 inputs to f32 before calling C and returns the f32 results as Python numbers.
 The table lists every computation export and its corresponding C exports.
@@ -171,7 +190,7 @@ library; the development checks use pytest and Ruff when installed.
 state, measures the Werner state `0.7 B + 0.075 I`, compares the reduced state
 with the maximally mixed qubit, counts depolarizing Kraus operators, and shows
 an f32 result and a deliberate invalid-dimension error. It imports only
-`ricemath_qinfo` and `sys`, and writes with `sys.stdout.write`. f64 values use
+`pyrmqinfo` and `sys`, and writes with `sys.stdout.write`. f64 values use
 15 significant digits and f32 uses 6, matching the C example's formats.
 
 `python/tests/test_threads_and_example.py::test_example_matches_documents`
