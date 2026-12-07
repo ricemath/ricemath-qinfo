@@ -1334,10 +1334,6 @@ const BINDING_TESTS: [(&str, &str, &[&str]); 9] = [
     ("Excel XLL", "excel-xll/tests", &[".c"]),
 ];
 
-fn root() -> std::path::PathBuf {
-    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
-
 /// Names of the top-level `pub fn` items of `src/`, sorted.
 fn public_functions() -> Vec<String> {
     let mut names = Vec::new();
