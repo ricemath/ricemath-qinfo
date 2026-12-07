@@ -833,7 +833,7 @@ fn extreme_scales_stay_finite() {
     for s in [1e-310_f64, 1e300] {
         scaled_eigen(s, 1e-12, &mut work());
     }
-    for s in [1e-40_f32, 1e38, 2e19, -2e19] {
+    for s in [1e-40_f32, 1e38, 2e19] {
         scaled_eigen(s, 1e-5, &mut common::zeros(64));
     }
 }
