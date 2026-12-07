@@ -214,7 +214,9 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 \
+  || fail "the wheel step needs the Python packages setuptools and wheel"
+{
   mkdir -p target/wheels target/wheel-run
   find target/wheels -maxdepth 1 -name 'pyrmqinfo-*.whl' -delete
   python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
@@ -235,9 +237,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       "$VENV_PYTHON" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 # Keep Go tool caches in the workspace. A shared home cache is not always
