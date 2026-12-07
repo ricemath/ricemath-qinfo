@@ -1,0 +1,3 @@
+pyrmqinfo/_lib/
+pyrmqinfo/*.so
+pyrmqinfo/*.pyd
