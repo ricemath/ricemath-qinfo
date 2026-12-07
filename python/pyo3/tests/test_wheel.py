@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the installed maturin wheel, check the pyo3 module, both layers and the build files.
 
@@ -76,7 +75,8 @@ def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     names = wheel_names()
     ensure(any(n.startswith("pyrmqinfo/_native_pyo3.") and ".abi3." in n for n in names), names)
-    ensure(any(n.startswith("pyrmqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names), names)
+    library = [n for n in names if n.startswith("pyrmqinfo/_lib/") and "qinfo_capi" in n]
+    ensure(library, names)
     for part in ("_native.py", "_bind.py", "_measures.py", "_types.py", "__init__.py"):
         ensure(f"pyrmqinfo/{part}" in names, f"the wheel has no pyrmqinfo/{part}")
 

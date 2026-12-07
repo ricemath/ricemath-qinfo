@@ -55,7 +55,7 @@ The package looks for the C library in this order: the path in
 then this checkout's `target/release/`. To build a wheel from this checkout,
 build the C library (`cargo build --release -p ricemath-qinfo-capi`), copy it
 to `python/pyrmqinfo/_lib/`, and run
-`maturin build --release -m python/pyproject.toml -o target/wheels`.
+`maturin build --release -o ../target/wheels` in `python/`.
 
 ## Setup
 

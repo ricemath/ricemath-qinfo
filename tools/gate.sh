@@ -285,8 +285,9 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   find target/wheels -maxdepth 1 -name 'pyrmqinfo-*.whl' -delete
   # The ctypes layer: the C library that the gate built above, in the package folder (git ignores it).
   cp target/release/libricemath_qinfo_capi.so python/pyrmqinfo/_lib/
-  PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
-    -m python/pyproject.toml --target-dir target/maturin -o target/wheels \
+  # maturin reads python/pyproject.toml in its working folder (manifest-path: python/pyo3).
+  (cd python && PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
+    --target-dir ../target/maturin -o ../target/wheels) \
     || fail "maturin could not build the wheel"
   find python/pyrmqinfo/_lib -maxdepth 1 -type f -delete
   WHEELS=(target/wheels/pyrmqinfo-0.1.0-cp311-abi3-*.whl)
