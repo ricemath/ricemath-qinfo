@@ -15,3 +15,4 @@ Plan: find the allow/expect attribute in lib.rs, remove it with a code fix (not 
 - 2026-12-07T21:29:15Z launcher: no commit for 60 s; 703 s elapsed. Files changed so far: docs/worker-notes/demand-a3e7bd31dc744c70a9d26ddbc2bced0c.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/bind.rs, python/pyo3/src/lib.rs, python/pyrmqinfo/_bind.py.
 - 2026-12-07T21:30:17Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: docs/worker-notes/demand-a3e7bd31dc744c70a9d26ddbc2bced0c.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/bind.rs, python/pyo3/src/lib.rs, python/pyrmqinfo/_bind.py.
 - 2026-12-07T21:31:19Z launcher: no commit for 61 s; 827 s elapsed. Files changed so far: docs/worker-notes/demand-a3e7bd31dc744c70a9d26ddbc2bced0c.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/bind.rs, python/pyo3/src/lib.rs, python/pyrmqinfo/_bind.py.
+- gate exit 0, last line GATE GREEN. Done.
