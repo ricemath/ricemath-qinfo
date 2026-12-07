@@ -11,3 +11,4 @@ Gate continues through workspace tests; no new failure reported. Runtime entropy
 Full workspace tests and doctests passed, including entropy and SVERIF; generated validation report matches. Gate is checking no_std and downstream bindings next.
 no_std tests, warning-free rustdoc, microcontroller builds and 898 C smoke checks passed. Gate advanced to WebAssembly build and fixture replay; no check was changed or bypassed.
 WebAssembly replay passed 2584 rows with identical bits; Python passed 19 binding tests. Go build/vet/format passed and static analysis is running.
+Go static analysis completed with zero issues; race-detector tests are running. Awaiting the remaining Perl, MATLAB, Excel and XLL gate stages.
