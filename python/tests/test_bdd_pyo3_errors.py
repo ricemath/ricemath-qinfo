@@ -23,7 +23,6 @@ SCENARIOS = 5
 CLASSES = ("LibraryNotFoundError", "QinfoError", "InvalidInputError", "NoValueError")
 KNOWN = (1, 2, (1 << 8) | 1, (3 << 8) | 1, (2 << 8) | 2)
 UNKNOWN = (3, 4, 5, 6, 99, 255, (2 << 8) | 7)
-METADATA = ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"]
 
 
 def ensure(condition: object, message: str = "comparison failed") -> None:
@@ -46,7 +45,7 @@ def native_pyo3() -> ModuleType:
     return module
 
 
-class Status(Exception):
+class StatusError(Exception):
     """The fields that each error class of both layers sets; only for the type checker."""
 
     code: int
@@ -55,11 +54,11 @@ class Status(Exception):
     kind_name: str
 
 
-def raised(function: object, *arguments: object) -> Status:
+def raised(function: object, *arguments: object) -> StatusError:
     """Return the exception that function(*arguments) raises."""
     with pytest.raises(Exception, match=r"\(code -?\d+\)$") as info:
         function(*arguments)  # type: ignore[operator]
-    return cast("Status", info.value)
+    return cast("StatusError", info.value)
 
 
 def test_every_scenario_has_a_test() -> None:
@@ -74,7 +73,15 @@ def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
     """The root workspace has no member under python/pyo3 and one exclude line."""
     result = subprocess.run(
         # The interpreter starts cargo, as in test_threads_and_example.py (no lint exception).
-        [sys.executable, "-I", "-c", f"import os; os.execvp('cargo', {METADATA!r})"],
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            (
+                "import os; os.execvp('cargo', ['cargo', 'metadata', '--offline', '--no-deps', "
+                "'--format-version', '1'])"
+            ),
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
