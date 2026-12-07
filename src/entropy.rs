@@ -358,7 +358,7 @@ fn bipartite_entropies<T: Float>(
         return Err(invalid("db", "da * db must be at most MAX_DIM"));
     }
     check_hermitian("rho", n, rho)?;
-    check_room("work", work.len(), 3 * n / n)?;
+    check_room("work", work.len(), 3 * n * n)?;
     let (copy, rest) = work.split_at_mut(n * n);
     let (marginal, scratch) = rest.split_at_mut(n * n);
     for i in 0..n {
