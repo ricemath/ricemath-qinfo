@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["quantum", "density-matrix", "entropy", "fidelity", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-qinfo-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Read by the unit test of src/lib.rs (docs/release-checklist-0.1.md, section crates.io package).
+    "/docs/validation-report.json", "/docs/release-checklist-0.1.md",
+    # Tests that check the repository, not the crate's functions (named in the checklist).
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/sverif.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
