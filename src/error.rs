@@ -123,6 +123,18 @@ mod tests {
         Complex::new(re, im)
     }
 
+    /// The tolerance is `64 eps m`, with `m` the largest part: it grows with the scale.
+    #[test]
+    fn hermitian_tolerance_scales_with_the_largest_part() {
+        let e = 2.0_f64.powi(-46);
+        // m = 4: tolerance 2^-44, so an error of 2^-46 is accepted.
+        let big = [c(4.0, 0.0), c(1.0 + e, 0.0), c(1.0, 0.0), c(4.0, 0.0)];
+        assert_eq!(check_hermitian("rho", 2, &big), Ok(()));
+        // m = 1/4: tolerance 2^-48, so the same error of 2^-46 is rejected.
+        let small = [c(0.25, 0.0), c(0.125 + e, 0.0), c(0.125, 0.0), c(0.25, 0.0)];
+        assert!(check_hermitian("rho", 2, &small).is_err());
+    }
+
     #[test]
     fn checks() {
         assert_eq!(check_dim("d", 1), Ok(()));
