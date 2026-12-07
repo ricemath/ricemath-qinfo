@@ -108,6 +108,69 @@ except (OSError, ValueError, TypeError) as error:
     raise SystemExit(f"gate: ERROR: release files: {error}") from error
 RELEASE_FILES
 
+step "crates.io package: file list and size"
+python3 -I <<'CRATE_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+PREFIXES = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list; each is read by a test (docs/release-checklist-0.1.md).
+EXTRA = (
+    "PLAN.md", "docs/validation-report.json", "docs/release-checklist-0.1.md", "docs/metadata.toml",
+    "docs/sverif/report.md", "docs/guide/", "spec/", "tools/lint/check_fn_docs.py", "tools/oracle/",
+    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    return (
+        path in ALLOWED
+        or path.startswith(PREFIXES)
+        or any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+    )
+
+
+try:
+    result = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    raise SystemExit(f"gate: ERROR: crates.io package: cargo package --list failed: {error}") from error
+if result.returncode != 0:
+    raise SystemExit(f"gate: ERROR: crates.io package: cargo package --list failed:\n{result.stderr}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        raise SystemExit(f"gate: ERROR: crates.io package: path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        raise SystemExit(f"gate: ERROR: crates.io package: required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive).stat().st_size
+finally:
+    Path(archive).unlink()
+if size > LIMIT:
+    raise SystemExit(f"gate: ERROR: crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
