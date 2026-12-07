@@ -4,7 +4,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -28,7 +27,12 @@ class BuildWithLibrary(build_py):
         super().run()
         cargo = shutil.which("cargo") or "cargo"
         command = [cargo, "build", "--release", "--locked", "-p", "ricemath-qinfo-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        here = Path.cwd()
+        os.chdir(ROOT)
+        try:
+            self.spawn(command)
+        finally:
+            os.chdir(here)
         triple = os.environ.get("CARGO_BUILD_TARGET", "")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target/release"
         target = Path(self.build_lib) / "pyrmqinfo" / "_lib"
