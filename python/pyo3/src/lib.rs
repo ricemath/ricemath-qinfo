@@ -102,12 +102,7 @@ fn check(module: &Bound<'_, PyModule>, code: i32, field: &str, reason: &str) -> 
 /// argument `name` at `position`, through the same mapping as every bound function.
 #[pyfunction]
 #[pyo3(pass_module, signature = (kind, name = "", position = -1))]
-fn raise_core(
-    module: &Bound<'_, PyModule>,
-    kind: &str,
-    name: &str,
-    position: i32,
-) -> PyResult<()> {
+fn raise_core(module: &Bound<'_, PyModule>, kind: &str, name: &str, position: i32) -> PyResult<()> {
     let error = match (kind, name) {
         ("invalid_input", "") => Error::InvalidInput {
             name: "",
@@ -120,7 +115,11 @@ fn raise_core(
         ("no_value", _) => Error::NoValue {
             reason: "the value does not exist",
         },
-        _ => return Err(pyo3::exceptions::PyValueError::new_err("unknown core error kind")),
+        _ => {
+            return Err(pyo3::exceptions::PyValueError::new_err(
+                "unknown core error kind",
+            ));
+        }
     };
     Err(core_error(module, &error, position)?)
 }
@@ -137,10 +136,11 @@ fn add_class<'py>(
     namespace.set_item("__module__", MODULE)?;
     namespace.set_item("__doc__", doc)?;
     namespace.set_item("__qualname__", name)?;
-    let class = py
-        .import("builtins")?
-        .getattr("type")?
-        .call1((name, PyTuple::new(py, bases)?, namespace))?;
+    let class = py.import("builtins")?.getattr("type")?.call1((
+        name,
+        PyTuple::new(py, bases)?,
+        namespace,
+    ))?;
     module.add(name, &class)?;
     Ok(class)
 }
