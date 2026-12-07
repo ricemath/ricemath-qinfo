@@ -91,3 +91,16 @@ was not reached; the Wine runtime check still requires a writable runtime enviro
 - Binding replay tests (name search of function and error names, not a run): python/tests name none of these functions: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, superoperator_from_choi, trace_preserving_defect, unital_defect. python/tests do not name the error variants InvalidInput or NoValue, and go/*_test.go (outside go/cgo) do not name them either. capi/tests and the go tests name every function.
 - Evidence: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all 16 tests, 0 ignored, in 0.34 s. The two E501 lines in tools/sverif/fresh_points.py were reformatted without changing the generated inputs; `python3 tools/lint/check_lints.py` passes with the existing 2 baseline exceptions.
 - Continuation gate: `nice -n 10 tools/gate.sh` passed all stages before the XLL Wine harness, including workspace Clippy, lint standard v1 and its self-test, workspace and no_std tests, fixture integrity, C/wasm/Python/Go/Perl/MATLAB/Excel checks, and XLL cross-build and static analysis. It exited 1 at `XLL: UDF harness under wine`: wineserver could not create its server directory under `/run/user/1000/wine` (`Read-only file system`). A writable workspace `XDG_RUNTIME_DIR`, unsetting that variable, and the wine64 entry point produced the same failure. D7.7 remains blocked by the runtime filesystem; no gate check was skipped or weakened and no `GATE GREEN` result is claimed.
+
+## Combined merge validation
+
+Both the F1/F3 resolution and Fix 1 evidence above are retained. The near-one Renyi
+probe now passes the generated row's variant to the helper extended by Fix 1.
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all 21 tests,
+0 ignored, in 0.32 s. No library implementation or generated reference value changed.
+
+The combined gate passed all stages through XLL cross-build and static analysis,
+including workspace and no_std tests, doctests, C, WebAssembly, Python, Go, Perl,
+MATLAB, and Excel checks. It exited 1 at the final XLL Wine harness because Wine
+could not create its server directory on the read-only runtime filesystem.
+`GATE GREEN` was not reached; the Wine harness still needs a writable runtime.
