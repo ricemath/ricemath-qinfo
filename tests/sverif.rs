@@ -1138,12 +1138,20 @@ fn d5_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String])
     let named = |f: &str| {
         text.contains(f) || text.contains(&camel(f)) || text.contains(&f.to_ascii_uppercase())
     };
-    let fns: Vec<&str> = functions.iter().map(String::as_str).filter(|f| !named(f)).collect();
+    let fns: Vec<&str> = functions
+        .iter()
+        .map(String::as_str)
+        .filter(|f| !named(f))
+        .collect();
     let vars: Vec<&str> = ["InvalidInput", "NoValue"]
         .into_iter()
         .filter(|v| !text.contains(v) && !text.contains(&v.to_ascii_uppercase()))
         .collect();
-    let effect = if fns.is_empty() && vars.is_empty() { "none" } else { "B (F2, missing check)" };
+    let effect = if fns.is_empty() && vars.is_empty() {
+        "none"
+    } else {
+        "B (F2, missing check)"
+    };
     format!(
         "- {binding} (`{folder}`): functions not named: {}; error variants not named: {}; grade effect: {effect}.",
         list(fns),
@@ -1157,15 +1165,26 @@ fn d5_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String])
 #[test]
 fn d5_binding_names_listed_in_report() {
     let functions = public_functions();
-    assert!(functions.len() >= 50, "found {} public functions", functions.len());
+    assert!(
+        functions.len() >= 50,
+        "found {} public functions",
+        functions.len()
+    );
     let report = include_str!("../docs/sverif/report.md");
-    let section = report.split("## Fix R2-3").nth(1).expect("report has no Fix R2-3 section");
+    let section = report
+        .split("## Fix R2-3")
+        .nth(1)
+        .expect("report has no Fix R2-3 section");
     let missing: Vec<String> = BINDING_TESTS
         .into_iter()
         .map(|(binding, folder, suffixes)| d5_line(binding, folder, suffixes, &functions))
         .filter(|line| !section.contains(line.as_str()))
         .collect();
-    assert!(missing.is_empty(), "report misses lines:\n{}", missing.join("\n"));
+    assert!(
+        missing.is_empty(),
+        "report misses lines:\n{}",
+        missing.join("\n")
+    );
 }
 
 /// D5.11: given each binding, when its replay tests ran, then the report holds the count of
@@ -1173,7 +1192,10 @@ fn d5_binding_names_listed_in_report() {
 #[test]
 fn d5_report_holds_replay_counts() {
     let report = include_str!("../docs/sverif/report.md");
-    let section = report.split("## Fix R2-3").nth(1).expect("report has no Fix R2-3 section");
+    let section = report
+        .split("## Fix R2-3")
+        .nth(1)
+        .expect("report has no Fix R2-3 section");
     for (binding, _, _) in BINDING_TESTS {
         let line = section
             .lines()
