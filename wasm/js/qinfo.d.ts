@@ -78,4 +78,5 @@ export interface Qinfo {
   f64: Functions;
   f32: Functions;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Qinfo>;
+/** With no argument, load the qinfo.wasm file packaged next to qinfo.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Qinfo>;
