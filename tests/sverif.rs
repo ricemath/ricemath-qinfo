@@ -751,8 +751,12 @@ fn d1_8_core_items_exist() {
     };
     let none = Error::NoValue { reason: "r" };
     assert!(as_core_error(&invalid).contains("rho"));
-    assert!(!as_core_error(&none).is_empty());
-    let _ = (Subsystem::A, ricemath_qinfo::Pauli::X, QubitChannel::Depolarizing);
+    assert!(as_core_error(&none).starts_with("no value"));
+    let _ = (
+        Subsystem::A,
+        ricemath_qinfo::Pauli::X,
+        QubitChannel::Depolarizing,
+    );
     let float = include_str!("../src/float.rs");
     assert!(float.contains("+ private::Sealed"));
     assert_eq!(float.matches("impl Sealed for").count(), 2);
@@ -775,7 +779,10 @@ fn d1_9_spec_modules_exist() {
             .find_map(|l| l.strip_prefix("module:"))
             .unwrap_or_else(|| panic!("{path}: no module"))
             .trim();
-        assert!(lib.contains(&format!("pub mod {module};")), "{path}: {module}");
+        assert!(
+            lib.contains(&format!("pub mod {module};")),
+            "{path}: {module}"
+        );
         let source = std::fs::read_to_string(root().join(format!("src/{module}.rs"))).unwrap();
         for name in spec_list(&text, "functions") {
             assert!(
@@ -828,7 +835,7 @@ fn d6_4_every_public_function_has_an_example() {
 fn d7_2_oracle_does_not_import_the_crate() {
     let mut paths = Vec::new();
     files_under(&root().join("tools/oracle"), &["py"], &mut paths);
-    assert!(!paths.is_empty());
+    assert!(paths.len() >= 3, "oracle files: {}", paths.len());
     for path in paths {
         let text = std::fs::read_to_string(&path).unwrap();
         for line in text.lines() {
