@@ -86,3 +86,47 @@ criteria: all 31 README rows and their four report measurements; version metadat
 guard; and checklist commands plus the package-list result. The package membership check compared
 Cargo's live listing with every file under `tests/fixtures/`, `tests/common/`, `docs/`, `spec/` and
 `examples/validation_report.rs`; no required file was missing.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` checks
+`cargo package --list --allow-dirty --offline` against the allowed paths and the archive size
+(limit 5000000 bytes). Output line on this repository:
+`crates.io package: 142 files, archive 781413 bytes`.
+
+Extra paths of the `include` list (each is read by a test; `EXTRA` in `tools/gate.sh`):
+
+- `PLAN.md`: `tests/sverif.rs` (`include_str!`).
+- `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs`, `tests::version_is_set`.
+- `docs/metadata.toml`: `tests/doc_examples.rs` (`include_str!`).
+- `docs/sverif/report.md`: `tests/sverif.rs`, `d5_binding_names_listed_in_report` and `d5_report_holds_replay_counts`.
+- `docs/guide/`: `tests/doc_examples.rs`, guide page tests and `guide_index_covers_readme_tasks_and_question_map`.
+- `spec/`: `tests/sverif.rs` (`include_str!` of `spec/entropy.yaml` and the walk over `spec/`).
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+- `tools/oracle/`: `tests/sverif.rs`, `d7_2_oracle_does_not_import_the_crate`.
+- `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`,
+  `docs/perl.md`, `docs/python.md`, `docs/wasm.md`: `tests/doc_examples.rs`,
+  `readme_and_guide_links_resolve_inside_repository` (README link targets).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-qinfo`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-qinfo-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks
+   the tag against `Cargo.toml`, and publishes only a version that is not on crates.io.
+
+Proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`: exit 0. Last line:
+  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.85s`.
+- `cargo test --offline --no-fail-fast` in a copy of `target/package/ricemath-qinfo-0.1.0/` in a
+  temporary folder outside the repository (folder removed after the run): exit 101. Last line:
+  `error: test failed, to rerun pass `--test doc_examples``.
+  Two tests fail; a change to the `include` list cannot correct them:
+  - `tests/doc_examples.rs`, `package_metadata_respects_discovery_limits`: Cargo writes a normalized
+    `Cargo.toml` into the package, with `keywords` and `categories` on more than one line.
+  - `tests/sverif.rs`, `d5_binding_names_listed_in_report`: it reads the test files of the binding
+    folders (Go, Perl, Python and others). These folders are excluded from the package by
+    owner decision.
+  The owner decides the change to these tests (a row outside this file set).
