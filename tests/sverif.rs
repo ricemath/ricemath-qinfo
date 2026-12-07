@@ -11,12 +11,12 @@ mod common;
 
 use ricemath_qinfo::{
     Complex, Error, Float, Pauli, QubitChannel, Subsystem, apply_kraus, bloch_vector,
-    bures_distance, choi_from_kraus, density_from_bloch, density_from_ket, kraus_from_choi,
-    partial_transpose, pauli_expectation,
-    concurrence, depolarize, entanglement_of_formation, fidelity, haar_state, haar_unitary,
-    hermitian_eigen, hermitian_eigenvalues, kron, log_negativity, negativity, partial_trace,
-    psd_sqrt, ptm_from_kraus, purity, qubit_channel_kraus, relative_entropy, renyi_entropy,
-    shannon_entropy, superoperator_from_kraus, trace_distance, von_neumann_entropy,
+    bures_distance, choi_from_kraus, concurrence, density_from_bloch, density_from_ket, depolarize,
+    entanglement_of_formation, fidelity, haar_state, haar_unitary, hermitian_eigen,
+    hermitian_eigenvalues, kraus_from_choi, kron, log_negativity, negativity, partial_trace,
+    partial_transpose, pauli_expectation, psd_sqrt, ptm_from_kraus, purity, qubit_channel_kraus,
+    relative_entropy, renyi_entropy, shannon_entropy, superoperator_from_kraus, trace_distance,
+    von_neumann_entropy,
 };
 
 /// Given the Renyi docs, when read, then the order range and conditioning are explicit.
@@ -856,7 +856,12 @@ fn hermitian_tolerance_edges() {
     )));
     // Upper entry off by 32 eps m and lower 0: the lower triangle wins, so the result
     // equals that of the diagonal matrix.
-    let upper = vec![c(m, 0.0), c(32.0 * f64::EPSILON * m, 0.0), C::zero(), c(m, 0.0)];
+    let upper = vec![
+        c(m, 0.0),
+        c(32.0 * f64::EPSILON * m, 0.0),
+        C::zero(),
+        c(m, 0.0),
+    ];
     hermitian_eigenvalues(2, &upper, &mut vals, &mut w).unwrap();
     assert!((vals[0] - m).abs() < 1e-300 && (vals[1] - m).abs() < 1e-300);
 }
@@ -921,9 +926,15 @@ fn slice_lengths_name_the_slice() {
     let rho = diag(&[0.5, 0.5]);
     let mut out = common::zeros::<f64>(4);
     let mut w = work();
-    assert_eq!(name_of(apply_kraus(2, &[], &rho, &mut out, &mut w)), "kraus");
+    assert_eq!(
+        name_of(apply_kraus(2, &[], &rho, &mut out, &mut w)),
+        "kraus"
+    );
     let ragged = vec![C::one(); 5];
-    assert_eq!(name_of(apply_kraus(2, &ragged, &rho, &mut out, &mut w)), "kraus");
+    assert_eq!(
+        name_of(apply_kraus(2, &ragged, &rho, &mut out, &mut w)),
+        "kraus"
+    );
     let mut big = common::zeros::<f64>(16);
     assert_eq!(name_of(choi_from_kraus(2, &ragged, &mut big)), "kraus");
     assert_eq!(name_of(choi_from_kraus::<f64>(2, &[], &mut big)), "kraus");
@@ -949,7 +960,10 @@ fn pauli_and_ptm_count_edges() {
     let mut w = work();
     for n in [0_usize, 4] {
         let mut out = vec![0.0_f64; 16];
-        assert_eq!(name_of(ptm_from_kraus(n, &diag(&[1.0, 1.0]), &mut out, &mut w)), "n_qubits");
+        assert_eq!(
+            name_of(ptm_from_kraus(n, &diag(&[1.0, 1.0]), &mut out, &mut w)),
+            "n_qubits"
+        );
     }
     for n in 1..=3_usize {
         let d = 1 << n;
@@ -1069,7 +1083,8 @@ fn d4_2_to_4_purity_and_entropies() {
     let mut ab = common::zeros::<f64>(36);
     kron(2, &a, 3, &b, &mut ab).unwrap();
     let sab = von_neumann_entropy(6, &ab, &mut w).unwrap();
-    let sum = von_neumann_entropy(2, &a, &mut w).unwrap() + von_neumann_entropy(3, &b, &mut w).unwrap();
+    let sum =
+        von_neumann_entropy(2, &a, &mut w).unwrap() + von_neumann_entropy(3, &b, &mut w).unwrap();
     assert!((sab - sum).abs() < 1e-13);
 }
 
@@ -1144,7 +1159,10 @@ fn d4_10_to_12_entanglement() {
     assert!(concurrence(&product, &mut w).unwrap().abs() < 1e-7);
     let mut last = (-1.0, -1.0);
     for p in [0.0, 0.3, 0.5, 0.7, 0.9, 1.0] {
-        let mut m = bell().iter().map(|z| c(p * z.re, p * z.im)).collect::<Vec<_>>();
+        let mut m = bell()
+            .iter()
+            .map(|z| c(p * z.re, p * z.im))
+            .collect::<Vec<_>>();
         for i in 0..4 {
             m[i * 4 + i] = m[i * 4 + i] + c((1.0 - p) / 4.0, 0.0);
         }
@@ -1259,7 +1277,10 @@ fn d4_19_20_haar_and_invariance() {
     assert!((purity(d, &rho).unwrap() - purity(d, &rot).unwrap()).abs() < 1e-14);
     let r2 = |x: &[C], w: &mut Vec<C>| renyi_entropy(d, 2.0, x, w).unwrap();
     assert!((r2(&rho, &mut w) - r2(&rot, &mut w)).abs() < 1e-13);
-    #[expect(clippy::cast_possible_truncation, reason = "f32 copy of an f64 test state")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "f32 copy of an f64 test state"
+    )]
     let rho32: Vec<Complex<f32>> = rho
         .iter()
         .map(|z| Complex::new(z.re as f32, z.im as f32))
