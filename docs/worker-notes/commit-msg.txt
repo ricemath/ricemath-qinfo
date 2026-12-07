@@ -1,7 +1,0 @@
-QINFO-PYTHON-PYO3-PYRMQINFO-2: cut pyo3 bind diff under budget, fix vulture finding
-
-Argument names are one string, type aliases shorten the signatures, and one
-functions! macro makes the f64/f32 forms and register. The unused helpers and
-the empty measures placeholder are gone. Eigen checks its vector length.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
