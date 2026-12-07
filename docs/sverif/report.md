@@ -139,7 +139,7 @@ All runs passed. Test `d5_report_holds_replay_counts` checks that each binding h
 | Perl | 1010 (R count equals END, 31 functions) | `prove perl/t/10-replay.t`: 7 tests, PASS |
 | MATLAB | 1010 (f64 505, f32 505), 0 differences | Octave `run_tests()`: test_replay 2 of 2 passed |
 | Excel | 1010 (replayed count equals the R rows) | `node --test excel/tests/replay.test.ts`: 3 passed |
-| Excel XLL | 0 in this focused run | the harness needs `wine`; it runs only inside `tools/gate.sh` (see the gate result below) |
+| Excel XLL | 505 (f64), 0 unregistered, 0 differences | `tools/gate.sh` step `XLL: UDF harness under wine`: 54 registrations, 0 failures |
 
 Name coverage (test `d5_binding_names_listed_in_report`): the test reads the top-level `pub fn`
 names of `src/` (54) and the test files of each binding folder, and accepts the snake_case,
@@ -159,3 +159,5 @@ grade to C or below.
 - MATLAB (`matlab/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
 - Excel (`excel/tests`): functions not named: concurrence_pure, entanglement_of_formation, hermitian_eigenvalues, psd_sqrt, shannon_entropy, von_neumann_entropy; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
 - Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+
+Gate: `nice -n 10 tools/gate.sh` exited 0 with last line `GATE GREEN` (base 15c174cc). The XLL Wine harness ran, so D7.7 passed in this run.
