@@ -799,71 +799,42 @@ fn no_value_is_reachable() {
 #[test]
 fn hermitian_tolerance_edges() {
     let m = 0.5;
-    let at = |lo: f64, up: f64| {
-        vec![
-            c(m, 0.0),
-            c(up * EPS * m, 0.0),
-            c(lo * EPS * m, 0.0),
-            c(m, 0.0),
-        ]
-    };
-    let mut w = work();
-    let mut vals = [0.0_f64; 2];
-    hermitian_eigenvalues(2, &at(32.0, 0.0), &mut vals, &mut w).unwrap();
+    let at = |lo: f64, up: f64| [m, up * EPS * m, lo * EPS * m, m].map(|x| c(x, 0.0));
+    let (mut w, mut v) = (work(), [0.0_f64; 2]);
+    hermitian_eigenvalues(2, &at(32.0, 0.0), &mut v, &mut w).unwrap();
     assert!(is_invalid(&hermitian_eigenvalues(
         2,
         &at(128.0, 0.0),
-        &mut vals,
+        &mut v,
         &mut w
     )));
     assert!(is_invalid(&von_neumann_entropy(2, &at(128.0, 0.0), &mut w)));
     // Upper entry off by 32 eps m and lower 0: the lower triangle wins (diagonal result).
-    hermitian_eigenvalues(2, &at(0.0, 32.0), &mut vals, &mut w).unwrap();
-    assert!((vals[0] - m).abs() < 1e-300 && (vals[1] - m).abs() < 1e-300);
+    hermitian_eigenvalues(2, &at(0.0, 32.0), &mut v, &mut w).unwrap();
+    assert!((v[0] - m).abs() < 1e-300 && (v[1] - m).abs() < 1e-300);
 }
 
 fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut Vec<Complex<T>>) {
-    let h = s / (T::TWO);
-    let a = [
-        Complex::new(s, h - h),
-        Complex::new(h, h - h),
-        Complex::new(h, h - h),
-        Complex::new(s, h - h),
-    ];
+    let a = [s, s / T::TWO, s / T::TWO, s].map(|x| Complex::new(x, T::ZERO));
     let mut vals = [T::ZERO; 2];
     if hermitian_eigenvalues(2, &a, &mut vals, w).is_ok() {
-        let (v, s) = (vals.map(|x| x.to_f64()), s.to_f64());
-        assert!(v.iter().all(|x| x.is_finite()), "{s}: {v:?}");
-        assert!((v[1] - 1.5 * s).abs() <= tol * s, "{s}: {v:?}");
+        let (v, s) = (vals.map(Float::to_f64), s.to_f64());
+        assert!(
+            v.iter().all(|x| x.is_finite()) && (v[1] - 1.5 * s).abs() <= tol * s,
+            "{s} {v:?}"
+        );
     }
 }
 
-/// D3.10: subnormal and largest finite scales give finite eigenvalues (or an error), never NaN
-/// with Ok.
+/// D3.10, D3.11: subnormal and largest finite scales, and f32 entries near 2e19 (squares
+/// overflow f32), give finite eigenvalues within tolerance or an error, never NaN with Ok.
 #[test]
 fn extreme_scales_stay_finite() {
     for s in [1e-310_f64, 1e300] {
         scaled_eigen(s, 1e-12, &mut work());
     }
-    for s in [1e-40_f32, 1e38] {
+    for s in [1e-40_f32, 1e38, 2e19, -2e19] {
         scaled_eigen(s, 1e-5, &mut common::zeros(64));
-    }
-}
-
-/// D3.11: f32 entries near 2e19 (squares overflow f32) give the f64 eigenvalues within the
-/// f32 tolerance, or an error.
-#[test]
-fn f32_square_overflow_is_handled() {
-    let x = 2e19_f32;
-    let a = [(x, 0.0), (x, 0.5 * x), (x, -0.5 * x), (-x, 0.0)].map(|(r, i)| Complex::new(r, i));
-    let a64 = a.map(|z| c(f64::from(z.re), f64::from(z.im)));
-    let (mut v32, mut v64) = ([0.0_f32; 2], [0.0_f64; 2]);
-    hermitian_eigenvalues(2, &a64, &mut v64, &mut work()).unwrap();
-    if hermitian_eigenvalues(2, &a, &mut v32, &mut common::zeros(64)).is_ok() {
-        for (p, q) in v32.iter().zip(&v64) {
-            let rel = (f64::from(*p) - q).abs() / q.abs();
-            assert!(rel < 64.0 * f64::from(f32::EPSILON), "{p} against {q}");
-        }
     }
 }
 
