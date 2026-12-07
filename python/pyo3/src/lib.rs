@@ -6,12 +6,11 @@
 //! to `NoValueError` and every other kind to the fallback class `QinfoError`.
 //!
 //! Part (b): the public functions of the ctypes layer, grouped by source module (`bind` for
-//! `_bind.py`, `measures` for `_measures.py`), with the same names, parameters and f64 and
-//! f32 forms. Slice inputs use the buffer protocol; the core math runs with the GIL released
-//! (`Python::detach`, the pyo3 0.30 name of `allow_threads`).
+//! `_bind.py`), with the same names, parameters and f64 and f32 forms. Slice inputs use the
+//! buffer protocol; the core math runs with the GIL released (`Python::detach`, the pyo3 0.30
+//! name of `allow_threads`).
 
 mod bind;
-mod measures;
 
 use pyo3::buffer::PyBuffer;
 use pyo3::prelude::*;
@@ -144,9 +143,15 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(check, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core, module)?)?;
     module.add("__version__", ricemath_qinfo::VERSION)?;
-    bind::register(module)?;
-    measures::register(module)
+    bind::register(module)
 }
+
+/// A Python object argument.
+type Any<'py> = Bound<'py, PyAny>;
+/// The module argument of a `pass_module` function.
+type Module<'py> = Bound<'py, PyModule>;
+/// The result of a bound function.
+type Out = PyResult<Py<PyAny>>;
 
 /// A float form of the core: f64, or f32 as the `_f32` functions use.
 trait Real: Float + Send + Sync + Into<f64> + 'static {
@@ -193,22 +198,9 @@ fn real_zeros<T: Real>(n: usize) -> Vec<T> {
     vec![T::of(0.0); n]
 }
 
-/// The real entries of a slice input: an f64 buffer through the buffer protocol (any
-/// layout), else each item of the iterable as a float.
-fn reals<T: Real>(input: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
-    let values: Vec<f64> = match PyBuffer::<f64>::get(input) {
-        Ok(buffer) => buffer.to_vec(input.py())?,
-        Err(_) => input
-            .try_iter()?
-            .map(|item| item?.extract::<f64>().map_err(PyErr::from))
-            .collect::<PyResult<_>>()?,
-    };
-    Ok(values.into_iter().map(T::of).collect())
-}
-
 /// The complex entries of a slice input: an f64 buffer through the buffer protocol (real
 /// entries), else `complex(item)` of each item, as the ctypes layer packs them.
-fn complexes<T: Real>(input: &Bound<'_, PyAny>) -> PyResult<Vec<Complex<T>>> {
+fn complexes<T: Real>(input: &Any<'_>) -> PyResult<Vec<Complex<T>>> {
     let py = input.py();
     let pairs: Vec<(f64, f64)> = match PyBuffer::<f64>::get(input) {
         Ok(buffer) => buffer.to_vec(py)?.into_iter().map(|x| (x, 0.0)).collect(),
@@ -230,22 +222,23 @@ fn complexes<T: Real>(input: &Bound<'_, PyAny>) -> PyResult<Vec<Complex<T>>> {
 }
 
 /// The exception of status `code`; an error while it is built is raised instead.
-fn raise(module: &Bound<'_, PyModule>, code: i32, field: &str, reason: &str) -> PyErr {
+fn raise(module: &Module<'_>, code: i32, field: &str, reason: &str) -> PyErr {
     match status_error(module, code, field, reason) {
         Ok(error) | Err(error) => error,
     }
 }
 
 /// The exception of a C-layer check of the argument `name` (kind 1), as the C library gives it.
-fn invalid(module: &Bound<'_, PyModule>, names: &[&str], name: &str, reason: &str) -> PyErr {
+fn invalid(module: &Module<'_>, names: &str, name: &str, reason: &str) -> PyErr {
     raise(module, code_at(INVALID_INPUT, names, name), name, reason)
 }
 
-/// `kind`, plus `256 * (k + 1)` when `name` is at position `k` of the C argument `names`.
-fn code_at(kind: i32, names: &[&str], name: &str) -> i32 {
+/// `kind`, plus `256 * (k + 1)` when `name` is at position `k` of the C argument `names`
+/// (the names separated by one space).
+fn code_at(kind: i32, names: &str, name: &str) -> i32 {
     names
-        .iter()
-        .position(|n| *n == name)
+        .split(' ')
+        .position(|n| n == name)
         .and_then(|k| i32::try_from(k + 1).ok())
         .and_then(|p| p.checked_mul(256))
         .map_or(kind, |offset| kind + offset)
