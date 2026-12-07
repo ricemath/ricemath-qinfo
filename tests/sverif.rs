@@ -326,6 +326,54 @@ fn fresh_points_f32() {
     assert!(fresh::<f32>() >= 50);
 }
 
+/// Coarse agreement of route X (numpy and scipy, float64) with route O: the `X_TOL` of
+/// tools/oracle/gen_fixtures.py.
+const X_TOL: f64 = 1e-6;
+
+/// Given scipy was importable when the fresh rows were drawn, when the route X values are read,
+/// then every row of a function with an X route has one, and it agrees with route O within
+/// `X_TOL * scale` (scale as in tools/oracle/gen_fixtures.py `scale_of`).
+#[test]
+fn fresh_points_route_x() {
+    let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let (cf, ca, co, cx) = (t.col("function"), t.col("args"), t.col("o"), t.col("x"));
+    let (mut failures, mut checked) = (Vec::new(), 0_usize);
+    for r in &t.rows {
+        let no_x_route = r[cf] == "qubit_channel_kraus";
+        if r[cx] == "-" {
+            if !no_x_route {
+                failures.push(format!("{} {}: no route X value", r[cf], r[ca]));
+            }
+            continue;
+        }
+        let (a, o, x) = (
+            common::nums(&r[ca]),
+            common::nums(&r[co]),
+            common::nums(&r[cx]),
+        );
+        let skip = match r[cf].as_str() {
+            "renyi_entropy" | "depolarize" => 1,
+            "haar_state" | "haar_unitary" => a.len(),
+            _ => 0,
+        };
+        let norm = a[skip..].iter().map(|v| v * v).sum::<f64>().sqrt();
+        let scale = o.iter().fold(1.0_f64.max(norm), |m, v| m.max(v.abs()));
+        let err = if x.len() == o.len() {
+            x.iter()
+                .zip(&o)
+                .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
+        } else {
+            f64::INFINITY
+        };
+        if !common::within(err, X_TOL * scale) {
+            failures.push(format!("{} {}: route X error {err:e}", r[cf], r[ca]));
+        }
+        checked += 1;
+    }
+    common::finish("fresh_points.tsv route X", &failures);
+    assert!(checked >= 90, "only {checked} route X rows");
+}
+
 fn rho2<T: Float>() -> Vec<Complex<T>> {
     let h = T::from_f64(0.5);
     let z = T::ZERO;
