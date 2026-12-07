@@ -1318,3 +1318,149 @@ fn d4_19_20_haar_and_invariance() {
     let a32 = von_neumann_entropy(d, &rho32, &mut common::zeros(4 * d * d + 64)).unwrap();
     assert!((f64::from(a32) - a).abs() < 256.0 * f64::from(f32::EPSILON));
 }
+
+// ---- QINFO-SVERIF-FIX-R2-3: D5 binding replay and name coverage (finding F2) ----
+
+/// Binding test folders: (binding, folder, file suffixes).
+const BINDING_TESTS: [(&str, &str, &[&str]); 9] = [
+    ("C library", "capi/tests", &[".rs", ".c"]),
+    ("WebAssembly", "wasm/tests", &[".mjs"]),
+    ("Python", "python/tests", &[".py"]),
+    ("Go pure", "go", &["_test.go"]),
+    ("Go cgo", "go/cgo", &["_test.go"]),
+    ("Perl", "perl/t", &[".t"]),
+    ("MATLAB", "matlab/tests", &[".m"]),
+    ("Excel", "excel/tests", &[".ts"]),
+    ("Excel XLL", "excel-xll/tests", &[".c"]),
+];
+
+/// Names of the top-level `pub fn` items of `src/`, sorted.
+fn public_functions() -> Vec<String> {
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(root().join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == "rs") {
+            for line in std::fs::read_to_string(&path).unwrap().lines() {
+                if let Some(rest) = line.strip_prefix("pub fn ") {
+                    let end = rest.find(|c: char| c != '_' && !c.is_ascii_alphanumeric());
+                    names.push(rest[..end.unwrap_or(rest.len())].to_string());
+                }
+            }
+        }
+    }
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// The text of all test files of one binding folder (no subfolders).
+fn binding_text(folder: &str, suffixes: &[&str]) -> String {
+    let mut text = String::new();
+    for entry in std::fs::read_dir(root().join(folder)).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if path.is_file() && suffixes.iter().any(|s| name.ends_with(s)) {
+            text.push_str(&std::fs::read_to_string(&path).unwrap());
+        }
+    }
+    text
+}
+
+/// The report line that D5 expects for one binding.
+fn d5_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String]) -> String {
+    let text = binding_text(folder, suffixes);
+    let list = |v: Vec<&str>| {
+        if v.is_empty() {
+            "none".to_string()
+        } else {
+            v.join(", ")
+        }
+    };
+    // A binding may spell a name in camelCase (JavaScript) or upper case (Excel).
+    let camel = |f: &str| {
+        let mut out = String::new();
+        for (i, part) in f.split('_').enumerate() {
+            let mut chars = part.chars();
+            match (i, chars.next()) {
+                (0, Some(c)) => out.push(c),
+                (_, Some(c)) => out.push(c.to_ascii_uppercase()),
+                _ => {}
+            }
+            out.extend(chars);
+        }
+        out
+    };
+    let named = |f: &str| {
+        text.contains(f) || text.contains(&camel(f)) || text.contains(&f.to_ascii_uppercase())
+    };
+    let fns: Vec<&str> = functions
+        .iter()
+        .map(String::as_str)
+        .filter(|f| !named(f))
+        .collect();
+    let vars: Vec<&str> = ["InvalidInput", "NoValue"]
+        .into_iter()
+        .filter(|v| !text.contains(v) && !text.contains(&v.to_ascii_uppercase()))
+        .collect();
+    let effect = if fns.is_empty() && vars.is_empty() {
+        "none"
+    } else {
+        "B (F2, missing check)"
+    };
+    format!(
+        "- {binding} (`{folder}`): functions not named: {}; error variants not named: {}; grade effect: {effect}.",
+        list(fns),
+        list(vars)
+    )
+}
+
+/// D5.1 to D5.13, F2: given each binding, when its test files are searched for the public
+/// function names and the error variants, then the report lists each name not found, with the
+/// grade effect.
+#[test]
+fn d5_binding_names_listed_in_report() {
+    let functions = public_functions();
+    assert!(
+        functions.len() >= 50,
+        "found {} public functions",
+        functions.len()
+    );
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report
+        .split("## Fix R2-3")
+        .nth(1)
+        .expect("report has no Fix R2-3 section");
+    let missing: Vec<String> = BINDING_TESTS
+        .into_iter()
+        .map(|(binding, folder, suffixes)| d5_line(binding, folder, suffixes, &functions))
+        .filter(|line| !section.contains(line.as_str()))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "report misses lines:\n{}",
+        missing.join("\n")
+    );
+}
+
+/// D5.11: given each binding, when its replay tests ran, then the report holds the count of
+/// rows replayed.
+#[test]
+fn d5_report_holds_replay_counts() {
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report
+        .split("## Fix R2-3")
+        .nth(1)
+        .expect("report has no Fix R2-3 section");
+    for (binding, _, _) in BINDING_TESTS {
+        let line = section
+            .lines()
+            .find(|l| l.starts_with(&format!("| {binding} |")))
+            .unwrap_or_else(|| panic!("no replay row for {binding}"));
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        assert!(cells.len() > 3, "{line}");
+        assert!(
+            cells[2].chars().next().is_some_and(|c| c.is_ascii_digit()),
+            "no row count for {binding}: {line}"
+        );
+    }
+}
