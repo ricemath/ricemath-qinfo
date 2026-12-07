@@ -4,6 +4,7 @@
 //! Tolerance of a fresh point: `k * eps * scale`, where `scale` is the rule of the fixture
 //! header and `k` is the largest `k` that the fixture of the same type holds for the function
 //! (the fixture rows give a k per row; no fresh row gets a wider bound than the widest row).
+//! Renyi rows with `0 < |1 - alpha| < 0.01` multiply this bound by `1 / |1 - alpha|`.
 
 #[cfg(test)]
 mod common;
@@ -14,6 +15,56 @@ use ricemath_qinfo::{
     partial_trace, purity, relative_entropy, renyi_entropy, shannon_entropy, trace_distance,
     von_neumann_entropy,
 };
+
+/// Given the Renyi docs, when read, then the order range and conditioning are explicit.
+#[test]
+fn renyi_accuracy_documentation() {
+    let source = include_str!("../src/entropy.rs");
+    let doc = source
+        .split("/// Renyi entropy")
+        .nth(1)
+        .unwrap()
+        .split("pub fn renyi_entropy")
+        .next()
+        .unwrap();
+    for text in [
+        "`alpha` must be finite and positive",
+        "1 / |1 - alpha|",
+        "eps / |1 - alpha|",
+        "`f32`",
+        "`f64`",
+        "rounds to exactly 1",
+    ] {
+        assert!(doc.contains(text), "missing Renyi guidance: {text}");
+        assert!(
+            include_str!("../spec/entropy.yaml").contains(text),
+            "missing spec guidance: {text}"
+        );
+    }
+}
+
+/// Given the plan, when read, then existing extensions appear in the present inventory.
+#[test]
+fn plan_lists_implemented_extensions() {
+    let plan = include_str!("../PLAN.md");
+    let current = plan.split("## Design points").next().unwrap();
+    let (present, later) = current.split_once("Later, not in 0.1:").unwrap();
+    for name in [
+        "stinespring_from_kraus",
+        "partial_trace_multi",
+        "pauli_channel_kraus",
+        "generalized_amplitude_damping_kraus",
+    ] {
+        assert!(present.contains(name), "missing implemented API: {name}");
+    }
+    for deferred in [
+        "Stinespring dilations",
+        "multipartite partial traces",
+        "general Pauli channels",
+    ] {
+        assert!(!later.contains(deferred), "implemented item deferred: {deferred}");
+    }
+}
 
 /// The largest `k` of the fixture rows of `function` for the type `T`.
 fn kmax<T: Float>(function: &str) -> f64 {
