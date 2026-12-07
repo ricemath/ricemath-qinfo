@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Build the C library with cargo and put it in the platform wheel of pyrmqinfo."""
 

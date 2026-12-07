@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 from typing import cast
 
-import pytest
 import pyrmqinfo as q
+import pytest
 
 ROW_COUNT = 1010
 FUNCTION_COUNT = 31

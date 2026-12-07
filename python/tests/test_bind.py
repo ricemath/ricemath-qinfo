@@ -10,8 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmqinfo as q
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 # Exact hex bits from one Rust core fixture_results run; letters index this shared palette.

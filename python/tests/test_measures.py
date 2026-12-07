@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 import pyrmqinfo as q
+import pytest
 from test_bind import verify
 
 ROOT = Path(__file__).resolve().parents[2]
