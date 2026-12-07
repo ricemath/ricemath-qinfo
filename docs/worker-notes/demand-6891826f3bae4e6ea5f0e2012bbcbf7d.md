@@ -6,3 +6,4 @@ Plan: rework Cargo.toml include, EXTRA in tools/gate.sh, the checklist section; 
 - 2026-12-07T19:47:34Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-6891826f3bae4e6ea5f0e2012bbcbf7d.md, tools/gate.sh.
 - step 7 passes in packed copy (exit 0); checklist rewritten; next: gate-prerequisites tests + full gate
 - 2026-12-07T19:49:34Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: Cargo.toml, docs/release-checklist-0.1.md, docs/worker-notes/demand-6891826f3bae4e6ea5f0e2012bbcbf7d.md, tools/gate.sh.
+- 2026-12-07T19:50:35Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: Cargo.toml, docs/release-checklist-0.1.md, docs/worker-notes/demand-6891826f3bae4e6ea5f0e2012bbcbf7d.md, tools/gate.sh.
