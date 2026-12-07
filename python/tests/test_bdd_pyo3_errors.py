@@ -34,7 +34,7 @@ def native_pyo3() -> ModuleType:
     """Load the built module from RICEMATH_QINFO_PYO3 as pyrmqinfo._native_pyo3."""
     path = os.environ.get("RICEMATH_QINFO_PYO3")
     if not path:
-        pytest.skip("RICEMATH_QINFO_PYO3 names no built pyo3 module")
+        pytest.fail("RICEMATH_QINFO_PYO3 must name the built pyo3 module (tools/gate.sh sets it)")
     loader = importlib.machinery.ExtensionFileLoader("pyrmqinfo._native_pyo3", path)
     spec = importlib.util.spec_from_loader("pyrmqinfo._native_pyo3", loader)
     if spec is None:
