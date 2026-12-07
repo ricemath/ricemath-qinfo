@@ -683,17 +683,9 @@ fn fd(n: usize) -> f64 {
 
 fn diag(v: &[f64]) -> Vec<C> {
     let n = v.len();
-    let e = |k: usize| {
-        c(
-            if k % (n + 1) == 0 {
-                v[k / (n + 1)]
-            } else {
-                0.0
-            },
-            0.0,
-        )
-    };
-    (0..n * n).map(e).collect()
+    (0..n * n)
+        .map(|k| c(v[k / (n + 1)] * fd(usize::from(k % (n + 1) == 0)), 0.0))
+        .collect()
 }
 
 fn trace(d: usize, a: &[C]) -> f64 {
@@ -790,7 +782,8 @@ fn no_value_is_reachable() {
     assert!(log_negativity(2, 2, &bell(), &mut w).is_ok());
 }
 
-/// D3.7: a Hermitian defect of 32 eps m passes, 128 eps m fails, and the lower triangle is used.
+/// D3.7, D3.10, D3.11: Hermitian tolerance (32 eps m passes, 128 fails, lower triangle used),
+/// and extreme scales.
 #[test]
 fn hermitian_tolerance_edges() {
     let m = 0.5;
@@ -802,8 +795,15 @@ fn hermitian_tolerance_edges() {
     assert!(is_invalid(&von_neumann_entropy(2, &bad, &mut w)));
     hermitian_eigenvalues(2, &at(0.0, 32.0), &mut v, &mut w).unwrap();
     assert!((v[0] - m).abs() < 1e-300 && (v[1] - m).abs() < 1e-300);
+    for s in [1e-310_f64, 1e300] {
+        scaled_eigen(s, 1e-12, &mut work());
+    }
+    for s in [1e-40_f32, 1e38, 2e19] {
+        scaled_eigen(s, 1e-5, &mut common::zeros(64));
+    }
 }
 
+/// D3.10, D3.11: extreme scales and f32 squares that overflow never give NaN with Ok.
 fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut Vec<Complex<T>>) {
     let a = [s, s / T::TWO, s / T::TWO, s].map(|x| Complex::new(x, T::ZERO));
     let mut vals = [T::ZERO; 2];
@@ -811,17 +811,6 @@ fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut Vec<Complex<T>>) {
         let (v, s) = (vals.map(Float::to_f64), s.to_f64());
         let ok = v.iter().all(|x| x.is_finite()) && (v[1] - 1.5 * s).abs() <= tol * s;
         assert!(ok, "{s} {v:?}");
-    }
-}
-
-/// D3.10, D3.11: extreme scales and f32 squares that overflow never give NaN with Ok.
-#[test]
-fn extreme_scales_stay_finite() {
-    for s in [1e-310_f64, 1e300] {
-        scaled_eigen(s, 1e-12, &mut work());
-    }
-    for s in [1e-40_f32, 1e38, 2e19] {
-        scaled_eigen(s, 1e-5, &mut common::zeros(64));
     }
 }
 
@@ -921,8 +910,7 @@ fn d4_2_to_5_purity_and_entropies() {
         let p = purity(d, &rho).unwrap();
         assert!(p >= 1.0 / fd(d) - 1e-14 && p <= 1.0 + 1e-14);
         assert!((purity(d, &mixed).unwrap() - 1.0 / fd(d)).abs() < 1e-14);
-        let mut v = vec![C::zero(); d];
-        v[d - 1] = C::one();
+        let v: Vec<C> = (0..d).map(|i| c(fd(i / (d - 1)), 0.0)).collect();
         assert!((purity(d, &pure(&v)).unwrap() - 1.0).abs() < 1e-14);
         let s = von_neumann_entropy(d, &rho, &mut w).unwrap();
         assert!((-1e-14..=ln + 1e-14).contains(&s));
@@ -951,8 +939,7 @@ fn d4_2_to_5_purity_and_entropies() {
 /// D4.6, D4.7, D4.8: fidelity, trace distance and Bures distance properties.
 #[test]
 fn d4_6_to_8_distances() {
-    let mut w = work();
-    let d = 3;
+    let (mut w, d) = (work(), 3);
     let (r, s, t, u) = (state(d, 0.2), state(d, 1.4), state(d, 2.6), unitary(d, 0.5));
     let f = fidelity(d, &r, &s, &mut w).unwrap();
     assert!((0.0..=1.0).contains(&f) && (f - fidelity(d, &s, &r, &mut w).unwrap()).abs() < 1e-13);
@@ -973,8 +960,7 @@ fn d4_6_to_8_distances() {
 /// D4.10, D4.11, D4.12: partial transpose, negativity, concurrence and entanglement of formation.
 #[test]
 fn d4_10_to_12_entanglement() {
-    let mut w = work();
-    let rho = state(4, 0.8);
+    let (mut w, rho) = (work(), state(4, 0.8));
     let (mut once, mut twice) = (common::zeros::<f64>(16), common::zeros::<f64>(16));
     partial_transpose(2, 2, Subsystem::B, &rho, &mut once).unwrap();
     partial_transpose(2, 2, Subsystem::B, &once, &mut twice).unwrap();
@@ -1001,9 +987,10 @@ fn d4_10_to_12_entanglement() {
     }
 }
 
-/// D4.13, D4.14: Bloch round trip and Pauli expectations.
+/// D4.13 to D4.18: Bloch round trip, Pauli expectations, channel trace and positivity, depolarize
+/// ends, Choi, superoperator and PTM.
 #[test]
-fn d4_13_14_bloch_and_pauli() {
+fn d4_13_to_18_bloch_pauli_channels() {
     let rho = state(2, 0.7);
     let r = bloch_vector(&rho).unwrap();
     assert!(r.iter().map(|x| x * x).sum::<f64>() <= 1.0 + 1e-14);
@@ -1020,11 +1007,7 @@ fn d4_13_14_bloch_and_pauli() {
         assert!((pauli_expectation(&[p], &rho).unwrap() - r[k]).abs() < 1e-15);
         assert!((-1.0..=1.0).contains(&pauli_expectation(&[p, Pauli::Z], &rho4).unwrap()));
     }
-}
 
-/// D4.15 to D4.18: channel trace and positivity, depolarize ends, Choi, superoperator and PTM.
-#[test]
-fn d4_15_to_18_channels() {
     let (mut w, mut k, mut out) = (work(), common::zeros::<f64>(16), common::zeros::<f64>(4));
     let n = qubit_channel_kraus(QubitChannel::AmplitudeDamping, 0.35, &mut k).unwrap();
     apply_kraus(2, &k[..4 * n], &state(2, 0.4), &mut out, &mut w).unwrap();
