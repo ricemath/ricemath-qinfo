@@ -92,21 +92,21 @@ Cargo's live listing with every file under `tests/fixtures/`, `tests/common/`, `
 `Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` checks
 `cargo package --list --allow-dirty --offline` against the allowed paths and the archive size
 (limit 5000000 bytes). Output line on this repository:
-`crates.io package: 142 files, archive 782544 bytes` (gate run of this row; the size moves a little with each document edit).
+`crates.io package: 83 files, archive 656883 bytes` (gate run of this row; the size moves a little with each document edit).
 
-Extra paths of the `include` list (each is read by a test; `EXTRA` in `tools/gate.sh`):
+Extra paths of the `include` list (`EXTRA` in `tools/gate.sh`):
 
-- `PLAN.md`: `tests/sverif.rs` (`include_str!`).
-- `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs`, `tests::version_is_set`.
-- `docs/metadata.toml`: `tests/doc_examples.rs` (`include_str!`).
-- `docs/sverif/report.md`: `tests/sverif.rs`, `d5_binding_names_listed_in_report` and `d5_report_holds_replay_counts`.
-- `docs/guide/`: `tests/doc_examples.rs`, guide page tests and `guide_index_covers_readme_tasks_and_question_map`.
-- `spec/`: `tests/sverif.rs` (`include_str!` of `spec/entropy.yaml` and the walk over `spec/`).
-- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
-- `tools/oracle/`: `tests/sverif.rs`, `d7_2_oracle_does_not_import_the_crate`.
-- `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`,
-  `docs/perl.md`, `docs/python.md`, `docs/wasm.md`: `tests/doc_examples.rs`,
-  `readme_and_guide_links_resolve_inside_repository` (README link targets).
+- `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs`, `tests::version_is_set`
+  (`include_str!`).
+
+Files left out of the package (`"!/tests/<file>.rs"` at the end of `include`; owner answer 2026-12-07:
+the package holds the crate and the tests of its functions, not the tests of the repository):
+
+- `tests/doc_examples.rs`: it reads `docs/metadata.toml`, `docs/guide/` and the README link targets,
+  and it checks the `Cargo.toml` that cargo rewrites in the package.
+- `tests/fn_docs.rs`: it runs `tools/lint/check_fn_docs.py`.
+- `tests/sverif.rs`: it reads `PLAN.md`, `spec/`, `tools/oracle/`, `docs/sverif/report.md` and the
+  test files of the binding folders.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -119,14 +119,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 Proof (run once, not a gate step):
 
 - `cargo package --allow-dirty --offline`: exit 0. Last line:
-  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.85s`.
-- `cargo test --offline --no-fail-fast` in a copy of `target/package/ricemath-qinfo-0.1.0/` in a
-  temporary folder outside the repository (folder removed after the run): exit 101. Last line:
-  `error: test failed, to rerun pass `--test doc_examples``.
-  Two tests fail; a change to the `include` list cannot correct them:
-  - `tests/doc_examples.rs`, `package_metadata_respects_discovery_limits`: Cargo writes a normalized
-    `Cargo.toml` into the package, with `keywords` and `categories` on more than one line.
-  - `tests/sverif.rs`, `d5_binding_names_listed_in_report`: it reads the test files of the binding
-    folders (Go, Perl, Python and others). These folders are excluded from the package by
-    owner decision.
-  The owner decides the change to these tests (a row outside this file set).
+  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.18s`.
+- `cargo test --offline` in a copy of `target/package/ricemath-qinfo-0.1.0/` in a temporary folder
+  outside the repository (folder removed after the run): exit 0. Last line:
+  `all doctests ran in 0.88s; merged doctests compilation took 0.82s`.
