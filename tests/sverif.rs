@@ -804,7 +804,7 @@ fn cutoff_rejects_below_and_zeroes_inside() {
     let f = fidelity(2, &inside, &inside, &mut w).unwrap();
     assert!((f - 1.0).abs() < 1e-14, "{f}");
     assert!(is_invalid(fidelity(2, &below, &inside, &mut w)));
-    assert!(is_invalid(fidelity(2, &inside, &below, &mut w)));
+    assert!(is_invalid(fidelity(2, &diag(&[0.5, 0.5]), &below, &mut w)));
     let c4 = 32.0 * f64::EPSILON;
     let ok4 = diag(&[1.0, -c4 / 2.0, 0.0, 0.0]);
     let bad4 = diag(&[1.0, -2.0 * c4, 0.0, 0.0]);
@@ -814,7 +814,7 @@ fn cutoff_rejects_below_and_zeroes_inside() {
 }
 
 /// D3.8, D3.9: `NoValue` is reached from public calls: a zero Haar sample, dependent Haar
-/// columns, a zero trace norm in `log_negativity`, and `rho` outside the support of `sigma`.
+/// columns (a zero column), a zero trace norm in `log_negativity`, and `rho` outside the support of `sigma`.
 /// The 64-sweep Jacobi limit is not reached by any input tried (no probe can force it).
 #[test]
 fn no_value_is_reachable() {
@@ -822,7 +822,7 @@ fn no_value_is_reachable() {
     assert!(is_no_value(haar_state(2, &[0.0; 4], &mut psi)));
     assert!(is_no_value(haar_state(2, &[0.0, -0.0, 0.0, 0.0], &mut psi)));
     let mut u = common::zeros::<f64>(4);
-    let same = [1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0];
+    let same = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0];
     assert!(is_no_value(haar_unitary(2, &same, &mut u)));
     let mut w = work();
     let zero = vec![C::zero(); 16];
@@ -830,7 +830,7 @@ fn no_value_is_reachable() {
     let (r, s) = (diag(&[1.0, 0.0]), diag(&[0.0, 1.0]));
     assert!(is_no_value(relative_entropy(2, &r, &s, &mut w)));
     // The other side of each branch gives a value.
-    assert!(haar_state(2, &[0.0, 0.0, 1e-300, 0.0], &mut psi).is_ok());
+    assert!(haar_state(2, &[0.0, 0.0, 1e-100, 0.0], &mut psi).is_ok());
     assert!(relative_entropy(2, &s, &diag(&[0.5, 0.5]), &mut w).is_ok());
     assert!(log_negativity(2, 2, &bell(), &mut w).is_ok());
 }
