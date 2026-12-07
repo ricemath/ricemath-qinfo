@@ -8,3 +8,4 @@ Plan: find the allow/expect attribute in lib.rs, remove it with a code fix (not 
 - gate failed on rustfmt diff in python/pyo3/src/bind.rs; ran cargo fmt, rerunning gate
 - pinned pyo3 =0.30.1 per owner rule 5 (0.27.1 not in offline cache), lockfile regenerated, fixed single_match_else; rerunning gate
 - 2026-12-07T21:24:09Z launcher: no commit for 60 s; 397 s elapsed. Files changed so far: docs/worker-notes/demand-a3e7bd31dc744c70a9d26ddbc2bced0c.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/bind.rs, python/pyo3/src/lib.rs.
+- pytest failed: ctypes invoke built Eigen eagerly for all results, tripping new __post_init__ check; made it lazy; rerunning gate
