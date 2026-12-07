@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
+"""Given the installed maturin wheel, check the pyo3 module, both layers and the build files.
+
+tools/gate.sh runs this file in the wheel virtual environment, with RICEMATH_QINFO_WHEEL
+set to the built wheel. It is not under python/tests, so the source run does not collect it.
+"""
+
+import os
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+
+import pyrmqinfo as q
+import pytest
+from pyrmqinfo import _bind, _measures
+
+ROOT = Path(__file__).resolve().parents[3]
+PLATFORMS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022")
+
+
+def ensure(condition: object, message: str) -> None:
+    """Fail with a message without an assert statement."""
+    if not condition:
+        pytest.fail(message)
+
+
+def wheel_names() -> list[str]:
+    """Return the file list of the wheel that RICEMATH_QINFO_WHEEL names."""
+    path = os.environ.get("RICEMATH_QINFO_WHEEL")
+    if not path:
+        pytest.fail("RICEMATH_QINFO_WHEEL must name the built wheel (tools/gate.sh sets it)")
+    return zipfile.ZipFile(path).namelist()
+
+
+def test_installed_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when pyrmqinfo is imported, then _native_pyo3 is in use."""
+    module = sys.modules.get("pyrmqinfo._native_pyo3")
+    ensure(module is not None, "pyrmqinfo._native_pyo3 is not imported")
+    ensure(q.NATIVE_PYO3 is module, "pyrmqinfo.NATIVE_PYO3 is not the compiled module")
+    ensure(".abi3." in Path(str(module.__file__)).name, f"not an abi3 module: {module.__file__}")
+    venv = Path(sys.prefix).resolve()
+    ensure(venv in Path(str(module.__file__)).resolve().parents, "module not from the venv")
+    names = [name for name in q.__all__ if hasattr(module, name) and callable(getattr(q, name))]
+    names = [name for name in names if name not in {e.__name__ for e in q.ERRORS}]
+    ensure(names, "the pyo3 module gives no public function")
+    for name in names:
+        ensure(getattr(q, name).__self__ is module, f"{name} is not the pyo3 function")
+
+
+def test_replay_runs_through_the_pyo3_module() -> None:
+    """Given the installed wheel, when a replayed function is called, then pyo3 runs it."""
+    ensure(q.purity.__self__ is q.NATIVE_PYO3, "purity is not the pyo3 function")
+    ensure(q.purity_f32.__self__ is q.NATIVE_PYO3, "purity_f32 is not the pyo3 function")
+    rho = (0.5, 0, 0, 0.5)
+    ensure(q.purity(2, rho) == _bind.EXPORTS["purity"](2, rho), "f64 bits differ")
+    ensure(q.purity_f32(2, rho) == _bind.EXPORTS["purity_f32"](2, rho), "f32 bits differ")
+
+
+@pytest.mark.parametrize("name", ["purity", "purity_f32", "negativity"])
+def test_errors_use_the_same_classes(name: str) -> None:
+    """Given a bad input, when pyo3 and ctypes run it, then class, code and field are equal."""
+    args = (2, 2, (1.0,)) if name == "negativity" else (2, (1.0,))
+    with pytest.raises(q.QinfoError) as compiled:
+        getattr(q, name)(*args)
+    exports = {**_bind.EXPORTS, **_measures.EXPORTS}
+    with pytest.raises(q.QinfoError) as layer:
+        exports[name](*args)
+    ours, theirs = compiled.value, layer.value
+    ensure(type(ours) is type(theirs), f"{name}: {type(ours)} != {type(theirs)}")
+    ensure((ours.code, ours.field) == (theirs.code, theirs.field), f"{name}: status differs")
+
+
+def test_wheel_holds_both_layers() -> None:
+    """Given the built wheel, when its file list is read, then both layers are in it."""
+    names = wheel_names()
+    ensure(any(n.startswith("pyrmqinfo/_native_pyo3.") and ".abi3." in n for n in names), names)
+    ensure(any(n.startswith("pyrmqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names), names)
+    for part in ("_native.py", "_bind.py", "_measures.py", "_types.py", "__init__.py"):
+        ensure(f"pyrmqinfo/{part}" in names, f"the wheel has no pyrmqinfo/{part}")
+
+
+def test_pyproject_uses_maturin() -> None:
+    """Given python/pyproject.toml, when it is read, then maturin builds the abi3 pyo3 module."""
+    data = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))
+    ensure(data["build-system"]["build-backend"] == "maturin", "backend is not maturin")
+    tool = data["tool"]["maturin"]
+    ensure(tool["bindings"] == "pyo3", "bindings is not pyo3")
+    ensure(tool["module-name"] == "pyrmqinfo._native_pyo3", "wrong module-name")
+    ensure("pyo3/abi3-py311" in tool["features"], "abi3 is not set")
+
+
+def test_wheels_workflow_builds_only() -> None:
+    """Given wheels.yml, when it is read, then maturin-action builds, with no publish or secret."""
+    text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    ensure("PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text, "no action")
+    ensure("publish" not in text.lower(), "the workflow has a publish step")
+    ensure("secrets" not in text.lower(), "the workflow names a secret")
+    for platform in PLATFORMS:
+        ensure(f"os: {platform}\n" in text, f"platform {platform} is missing")
+
+
+def test_docs_name_the_compiled_module() -> None:
+    """Given docs/python.md, when it is read, then it names pyo3 and the call overhead."""
+    text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+    ensure("pyrmqinfo._native_pyo3" in text, "docs/python.md does not name the pyo3 module")
+    ensure("call overhead" in text, "docs/python.md has no call-overhead note")

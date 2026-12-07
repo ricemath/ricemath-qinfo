@@ -303,7 +303,7 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
     "$VENV_PYTHON" -c 'import pathlib, sys, pyrmqinfo; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmqinfo.__file__).resolve().parents)' \
       || fail "pyrmqinfo is not imported from the wheel virtual environment"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_WHEEL="$OLDPWD/$WHEEL" RICEMATH_QINFO_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      "$VENV_PYTHON" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+      "$VENV_PYTHON" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/pyo3/tests/test_wheel.py"
   )
 }
 
