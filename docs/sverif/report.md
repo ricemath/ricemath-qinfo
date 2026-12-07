@@ -73,3 +73,12 @@ and dimension limit. `plan_lists_implemented_extensions` guards this inventory.
 
 Validation: `cargo test --offline --locked -j 2 --test sverif`: 15 passed, 0 ignored,
 0.25 s. The documentation and inventory checks failed before their respective corrections.
+
+Resolution gate run: `nice -n 10 tools/gate.sh` passed prerequisites, fixtures, specs,
+formatting, workspace Clippy, lint checks, workspace and no_std tests, doctests,
+validation-report comparison, rustdoc, microcontroller builds, C, WebAssembly, Python,
+Go (including race tests and cross-builds), Perl, MATLAB, Excel, and XLL build/static
+analysis. It exited 1 at the final XLL Wine harness: `wineserver: mkdir
+/run/user/1000/wine/server-*: Read-only file system`. Retrying the unchanged harness
+with checkout-local `XDG_RUNTIME_DIR` and `TMPDIR` failed identically. `GATE GREEN`
+was not reached; the Wine runtime check still requires a writable runtime environment.
