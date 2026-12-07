@@ -776,11 +776,11 @@ fn work() -> Vec<C> {
     common::zeros(4 * 64 * 64 + 64)
 }
 
-fn is_no_value<T: core::fmt::Debug>(r: Result<T, Error>) -> bool {
+fn is_no_value<T: core::fmt::Debug>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::NoValue { .. }))
 }
 
-fn is_invalid<T: core::fmt::Debug>(r: Result<T, Error>) -> bool {
+fn is_invalid<T: core::fmt::Debug>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
@@ -803,14 +803,14 @@ fn cutoff_rejects_below_and_zeroes_inside() {
     assert_eq!(name_of(renyi_entropy(2, 2.0, &below, &mut w)), "rho");
     let f = fidelity(2, &inside, &inside, &mut w).unwrap();
     assert!((f - 1.0).abs() < 1e-14, "{f}");
-    assert!(is_invalid(fidelity(2, &below, &inside, &mut w)));
-    assert!(is_invalid(fidelity(2, &diag(&[0.5, 0.5]), &below, &mut w)));
+    assert!(is_invalid(&fidelity(2, &below, &inside, &mut w)));
+    assert!(is_invalid(&fidelity(2, &diag(&[0.5, 0.5]), &below, &mut w)));
     let c4 = 32.0 * f64::EPSILON;
     let ok4 = diag(&[1.0, -c4 / 2.0, 0.0, 0.0]);
     let bad4 = diag(&[1.0, -2.0 * c4, 0.0, 0.0]);
     let r = concurrence(&ok4, &mut w).unwrap();
     assert!(r.abs() < 1e-12, "{r}");
-    assert!(is_invalid(concurrence(&bad4, &mut w)));
+    assert!(is_invalid(&concurrence(&bad4, &mut w)));
 }
 
 /// D3.8, D3.9: `NoValue` is reached from public calls: a zero Haar sample, dependent Haar
@@ -819,16 +819,20 @@ fn cutoff_rejects_below_and_zeroes_inside() {
 #[test]
 fn no_value_is_reachable() {
     let mut psi = common::zeros::<f64>(2);
-    assert!(is_no_value(haar_state(2, &[0.0; 4], &mut psi)));
-    assert!(is_no_value(haar_state(2, &[0.0, -0.0, 0.0, 0.0], &mut psi)));
+    assert!(is_no_value(&haar_state(2, &[0.0; 4], &mut psi)));
+    assert!(is_no_value(&haar_state(
+        2,
+        &[0.0, -0.0, 0.0, 0.0],
+        &mut psi
+    )));
     let mut u = common::zeros::<f64>(4);
     let same = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0];
-    assert!(is_no_value(haar_unitary(2, &same, &mut u)));
+    assert!(is_no_value(&haar_unitary(2, &same, &mut u)));
     let mut w = work();
     let zero = vec![C::zero(); 16];
-    assert!(is_no_value(log_negativity(2, 2, &zero, &mut w)));
+    assert!(is_no_value(&log_negativity(2, 2, &zero, &mut w)));
     let (r, s) = (diag(&[1.0, 0.0]), diag(&[0.0, 1.0]));
-    assert!(is_no_value(relative_entropy(2, &r, &s, &mut w)));
+    assert!(is_no_value(&relative_entropy(2, &r, &s, &mut w)));
     // The other side of each branch gives a value.
     assert!(haar_state(2, &[0.0, 0.0, 1e-100, 0.0], &mut psi).is_ok());
     assert!(relative_entropy(2, &s, &diag(&[0.5, 0.5]), &mut w).is_ok());
@@ -843,13 +847,13 @@ fn hermitian_tolerance_edges() {
     let mut w = work();
     let mut vals = [0.0_f64; 2];
     hermitian_eigenvalues(2, &at(32.0 * f64::EPSILON * m), &mut vals, &mut w).unwrap();
-    assert!(is_invalid(hermitian_eigenvalues(
+    assert!(is_invalid(&hermitian_eigenvalues(
         2,
         &at(128.0 * f64::EPSILON * m),
         &mut vals,
         &mut w
     )));
-    assert!(is_invalid(von_neumann_entropy(
+    assert!(is_invalid(&von_neumann_entropy(
         2,
         &at(128.0 * f64::EPSILON * m),
         &mut w
@@ -1199,7 +1203,7 @@ fn d4_13_14_bloch_and_pauli() {
     }
 }
 
-/// D4.15, D4.16: apply_kraus keeps trace and positivity; depolarize at 0 and 1; the Choi
+/// D4.15, D4.16: `apply_kraus` keeps trace and positivity; depolarize at 0 and 1; the Choi
 /// matrix of a trace-preserving channel traces to I over the output.
 #[test]
 fn d4_15_16_channels() {
@@ -1227,7 +1231,7 @@ fn d4_15_16_channels() {
     assert!(max_diff(&pt, &diag(&[1.0, 1.0])) < 1e-15);
 }
 
-/// D4.17, D4.18: Kraus-Choi round trip, the reshuffle between Choi and superoperator, and the
+/// D4.17, D4.18: Kraus to Choi round trip, the reshuffle between Choi and superoperator, and the
 /// first PTM row of a trace-preserving channel.
 #[test]
 fn d4_17_18_representations() {
