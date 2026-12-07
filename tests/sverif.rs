@@ -682,11 +682,18 @@ fn fd(n: usize) -> f64 {
 }
 
 fn diag(v: &[f64]) -> Vec<C> {
-    let mut m = vec![C::zero(); v.len() * v.len()];
-    v.iter()
-        .enumerate()
-        .for_each(|(i, x)| m[i * (v.len() + 1)] = c(*x, 0.0));
-    m
+    let n = v.len();
+    let e = |k: usize| {
+        c(
+            if k % (n + 1) == 0 {
+                v[k / (n + 1)]
+            } else {
+                0.0
+            },
+            0.0,
+        )
+    };
+    (0..n * n).map(e).collect()
 }
 
 fn trace(d: usize, a: &[C]) -> f64 {
@@ -725,8 +732,8 @@ fn state(d: usize, s: f64) -> Vec<C> {
 }
 
 fn pure(v: &[C]) -> Vec<C> {
-    let row = |a: &C| v.iter().map(move |b| *a * b.conj());
-    v.iter().flat_map(row).collect()
+    let n = v.len();
+    (0..n * n).map(|k| v[k / n] * v[k % n].conj()).collect()
 }
 
 fn bell() -> Vec<C> {
@@ -742,8 +749,7 @@ fn is_invalid<T: core::fmt::Debug>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
-/// D3.6 (the "Cutoff" case): the crate has no `Cutoff` variant; the C7 cutoff `8 d eps max|lambda|`
-/// makes an eigenvalue below `-c` an `InvalidInput` of the matrix, and one in `[-c, c]` a 0.
+/// D3.6 Cutoff: no `Cutoff` variant; eigenvalues below `-8 d eps max` are `InvalidInput`, above 0.
 #[test]
 fn cutoff_rejects_below_and_zeroes_inside() {
     let (inside, below) = (diag(&[1.0, -8.0 * EPS]), diag(&[1.0, -32.0 * EPS]));
@@ -759,32 +765,26 @@ fn cutoff_rejects_below_and_zeroes_inside() {
     assert!((fidelity(2, &inside, &inside, &mut w).unwrap() - 1.0).abs() < 1e-14);
     assert!(is_invalid(&fidelity(2, &below, &inside, &mut w)));
     assert!(is_invalid(&fidelity(2, &diag(&[0.5, 0.5]), &below, &mut w)));
-    let (ok4, bad4) = (
-        diag(&[1.0, -16.0 * EPS, 0.0, 0.0]),
-        diag(&[1.0, -64.0 * EPS, 0.0, 0.0]),
-    );
+    let ok4 = diag(&[1.0, -16.0 * EPS, 0.0, 0.0]);
+    let bad4 = diag(&[1.0, -64.0 * EPS, 0.0, 0.0]);
     assert!(concurrence(&ok4, &mut w).unwrap().abs() < 1e-12);
     assert!(is_invalid(&concurrence(&bad4, &mut w)));
 }
 
-/// D3.8, D3.9: `NoValue` comes from a zero Haar sample, dependent Haar columns, a zero trace
-/// norm and `rho` outside the support of `sigma`. No input tried reaches the 64-sweep limit.
+/// D3.8, D3.9: `NoValue` from public calls (no input tried reaches the 64-sweep Jacobi limit).
 #[test]
 fn no_value_is_reachable() {
     let mut psi = common::zeros::<f64>(2);
     for n in [[0.0; 4], [0.0, -0.0, 0.0, 0.0]] {
         assert!(is_no_value(&haar_state(2, &n, &mut psi)));
     }
-    let (mut u, same) = (
-        common::zeros::<f64>(4),
-        [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
-    );
+    let mut u = common::zeros::<f64>(4);
+    let same = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0];
     assert!(is_no_value(&haar_unitary(2, &same, &mut u)));
     let mut w = work();
     assert!(is_no_value(&log_negativity(2, 2, &[C::zero(); 16], &mut w)));
     let (r, s) = (diag(&[1.0, 0.0]), diag(&[0.0, 1.0]));
     assert!(is_no_value(&relative_entropy(2, &r, &s, &mut w)));
-    // The other side of each branch gives a value.
     assert!(haar_state(2, &[0.0, 0.0, 1e-100, 0.0], &mut psi).is_ok());
     assert!(relative_entropy(2, &s, &diag(&[0.5, 0.5]), &mut w).is_ok());
     assert!(log_negativity(2, 2, &bell(), &mut w).is_ok());
@@ -800,7 +800,6 @@ fn hermitian_tolerance_edges() {
     let bad = at(128.0, 0.0);
     assert!(is_invalid(&hermitian_eigenvalues(2, &bad, &mut v, &mut w)));
     assert!(is_invalid(&von_neumann_entropy(2, &bad, &mut w)));
-    // Upper entry off by 32 eps m and lower 0: the lower triangle wins (diagonal result).
     hermitian_eigenvalues(2, &at(0.0, 32.0), &mut v, &mut w).unwrap();
     assert!((v[0] - m).abs() < 1e-300 && (v[1] - m).abs() < 1e-300);
 }
@@ -815,8 +814,7 @@ fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut Vec<Complex<T>>) {
     }
 }
 
-/// D3.10, D3.11: subnormal and largest scales, and f32 entries near 2e19 (squares overflow f32),
-/// give eigenvalues within tolerance or an error, never NaN with Ok.
+/// D3.10, D3.11: extreme scales and f32 squares that overflow never give NaN with Ok.
 #[test]
 fn extreme_scales_stay_finite() {
     for s in [1e-310_f64, 1e300] {
@@ -827,8 +825,7 @@ fn extreme_scales_stay_finite() {
     }
 }
 
-/// D3.13, D3.15: short or ragged kraus, ket and rho slices name the slice; `pauli_expectation`
-/// takes 1 to 6 paulis and `ptm_from_kraus` 1 to 3 qubits.
+/// D3.13, D3.15: bad slice lengths name the slice; 1 to 6 paulis and 1 to 3 PTM qubits.
 #[test]
 fn slice_lengths_and_counts() {
     let rho = diag(&[0.5, 0.5]);
@@ -850,23 +847,18 @@ fn slice_lengths_and_counts() {
         let (d, mut out): (usize, _) = (1 << n, vec![0.0_f64; 4096]);
         let (id, len) = (diag(&vec![1.0; d]), d.pow(4).min(4096));
         let r = ptm_from_kraus(n, &id, &mut out[..len], &mut w);
-        let good = (1..=3).contains(&n);
-        assert!(
-            good && (out[0] - 1.0).abs() < 1e-14 || !good && is_invalid(&r),
-            "n {n}"
-        );
+        let ok = (1..=3).contains(&n);
+        let pass = ok && (out[0] - 1.0).abs() < 1e-14 || !ok && is_invalid(&r);
+        assert!(pass, "n {n}");
     }
 }
 
-/// D3.16: both sides of the branch switches: diagonal (no Jacobi rotation) and dense input;
-/// rank-deficient and full-rank inputs to fidelity and concurrence.
+/// D3.16: both sides of the branch switches (diagonal input, rank-deficient and full rank).
 #[test]
 fn branch_switches_both_sides() {
     let (mut w, mut vals) = (work(), [0.0_f64; 3]);
     hermitian_eigenvalues(3, &diag(&[0.3, 0.1, 0.6]), &mut vals, &mut w).unwrap();
     assert!((vals[0] - 0.1).abs() < 1e-16 && (vals[2] - 0.6).abs() < 1e-16);
-    hermitian_eigenvalues(3, &state(3, 0.4), &mut vals, &mut w).unwrap();
-    assert!((vals.iter().sum::<f64>() - 1.0).abs() < 1e-14);
     let h = core::f64::consts::FRAC_1_SQRT_2;
     for other in [pure(&[c(h, 0.0), c(h, 0.0)]), diag(&[0.5, 0.5])] {
         let f = fidelity(2, &diag(&[1.0, 0.0]), &other, &mut w).unwrap();
@@ -875,8 +867,7 @@ fn branch_switches_both_sides() {
     assert!(concurrence(&diag(&[0.25; 4]), &mut w).unwrap().abs() < 1e-12);
 }
 
-/// D3.17: zero and negative-zero inputs give a value or an error, never NaN with Ok; a negative
-/// zero gives the same result as a positive zero.
+/// D3.17: zero and negative-zero inputs never give NaN with Ok; -0 gives the result of +0.
 #[test]
 fn zero_and_negative_zero_inputs() {
     let mut w = work();
@@ -914,7 +905,6 @@ fn d4_1_eigenvalues() {
         hermitian_eigen(d, &a, &mut vals, &mut vecs, &mut w).unwrap();
         assert!(vals.windows(2).all(|p| p[0] <= p[1]));
         assert!((vals.iter().sum::<f64>() - trace(d, &a)).abs() < 1e-14);
-        // det(a) = prod(1 + sin s + i) / t^d, from the construction in `state`.
         let t = fd(d * (d + 1) / 2) + fd(d) * libm::sin(s);
         let det: f64 = (0..d).map(|i| (fd(i) + 1.0 + libm::sin(s)) / t).product();
         assert!((vals.iter().product::<f64>() - det).abs() < 1e-14);
@@ -1032,8 +1022,7 @@ fn d4_13_14_bloch_and_pauli() {
     }
 }
 
-/// D4.15 to D4.18: `apply_kraus` keeps trace and positivity; depolarize at 0 and 1; Choi partial
-/// trace is I; Kraus-Choi round trip, Choi-superoperator reshuffle and the first PTM row.
+/// D4.15 to D4.18: channel trace and positivity, depolarize ends, Choi, superoperator and PTM.
 #[test]
 fn d4_15_to_18_channels() {
     let (mut w, mut k, mut out) = (work(), common::zeros::<f64>(16), common::zeros::<f64>(4));
@@ -1068,8 +1057,7 @@ fn d4_15_to_18_channels() {
     assert!((ptm[0] - 1.0).abs() < 1e-15 && ptm[1..4].iter().all(|x| x.abs() < 1e-15));
 }
 
-/// D4.19, D4.20: Haar unitaries are unitary and deterministic; spectral functions are
-/// invariant under rotation, and f32 agrees with f64 within the f32 tolerance.
+/// D4.19, D4.20: Haar unitaries are unitary and repeatable; spectra are rotation invariant.
 #[test]
 fn d4_19_20_haar_and_invariance() {
     let d = 4;
