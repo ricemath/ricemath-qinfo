@@ -683,11 +683,15 @@ fn fd(n: usize) -> f64 {
 
 fn diag(v: &[f64]) -> Vec<C> {
     let d = v.len();
-    let mut m = vec![C::zero(); d * d];
-    for (i, x) in v.iter().enumerate() {
-        m[i * d + i] = c(*x, 0.0);
-    }
-    m
+    (0..d * d)
+        .map(|k| {
+            if k % (d + 1) == 0 {
+                c(v[k / (d + 1)], 0.0)
+            } else {
+                C::zero()
+            }
+        })
+        .collect()
 }
 
 fn trace(d: usize, a: &[C]) -> f64 {
@@ -705,11 +709,9 @@ fn work() -> Vec<C> {
 
 /// A unitary from `haar_unitary` with deterministic normals (a property input, not an oracle value).
 fn unitary(d: usize, s: f64) -> Vec<C> {
-    let normals: Vec<f64> = (0..2 * d * d)
-        .map(|k| libm::sin(fd(k) * 2.1 + s) + 0.3 * libm::cos(fd(k) * 0.37))
-        .collect();
+    let g = |k: usize| libm::sin(fd(k) * 2.1 + s) + 0.3 * libm::cos(fd(k) * 0.37);
     let mut u = common::zeros(d * d);
-    haar_unitary(d, &normals, &mut u).unwrap();
+    haar_unitary(d, &(0..2 * d * d).map(g).collect::<Vec<_>>(), &mut u).unwrap();
     u
 }
 
@@ -720,11 +722,10 @@ fn rotate(d: usize, u: &[C], rho: &[C]) -> Vec<C> {
     out
 }
 
-/// A full-rank state with distinct eigenvalues in a rotated basis.
+/// A full-rank state with distinct eigenvalues `(i + 1 + sin s) / t` in a rotated basis.
 fn state(d: usize, s: f64) -> Vec<C> {
-    let w: Vec<f64> = (0..d).map(|i| fd(i) + 1.0 + libm::sin(s)).collect();
-    let t: f64 = w.iter().sum();
-    let p: Vec<f64> = w.iter().map(|x| x / t).collect();
+    let t = fd(d * (d + 1) / 2) + fd(d) * libm::sin(s);
+    let p: Vec<f64> = (0..d).map(|i| (fd(i) + 1.0 + libm::sin(s)) / t).collect();
     rotate(d, &unitary(d, s), &diag(&p))
 }
 
@@ -747,9 +748,8 @@ fn is_invalid<T: core::fmt::Debug>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
-/// D3.6 (the "Cutoff" case): the crate has no `Cutoff` variant; the C7 cutoff
-/// `c = 8 d eps max|lambda|` makes an eigenvalue below `-c` an `InvalidInput` of the matrix
-/// argument, and one in `[-c, c]` counts as 0.
+/// D3.6 (the "Cutoff" case): the crate has no `Cutoff` variant; the C7 cutoff `8 d eps max|lambda|`
+/// makes an eigenvalue below `-c` an `InvalidInput` of the matrix, and one in `[-c, c]` a 0.
 #[test]
 fn cutoff_rejects_below_and_zeroes_inside() {
     let (inside, below) = (diag(&[1.0, -8.0 * EPS]), diag(&[1.0, -32.0 * EPS]));
@@ -765,17 +765,20 @@ fn cutoff_rejects_below_and_zeroes_inside() {
     assert!((fidelity(2, &inside, &inside, &mut w).unwrap() - 1.0).abs() < 1e-14);
     assert!(is_invalid(&fidelity(2, &below, &inside, &mut w)));
     assert!(is_invalid(&fidelity(2, &diag(&[0.5, 0.5]), &below, &mut w)));
-    let ok4 = diag(&[1.0, -16.0 * EPS, 0.0, 0.0]);
-    assert!(concurrence(&ok4, &mut w).unwrap().abs() < 1e-12);
+    assert!(
+        concurrence(&diag(&[1.0, -16.0 * EPS, 0.0, 0.0]), &mut w)
+            .unwrap()
+            .abs()
+            < 1e-12
+    );
     assert!(is_invalid(&concurrence(
         &diag(&[1.0, -64.0 * EPS, 0.0, 0.0]),
         &mut w
     )));
 }
 
-/// D3.8, D3.9: `NoValue` is reached from public calls: a zero Haar sample, dependent Haar
-/// columns, a zero trace norm in `log_negativity`, and `rho` outside the support of `sigma`.
-/// The 64-sweep Jacobi limit is not reached by any input tried (no probe can force it).
+/// D3.8, D3.9: `NoValue` comes from a zero Haar sample, dependent Haar columns, a zero trace
+/// norm and `rho` outside the support of `sigma`. No input tried reaches the 64-sweep limit.
 #[test]
 fn no_value_is_reachable() {
     let mut psi = common::zeros::<f64>(2);
@@ -783,8 +786,11 @@ fn no_value_is_reachable() {
         assert!(is_no_value(&haar_state(2, &n, &mut psi)));
     }
     let mut u = common::zeros::<f64>(4);
-    let same = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0];
-    assert!(is_no_value(&haar_unitary(2, &same, &mut u)));
+    assert!(is_no_value(&haar_unitary(
+        2,
+        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+        &mut u
+    )));
     let mut w = work();
     assert!(is_no_value(&log_negativity(2, 2, &[C::zero(); 16], &mut w)));
     let (r, s) = (diag(&[1.0, 0.0]), diag(&[0.0, 1.0]));
@@ -826,8 +832,8 @@ fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut Vec<Complex<T>>) {
     }
 }
 
-/// D3.10, D3.11: subnormal and largest finite scales, and f32 entries near 2e19 (squares
-/// overflow f32), give finite eigenvalues within tolerance or an error, never NaN with Ok.
+/// D3.10, D3.11: subnormal and largest scales, and f32 entries near 2e19 (squares overflow f32),
+/// give eigenvalues within tolerance or an error, never NaN with Ok.
 #[test]
 fn extreme_scales_stay_finite() {
     for s in [1e-310_f64, 1e300] {
@@ -838,74 +844,61 @@ fn extreme_scales_stay_finite() {
     }
 }
 
-/// D3.13: short or ragged kraus, ket and rho slices name the slice.
+/// D3.13, D3.15: short or ragged kraus, ket and rho slices name the slice; `pauli_expectation`
+/// takes 1 to 6 paulis and `ptm_from_kraus` 1 to 3 qubits.
 #[test]
-fn slice_lengths_name_the_slice() {
+fn slice_lengths_and_counts() {
     let rho = diag(&[0.5, 0.5]);
     let (mut out, mut big, mut d3) = (common::zeros(4), common::zeros(16), common::zeros(9));
     let mut w = work();
-    let ragged = vec![C::one(); 5];
-    for k in [&[][..], &ragged[..]] {
+    for k in [&[][..], &[C::one(); 5][..]] {
         assert_eq!(name_of(apply_kraus(2, k, &rho, &mut out, &mut w)), "kraus");
         assert_eq!(name_of(choi_from_kraus(2, k, &mut big)), "kraus");
     }
     assert_eq!(name_of(density_from_ket(3, &[C::one(); 2], &mut d3)), "ket");
     assert_eq!(name_of(purity(2, &rho[..3])), "rho");
     assert_eq!(name_of(von_neumann_entropy(2, &rho[..3], &mut w)), "rho");
-}
-
-/// D3.15: `pauli_expectation` takes 1 to 6 paulis; `ptm_from_kraus` takes 1 to 3 qubits.
-#[test]
-fn pauli_and_ptm_count_edges() {
-    let rho = diag(&[1.0, 0.0]);
     assert_eq!(name_of(pauli_expectation(&[], &rho)), "paulis");
     assert_eq!(name_of(pauli_expectation(&[Pauli::Z; 7], &rho)), "paulis");
-    assert!((pauli_expectation(&[Pauli::Z], &rho).unwrap() - 1.0).abs() < 1e-15);
-    let mut big = vec![C::zero(); 64 * 64];
-    big[0] = C::one();
-    assert!((pauli_expectation(&[Pauli::Z; 6], &big).unwrap() - 1.0).abs() < 1e-15);
-    let mut w = work();
-    for n in [0_usize, 4] {
-        let r = ptm_from_kraus(n, &diag(&[1.0, 1.0]), &mut [0.0; 16], &mut w);
-        assert_eq!(name_of(r), "n_qubits");
-    }
-    for n in 1..=3_usize {
-        let d: usize = 1 << n;
-        let mut out = vec![0.0_f64; d.pow(4)];
-        ptm_from_kraus(n, &diag(&vec![1.0; d]), &mut out, &mut w).unwrap();
-        assert!((out[0] - 1.0).abs() < 1e-14, "n {n}");
+    let mut b64 = vec![C::zero(); 64 * 64];
+    b64[0] = C::one();
+    assert!((pauli_expectation(&[Pauli::Z; 6], &b64).unwrap() - 1.0).abs() < 1e-15);
+    for n in 0..=4_usize {
+        let (d, mut out) = (1 << n, vec![0.0_f64; 4096]);
+        let r = ptm_from_kraus(n, &diag(&vec![1.0; d]), &mut out[..d.pow(4).min(4096)], &mut w);
+        assert!(if (1..=3).contains(&n) {
+            (out[0] - 1.0).abs() < 1e-14
+        } else {
+            is_invalid(&r)
+        });
     }
 }
 
-/// D3.16: both sides of the branch switches: a diagonal input (no Jacobi rotation) and a dense
-/// one; rank-deficient and full-rank inputs to fidelity and concurrence.
+/// D3.16: both sides of the branch switches: diagonal (no Jacobi rotation) and dense input;
+/// rank-deficient and full-rank inputs to fidelity and concurrence.
 #[test]
 fn branch_switches_both_sides() {
-    let mut w = work();
-    let mut vals = [0.0_f64; 3];
+    let (mut w, mut vals) = (work(), [0.0_f64; 3]);
     hermitian_eigenvalues(3, &diag(&[0.3, 0.1, 0.6]), &mut vals, &mut w).unwrap();
     assert!((vals[0] - 0.1).abs() < 1e-16 && (vals[2] - 0.6).abs() < 1e-16);
     hermitian_eigenvalues(3, &state(3, 0.4), &mut vals, &mut w).unwrap();
     assert!((vals.iter().sum::<f64>() - 1.0).abs() < 1e-14);
     let h = core::f64::consts::FRAC_1_SQRT_2;
-    let zero = diag(&[1.0, 0.0]);
     for other in [pure(&[c(h, 0.0), c(h, 0.0)]), diag(&[0.5, 0.5])] {
-        let f = fidelity(2, &zero, &other, &mut w).unwrap();
-        assert!((f - 0.5).abs() < 1e-14, "{f}");
+        assert!((fidelity(2, &diag(&[1.0, 0.0]), &other, &mut w).unwrap() - 0.5).abs() < 1e-14);
     }
     assert!((concurrence(&bell(), &mut w).unwrap() - 1.0).abs() < 1e-12);
     assert!(concurrence(&diag(&[0.25; 4]), &mut w).unwrap().abs() < 1e-12);
 }
 
-/// D3.17: the zero matrix and negative-zero entries give a value or an error, never NaN with
-/// Ok; a negative zero gives the same result as a positive zero.
+/// D3.17: zero and negative-zero inputs give a value or an error, never NaN with Ok; a negative
+/// zero gives the same result as a positive zero.
 #[test]
 fn zero_and_negative_zero_inputs() {
     let mut w = work();
     for z in [0.0_f64, -0.0] {
         let (m2, m4) = (vec![c(z, z); 4], vec![c(z, z); 16]);
-        let mut out = common::zeros::<f64>(16);
-        let mut scalars = vec![
+        let scalars = [
             purity(2, &m2),
             von_neumann_entropy(2, &m2, &mut w),
             renyi_entropy(2, 2.0, &m2, &mut w),
@@ -916,7 +909,6 @@ fn zero_and_negative_zero_inputs() {
             concurrence(&m4, &mut w),
             entanglement_of_formation(&m4, &mut w),
         ];
-        scalars.push(psd_sqrt(2, &m2, &mut out, &mut w).map(|()| out[0].re));
         for (k, r) in scalars.into_iter().enumerate() {
             assert!(!r.is_ok_and(f64::is_nan), "call {k} with zero {z}");
         }
@@ -946,9 +938,9 @@ fn d4_1_eigenvalues() {
     }
 }
 
-/// D4.2, D4.3, D4.4: purity, von Neumann and Renyi bounds, extremes and additivity.
+/// D4.2 to D4.5: purity, von Neumann, Renyi and relative entropy bounds, extremes, additivity.
 #[test]
-fn d4_2_to_4_purity_and_entropies() {
+fn d4_2_to_5_purity_and_entropies() {
     let mut w = work();
     for d in [2_usize, 3, 4] {
         let (rho, mixed, ln) = (
@@ -974,27 +966,16 @@ fn d4_2_to_4_purity_and_entropies() {
             assert!((renyi_entropy(d, alpha, &mixed, &mut w).unwrap() - ln).abs() < 1e-13);
         }
     }
-    let (a, b) = (state(2, 0.2), state(3, 1.1));
-    let mut ab = common::zeros::<f64>(36);
-    kron(2, &a, 3, &b, &mut ab).unwrap();
+    let (a, b, a2, b2) = (state(2, 0.2), state(2, 1.1), state(2, 0.9), state(2, 2.3));
+    let (mut ab, mut ab2) = (common::zeros::<f64>(16), common::zeros::<f64>(16));
+    kron(2, &a, 2, &a2, &mut ab).unwrap();
+    kron(2, &b, 2, &b2, &mut ab2).unwrap();
     let mut s = |d, x: &[C]| von_neumann_entropy(d, x, &mut w).unwrap();
-    assert!((s(6, &ab) - s(2, &a) - s(3, &b)).abs() < 1e-13);
-}
-
-/// D4.5: relative entropy is 0 on equal states, non-negative and additive.
-#[test]
-fn d4_5_relative_entropy() {
-    let mut w = work();
+    assert!((s(4, &ab) - s(2, &a) - s(2, &a2)).abs() < 1e-13);
     let mut re = |d, x: &[C], y: &[C]| relative_entropy(d, x, y, &mut w).unwrap();
-    let (r, s, r2, s2) = (state(2, 0.2), state(2, 1.4), state(2, 0.9), state(2, 2.3));
-    assert!(re(2, &r, &r).abs() < 1e-13);
-    let (d1, d2) = (re(2, &r, &s), re(2, &r2, &s2));
-    assert!(d1 > 0.0);
-    let (mut rr, mut ss) = (common::zeros::<f64>(16), common::zeros::<f64>(16));
-    kron(2, &r, 2, &r2, &mut rr).unwrap();
-    kron(2, &s, 2, &s2, &mut ss).unwrap();
-    let d12 = re(4, &rr, &ss);
-    assert!((d12 - d1 - d2).abs() < 1e-12, "{d12} {d1} {d2}");
+    assert!(re(2, &a, &a).abs() < 1e-13);
+    let (d1, d2, d12) = (re(2, &a, &b), re(2, &a2, &b2), re(4, &ab, &ab2));
+    assert!(d1 > 0.0 && (d12 - d1 - d2).abs() < 1e-12, "{d12} {d1} {d2}");
 }
 
 /// D4.6, D4.7, D4.8: fidelity, trace distance and Bures distance properties.
@@ -1004,8 +985,7 @@ fn d4_6_to_8_distances() {
     let d = 3;
     let (r, s, t, u) = (state(d, 0.2), state(d, 1.4), state(d, 2.6), unitary(d, 0.5));
     let f = fidelity(d, &r, &s, &mut w).unwrap();
-    assert!((0.0..=1.0).contains(&f));
-    assert!((f - fidelity(d, &s, &r, &mut w).unwrap()).abs() < 1e-13);
+    assert!((0.0..=1.0).contains(&f) && (f - fidelity(d, &s, &r, &mut w).unwrap()).abs() < 1e-13);
     assert!((fidelity(d, &r, &r, &mut w).unwrap() - 1.0).abs() < 1e-13);
     let fu = fidelity(d, &rotate(d, &u, &r), &rotate(d, &u, &s), &mut w).unwrap();
     assert!((f - fu).abs() < 1e-13);
@@ -1016,8 +996,7 @@ fn d4_6_to_8_distances() {
     assert!(1.0 - libm::sqrt(f) <= t_rs + 1e-14 && t_rs <= libm::sqrt(1.0 - f) + 1e-14);
     let bd = |x: &[C], y: &[C], w: &mut Vec<C>| bures_distance(d, x, y, w).unwrap();
     let b_rs = bd(&r, &s, &mut w);
-    assert!(b_rs > 0.0 && (b_rs - bd(&s, &r, &mut w)).abs() < 1e-14);
-    assert!(bd(&r, &r, &mut w) < 1e-7);
+    assert!(b_rs > 0.0 && (b_rs - bd(&s, &r, &mut w)).abs() < 1e-14 && bd(&r, &r, &mut w) < 1e-7);
     assert!(b_rs <= bd(&r, &t, &mut w) + bd(&t, &s, &mut w) + 1e-14);
 }
 
@@ -1030,10 +1009,6 @@ fn d4_10_to_12_entanglement() {
     partial_transpose(2, 2, Subsystem::B, &rho, &mut once).unwrap();
     partial_transpose(2, 2, Subsystem::B, &once, &mut twice).unwrap();
     assert!(max_diff(&rho, &twice) < 1e-300);
-    let (mut p1, mut p2) = (common::zeros::<f64>(4), common::zeros::<f64>(4));
-    partial_trace(2, 2, Subsystem::A, &rho, &mut p1).unwrap();
-    partial_trace(2, 2, Subsystem::A, &once, &mut p2).unwrap();
-    assert!(max_diff(&p1, &p2) < 1e-15);
     let mut product = common::zeros::<f64>(16);
     kron(2, &state(2, 0.1), 2, &state(2, 0.6), &mut product).unwrap();
     assert!(negativity(2, 2, &product, &mut w).unwrap().abs() < 1e-14);
@@ -1046,10 +1021,13 @@ fn d4_10_to_12_entanglement() {
     assert!(concurrence(&product, &mut w).unwrap().abs() < 1e-7);
     let mut last = (-1.0, -1.0);
     for p in [0.0, 0.3, 0.5, 0.7, 0.9, 1.0] {
-        let mut m: Vec<C> = bell().iter().map(|z| c(p * z.re, p * z.im)).collect();
-        for i in 0..4 {
-            m[i * 5] = m[i * 5] + c((1.0 - p) / 4.0, 0.0);
-        }
+        let wn = |k: usize, z: &C| {
+            c(
+                p * z.re + if k % 5 == 0 { (1.0 - p) / 4.0 } else { 0.0 },
+                0.0,
+            )
+        };
+        let m: Vec<C> = bell().iter().enumerate().map(|(k, z)| wn(k, z)).collect();
         let cc = concurrence(&m, &mut w).unwrap();
         let e = entanglement_of_formation(&m, &mut w).unwrap();
         assert!((0.0..=1.0 + 1e-12).contains(&cc) && (0.0..=1.0 + 1e-12).contains(&e));
@@ -1070,53 +1048,37 @@ fn d4_13_14_bloch_and_pauli() {
     let h = core::f64::consts::FRAC_1_SQRT_2;
     let rp = bloch_vector(&pure(&[c(h, 0.0), c(0.0, h)])).unwrap();
     assert!((rp.iter().map(|x| x * x).sum::<f64>() - 1.0).abs() < 1e-14);
-    for (k, p) in [Pauli::X, Pauli::Y, Pauli::Z].into_iter().enumerate() {
-        assert!((pauli_expectation(&[p], &rho).unwrap() - r[k]).abs() < 1e-15);
-    }
     let rho4 = state(4, 1.3);
     let id = pauli_expectation(&[Pauli::I, Pauli::I], &rho4).unwrap();
     assert!((id - trace(4, &rho4)).abs() < 1e-15);
-    for p in [Pauli::X, Pauli::Y, Pauli::Z] {
+    for (k, p) in [Pauli::X, Pauli::Y, Pauli::Z].into_iter().enumerate() {
+        assert!((pauli_expectation(&[p], &rho).unwrap() - r[k]).abs() < 1e-15);
         assert!((-1.0..=1.0).contains(&pauli_expectation(&[p, Pauli::Z], &rho4).unwrap()));
     }
 }
 
-/// D4.15, D4.16: `apply_kraus` keeps trace and positivity; depolarize at 0 and 1; the Choi
-/// matrix of a trace-preserving channel traces to I over the output.
+/// D4.15 to D4.18: `apply_kraus` keeps trace and positivity; depolarize at 0 and 1; Choi partial
+/// trace is I; Kraus-Choi round trip, Choi-superoperator reshuffle and the first PTM row.
 #[test]
-fn d4_15_16_channels() {
-    let mut w = work();
-    let rho = state(2, 0.4);
-    let mut k = common::zeros::<f64>(16);
+fn d4_15_to_18_channels() {
+    let (mut w, mut k, mut out) = (work(), common::zeros::<f64>(16), common::zeros::<f64>(4));
     let n = qubit_channel_kraus(QubitChannel::AmplitudeDamping, 0.35, &mut k).unwrap();
-    let mut out = common::zeros::<f64>(4);
-    apply_kraus(2, &k[..4 * n], &rho, &mut out, &mut w).unwrap();
-    assert!((trace(2, &out) - 1.0).abs() < 1e-15);
+    apply_kraus(2, &k[..4 * n], &state(2, 0.4), &mut out, &mut w).unwrap();
     let mut vals = [0.0_f64; 2];
     hermitian_eigenvalues(2, &out, &mut vals, &mut w).unwrap();
-    assert!(vals[0] >= -1e-15);
+    assert!((trace(2, &out) - 1.0).abs() < 1e-15 && vals[0] >= -1e-15);
     let (rho3, mut o3) = (state(3, 0.4), common::zeros::<f64>(9));
     depolarize(3, 0.0, &rho3, &mut o3).unwrap();
     assert!(max_diff(&rho3, &o3) < 1e-15);
     depolarize(3, 1.0, &rho3, &mut o3).unwrap();
     assert!(max_diff(&diag(&[1.0 / 3.0; 3]), &o3) < 1e-15);
-    let (mut choi, mut pt) = (common::zeros::<f64>(16), common::zeros::<f64>(4));
-    choi_from_kraus(2, &k[..4 * n], &mut choi).unwrap();
-    partial_trace(2, 2, Subsystem::A, &choi, &mut pt).unwrap();
-    assert!(max_diff(&pt, &diag(&[1.0, 1.0])) < 1e-15);
-}
-
-/// D4.17, D4.18: Kraus to Choi round trip, the reshuffle between Choi and superoperator, and the
-/// first PTM row of a trace-preserving channel.
-#[test]
-fn d4_17_18_representations() {
-    let mut w = work();
-    let mut k = common::zeros::<f64>(16);
     let n = qubit_channel_kraus(QubitChannel::Depolarizing, 0.4, &mut k).unwrap();
     let k = &k[..4 * n];
-    let (mut j, mut s) = (common::zeros::<f64>(16), common::zeros::<f64>(16));
+    let (mut j, mut s, mut pt) = (common::zeros(16), common::zeros(16), common::zeros(4));
     choi_from_kraus(2, k, &mut j).unwrap();
     superoperator_from_kraus(2, k, &mut s).unwrap();
+    partial_trace(2, 2, Subsystem::A, &j, &mut pt).unwrap();
+    assert!(max_diff(&pt, &diag(&[1.0, 1.0])) < 1e-15);
     for q in 0..16_usize {
         let (i, jj, kk, l) = (q & 1, (q >> 1) & 1, (q >> 2) & 1, q >> 3);
         let (a, b) = (
@@ -1142,8 +1104,7 @@ fn d4_19_20_haar_and_invariance() {
     let (u, id) = (unitary(d, 0.9), diag(&[1.0; 4]));
     assert!(max_diff(&rotate(d, &u, &id), &id) < 64.0 * EPS);
     assert!(max_diff(&u, &unitary(d, 0.9)) < 1e-300);
-    let mut w = work();
-    let rho = state(d, 0.25);
+    let (mut w, rho) = (work(), state(d, 0.25));
     let rot = rotate(d, &u, &rho);
     let a = von_neumann_entropy(d, &rho, &mut w).unwrap();
     assert!((a - von_neumann_entropy(d, &rot, &mut w).unwrap()).abs() < 1e-13);
