@@ -1,0 +1,11 @@
+QINFO-PYTHON-PYO3-PYRMQINFO-2: pyo3 _bind functions (partial)
+
+Add the ten _bind.py functions (f64 and f32 forms) to the pyo3 module,
+with buffer-protocol slice inputs, the GIL released around core calls
+(Python::detach) and the C library status-code rule for errors. Move
+Eigen to the pure module pyrmqinfo/_types.py so the pyo3 module can
+build it without loading the C library. _measures functions, import
+selection, stubs and the parity test remain. Not built: cargo was not
+runnable in this session.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
