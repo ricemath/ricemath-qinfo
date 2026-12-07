@@ -1281,13 +1281,14 @@ fn d4_19_20_haar_and_invariance() {
     assert!((purity(d, &rho).unwrap() - purity(d, &rot).unwrap()).abs() < 1e-14);
     let r2 = |x: &[C], w: &mut Vec<C>| renyi_entropy(d, 2.0, x, w).unwrap();
     assert!((r2(&rho, &mut w) - r2(&rot, &mut w)).abs() < 1e-13);
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "f32 copy of an f64 test state"
-    )]
     let rho32: Vec<Complex<f32>> = rho
         .iter()
-        .map(|z| Complex::new(z.re as f32, z.im as f32))
+        .map(|z| {
+            Complex::new(
+                <f32 as Float>::from_f64(z.re),
+                <f32 as Float>::from_f64(z.im),
+            )
+        })
         .collect();
     let a32 = von_neumann_entropy(d, &rho32, &mut common::zeros(4 * d * d + 64)).unwrap();
     assert!((f64::from(a32) - a).abs() < 256.0 * f64::from(f32::EPSILON));
