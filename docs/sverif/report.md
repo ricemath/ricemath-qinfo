@@ -147,3 +147,8 @@ The six new tests are named in the table. No library code, spec, fixture or tool
 F2 after this row: D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4 and D7.5 are closed (yes). D6.2, D6.3 and D7.6 are open
 findings (no, grade B: documentation and mutation evidence, no wrong value). D6.6 and D7.3 are no because the check is not shown.
 The other F2 statements (D2.x, D3.x, D4.x, D5.x) are not in this row.
+
+Gate for this row: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME passed every stage it reached (formatting,
+workspace Clippy, lint standard v1, workspace and no_std tests, doctests, rustdoc, C, WebAssembly, Python, Go, Perl,
+MATLAB code checks) and was stopped by the session time limit at `MATLAB: MEX gateway C lint`. `GATE GREEN` is not claimed;
+D7.7 is still blocked by the XLL Wine harness of earlier rows.
