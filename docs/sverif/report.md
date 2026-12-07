@@ -123,6 +123,7 @@ The code is not shown wrong by any check; open items are missing checks, not fai
 
 SVERIF: B 2026-12-06 b9239c72
 
+<<<<<<< HEAD
 ## Fix R2 4 (QINFO-SVERIF-FIX-R2-4-ROUTE-X-AND-WINE)
 
 Base commit d634cb2d, 2026-12-07. This row changes tests only; no library code, fixture or gate check was changed.
@@ -130,3 +131,73 @@ Base commit d634cb2d, 2026-12-07. This row changes tests only; no library code, 
 - Route X (F2, D2): this box has scipy 1.16.3 and numpy 2.3.5 importable by `python3 -I` (mpmath 1.3.0). tools/sverif/fresh_points.py now writes the x column from `formulas.XROUTES` (read, not changed); a function with no X route (qubit_channel_kraus) keeps `-`. The rerun writes the same 105 rows with the same o column (compared field by field with the previous file); 93 rows have a route X value. The header line names the scipy and numpy versions. New test `fresh_points_route_x` in tests/sverif.rs checks that every row of a function with an X route has a value, that each value agrees with route O within `1e-6 * scale` (the `X_TOL` and `scale_of` of tools/oracle/gen_fixtures.py), and that at least 90 rows are checked. `cargo test --offline --test sverif`: 34 passed, 0 ignored. Route X is no longer SKIPPED.
 - D7.7 (Wine): this box has a writable Wine runtime. `nice -n 10 tools/gate.sh` ran every stage, including `XLL: UDF harness under wine` (Wine made its prefix under target/xll/wine; the harness took 10 s), exited 0 and printed `GATE GREEN` as its last line. No gate check was changed or skipped. D7.7 is no longer SKIPPED. (The first gate run of this row stopped at Clippy `doc_markdown` on the new test's doc comment; the comment was fixed and the gate was run again from the start.)
 - F2 still holds the other SKIPPED statements of Recheck 1 that this row does not cover (D1.8, D1.9, the D2 statement mapping, D5.x, D6.1 to D6.6, D7.2 to D7.6).
+=======
+## Fix R2-2 (QINFO-SVERIF-FIX-R2-2): D1.8, D1.9, D6.1 to D6.6, D7.2 to D7.6
+
+`cargo test --offline --locked -j 2 --test sverif`: 27 passed, 0 failed, 0 ignored, 0.62 s.
+The six new tests are named in the table. No library code, spec, fixture or tool was changed.
+
+| Id | Result | Command and output |
+|---|---|---|
+| D1.8 | yes | `grep -n 'pub ' src/{float,complex,error,types}.rs` lists `Float` with `private::Sealed` (impl for f32 and f64 only), `Complex<T>` with new, real, zero, one, conj, norm_sqr, abs, scale, is_finite and Add, Sub, Mul, Neg, `#[non_exhaustive] Error` with InvalidInput{name,reason}, NoValue{reason}, Display and core::error::Error, `MAX_DIM: usize = 64`, Subsystem, Pauli, QubitChannel. Test `d1_8_core_items_exist` calls each item: ok. |
+| D1.9 | yes | `grep -H '^module:' spec/*.yaml`: all 21 specs have `status: implemented` and a module in {bloch, channel, composite, concurrence, distance, entropy, eigen, haar, ppt, represent, state}; each is a `pub mod` of src/lib.rs. The 10 specs that dod.md lists as without a module now map to existing modules (for example gell_mann to bloch). Test `d1_9_spec_modules_exist` also finds each of the 54 spec functions as `pub fn` in its module: ok. |
+| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --locked --no-deps -q`: no output, exit 0. |
+| D6.2 | no | Units and range: entropy docs state bits (for example renyi_entropy "in bits"). Citation: `grep -c 'Nielsen\|Wilde\|Watrous\|# References' src/*.rs` gives 0 in every file; no function doc holds a citation. Spec citations exist but have `read: none`. |
+| D6.3 | no | A script over the doc block of each `pub fn` in src/: 63 public functions, 4 docs name `f32`. The f32 rule (D45) is not stated per function. |
+| D6.4 | yes | `cargo test --offline --locked --doc`: 65 passed, 0 failed, 0 ignored; 63 public functions. Test `d6_4_every_public_function_has_an_example` finds an Examples section with a code block in each of them: ok. |
+| D6.5 | yes | `grep -h 'locator:' spec/*.yaml \| sort \| uniq -c`: 25 `missing`, 11 "routes O and S of the generator; documentation only", 1 "route O generator"; `grep -h 'read:' spec/*.yaml`: 37 `read: none`. No locator names a page, theorem or equation, and each unread source is marked (missing, read: none). src/ docs hold no locator (D6.2). |
+| D6.6 | no | Not shown: test `d1_9_spec_modules_exist` proves the spec function names exist in the spec module, but `summary`, `formula` and `signatures` were not compared with the docs in this row. |
+| D7.2 | yes | `grep -rn 'ricemath' tools/oracle`: 4 hits, all in prose (README.md line 4, docstrings of formulas.py, gen_fixtures.py, mirror.py line 1); no import. Test `d7_2_oracle_does_not_import_the_crate` reads each `import`/`from` line of tools/oracle/*.py: ok. |
+| D7.3 | no | Not shown: `grep -rnE 'EPSILON \* *[0-9]{4,}\|[0-9]e-[0-9]+' tests/*.rs` (sverif.rs excluded) gives 20 literal tolerances; they were not compared with the spec or fixture `k eps scale` in this row. sverif.rs itself uses the fixture k (header of tests/sverif.rs) and widens it only for the Renyi near-one rows with the stated reason (F1). |
+| D7.4 | yes | `grep -rnE '#\[ignore\|t\.Skip\|pytest\.skip\|\.skip\(\|unittest\.skip' tests capi go python wasm`: only iterator `.skip(n)` calls, no ignored or skipped test. Test `d7_4_no_ignored_or_skipped_test` reads every .rs, .c, .h, .go, .py, .js, .mjs and .ts file of those folders: ok. |
+| D7.5 | yes | `cut -f1-4` of tests/fixtures/values.tsv and values_f32.tsv: `diff` prints nothing; 31 functions in each. The other 23 spec functions have rows in the 10 pairs of tests/data/*.tsv. Test `d7_5_fixtures_cover_every_spec_function` checks equal inputs (columns 1 to 5) in all 11 pairs and a row for each of the 54 spec functions: ok. |
+| D7.6 | no | docs/mutants/ holds 3 reports (1-entropy-represent, 2-ppt-channel, capi-1-precheck-error). 1-entropy-represent.md: "The mutation tool was not run on this machine"; one mutant is open (`src/eigen.rs` line 291, `eps * eps * fro2` to `eps * eps / fro2`). Modules bloch, composite, concurrence, distance, haar and state have no mutants report, so the bar is not shown for every function. |
+
+F2 after this row: D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4 and D7.5 are closed (yes). D6.2, D6.3 and D7.6 are open
+findings (no, grade B: documentation and mutation evidence, no wrong value). D6.6 and D7.3 are no because the check is not shown.
+The other F2 statements (D2.x, D3.x, D4.x, D5.x) are not in this row.
+
+Gate for this row: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME passed every stage it reached (formatting,
+workspace Clippy, lint standard v1, workspace and no_std tests, doctests, rustdoc, C, WebAssembly, Python, Go, Perl,
+MATLAB code checks) and was stopped by the session time limit at `MATLAB: MEX gateway C lint`. `GATE GREEN` is not claimed;
+D7.7 is still blocked by the XLL Wine harness of earlier rows.
+
+## Fix R2-3 (QINFO-SVERIF-FIX-R2-3): D5 binding replay, finding F2
+
+Each binding replay below was run in this row with the command of `tools/gate.sh`, on the fixture
+result stream of `cargo run -p ricemath-qinfo-wasm --example fixture_results` (1010 R rows, END 1010).
+All runs passed. Test `d5_report_holds_replay_counts` checks that each binding has a count here.
+
+| Binding | Rows replayed | Evidence |
+|---|---|---|
+| C library | 1010 (values.tsv 505, values_f32.tsv 505; 188 error rows) | `cargo test -p ricemath-qinfo-capi --test replay`: 2 passed |
+| WebAssembly | 2584 (f64 1292, f32 1292) | `node wasm/tests/replay.mjs`: equal bits, 15 wrapper checks |
+| Python | 1010 (f64 505, f32 505) | `pytest python/tests/test_replay.py`: 8 passed |
+| Go pure | 2584 (82 per-file function groups, fixtures and tests/data) | `go test -run Replay ./...`: ok |
+| Go cgo | 822 value rows (411 per type; equal bits f64 348, f32 369, others within tolerance) | `go test -v ./cgo`: ok |
+| Perl | 1010 (R count equals END, 31 functions) | `prove perl/t/10-replay.t`: 7 tests, PASS |
+| MATLAB | 1010 (f64 505, f32 505), 0 differences | Octave `run_tests()`: test_replay 2 of 2 passed |
+| Excel | 1010 (replayed count equals the R rows) | `node --test excel/tests/replay.test.ts`: 3 passed |
+| Excel XLL | 505 (f64), 0 unregistered, 0 differences | `tools/gate.sh` step `XLL: UDF harness under wine`: 54 registrations, 0 failures |
+
+Name coverage (test `d5_binding_names_listed_in_report`): the test reads the top-level `pub fn`
+names of `src/` (54) and the test files of each binding folder, and accepts the snake_case,
+camelCase or upper-case form of a name. Error variants count as named when `InvalidInput` /
+`NoValue` or the upper-case forms (`INVALIDINPUT`, `NOVALUE`) appear. A replay that takes the
+function name from the fixture stream (WebAssembly, Excel) covers a function without naming it,
+so for those bindings an entry below is a missing named probe, not a missing replay. Each entry
+is a missing check, not a failed one: the grade effect keeps F2 at B, and it does not lower the
+grade to C or below.
+
+- C library (`capi/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- WebAssembly (`wasm/tests`): functions not named: apply_kraus, average_gate_fidelity, bloch_vector, bures_distance, ccnr_norm, choi_from_kraus, choi_from_superoperator, complementary_channel, concurrence_pure, density_from_bloch, density_from_gell_mann, density_from_ket, depolarize, entanglement_of_formation, generalized_amplitude_damping_kraus, haar_state, haar_unitary, hermitian_eigen, hermitian_eigenvalues, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_choi, kraus_from_stinespring, kron, log_negativity, mutual_information, partial_trace_multi, partial_transpose, pauli_channel_kraus, pauli_expectation, permute_subsystems, process_fidelity, psd_sqrt, ptm_from_kraus, realign, relative_entropy, renyi_entropy, shannon_entropy, stinespring_from_kraus, superoperator_from_choi, superoperator_from_kraus, trace_distance, trace_preserving_defect, unital_defect; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Python (`python/tests`): functions not named: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, superoperator_from_choi, trace_preserving_defect, unital_defect; error variants not named: none; grade effect: B (F2, missing check).
+- Go pure (`go`): functions not named: none; error variants not named: none; grade effect: none.
+- Go cgo (`go/cgo`): functions not named: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, trace_preserving_defect, unital_defect; error variants not named: none; grade effect: B (F2, missing check).
+- Perl (`perl/t`): functions not named: none; error variants not named: NoValue; grade effect: B (F2, missing check).
+- MATLAB (`matlab/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Excel (`excel/tests`): functions not named: concurrence_pure, entanglement_of_formation, hermitian_eigenvalues, psd_sqrt, shannon_entropy, von_neumann_entropy; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+
+Gate: `nice -n 10 tools/gate.sh` exited 0 with last line `GATE GREEN` (base 15c174cc). The XLL Wine harness ran, so D7.7 passed in this run.
+>>>>>>> origin/dev-001

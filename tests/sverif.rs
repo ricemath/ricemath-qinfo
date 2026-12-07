@@ -716,6 +716,265 @@ fn haar_outputs_are_normalised() {
     }
 }
 
+// Fix R2-2 (finding F2): checks of D1.8, D1.9, D6.4, D7.2, D7.4 and D7.5.
+
+/// The repository root of the crate.
+fn root() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// Returns the files under `dir` with one of `exts`, skipping build and package folders.
+fn files_under(dir: &std::path::Path, exts: &[&str], out: &mut Vec<std::path::PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if path.is_dir() {
+            if !matches!(name.as_str(), "target" | "node_modules" | "pkg" | ".venv") {
+                files_under(&path, exts, out);
+            }
+        } else if path
+            .extension()
+            .is_some_and(|e| exts.iter().any(|x| e == *x))
+        {
+            out.push(path);
+        }
+    }
+}
+
+/// Returns the list of names of a `key: [a, b]` line of a spec.
+fn spec_list(text: &str, key: &str) -> Vec<String> {
+    let line = text
+        .lines()
+        .find(|l| l.starts_with(&format!("{key}:")))
+        .unwrap_or_else(|| panic!("spec has no {key}"));
+    let value = line.split_once(':').unwrap().1.trim();
+    value
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .split(',')
+        .map(|s| s.trim().trim_matches('"').to_owned())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+/// Returns the spec files.
+fn specs() -> Vec<(String, String)> {
+    let mut paths = Vec::new();
+    files_under(&root().join("spec"), &["yaml"], &mut paths);
+    paths.sort();
+    paths
+        .into_iter()
+        .map(|p| {
+            let text = std::fs::read_to_string(&p).unwrap();
+            (p.display().to_string(), text)
+        })
+        .collect()
+}
+
+/// Takes any value that implements the core error trait.
+fn as_core_error(e: &dyn core::error::Error) -> String {
+    e.to_string()
+}
+
+/// Given src/{float,complex,error,types}.rs, when the item list is compared with D1.8, then
+/// every type, method, operator, variant and constant of D1.8 exists.
+#[test]
+fn d1_8_core_items_exist() {
+    let z = Complex::new(3.0_f64, -4.0);
+    assert_eq!(Complex::real(2.0_f64), Complex::new(2.0, 0.0));
+    assert_eq!(Complex::<f64>::zero() + Complex::one(), Complex::one());
+    assert_eq!(z.conj(), Complex::new(3.0, 4.0));
+    assert_eq!(z.norm_sqr(), 25.0);
+    assert_eq!(z.abs(), 5.0);
+    assert_eq!(z.scale(2.0), Complex::new(6.0, -8.0));
+    assert!(z.is_finite());
+    assert_eq!(z - z, Complex::zero());
+    assert_eq!(z * Complex::one(), z);
+    assert_eq!(-z, Complex::new(-3.0, 4.0));
+    assert_eq!(ricemath_qinfo::MAX_DIM, 64);
+    let invalid = Error::InvalidInput {
+        name: "rho",
+        reason: "r",
+    };
+    let none = Error::NoValue { reason: "r" };
+    assert!(as_core_error(&invalid).contains("rho"));
+    assert!(as_core_error(&none).starts_with("no value"));
+    let _ = (Subsystem::A, Pauli::X, QubitChannel::Depolarizing);
+    let float = include_str!("../src/float.rs");
+    assert!(float.contains("+ private::Sealed"));
+    assert_eq!(float.matches("impl Sealed for").count(), 2);
+    assert!(float.contains("impl Sealed for f32") && float.contains("impl Sealed for f64"));
+    let error = include_str!("../src/error.rs");
+    assert!(error.contains("#[non_exhaustive]\npub enum Error"));
+}
+
+/// Given the spec files, when each `module` field is compared with D1.9, then every spec
+/// names a public module of src/lib.rs that holds each function of the spec.
+#[test]
+fn d1_9_spec_modules_exist() {
+    let lib = include_str!("../src/lib.rs");
+    let all = specs();
+    assert_eq!(all.len(), 21, "spec file count");
+    for (path, text) in all {
+        assert!(text.contains("\nstatus: implemented"), "{path}: status");
+        let module = text
+            .lines()
+            .find_map(|l| l.strip_prefix("module:"))
+            .unwrap_or_else(|| panic!("{path}: no module"))
+            .trim();
+        assert!(
+            lib.contains(&format!("pub mod {module};")),
+            "{path}: {module}"
+        );
+        let source = std::fs::read_to_string(root().join(format!("src/{module}.rs"))).unwrap();
+        for name in spec_list(&text, "functions") {
+            assert!(
+                source.contains(&format!("pub fn {name}")),
+                "{path}: {name} not in src/{module}.rs"
+            );
+        }
+    }
+}
+
+/// Given D6.4, when each public function of src/ is read, then its doc has an Examples
+/// section with a code block (the doctests run them).
+#[test]
+fn d6_4_every_public_function_has_an_example() {
+    let mut paths = Vec::new();
+    files_under(&root().join("src"), &["rs"], &mut paths);
+    let mut count = 0;
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            if !(t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
+                continue;
+            }
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                let p = prev.trim_start();
+                if p.starts_with("///") {
+                    doc.push(p);
+                } else if !p.starts_with("#[") {
+                    break;
+                }
+            }
+            let doc = doc.join("\n");
+            assert!(
+                doc.contains("# Examples") && doc.contains("```"),
+                "{}:{}: no example",
+                path.display(),
+                i + 1
+            );
+            count += 1;
+        }
+    }
+    assert!(count >= 63, "public functions found: {count}");
+}
+
+/// Given D7.2, when the oracle sources are read, then no import names the crate or a binding.
+#[test]
+fn d7_2_oracle_does_not_import_the_crate() {
+    let mut paths = Vec::new();
+    files_under(&root().join("tools/oracle"), &["py"], &mut paths);
+    assert!(paths.len() >= 3, "oracle files: {}", paths.len());
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap();
+        for line in text.lines() {
+            let t = line.trim_start();
+            if t.starts_with("import ") || t.starts_with("from ") {
+                assert!(
+                    !t.contains("ricemath") && !t.contains("qinfo"),
+                    "{}: {t}",
+                    path.display()
+                );
+            }
+        }
+    }
+}
+
+/// Given D7.4, when the tests of Rust, C, Go, Python and wasm are read, then no test is
+/// ignored or skipped.
+#[test]
+fn d7_4_no_ignored_or_skipped_test() {
+    // The markers are built at run time so that this file does not match itself.
+    let markers = [
+        format!("#[{}", "ignore"),
+        format!("t.{}(", "Skip"),
+        format!("t.{}Now(", "Skip"),
+        format!("pytest.mark.{}", "skip"),
+        format!("unittest.{}", "skip"),
+        format!("it.{}(", "skip"),
+        format!("test.{}(", "skip"),
+        format!("describe.{}(", "skip"),
+    ];
+    let mut paths = Vec::new();
+    for dir in ["tests", "capi", "go", "python", "wasm"] {
+        files_under(
+            &root().join(dir),
+            &["rs", "c", "h", "go", "py", "js", "mjs", "ts"],
+            &mut paths,
+        );
+    }
+    assert!(paths.len() > 20, "files read: {}", paths.len());
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        for m in &markers {
+            assert!(!text.contains(m.as_str()), "{}: {m}", path.display());
+        }
+    }
+}
+
+/// Returns the (function, variant, case, ints, args) keys of the rows of a fixture file.
+fn fixture_keys(text: &str) -> Vec<String> {
+    text.lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .map(|l| l.split('\t').take(5).collect::<Vec<_>>().join("\t"))
+        .collect()
+}
+
+/// Given D7.5, when the fixtures are read, then the f64 and f32 files hold the same inputs
+/// and every function of every spec has a row in both types.
+#[test]
+fn d7_5_fixtures_cover_every_spec_function() {
+    let mut pairs = vec![(
+        std::fs::read_to_string(root().join("tests/fixtures/values.tsv")).unwrap(),
+        std::fs::read_to_string(root().join("tests/fixtures/values_f32.tsv")).unwrap(),
+    )];
+    let mut data = Vec::new();
+    files_under(&root().join("tests/data"), &["tsv"], &mut data);
+    for path in data {
+        let name = path.to_string_lossy().into_owned();
+        if let Some(stem) = name.strip_suffix("_f32.tsv") {
+            pairs.push((
+                std::fs::read_to_string(format!("{stem}.tsv")).unwrap(),
+                std::fs::read_to_string(&path).unwrap(),
+            ));
+        }
+    }
+    let mut covered = std::collections::BTreeSet::new();
+    for (f64_text, f32_text) in &pairs {
+        let keys = fixture_keys(f64_text);
+        assert_eq!(keys, fixture_keys(f32_text), "f64 and f32 inputs differ");
+        for key in keys {
+            covered.insert(key.split('\t').next().unwrap().to_owned());
+        }
+    }
+    let mut count = 0;
+    for (path, text) in specs() {
+        for name in spec_list(&text, "functions") {
+            assert!(covered.contains(&name), "{path}: no fixture row for {name}");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 54, "spec function count");
+}
+
 // ---- QINFO-SVERIF-FIX-R2-1: D3 error probes and D4 properties (finding F2) ----
 
 type C = Complex<f64>;
@@ -1106,4 +1365,150 @@ fn d4_19_20_haar_and_invariance() {
     let rho32: Vec<Complex<f32>> = rho.iter().map(|z| Complex::new(f(z.re), f(z.im))).collect();
     let a32 = von_neumann_entropy(d, &rho32, &mut common::zeros(4 * d * d + 64)).unwrap();
     assert!((f64::from(a32) - a).abs() < 256.0 * f64::from(f32::EPSILON));
+}
+
+// ---- QINFO-SVERIF-FIX-R2-3: D5 binding replay and name coverage (finding F2) ----
+
+/// Binding test folders: (binding, folder, file suffixes).
+const BINDING_TESTS: [(&str, &str, &[&str]); 9] = [
+    ("C library", "capi/tests", &[".rs", ".c"]),
+    ("WebAssembly", "wasm/tests", &[".mjs"]),
+    ("Python", "python/tests", &[".py"]),
+    ("Go pure", "go", &["_test.go"]),
+    ("Go cgo", "go/cgo", &["_test.go"]),
+    ("Perl", "perl/t", &[".t"]),
+    ("MATLAB", "matlab/tests", &[".m"]),
+    ("Excel", "excel/tests", &[".ts"]),
+    ("Excel XLL", "excel-xll/tests", &[".c"]),
+];
+
+/// Names of the top-level `pub fn` items of `src/`, sorted.
+fn public_functions() -> Vec<String> {
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(root().join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == "rs") {
+            for line in std::fs::read_to_string(&path).unwrap().lines() {
+                if let Some(rest) = line.strip_prefix("pub fn ") {
+                    let end = rest.find(|c: char| c != '_' && !c.is_ascii_alphanumeric());
+                    names.push(rest[..end.unwrap_or(rest.len())].to_string());
+                }
+            }
+        }
+    }
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// The text of all test files of one binding folder (no subfolders).
+fn binding_text(folder: &str, suffixes: &[&str]) -> String {
+    let mut text = String::new();
+    for entry in std::fs::read_dir(root().join(folder)).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if path.is_file() && suffixes.iter().any(|s| name.ends_with(s)) {
+            text.push_str(&std::fs::read_to_string(&path).unwrap());
+        }
+    }
+    text
+}
+
+/// The report line that D5 expects for one binding.
+fn d5_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String]) -> String {
+    let text = binding_text(folder, suffixes);
+    let list = |v: Vec<&str>| {
+        if v.is_empty() {
+            "none".to_string()
+        } else {
+            v.join(", ")
+        }
+    };
+    // A binding may spell a name in camelCase (JavaScript) or upper case (Excel).
+    let camel = |f: &str| {
+        let mut out = String::new();
+        for (i, part) in f.split('_').enumerate() {
+            let mut chars = part.chars();
+            match (i, chars.next()) {
+                (0, Some(c)) => out.push(c),
+                (_, Some(c)) => out.push(c.to_ascii_uppercase()),
+                _ => {}
+            }
+            out.extend(chars);
+        }
+        out
+    };
+    let named = |f: &str| {
+        text.contains(f) || text.contains(&camel(f)) || text.contains(&f.to_ascii_uppercase())
+    };
+    let fns: Vec<&str> = functions
+        .iter()
+        .map(String::as_str)
+        .filter(|f| !named(f))
+        .collect();
+    let vars: Vec<&str> = ["InvalidInput", "NoValue"]
+        .into_iter()
+        .filter(|v| !text.contains(v) && !text.contains(&v.to_ascii_uppercase()))
+        .collect();
+    let effect = if fns.is_empty() && vars.is_empty() {
+        "none"
+    } else {
+        "B (F2, missing check)"
+    };
+    format!(
+        "- {binding} (`{folder}`): functions not named: {}; error variants not named: {}; grade effect: {effect}.",
+        list(fns),
+        list(vars)
+    )
+}
+
+/// D5.1 to D5.13, F2: given each binding, when its test files are searched for the public
+/// function names and the error variants, then the report lists each name not found, with the
+/// grade effect.
+#[test]
+fn d5_binding_names_listed_in_report() {
+    let functions = public_functions();
+    assert!(
+        functions.len() >= 50,
+        "found {} public functions",
+        functions.len()
+    );
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report
+        .split("## Fix R2-3")
+        .nth(1)
+        .expect("report has no Fix R2-3 section");
+    let missing: Vec<String> = BINDING_TESTS
+        .into_iter()
+        .map(|(binding, folder, suffixes)| d5_line(binding, folder, suffixes, &functions))
+        .filter(|line| !section.contains(line.as_str()))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "report misses lines:\n{}",
+        missing.join("\n")
+    );
+}
+
+/// D5.11: given each binding, when its replay tests ran, then the report holds the count of
+/// rows replayed.
+#[test]
+fn d5_report_holds_replay_counts() {
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report
+        .split("## Fix R2-3")
+        .nth(1)
+        .expect("report has no Fix R2-3 section");
+    for (binding, _, _) in BINDING_TESTS {
+        let line = section
+            .lines()
+            .find(|l| l.starts_with(&format!("| {binding} |")))
+            .unwrap_or_else(|| panic!("no replay row for {binding}"));
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        assert!(cells.len() > 3, "{line}");
+        assert!(
+            cells[2].chars().next().is_some_and(|c| c.is_ascii_digit()),
+            "no row count for {binding}: {line}"
+        );
+    }
 }
