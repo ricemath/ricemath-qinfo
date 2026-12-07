@@ -88,7 +88,14 @@ fn check(module: &Bound<'_, PyModule>, code: i32, field: &str, reason: &str) -> 
 fn raise_core(module: &Bound<'_, PyModule>, kind: &str, position: i32) -> PyResult<()> {
     let (error, field, reason) = if kind == "invalid_input" {
         let reason = "is not valid";
-        (Error::InvalidInput { name: "argument", reason }, "argument", reason)
+        (
+            Error::InvalidInput {
+                name: "argument",
+                reason,
+            },
+            "argument",
+            reason,
+        )
     } else {
         let reason = "the value does not exist";
         (Error::NoValue { reason }, "", reason)
@@ -104,10 +111,26 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let builtins = py.import("builtins")?;
     for (name, bases, doc) in [
-        ("LibraryNotFoundError", "OSError", "The selected shared library could not be loaded."),
-        ("QinfoError", "Exception", "Native failure with the argument position and core explanation."),
-        ("InvalidInputError", "QinfoError ValueError", "Invalid native input (kind 1)."),
-        ("NoValueError", "QinfoError ArithmeticError", "The requested value does not exist (kind 2)."),
+        (
+            "LibraryNotFoundError",
+            "OSError",
+            "The selected shared library could not be loaded.",
+        ),
+        (
+            "QinfoError",
+            "Exception",
+            "Native failure with the argument position and core explanation.",
+        ),
+        (
+            "InvalidInputError",
+            "QinfoError ValueError",
+            "Invalid native input (kind 1).",
+        ),
+        (
+            "NoValueError",
+            "QinfoError ArithmeticError",
+            "The requested value does not exist (kind 2).",
+        ),
     ] {
         let bases = bases
             .split(' ')
@@ -117,7 +140,8 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         namespace.set_item("__module__", MODULE)?;
         namespace.set_item("__doc__", doc)?;
         namespace.set_item("__qualname__", name)?;
-        let class = (builtins.getattr("type")?).call1((name, PyTuple::new(py, bases)?, namespace))?;
+        let class =
+            (builtins.getattr("type")?).call1((name, PyTuple::new(py, bases)?, namespace))?;
         module.add(name, class)?;
     }
     module.add_function(wrap_pyfunction!(check, module)?)?;

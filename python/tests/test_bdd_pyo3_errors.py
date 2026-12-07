@@ -36,7 +36,9 @@ def native_pyo3() -> ModuleType:
     """Load the built module from RICEMATH_QINFO_PYO3 as pyrmqinfo._native_pyo3."""
     path = os.environ.get("RICEMATH_QINFO_PYO3")
     if not path:
-        pytest.fail("RICEMATH_QINFO_PYO3 must name the built pyo3 module (tools/gate.sh sets it)")
+        pytest.fail(
+            "RICEMATH_QINFO_PYO3 must name the built pyo3 module (tools/gate.sh sets it)"
+        )
     loader = importlib.machinery.ExtensionFileLoader("pyrmqinfo._native_pyo3", path)
     spec = importlib.util.spec_from_loader("pyrmqinfo._native_pyo3", loader)
     if spec is None:
@@ -64,10 +66,14 @@ def raised(function: object, *arguments: object) -> Status:
 
 def test_every_scenario_has_a_test() -> None:
     """Each scenario title of the feature file names a test of this module."""
-    titles = re.findall(r"^\s*Scenario: (.+)$", FEATURE.read_text(encoding="utf-8"), re.MULTILINE)
+    titles = re.findall(
+        r"^\s*Scenario: (.+)$", FEATURE.read_text(encoding="utf-8"), re.MULTILINE
+    )
     ensure(len(titles) == SCENARIOS)
     for title in titles:
-        ensure("test_" + re.sub(r"\W+", "_", title.lower()).strip("_") in globals(), title)
+        ensure(
+            "test_" + re.sub(r"\W+", "_", title.lower()).strip("_") in globals(), title
+        )
 
 
 def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
@@ -94,7 +100,9 @@ def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
 
 def test_pyo3_package_manifest_is_correct() -> None:
     """The manifest builds a cdylib with exact pyo3 and the root lint tables."""
-    manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    manifest = tomllib.loads(
+        (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
+    )
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     ensure(manifest["lib"]["crate-type"] == ["cdylib"])
     pyo3 = manifest["dependencies"]["pyo3"]
@@ -113,7 +121,10 @@ def test_pyo3_exception_classes_match_the_ctypes_error_classes() -> None:
         ours, theirs = getattr(module, name), getattr(_native, name)
         ensure(ours.__name__ == theirs.__name__ == name, name)
         ensure(ours.__module__ == "pyrmqinfo._native_pyo3", name)
-        ensure([b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__])
+        ensure(
+            [b.__name__ for b in ours.__bases__]
+            == [b.__name__ for b in theirs.__bases__]
+        )
         for base in ours.__bases__:
             ensure(base is getattr(module, base.__name__, base), base.__name__)
     for code in KNOWN + UNKNOWN:
@@ -129,7 +140,9 @@ def test_each_status_maps_to_the_same_class() -> None:
     ensure(module.check(0) is None)
     for code in KNOWN:
         ours = raised(module.check, code, "rho", "is not valid")
-        theirs = raised(_native.check, code, _native.Detail(field=b"rho", reason=b"is not valid"))
+        theirs = raised(
+            _native.check, code, _native.Detail(field=b"rho", reason=b"is not valid")
+        )
         ensure(type(ours).__name__ == type(theirs).__name__ != "QinfoError", str(code))
         ensure(isinstance(ours, module.QinfoError))
         ensure(ours.code == theirs.code == code)
