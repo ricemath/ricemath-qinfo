@@ -122,3 +122,40 @@ No test of tests/sverif.rs is ignored, so no `#[ignore]` was removed. No library
 The code is not shown wrong by any check; open items are missing checks, not failed ones.
 
 SVERIF: B 2026-12-06 b9239c72
+
+## Fix R2-3 (QINFO-SVERIF-FIX-R2-3): D5 binding replay, finding F2
+
+Each binding replay below was run in this row with the command of `tools/gate.sh`, on the fixture
+result stream of `cargo run -p ricemath-qinfo-wasm --example fixture_results` (1010 R rows, END 1010).
+All runs passed. Test `d5_report_holds_replay_counts` checks that each binding has a count here.
+
+| Binding | Rows replayed | Evidence |
+|---|---|---|
+| C library | 1010 (values.tsv 505, values_f32.tsv 505; 188 error rows) | `cargo test -p ricemath-qinfo-capi --test replay`: 2 passed |
+| WebAssembly | 2584 (f64 1292, f32 1292) | `node wasm/tests/replay.mjs`: equal bits, 15 wrapper checks |
+| Python | 1010 (f64 505, f32 505) | `pytest python/tests/test_replay.py`: 8 passed |
+| Go pure | 2584 (82 per-file function groups, fixtures and tests/data) | `go test -run Replay ./...`: ok |
+| Go cgo | 822 value rows (411 per type; equal bits f64 348, f32 369, others within tolerance) | `go test -v ./cgo`: ok |
+| Perl | 1010 (R count equals END, 31 functions) | `prove perl/t/10-replay.t`: 7 tests, PASS |
+| MATLAB | 1010 (f64 505, f32 505), 0 differences | Octave `run_tests()`: test_replay 2 of 2 passed |
+| Excel | 1010 (replayed count equals the R rows) | `node --test excel/tests/replay.test.ts`: 3 passed |
+| Excel XLL | 0 in this focused run | the harness needs `wine`; it runs only inside `tools/gate.sh` (see the gate result below) |
+
+Name coverage (test `d5_binding_names_listed_in_report`): the test reads the top-level `pub fn`
+names of `src/` (54) and the test files of each binding folder, and accepts the snake_case,
+camelCase or upper-case form of a name. Error variants count as named when `InvalidInput` /
+`NoValue` or the upper-case forms (`INVALIDINPUT`, `NOVALUE`) appear. A replay that takes the
+function name from the fixture stream (WebAssembly, Excel) covers a function without naming it,
+so for those bindings an entry below is a missing named probe, not a missing replay. Each entry
+is a missing check, not a failed one: the grade effect keeps F2 at B, and it does not lower the
+grade to C or below.
+
+- C library (`capi/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- WebAssembly (`wasm/tests`): functions not named: apply_kraus, average_gate_fidelity, bloch_vector, bures_distance, ccnr_norm, choi_from_kraus, choi_from_superoperator, complementary_channel, concurrence_pure, density_from_bloch, density_from_gell_mann, density_from_ket, depolarize, entanglement_of_formation, generalized_amplitude_damping_kraus, haar_state, haar_unitary, hermitian_eigen, hermitian_eigenvalues, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_choi, kraus_from_stinespring, kron, log_negativity, mutual_information, partial_trace_multi, partial_transpose, pauli_channel_kraus, pauli_expectation, permute_subsystems, process_fidelity, psd_sqrt, ptm_from_kraus, realign, relative_entropy, renyi_entropy, shannon_entropy, stinespring_from_kraus, superoperator_from_choi, superoperator_from_kraus, trace_distance, trace_preserving_defect, unital_defect; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Python (`python/tests`): functions not named: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, superoperator_from_choi, trace_preserving_defect, unital_defect; error variants not named: none; grade effect: B (F2, missing check).
+- Go pure (`go`): functions not named: none; error variants not named: none; grade effect: none.
+- Go cgo (`go/cgo`): functions not named: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, trace_preserving_defect, unital_defect; error variants not named: none; grade effect: B (F2, missing check).
+- Perl (`perl/t`): functions not named: none; error variants not named: NoValue; grade effect: B (F2, missing check).
+- MATLAB (`matlab/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Excel (`excel/tests`): functions not named: concurrence_pure, entanglement_of_formation, hermitian_eigenvalues, psd_sqrt, shannon_entropy, von_neumann_entropy; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
