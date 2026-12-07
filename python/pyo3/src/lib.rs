@@ -29,15 +29,6 @@ const KIND_NAMES: [&str; 6] = [
     "unknown_error",
 ];
 
-/// The static name of a status kind, or `"unknown"`, as `rm_qinfo_error_kind_name` gives it.
-fn kind_name(kind: i32) -> &'static str {
-    usize::try_from(kind)
-        .ok()
-        .and_then(|index| KIND_NAMES.get(index))
-        .copied()
-        .unwrap_or("unknown")
-}
-
 /// The name of the class that the ctypes layer raises for a status kind.
 fn class_name(kind: i32) -> &'static str {
     match kind {
@@ -64,7 +55,9 @@ fn status_error(
     reason: &str,
 ) -> PyResult<PyErr> {
     let kind = code & 255;
-    let name = kind_name(kind);
+    // The kind name, or "unknown", as `rm_qinfo_error_kind_name` gives it.
+    let index = usize::try_from(kind).unwrap_or(usize::MAX);
+    let name = KIND_NAMES.get(index).copied().unwrap_or("unknown");
     let message = format!("{name}: {field}: {reason} (code {code})");
     let value = module.getattr(class_name(kind))?.call1((message,))?;
     value.setattr("code", code)?;
@@ -74,16 +67,6 @@ fn status_error(
     value.setattr("field", field)?;
     value.setattr("reason", reason)?;
     Ok(PyErr::from_value(value))
-}
-
-/// The exception for a core error at the argument `position` (-1: no position).
-fn core_error(module: &Bound<'_, PyModule>, error: &Error, position: i32) -> PyResult<PyErr> {
-    let code = ((position + 1) << 8) | kind_of(error);
-    match error {
-        Error::InvalidInput { name, reason } => status_error(module, code, name, reason),
-        Error::NoValue { reason } => status_error(module, code, "", reason),
-        _ => status_error(module, code, "", ""),
-    }
 }
 
 /// Raises the exception of a nonzero status `code`, as `check` of the ctypes layer does.
@@ -98,81 +81,45 @@ fn check(module: &Bound<'_, PyModule>, code: i32, field: &str, reason: &str) -> 
     }
 }
 
-/// Raises the exception of the core error `kind` (`"invalid_input"` or `"no_value"`) for the
-/// argument `name` at `position`, through the same mapping as every bound function.
+/// Raises the exception of the core error `kind` (`"invalid_input"`, else no value) at the
+/// argument `position` (-1: no position), through the mapping of every bound function.
 #[pyfunction]
-#[pyo3(pass_module, signature = (kind, name = "", position = -1))]
-fn raise_core(module: &Bound<'_, PyModule>, kind: &str, name: &str, position: i32) -> PyResult<()> {
-    let error = match (kind, name) {
-        ("invalid_input", "") => Error::InvalidInput {
-            name: "",
-            reason: "is not valid",
-        },
-        ("invalid_input", _) => Error::InvalidInput {
-            name: "argument",
-            reason: "is not valid",
-        },
-        ("no_value", _) => Error::NoValue {
-            reason: "the value does not exist",
-        },
-        _ => {
-            return Err(pyo3::exceptions::PyValueError::new_err(
-                "unknown core error kind",
-            ));
-        }
+#[pyo3(pass_module, signature = (kind, position = -1))]
+fn raise_core(module: &Bound<'_, PyModule>, kind: &str, position: i32) -> PyResult<()> {
+    let (error, field, reason) = if kind == "invalid_input" {
+        let reason = "is not valid";
+        (Error::InvalidInput { name: "argument", reason }, "argument", reason)
+    } else {
+        let reason = "the value does not exist";
+        (Error::NoValue { reason }, "", reason)
     };
-    Err(core_error(module, &error, position)?)
+    let code = ((position + 1) << 8) | kind_of(&error);
+    Err(status_error(module, code, field, reason)?)
 }
 
-/// Adds the class `name` with `bases` and the docstring `doc` to the module.
-fn add_class<'py>(
-    module: &Bound<'py, PyModule>,
-    name: &str,
-    bases: &[Bound<'py, PyAny>],
-    doc: &str,
-) -> PyResult<Bound<'py, PyAny>> {
-    let py = module.py();
-    let namespace = PyDict::new(py);
-    namespace.set_item("__module__", MODULE)?;
-    namespace.set_item("__doc__", doc)?;
-    namespace.set_item("__qualname__", name)?;
-    let class = py.import("builtins")?.getattr("type")?.call1((
-        name,
-        PyTuple::new(py, bases)?,
-        namespace,
-    ))?;
-    module.add(name, &class)?;
-    Ok(class)
-}
-
-/// The module `pyrmqinfo._native_pyo3`.
+/// The module `pyrmqinfo._native_pyo3`. Each class gets the bases named in its row, looked up
+/// first in the module and then in `builtins`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    let builtins = module.py().import("builtins")?;
-    add_class(
-        module,
-        "LibraryNotFoundError",
-        &[builtins.getattr("OSError")?],
-        "The selected shared library could not be loaded.",
-    )?;
-    let qinfo = add_class(
-        module,
-        "QinfoError",
-        &[builtins.getattr("Exception")?],
-        "Native failure with the argument position and core explanation.",
-    )?;
-    add_class(
-        module,
-        "InvalidInputError",
-        &[qinfo.clone(), builtins.getattr("ValueError")?],
-        "Invalid native input (kind 1).",
-    )?;
-    add_class(
-        module,
-        "NoValueError",
-        &[qinfo, builtins.getattr("ArithmeticError")?],
-        "The requested value does not exist (kind 2).",
-    )?;
+    let py = module.py();
+    let builtins = py.import("builtins")?;
+    for (name, bases, doc) in [
+        ("LibraryNotFoundError", "OSError", "The selected shared library could not be loaded."),
+        ("QinfoError", "Exception", "Native failure with the argument position and core explanation."),
+        ("InvalidInputError", "QinfoError ValueError", "Invalid native input (kind 1)."),
+        ("NoValueError", "QinfoError ArithmeticError", "The requested value does not exist (kind 2)."),
+    ] {
+        let bases = bases
+            .split(' ')
+            .map(|base| module.getattr(base).or_else(|_| builtins.getattr(base)))
+            .collect::<PyResult<Vec<_>>>()?;
+        let namespace = PyDict::new(py);
+        namespace.set_item("__module__", MODULE)?;
+        namespace.set_item("__doc__", doc)?;
+        namespace.set_item("__qualname__", name)?;
+        let class = (builtins.getattr("type")?).call1((name, PyTuple::new(py, bases)?, namespace))?;
+        module.add(name, class)?;
+    }
     module.add_function(wrap_pyfunction!(check, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core, module)?)?;
     Ok(())

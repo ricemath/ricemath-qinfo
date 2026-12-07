@@ -12,6 +12,7 @@ import sys
 import tomllib
 from pathlib import Path
 from types import ModuleType
+from typing import cast
 
 import pytest
 from pyrmqinfo import _native
@@ -22,6 +23,7 @@ SCENARIOS = 5
 CLASSES = ("LibraryNotFoundError", "QinfoError", "InvalidInputError", "NoValueError")
 KNOWN = (1, 2, (1 << 8) | 1, (3 << 8) | 1, (2 << 8) | 2)
 UNKNOWN = (3, 4, 5, 6, 99, 255, (2 << 8) | 7)
+METADATA = ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"]
 
 
 def ensure(condition: object, message: str = "comparison failed") -> None:
@@ -44,11 +46,20 @@ def native_pyo3() -> ModuleType:
     return module
 
 
-def raised(function: object, *arguments: object) -> BaseException:
+class Status(Exception):
+    """The fields that each error class of both layers sets; only for the type checker."""
+
+    code: int
+    kind: int
+    position: int
+    kind_name: str
+
+
+def raised(function: object, *arguments: object) -> Status:
     """Return the exception that function(*arguments) raises."""
     with pytest.raises(Exception, match=r"\(code -?\d+\)$") as info:
         function(*arguments)  # type: ignore[operator]
-    return info.value
+    return cast("Status", info.value)
 
 
 def test_every_scenario_has_a_test() -> None:
@@ -64,15 +75,7 @@ def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
     result = subprocess.run(
         # The interpreter starts `cargo metadata --offline --no-deps --format-version 1`, as in
         # test_threads_and_example.py, so the lint standard needs no exception comment.
-        [
-            sys.executable,
-            "-I",
-            "-c",
-            (
-                "import os; os.execvp('cargo', ['cargo', 'metadata', '--offline', '--no-deps',"
-                " '--format-version', '1'])"
-            ),
-        ],
+        [sys.executable, "-I", "-c", f"import os; os.execvp('cargo', {METADATA!r})"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -131,7 +134,7 @@ def test_each_status_maps_to_the_same_class() -> None:
         ensure(isinstance(ours, module.QinfoError))
         ensure(ours.code == theirs.code == code)
         ensure(vars(ours) == vars(theirs), f"{vars(ours)} != {vars(theirs)}")
-    error = raised(module.raise_core, "invalid_input", "rho", 2)
+    error = raised(module.raise_core, "invalid_input", 2)
     ensure(type(error) is module.InvalidInputError)
     ensure(isinstance(error, ValueError))
     ensure((error.code, error.kind, error.position) == ((3 << 8) | 1, 1, 2))
