@@ -9,10 +9,11 @@
 mod common;
 
 use ricemath_qinfo::{
-    Complex, Error, Float, Subsystem, bures_distance, concurrence, depolarize,
-    entanglement_of_formation, fidelity, hermitian_eigenvalues, log_negativity, negativity,
-    partial_trace, purity, relative_entropy, renyi_entropy, shannon_entropy, trace_distance,
-    von_neumann_entropy,
+    Complex, Error, Float, QubitChannel, Subsystem, apply_kraus, bures_distance, choi_from_kraus,
+    concurrence, depolarize, entanglement_of_formation, fidelity, haar_state, haar_unitary,
+    hermitian_eigen, hermitian_eigenvalues, kron, log_negativity, negativity, partial_trace,
+    psd_sqrt, ptm_from_kraus, purity, qubit_channel_kraus, relative_entropy, renyi_entropy,
+    shannon_entropy, superoperator_from_kraus, trace_distance, von_neumann_entropy,
 };
 
 /// The largest `k` of the fixture rows of `function` for the type `T`.
@@ -27,7 +28,7 @@ fn kmax<T: Float>(function: &str) -> f64 {
 }
 
 /// Runs the function of a fresh row; the result as a vector of reals.
-fn run<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+fn run<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     let w = |n: usize| common::zeros::<T>(4 * n * n + 64);
     let one = |r: Result<T, Error>| r.map(|v| vec![v]);
     match f {
@@ -68,6 +69,84 @@ fn run<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             depolarize(i[0], a[0], &common::cm(&a[1..]), &mut out)?;
             Ok(common::flat(&out))
         }
+        other => run_more(other, v, i, a),
+    }
+}
+
+/// Runs the rows of the functions that SVERIF-2 first skipped.
+fn run_more<T: Float>(f: &str, v: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let w = |n: usize| common::zeros::<T>(4 * n * n + 64);
+    match f {
+        "partial_trace" => {
+            let keep = if v == "A" { Subsystem::A } else { Subsystem::B };
+            let n = if v == "A" { i[0] } else { i[1] };
+            let mut out = common::zeros::<T>(n * n);
+            partial_trace(i[0], i[1], keep, &common::cm(a), &mut out)?;
+            Ok(common::flat(&out))
+        }
+        "qubit_channel_kraus" => {
+            let kind = match v {
+                "BitFlip" => QubitChannel::BitFlip,
+                "PhaseFlip" => QubitChannel::PhaseFlip,
+                "BitPhaseFlip" => QubitChannel::BitPhaseFlip,
+                "Depolarizing" => QubitChannel::Depolarizing,
+                "AmplitudeDamping" => QubitChannel::AmplitudeDamping,
+                _ => QubitChannel::PhaseDamping,
+            };
+            let mut out = common::zeros::<T>(16);
+            let n = qubit_channel_kraus(kind, a[0], &mut out)?;
+            Ok(common::flat(&out[..4 * n]))
+        }
+        "hermitian_eigen" => {
+            let d = i[0];
+            let mut values = vec![T::ZERO; d];
+            let (mut v, mut work) = (common::zeros(d * d), common::zeros(d * d));
+            hermitian_eigen(d, &common::cm(a), &mut values, &mut v, &mut work)?;
+            Ok(values)
+        }
+        "psd_sqrt" => {
+            let mut out = common::zeros::<T>(i[0] * i[0]);
+            psd_sqrt(i[0], &common::cm(a), &mut out, &mut w(i[0]))?;
+            Ok(common::flat(&out))
+        }
+        "kron" => {
+            let (x, y) = common::split(a, 2 * i[0] * i[0]);
+            let mut out = common::zeros::<T>((i[0] * i[1]).pow(2));
+            kron(i[0], &common::cm(x), i[1], &common::cm(y), &mut out)?;
+            Ok(common::flat(&out))
+        }
+        "apply_kraus" => {
+            let d = i[0];
+            let (k, rho) = common::split(a, a.len() - 2 * d * d);
+            let mut out = common::zeros::<T>(d * d);
+            apply_kraus(d, &common::cm(k), &common::cm(rho), &mut out, &mut w(d))?;
+            Ok(common::flat(&out))
+        }
+        "choi_from_kraus" | "superoperator_from_kraus" => {
+            let mut out = common::zeros::<T>(i[0].pow(4));
+            if f == "choi_from_kraus" {
+                choi_from_kraus(i[0], &common::cm(a), &mut out)?;
+            } else {
+                superoperator_from_kraus(i[0], &common::cm(a), &mut out)?;
+            }
+            Ok(common::flat(&out))
+        }
+        "ptm_from_kraus" => {
+            let dim = 1_usize << i[0];
+            let mut out = vec![T::ZERO; dim.pow(4)];
+            ptm_from_kraus(i[0], &common::cm(a), &mut out, &mut w(dim * dim))?;
+            Ok(out)
+        }
+        "haar_state" | "haar_unitary" => {
+            let mut out = common::zeros::<T>(i[0] * i[0]);
+            if f == "haar_state" {
+                haar_state(i[0], a, &mut out)?;
+                out.truncate(i[0]);
+            } else {
+                haar_unitary(i[0], a, &mut out)?;
+            }
+            Ok(common::flat(&out))
+        }
         other => panic!("fresh point of an unknown function {other}"),
     }
 }
@@ -86,7 +165,7 @@ fn fresh<T: Float>() -> usize {
     for r in &t.rows {
         let a = common::args::<T>(&r[ca]);
         let o = common::nums(&r[co]);
-        let got = run::<T>(&r[cf], &common::ints(&r[ci]), &a);
+        let got = run::<T>(&r[cf], &r[cv], &common::ints(&r[ci]), &a);
         let y: Vec<f64> = match got {
             Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
             Err(e) => {
@@ -248,4 +327,212 @@ fn partial_trace_keeps_trace() {
     let mut out = common::zeros(4);
     partial_trace(2, 2, Subsystem::A, &rho, &mut out).unwrap();
     assert!((out[0].re + out[3].re - 1.0).abs() < 1e-15);
+}
+
+/// D2 statements: the fresh file holds a row for each function that SVERIF-2 skipped.
+#[test]
+fn fresh_file_covers_skipped_functions() {
+    let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let cf = t.col("function");
+    for name in [
+        "hermitian_eigen",
+        "psd_sqrt",
+        "kron",
+        "partial_trace",
+        "qubit_channel_kraus",
+        "apply_kraus",
+        "choi_from_kraus",
+        "superoperator_from_kraus",
+        "ptm_from_kraus",
+        "haar_state",
+        "haar_unitary",
+    ] {
+        assert!(
+            t.rows.iter().any(|r| r[cf] == name),
+            "no fresh row for {name}"
+        );
+    }
+}
+
+/// The values that every float argument must refuse.
+const BAD: [f64; 3] = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+
+/// A copy of `m` with entry `k` real part replaced by `v`.
+fn bad_at(m: &[Complex<f64>], k: usize, v: f64) -> Vec<Complex<f64>> {
+    let mut c = m.to_vec();
+    c[k].re = v;
+    c
+}
+
+/// D3.2, D3.3, D3.6 to D3.11: NaN, inf and -inf in any float argument name that argument.
+#[test]
+fn non_finite_inputs_name_the_argument() {
+    let rho = rho2::<f64>();
+    let rho1 = &rho[..4];
+    let mut w = common::zeros::<f64>(256);
+    let mut o = common::zeros::<f64>(64);
+    let mut vals = [0.0_f64; 4];
+    let mut vecs = common::zeros::<f64>(16);
+    let mut tmp = common::zeros::<f64>(16);
+    let mut real = [0.0_f64; 16];
+    let id2 = [
+        Complex::new(1.0, 0.0),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::new(1.0, 0.0),
+    ];
+    for v in BAD {
+        let bad = bad_at(&rho, 0, v);
+        let bad2 = bad_at(&id2, 0, v);
+        let pairs: [(&str, String); 22] = [
+            (
+                "a",
+                name_of(hermitian_eigenvalues(4, &bad, &mut vals, &mut w)),
+            ),
+            (
+                "a",
+                name_of(hermitian_eigen(4, &bad, &mut vals, &mut vecs, &mut w)),
+            ),
+            ("a", name_of(psd_sqrt(4, &bad, &mut o, &mut w))),
+            ("a", name_of(kron(2, &bad2, 2, &id2, &mut o))),
+            ("b", name_of(kron(2, &id2, 2, &bad2, &mut o))),
+            (
+                "rho",
+                name_of(partial_trace(2, 2, Subsystem::A, &bad, &mut o)),
+            ),
+            (
+                "p",
+                name_of(qubit_channel_kraus(QubitChannel::BitFlip, v, &mut o)),
+            ),
+            (
+                "kraus",
+                name_of(apply_kraus(2, &bad2, &id2, &mut o, &mut w)),
+            ),
+            ("rho", name_of(apply_kraus(2, &id2, &bad2, &mut o, &mut w))),
+            ("kraus", name_of(choi_from_kraus(2, &bad2, &mut o))),
+            ("kraus", name_of(superoperator_from_kraus(2, &bad2, &mut o))),
+            (
+                "kraus",
+                name_of(ptm_from_kraus(1, &bad2, &mut real, &mut w)),
+            ),
+            (
+                "normals",
+                name_of(haar_state(2, &[v, 0.0, 0.0, 0.0], &mut tmp)),
+            ),
+            ("normals", name_of(haar_unitary(2, &[v; 8], &mut tmp))),
+            ("rho", name_of(purity(4, &bad))),
+            ("rho", name_of(von_neumann_entropy(4, &bad, &mut w))),
+            ("p", name_of(shannon_entropy(&[0.5, v]))),
+            ("alpha", name_of(renyi_entropy(2, v, rho1, &mut w))),
+            ("p", name_of(depolarize(4, v, &rho, &mut o))),
+            ("rho", name_of(depolarize(4, 0.5, &bad, &mut o))),
+            ("rho", name_of(negativity(2, 2, &bad, &mut w))),
+            ("rho", name_of(concurrence(&bad, &mut w))),
+        ];
+        for (want, got) in pairs {
+            assert_eq!(got, want, "value {v}");
+        }
+    }
+}
+
+/// D3.8: with two bad arguments the error names the first one in the order of the signature.
+#[test]
+fn first_bad_argument_is_named() {
+    let rho = rho2::<f64>();
+    let bad = bad_at(&rho, 0, f64::NAN);
+    let mut o = common::zeros::<f64>(64);
+    let mut w = common::zeros::<f64>(256);
+    assert_eq!(name_of(depolarize(4, f64::NAN, &bad, &mut o)), "p");
+    assert_eq!(name_of(depolarize(0, f64::NAN, &bad, &mut o)), "d");
+    assert_eq!(
+        name_of(renyi_entropy(2, f64::NAN, &bad[..4], &mut w)),
+        "alpha"
+    );
+    let id2 = [
+        Complex::new(1.0, 0.0),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::new(1.0, 0.0),
+    ];
+    let bad2 = bad_at(&id2, 0, f64::NAN);
+    assert_eq!(name_of(kron(2, &bad2, 2, &bad2, &mut o)), "a");
+    assert_eq!(name_of(kron(2, &id2, 2, &bad2, &mut o[..1])), "b");
+}
+
+/// D4: the Kronecker product of two states has trace one, and tracing a factor back out
+/// returns the other one (partial trace of a product).
+#[test]
+fn kron_then_partial_trace_returns_factor() {
+    let a = [
+        Complex::new(0.5, 0.0),
+        Complex::new(0.25, -0.125),
+        Complex::new(0.25, 0.125),
+        Complex::new(0.5, 0.0),
+    ];
+    let b = [
+        Complex::new(0.25, 0.0),
+        Complex::new(0.1, 0.05),
+        Complex::new(0.1, -0.05),
+        Complex::new(0.75, 0.0),
+    ];
+    let mut ab = common::zeros::<f64>(16);
+    kron(2, &a, 2, &b, &mut ab).unwrap();
+    let mut back = common::zeros::<f64>(4);
+    partial_trace(2, 2, Subsystem::B, &ab, &mut back).unwrap();
+    for (x, y) in back.iter().zip(&b) {
+        assert!((x.re - y.re).abs() < 1e-15 && (x.im - y.im).abs() < 1e-15);
+    }
+    partial_trace(2, 2, Subsystem::A, &ab, &mut back).unwrap();
+    for (x, y) in back.iter().zip(&a) {
+        assert!((x.re - y.re).abs() < 1e-15 && (x.im - y.im).abs() < 1e-15);
+    }
+}
+
+/// D4: every qubit channel is trace preserving: the Kraus operators satisfy sum K^dagger K = I.
+#[test]
+fn qubit_kraus_are_complete() {
+    for kind in [
+        QubitChannel::BitFlip,
+        QubitChannel::PhaseFlip,
+        QubitChannel::BitPhaseFlip,
+        QubitChannel::Depolarizing,
+        QubitChannel::AmplitudeDamping,
+        QubitChannel::PhaseDamping,
+    ] {
+        let mut out = common::zeros::<f64>(16);
+        let n = qubit_channel_kraus(kind, 0.3, &mut out).unwrap();
+        let mut acc = [[0.0_f64; 2]; 2];
+        for k in 0..n {
+            for i in 0..2 {
+                for j in 0..2 {
+                    for r in 0..2 {
+                        let (x, y) = (out[4 * k + 2 * r + i], out[4 * k + 2 * r + j]);
+                        acc[i][j] += x.re * y.re + x.im * y.im;
+                    }
+                }
+            }
+        }
+        assert!(
+            (acc[0][0] - 1.0).abs() < 1e-14 && (acc[1][1] - 1.0).abs() < 1e-14,
+            "{kind:?}"
+        );
+        assert!(acc[0][1].abs() < 1e-14, "{kind:?}");
+    }
+}
+
+/// D4: a Haar state has norm one and a Haar unitary has unit columns.
+#[test]
+fn haar_outputs_are_normalised() {
+    let mut s = common::zeros::<f64>(3);
+    haar_state(3, &[0.3, -1.2, 0.8, 0.1, -0.5, 2.0], &mut s).unwrap();
+    let n: f64 = s.iter().map(|z| z.re * z.re + z.im * z.im).sum();
+    assert!((n - 1.0).abs() < 1e-14);
+    let mut u = common::zeros::<f64>(4);
+    haar_unitary(2, &[0.3, -1.2, 0.8, 0.1, -0.5, 2.0, 0.7, 1.1], &mut u).unwrap();
+    for c in 0..2 {
+        let n: f64 = (0..2)
+            .map(|r| u[2 * r + c].re.powi(2) + u[2 * r + c].im.powi(2))
+            .sum();
+        assert!((n - 1.0).abs() < 1e-14);
+    }
 }
