@@ -104,3 +104,21 @@ including workspace and no_std tests, doctests, C, WebAssembly, Python, Go, Perl
 MATLAB, and Excel checks. It exited 1 at the final XLL Wine harness because Wine
 could not create its server directory on the read-only runtime filesystem.
 `GATE GREEN` was not reached; the Wine harness still needs a writable runtime.
+
+## Recheck 1 (QINFO-SVERIF-4-RECHECK-1)
+
+Base commit b9239c72. `cargo test --offline --test sverif`: 21 passed, 0 ignored, 0.15 s.
+No test of tests/sverif.rs is ignored, so no `#[ignore]` was removed. No library code, generated value or tool was changed.
+
+- F1 (closed, yes): tests renyi_near_one_f32, renyi_near_one_f64 and renyi_f32_order_rounds_to_one pass; the renyi_entropy doc states the 1/|1 - alpha| factor (Fix 2 evidence above).
+- F3 (closed, yes): test plan_lists_implemented_extensions passes (Fix 2 evidence above). D1.10 and D1.11 are now consistent with PLAN.md.
+- F2 (open, B): the statements below were tried again and stay SKIPPED, because no check for them exists in tests/sverif.rs.
+  - D1.8, D1.9: item list of src/{float,complex,error,types}.rs and spec `module` fields, not compared.
+  - D2.2, D2.3, D2.4 (ket) , D2.5, D2.12 to D2.15, D2.17: Fix 1 added rows for most of these functions; the statement-level mapping was not redone. Route X (scipy) is not run: `python3 -I` has mpmath 1.3.0 and no scipy, and the sverif interpreter was not usable from this session.
+  - D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17: no probe for Cutoff, NoValue and other error variants.
+  - D4.x except D4.9 and the three properties of Fix 1; D5.x binding replay (name search only: 23 functions missing in python/tests); D6.1 to D6.6; D7.2 to D7.6.
+  - D7.7: the gate stops at the XLL Wine harness (read-only runtime filesystem). This was not rerun in this row; no `GATE GREEN` claim is made here.
+
+The code is not shown wrong by any check; open items are missing checks, not failed ones.
+
+SVERIF: B 2026-12-06 b9239c72
