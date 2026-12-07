@@ -69,6 +69,11 @@ def rand_state(rng: "Random", d: int, rank: int | None = None) -> list[float]:
     return out
 
 
+def rand_mat(rng: "Random", d: int, scale: float = 1.0) -> list[float]:
+    """Generate a general d x d complex matrix as re;im pairs with f32 entries."""
+    return [f32(rng.gauss(0, 1) * scale) for _ in range(2 * d * d)]
+
+
 def werner(p: float) -> list[float]:
     """Two-qubit Werner-like state p |Phi+><Phi+| + (1-p) I/4 with f32 entries."""
     q = (1 - p) / 4
@@ -110,6 +115,35 @@ def points(rng: "Random") -> Iterator[tuple[str, str, list[int], list[float]]]:
         yield "entanglement_of_formation", "-", [], rand_state(rng, 4)
     for p in (0.07, 0.5, 0.97):
         yield "depolarize", "-", [3], [f32(p), *rand_state(rng, 3)]
+    yield from extra_points(rng)
+
+
+def extra_points(rng: "Random") -> Iterator[tuple[str, str, list[int], list[float]]]:
+    """Append the skipped D2 rows while preserving earlier random draws."""
+    for d in (1, 2, 3, 5):
+        yield "hermitian_eigen", "-", [d], rand_state(rng, d)
+        yield "psd_sqrt", "-", [d], rand_state(rng, d)
+    for da, db in ((1, 3), (2, 2), (3, 2)):
+        yield "kron", "-", [da, db], rand_mat(rng, da) + rand_mat(rng, db)
+    for da, db in ((2, 2), (2, 3), (3, 2)):
+        rho = rand_state(rng, da * db)
+        yield "partial_trace", "A", [da, db], rho
+        yield "partial_trace", "B", [da, db], rho
+    for kind in (
+        "BitFlip", "PhaseFlip", "BitPhaseFlip", "Depolarizing", "AmplitudeDamping", "PhaseDamping"
+    ):
+        for p in (0.11, 0.5, 0.89):
+            yield "qubit_channel_kraus", kind, [], [f32(p)]
+    for d in (2, 3):
+        kr = rand_mat(rng, d, 0.5) + rand_mat(rng, d, 0.5)
+        yield "apply_kraus", "-", [d], kr + rand_state(rng, d)
+        yield "choi_from_kraus", "-", [d], kr
+        yield "superoperator_from_kraus", "-", [d], kr
+    yield "ptm_from_kraus", "-", [1], rand_mat(rng, 2, 0.5) + rand_mat(rng, 2, 0.5)
+    yield "ptm_from_kraus", "-", [2], rand_mat(rng, 4, 0.5) + rand_mat(rng, 4, 0.5)
+    for d in (1, 2, 4):
+        yield "haar_state", "-", [d], [f32(rng.gauss(0, 1)) for _ in range(2 * d)]
+        yield "haar_unitary", "-", [d], [f32(rng.gauss(0, 1)) for _ in range(2 * d * d)]
 
 
 def main() -> None:
