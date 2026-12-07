@@ -804,7 +804,7 @@ fn hermitian_tolerance_edges() {
 }
 
 /// D3.10, D3.11: extreme scales and f32 squares that overflow never give NaN with Ok.
-fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut Vec<Complex<T>>) {
+fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut [Complex<T>]) {
     let a = [s, s / T::TWO, s / T::TWO, s].map(|x| Complex::new(x, T::ZERO));
     let mut vals = [T::ZERO; 2];
     if hermitian_eigenvalues(2, &a, &mut vals, w).is_ok() {
