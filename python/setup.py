@@ -48,4 +48,11 @@ class PlatformDistribution(Distribution):
         return True
 
 
-setup(cmdclass={"build_py": BuildWithLibrary}, distclass=PlatformDistribution)
+# Build files go under the repository `target/`, never into `python/`.
+BUILD = ROOT / "target" / "python-wheel"
+BUILD.mkdir(parents=True, exist_ok=True)
+setup(
+    cmdclass={"build_py": BuildWithLibrary},
+    distclass=PlatformDistribution,
+    options={"build": {"build_base": str(BUILD / "build")}, "egg_info": {"egg_base": str(BUILD)}},
+)
