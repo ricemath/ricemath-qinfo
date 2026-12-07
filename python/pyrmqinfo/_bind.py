@@ -4,11 +4,13 @@
 import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
-from typing import Any
 from enum import IntEnum
 
 from ._native import LIB, Complex, ComplexF32, Detail, check
 from ._types import Eigen
+
+Entry = type[Complex] | type[ComplexF32] | type[ct.c_double] | type[ct.c_float]
+Real = type[ct.c_double] | type[ct.c_float]
 
 
 class Subsystem(IntEnum):
@@ -34,11 +36,12 @@ FUNCTIONS = (
 )
 
 
-def pack(values: Sequence[complex | float], entry: Any) -> ct.Array:
+def pack(values: Sequence[complex | float], entry: Entry) -> ct.Array:
     """Pack a sequence, including an empty sequence, into valid native storage."""
-    pairs = issubclass(entry, ct.Structure)
-    items = (entry(complex(z).real, complex(z).imag) for z in values) if pairs else values
-    return (entry * len(values))(*items)
+    if issubclass(entry, ct.Structure):
+        pairs = [entry(complex(z).real, complex(z).imag) for z in values]
+        return (entry * len(values))(*pairs)
+    return (entry * len(values))(*values)
 
 
 DIMENSIONS = ("d", "da", "db")
@@ -55,7 +58,7 @@ def sizes(name: str, bound: dict) -> tuple[int, int]:
     return n, n * n
 
 
-def inputs(names: list[str], bound: dict, entry: type) -> list:
+def inputs(names: list[str], bound: dict, entry: Entry) -> list:
     """Return the native input arguments: integers as is, sequences as (array, length)."""
     native: list = []
     for key in names:
@@ -67,7 +70,7 @@ def inputs(names: list[str], bound: dict, entry: type) -> list:
     return native
 
 
-def outputs(result: str, n: int, size: int, work: int, kinds: tuple[Any, Any]) -> tuple:
+def outputs(result: str, n: int, size: int, work: int, kinds: tuple[Entry, Real]) -> tuple:
     """Return (output arguments, values, matrix, scalar) with fresh storage."""
     entry, real = kinds
     values, matrix, scalar = (real * n)(), (entry * size)(), real()
@@ -84,7 +87,9 @@ def outputs(result: str, n: int, size: int, work: int, kinds: tuple[Any, Any]) -
     return native, values, matrix, scalar
 
 
-def convert(result: str, values: ct.Array, matrix: ct.Array, scalar: Any) -> object:
+def convert(
+    result: str, values: ct.Array, matrix: ct.Array, scalar: ct.c_double | ct.c_float
+) -> object:
     """Convert the native outputs to the Python result."""
     output = tuple(complex(z.re, z.im) for z in matrix)
     if result == "v":
@@ -96,7 +101,7 @@ def convert(result: str, values: ct.Array, matrix: ct.Array, scalar: Any) -> obj
 
 def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Callable:
     """Create a signature-checked adapter with fresh storage for every call."""
-    annotations: dict[str, Any] = dict.fromkeys(DIMENSIONS, int)
+    annotations: dict[str, object] = dict.fromkeys(DIMENSIONS, int)
     annotations.update(keep=Subsystem | int, which=Subsystem | int)
     returns = {"r": float, "v": tuple[float, ...], "e": Eigen, "m": tuple[complex, ...]}
     param, names = inspect.Parameter, parameters.split()
