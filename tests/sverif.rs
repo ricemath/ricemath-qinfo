@@ -62,7 +62,10 @@ fn plan_lists_implemented_extensions() {
         "multipartite partial traces",
         "general Pauli channels",
     ] {
-        assert!(!later.contains(deferred), "implemented item deferred: {deferred}");
+        assert!(
+            !later.contains(deferred),
+            "implemented item deferred: {deferred}"
+        );
     }
 }
 
@@ -75,6 +78,65 @@ fn kmax<T: Float>(function: &str) -> f64 {
         .filter(|r| r[cf] == function && r[ck] != "-")
         .map(|r| common::num(&r[ck]))
         .fold(0.0, f64::max)
+}
+
+/// Conditioning factor for the direct Renyi formula; order one uses a separate path.
+fn renyi_amplification(alpha: f64) -> f64 {
+    let gap = (1.0 - alpha).abs();
+    if gap > 0.0 && gap < 0.01 {
+        1.0 / gap
+    } else {
+        1.0
+    }
+}
+
+/// Checks generated near-one rows on both sides of one at dimensions two and four.
+fn near_one<T: Float>() {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let (cf, ci, ca, co) = (
+        table.col("function"),
+        table.col("ints"),
+        table.col("args"),
+        table.col("o"),
+    );
+    let mut cases = Vec::new();
+    for row in &table.rows {
+        if row[cf] != "renyi_entropy" {
+            continue;
+        }
+        let args = common::args::<T>(&row[ca]);
+        let alpha = args[0].to_f64();
+        let factor = renyi_amplification(alpha);
+        if factor <= 1.0 {
+            continue;
+        }
+        let dims = common::ints(&row[ci]);
+        let oracle = common::nums(&row[co])[0];
+        let got = run::<T>("renyi_entropy", &dims, &args).unwrap()[0].to_f64();
+        let norm = args[1..]
+            .iter()
+            .map(|v| v.to_f64().powi(2))
+            .sum::<f64>()
+            .sqrt();
+        let scale = 1.0_f64.max(oracle.abs()).max(norm);
+        let bound = factor * kmax::<T>("renyi_entropy") * common::eps::<T>() * scale;
+        common::close(got, oracle, bound);
+        cases.push((dims[0], alpha < 1.0));
+    }
+    cases.sort_unstable();
+    assert_eq!(cases, [(2, false), (2, true), (4, false), (4, true)]);
+}
+
+/// Given generated near-one rows, when evaluated, then the documented f64 bound holds.
+#[test]
+fn renyi_near_one_f64() {
+    near_one::<f64>();
+}
+
+/// Given generated near-one rows, when evaluated, then the documented f32 bound holds.
+#[test]
+fn renyi_near_one_f32() {
+    near_one::<f32>();
 }
 
 /// Runs the function of a fresh row; the result as a vector of reals.
@@ -147,11 +209,9 @@ fn fresh<T: Float>() -> usize {
         };
         let norm = a.iter().map(|v| v.to_f64().powi(2)).sum::<f64>().sqrt();
         let top = o.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
-        // Finding F1 (grade B): near alpha = 1 the formula log2(sum l^a) / (1 - a) amplifies the
-        // rounding error by 1 / |a - 1|; the spec says alpha near 1 is not in the fixtures.
-        // The fresh rows with alpha near 1 get this factor in the bound (a documented widening).
-        let amp = if r[cf] == "renyi_entropy" && (a[0].to_f64() - 1.0).abs() < 0.01 {
-            1.0 / (a[0].to_f64() - 1.0).abs()
+        // The public docs and spec describe the direct formula's near-one conditioning.
+        let amp = if r[cf] == "renyi_entropy" {
+            renyi_amplification(a[0].to_f64())
         } else {
             1.0
         };
@@ -242,6 +302,23 @@ fn renyi_alpha_one_is_continuous() {
     for alpha in [1.0, 1.0 - 1e-6, 1.0 + 1e-6] {
         let r = renyi_entropy(2, alpha, &rho, &mut w).unwrap();
         assert!((r - vn).abs() < 1e-5, "alpha {alpha}: {r} against {vn}");
+    }
+}
+
+/// Given an f32 order rounded to one, when evaluated, then the von Neumann path is exact.
+#[test]
+fn renyi_f32_order_rounds_to_one() {
+    let rho = rho2::<f32>();
+    let mut work = common::zeros(16);
+    let vn = von_neumann_entropy(4, &rho, &mut work).unwrap();
+    for alpha in [1.0_f32 - f32::EPSILON / 8.0, 1.0 + f32::EPSILON / 8.0] {
+        assert_eq!(alpha.to_bits(), 1.0_f32.to_bits());
+        let got = renyi_entropy(4, alpha, &rho, &mut work).unwrap();
+        assert_eq!(got.to_bits(), vn.to_bits());
+        assert_eq!(
+            renyi_amplification(f64::from(alpha)).to_bits(),
+            1.0_f64.to_bits()
+        );
     }
 }
 
