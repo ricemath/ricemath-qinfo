@@ -4,10 +4,10 @@
 import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 from enum import IntEnum
 
 from ._native import LIB, Complex, ComplexF32, Detail, check
+from ._types import Eigen
 
 
 class Subsystem(IntEnum):
@@ -15,14 +15,6 @@ class Subsystem(IntEnum):
 
     A = 0
     B = 1
-
-
-@dataclass(frozen=True)
-class Eigen:
-    """Eigenvalues and row-major eigenvector columns."""
-
-    values: tuple[float, ...]
-    vectors: tuple[complex, ...]
 
 
 # Results: v = eigenvalues, e = Eigen, m = matrix, r = real; final column is work matrices.

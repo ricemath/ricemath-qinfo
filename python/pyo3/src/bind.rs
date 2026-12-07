@@ -4,7 +4,6 @@
 //! sees the same lengths and gives the same error.
 
 use pyo3::prelude::*;
-use pyo3::types::PyAny;
 use ricemath_qinfo::{Complex, MAX_DIM, Subsystem};
 
 use crate::{
