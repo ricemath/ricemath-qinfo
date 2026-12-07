@@ -131,12 +131,35 @@ function shape(kinds, values) {
   return { ints, args };
 }
 
+/** File name of the module packaged next to this file. */
+const WASM_FILE = "qinfo.wasm";
+
+/**
+ * Read the packaged module: node:fs in Node, fetch in a browser.
+ * @returns {Promise<BufferSource>} the module bytes
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const proc = /** @type {any} */ (globalThis).process;
+  if (proc && proc.versions && proc.versions.node && url.protocol === "file:") {
+    // Variable specifiers keep browser bundlers and the type check away from the Node modules.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const { readFile } = /** @type {any} */ (await import(fsName));
+    const { fileURLToPath } = /** @type {any} */ (await import(urlName));
+    return await readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return await response.arrayBuffer();
+}
+
 /**
  * Instantiate the module.
- * @param {BufferSource | WebAssembly.Module} source module bytes or compiled module
+ * @param {BufferSource | WebAssembly.Module} [source] module bytes or compiled module; with none, the packaged qinfo.wasm
  * @returns {Promise<any>} the wrapper
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   /** @type {WebAssembly.Instance} */
   let instance;
   if (source instanceof WebAssembly.Module) instance = await WebAssembly.instantiate(source, {});

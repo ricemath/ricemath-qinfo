@@ -1,8 +1,7 @@
 {
   "name": "@ricemath/qinfo",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-qinfo WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-qinfo WebAssembly module.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./qinfo.js",
@@ -12,5 +11,25 @@
       "types": "./qinfo.d.ts",
       "default": "./qinfo.js"
     }
+  },
+  "files": [
+    "qinfo.js",
+    "qinfo.d.ts",
+    "qinfo.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-qinfo-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

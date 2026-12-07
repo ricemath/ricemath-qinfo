@@ -26,6 +26,6 @@ same(functions, Object.keys(m.f32), 'Functions f32 members');
 const qinfo = members('Qinfo');
 same(qinfo, Object.keys(m), 'Qinfo members');
 const pkg = JSON.parse(await readFile(new URL('package.json', base), 'utf8'));
-assert.equal(pkg.private, true); assert.equal(pkg.name, '@ricemath/qinfo'); assert.equal(pkg.type, 'module');
+assert.ok(!Object.hasOwn(pkg, 'private'), 'no private key');assert.equal(pkg.name, '@ricemath/qinfo'); assert.equal(pkg.type, 'module');
 assert.ok(!Object.hasOwn(pkg, 'dependencies'), 'no dependencies');
 console.log(`types check: ${exports.length} exports, ${declarations.length} declarations, ${functions.length + qinfo.length} members match`);
