@@ -113,7 +113,8 @@ fn near_one<T: Float>() {
         }
         let dims = common::ints(&row[ci]);
         let oracle = common::nums(&row[co])[0];
-        let got = run::<T>("renyi_entropy", &row[table.col("variant")], &dims, &args).unwrap()[0].to_f64();
+        let got = run::<T>("renyi_entropy", &row[table.col("variant")], &dims, &args).unwrap()[0]
+            .to_f64();
         let norm = args[1..]
             .iter()
             .map(|v| v.to_f64().powi(2))
