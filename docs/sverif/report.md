@@ -122,3 +122,33 @@ No test of tests/sverif.rs is ignored, so no `#[ignore]` was removed. No library
 The code is not shown wrong by any check; open items are missing checks, not failed ones.
 
 SVERIF: B 2026-12-06 b9239c72
+
+## Fix R2-2 (QINFO-SVERIF-FIX-R2-2): D1.8, D1.9, D6.1 to D6.6, D7.2 to D7.6
+
+`cargo test --offline --locked -j 2 --test sverif`: 27 passed, 0 failed, 0 ignored, 0.62 s.
+The six new tests are named in the table. No library code, spec, fixture or tool was changed.
+
+| Id | Result | Command and output |
+|---|---|---|
+| D1.8 | yes | `grep -n 'pub ' src/{float,complex,error,types}.rs` lists `Float` with `private::Sealed` (impl for f32 and f64 only), `Complex<T>` with new, real, zero, one, conj, norm_sqr, abs, scale, is_finite and Add, Sub, Mul, Neg, `#[non_exhaustive] Error` with InvalidInput{name,reason}, NoValue{reason}, Display and core::error::Error, `MAX_DIM: usize = 64`, Subsystem, Pauli, QubitChannel. Test `d1_8_core_items_exist` calls each item: ok. |
+| D1.9 | yes | `grep -H '^module:' spec/*.yaml`: all 21 specs have `status: implemented` and a module in {bloch, channel, composite, concurrence, distance, entropy, eigen, haar, ppt, represent, state}; each is a `pub mod` of src/lib.rs. The 10 specs that dod.md lists as without a module now map to existing modules (for example gell_mann to bloch). Test `d1_9_spec_modules_exist` also finds each of the 54 spec functions as `pub fn` in its module: ok. |
+| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --locked --no-deps -q`: no output, exit 0. |
+| D6.2 | no | Units and range: entropy docs state bits (for example renyi_entropy "in bits"). Citation: `grep -c 'Nielsen\|Wilde\|Watrous\|# References' src/*.rs` gives 0 in every file; no function doc holds a citation. Spec citations exist but have `read: none`. |
+| D6.3 | no | A script over the doc block of each `pub fn` in src/: 63 public functions, 4 docs name `f32`. The f32 rule (D45) is not stated per function. |
+| D6.4 | yes | `cargo test --offline --locked --doc`: 65 passed, 0 failed, 0 ignored; 63 public functions. Test `d6_4_every_public_function_has_an_example` finds an Examples section with a code block in each of them: ok. |
+| D6.5 | yes | `grep -h 'locator:' spec/*.yaml \| sort \| uniq -c`: 25 `missing`, 11 "routes O and S of the generator; documentation only", 1 "route O generator"; `grep -h 'read:' spec/*.yaml`: 37 `read: none`. No locator names a page, theorem or equation, and each unread source is marked (missing, read: none). src/ docs hold no locator (D6.2). |
+| D6.6 | no | Not shown: test `d1_9_spec_modules_exist` proves the spec function names exist in the spec module, but `summary`, `formula` and `signatures` were not compared with the docs in this row. |
+| D7.2 | yes | `grep -rn 'ricemath' tools/oracle`: 4 hits, all in prose (README.md line 4, docstrings of formulas.py, gen_fixtures.py, mirror.py line 1); no import. Test `d7_2_oracle_does_not_import_the_crate` reads each `import`/`from` line of tools/oracle/*.py: ok. |
+| D7.3 | no | Not shown: `grep -rnE 'EPSILON \* *[0-9]{4,}\|[0-9]e-[0-9]+' tests/*.rs` (sverif.rs excluded) gives 20 literal tolerances; they were not compared with the spec or fixture `k eps scale` in this row. sverif.rs itself uses the fixture k (header of tests/sverif.rs) and widens it only for the Renyi near-one rows with the stated reason (F1). |
+| D7.4 | yes | `grep -rnE '#\[ignore\|t\.Skip\|pytest\.skip\|\.skip\(\|unittest\.skip' tests capi go python wasm`: only iterator `.skip(n)` calls, no ignored or skipped test. Test `d7_4_no_ignored_or_skipped_test` reads every .rs, .c, .h, .go, .py, .js, .mjs and .ts file of those folders: ok. |
+| D7.5 | yes | `cut -f1-4` of tests/fixtures/values.tsv and values_f32.tsv: `diff` prints nothing; 31 functions in each. The other 23 spec functions have rows in the 10 pairs of tests/data/*.tsv. Test `d7_5_fixtures_cover_every_spec_function` checks equal inputs (columns 1 to 5) in all 11 pairs and a row for each of the 54 spec functions: ok. |
+| D7.6 | no | docs/mutants/ holds 3 reports (1-entropy-represent, 2-ppt-channel, capi-1-precheck-error). 1-entropy-represent.md: "The mutation tool was not run on this machine"; one mutant is open (`src/eigen.rs` line 291, `eps * eps * fro2` to `eps * eps / fro2`). Modules bloch, composite, concurrence, distance, haar and state have no mutants report, so the bar is not shown for every function. |
+
+F2 after this row: D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4 and D7.5 are closed (yes). D6.2, D6.3 and D7.6 are open
+findings (no, grade B: documentation and mutation evidence, no wrong value). D6.6 and D7.3 are no because the check is not shown.
+The other F2 statements (D2.x, D3.x, D4.x, D5.x) are not in this row.
+
+Gate for this row: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME passed every stage it reached (formatting,
+workspace Clippy, lint standard v1, workspace and no_std tests, doctests, rustdoc, C, WebAssembly, Python, Go, Perl,
+MATLAB code checks) and was stopped by the session time limit at `MATLAB: MEX gateway C lint`. `GATE GREEN` is not claimed;
+D7.7 is still blocked by the XLL Wine harness of earlier rows.
