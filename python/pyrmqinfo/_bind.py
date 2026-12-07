@@ -81,8 +81,11 @@ def make(name: str, parameters: str, result: str, work: int, suffix: str) -> Cal
             native.append(ct.byref(scalar))
         check(getattr(LIB, "rm_qinfo_" + name + suffix)(*native, ct.byref(detail)), detail)
         output = tuple(complex(z.re, z.im) for z in matrix)
-        results = {"v": tuple(values), "e": Eigen(tuple(values), output), "r": scalar.value}
-        return results.get(result, output)
+        if result == "v":
+            return tuple(values)
+        if result == "e":
+            return Eigen(tuple(values), output)
+        return scalar.value if result == "r" else output
 
     invoke.__name__, invoke.__qualname__ = name + suffix, name + suffix
     invoke.__doc__ = f"Compute {name}; matrices are row-major, dimensions at most {MAX_DIM}."
