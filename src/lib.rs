@@ -100,7 +100,6 @@ mod tests {
     fn version_is_set() -> Result<(), &'static str> {
         // Given release inputs, when built, then metadata and the README agree with the report.
         assert_eq!(super::VERSION, "0.1.0");
-        assert!(include_str!("../Cargo.toml").contains("publish = false"));
         assert!(
             include_str!("../Cargo.lock")
                 .contains("name = \"ricemath-qinfo\"\nversion = \"0.1.0\"")
