@@ -13,12 +13,10 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Read by tests (docs/release-checklist-0.1.md, section crates.io package, names each test).
-    "/PLAN.md", "/docs/validation-report.json", "/docs/release-checklist-0.1.md",
-    "/docs/metadata.toml", "/docs/sverif/report.md", "/docs/guide/**", "/spec/**",
-    "/tools/lint/check_fn_docs.py", "/tools/oracle/**",
-    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
-    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
+    # Read by the unit test of src/lib.rs (docs/release-checklist-0.1.md, section crates.io package).
+    "/docs/validation-report.json", "/docs/release-checklist-0.1.md",
+    # Tests that check the repository, not the crate's functions (named in the checklist).
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/sverif.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
