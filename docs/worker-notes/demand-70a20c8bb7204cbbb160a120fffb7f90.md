@@ -15,3 +15,4 @@ Go static analysis completed with zero issues; race-detector tests are running. 
 Go race tests and single-run benchmarks passed. Gate is cross-building the Go targets; all task changes are written and focused regression coverage remains green.
 Go cross-builds are still running without new errors. No further source changes are needed; continue waiting for the unmodified full gate.
 Go cross-builds and all 667 Perl tests passed. MATLAB generated-file and style/lint/metric checks passed; MEX gateway checks are in progress.
+MATLAB MEX build and initial Octave documentation, errors, API and package tests passed. Remaining gate stages continue; no task regression has appeared.
