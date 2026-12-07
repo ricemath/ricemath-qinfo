@@ -11,6 +11,7 @@ from ._types import Eigen
 
 Entry = type[Complex] | type[ComplexF32] | type[ct.c_double] | type[ct.c_float]
 Real = type[ct.c_double] | type[ct.c_float]
+Scalar = ct.c_double | ct.c_float
 
 
 class Subsystem(IntEnum):
@@ -87,9 +88,7 @@ def outputs(result: str, n: int, size: int, work: int, kinds: tuple[Entry, Real]
     return native, values, matrix, scalar
 
 
-def convert(
-    result: str, values: ct.Array, matrix: ct.Array, scalar: ct.c_double | ct.c_float
-) -> object:
+def convert(result: str, values: ct.Array, matrix: ct.Array, scalar: Scalar) -> object:
     """Convert the native outputs to the Python result."""
     output = tuple(complex(z.re, z.im) for z in matrix)
     if result == "v":
