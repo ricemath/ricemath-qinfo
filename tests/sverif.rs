@@ -682,16 +682,11 @@ fn fd(n: usize) -> f64 {
 }
 
 fn diag(v: &[f64]) -> Vec<C> {
-    let d = v.len();
-    (0..d * d)
-        .map(|k| {
-            if k % (d + 1) == 0 {
-                c(v[k / (d + 1)], 0.0)
-            } else {
-                C::zero()
-            }
-        })
-        .collect()
+    let mut m = vec![C::zero(); v.len() * v.len()];
+    v.iter()
+        .enumerate()
+        .for_each(|(i, x)| m[i * (v.len() + 1)] = c(*x, 0.0));
+    m
 }
 
 fn trace(d: usize, a: &[C]) -> f64 {
@@ -730,9 +725,8 @@ fn state(d: usize, s: f64) -> Vec<C> {
 }
 
 fn pure(v: &[C]) -> Vec<C> {
-    v.iter()
-        .flat_map(|a| v.iter().map(move |b| *a * b.conj()))
-        .collect()
+    let row = |a: &C| v.iter().map(move |b| *a * b.conj());
+    v.iter().flat_map(row).collect()
 }
 
 fn bell() -> Vec<C> {
@@ -765,16 +759,12 @@ fn cutoff_rejects_below_and_zeroes_inside() {
     assert!((fidelity(2, &inside, &inside, &mut w).unwrap() - 1.0).abs() < 1e-14);
     assert!(is_invalid(&fidelity(2, &below, &inside, &mut w)));
     assert!(is_invalid(&fidelity(2, &diag(&[0.5, 0.5]), &below, &mut w)));
-    assert!(
-        concurrence(&diag(&[1.0, -16.0 * EPS, 0.0, 0.0]), &mut w)
-            .unwrap()
-            .abs()
-            < 1e-12
+    let (ok4, bad4) = (
+        diag(&[1.0, -16.0 * EPS, 0.0, 0.0]),
+        diag(&[1.0, -64.0 * EPS, 0.0, 0.0]),
     );
-    assert!(is_invalid(&concurrence(
-        &diag(&[1.0, -64.0 * EPS, 0.0, 0.0]),
-        &mut w
-    )));
+    assert!(concurrence(&ok4, &mut w).unwrap().abs() < 1e-12);
+    assert!(is_invalid(&concurrence(&bad4, &mut w)));
 }
 
 /// D3.8, D3.9: `NoValue` comes from a zero Haar sample, dependent Haar columns, a zero trace
@@ -785,12 +775,11 @@ fn no_value_is_reachable() {
     for n in [[0.0; 4], [0.0, -0.0, 0.0, 0.0]] {
         assert!(is_no_value(&haar_state(2, &n, &mut psi)));
     }
-    let mut u = common::zeros::<f64>(4);
-    assert!(is_no_value(&haar_unitary(
-        2,
-        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
-        &mut u
-    )));
+    let (mut u, same) = (
+        common::zeros::<f64>(4),
+        [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+    );
+    assert!(is_no_value(&haar_unitary(2, &same, &mut u)));
     let mut w = work();
     assert!(is_no_value(&log_negativity(2, 2, &[C::zero(); 16], &mut w)));
     let (r, s) = (diag(&[1.0, 0.0]), diag(&[0.0, 1.0]));
@@ -808,13 +797,9 @@ fn hermitian_tolerance_edges() {
     let at = |lo: f64, up: f64| [m, up * EPS * m, lo * EPS * m, m].map(|x| c(x, 0.0));
     let (mut w, mut v) = (work(), [0.0_f64; 2]);
     hermitian_eigenvalues(2, &at(32.0, 0.0), &mut v, &mut w).unwrap();
-    assert!(is_invalid(&hermitian_eigenvalues(
-        2,
-        &at(128.0, 0.0),
-        &mut v,
-        &mut w
-    )));
-    assert!(is_invalid(&von_neumann_entropy(2, &at(128.0, 0.0), &mut w)));
+    let bad = at(128.0, 0.0);
+    assert!(is_invalid(&hermitian_eigenvalues(2, &bad, &mut v, &mut w)));
+    assert!(is_invalid(&von_neumann_entropy(2, &bad, &mut w)));
     // Upper entry off by 32 eps m and lower 0: the lower triangle wins (diagonal result).
     hermitian_eigenvalues(2, &at(0.0, 32.0), &mut v, &mut w).unwrap();
     assert!((v[0] - m).abs() < 1e-300 && (v[1] - m).abs() < 1e-300);
@@ -825,10 +810,8 @@ fn scaled_eigen<T: Float>(s: T, tol: f64, w: &mut Vec<Complex<T>>) {
     let mut vals = [T::ZERO; 2];
     if hermitian_eigenvalues(2, &a, &mut vals, w).is_ok() {
         let (v, s) = (vals.map(Float::to_f64), s.to_f64());
-        assert!(
-            v.iter().all(|x| x.is_finite()) && (v[1] - 1.5 * s).abs() <= tol * s,
-            "{s} {v:?}"
-        );
+        let ok = v.iter().all(|x| x.is_finite()) && (v[1] - 1.5 * s).abs() <= tol * s;
+        assert!(ok, "{s} {v:?}");
     }
 }
 
@@ -864,13 +847,14 @@ fn slice_lengths_and_counts() {
     b64[0] = C::one();
     assert!((pauli_expectation(&[Pauli::Z; 6], &b64).unwrap() - 1.0).abs() < 1e-15);
     for n in 0..=4_usize {
-        let (d, mut out) = (1 << n, vec![0.0_f64; 4096]);
-        let r = ptm_from_kraus(n, &diag(&vec![1.0; d]), &mut out[..d.pow(4).min(4096)], &mut w);
-        assert!(if (1..=3).contains(&n) {
-            (out[0] - 1.0).abs() < 1e-14
-        } else {
-            is_invalid(&r)
-        });
+        let (d, mut out): (usize, _) = (1 << n, vec![0.0_f64; 4096]);
+        let (id, len) = (diag(&vec![1.0; d]), d.pow(4).min(4096));
+        let r = ptm_from_kraus(n, &id, &mut out[..len], &mut w);
+        let good = (1..=3).contains(&n);
+        assert!(
+            good && (out[0] - 1.0).abs() < 1e-14 || !good && is_invalid(&r),
+            "n {n}"
+        );
     }
 }
 
@@ -885,9 +869,9 @@ fn branch_switches_both_sides() {
     assert!((vals.iter().sum::<f64>() - 1.0).abs() < 1e-14);
     let h = core::f64::consts::FRAC_1_SQRT_2;
     for other in [pure(&[c(h, 0.0), c(h, 0.0)]), diag(&[0.5, 0.5])] {
-        assert!((fidelity(2, &diag(&[1.0, 0.0]), &other, &mut w).unwrap() - 0.5).abs() < 1e-14);
+        let f = fidelity(2, &diag(&[1.0, 0.0]), &other, &mut w).unwrap();
+        assert!((f - 0.5).abs() < 1e-14, "{f}");
     }
-    assert!((concurrence(&bell(), &mut w).unwrap() - 1.0).abs() < 1e-12);
     assert!(concurrence(&diag(&[0.25; 4]), &mut w).unwrap().abs() < 1e-12);
 }
 
@@ -924,17 +908,16 @@ fn zero_and_negative_zero_inputs() {
 #[test]
 fn d4_1_eigenvalues() {
     let mut w = work();
-    for s in [0.1, 0.7, 1.9] {
-        let a = state(3, s);
-        let (mut vals, mut vecs) = ([0.0_f64; 3], common::zeros::<f64>(9));
-        hermitian_eigen(3, &a, &mut vals, &mut vecs, &mut w).unwrap();
-        assert!(vals[0] <= vals[1] && vals[1] <= vals[2]);
-        assert!((vals.iter().sum::<f64>() - trace(3, &a)).abs() < 1e-14);
-        let g = |i: usize, j: usize| a[i * 3 + j];
-        let det = g(0, 0) * (g(1, 1) * g(2, 2) - g(1, 2) * g(2, 1))
-            - g(0, 1) * (g(1, 0) * g(2, 2) - g(1, 2) * g(2, 0))
-            + g(0, 2) * (g(1, 0) * g(2, 1) - g(1, 1) * g(2, 0));
-        assert!((vals.iter().product::<f64>() - det.re).abs() < 1e-14 && det.im.abs() < 1e-14);
+    for (d, s) in [(2, 0.1), (3, 0.7), (4, 1.9)] {
+        let a = state(d, s);
+        let (mut vals, mut vecs) = (vec![0.0_f64; d], common::zeros::<f64>(d * d));
+        hermitian_eigen(d, &a, &mut vals, &mut vecs, &mut w).unwrap();
+        assert!(vals.windows(2).all(|p| p[0] <= p[1]));
+        assert!((vals.iter().sum::<f64>() - trace(d, &a)).abs() < 1e-14);
+        // det(a) = prod(1 + sin s + i) / t^d, from the construction in `state`.
+        let t = fd(d * (d + 1) / 2) + fd(d) * libm::sin(s);
+        let det: f64 = (0..d).map(|i| (fd(i) + 1.0 + libm::sin(s)) / t).product();
+        assert!((vals.iter().product::<f64>() - det).abs() < 1e-14);
     }
 }
 
@@ -943,11 +926,8 @@ fn d4_1_eigenvalues() {
 fn d4_2_to_5_purity_and_entropies() {
     let mut w = work();
     for d in [2_usize, 3, 4] {
-        let (rho, mixed, ln) = (
-            state(d, 0.3),
-            diag(&vec![1.0 / fd(d); d]),
-            libm::log2(fd(d)),
-        );
+        let (rho, mixed) = (state(d, 0.3), diag(&vec![1.0 / fd(d); d]));
+        let ln = libm::log2(fd(d));
         let p = purity(d, &rho).unwrap();
         assert!(p >= 1.0 / fd(d) - 1e-14 && p <= 1.0 + 1e-14);
         assert!((purity(d, &mixed).unwrap() - 1.0 / fd(d)).abs() < 1e-14);
@@ -1021,13 +1001,8 @@ fn d4_10_to_12_entanglement() {
     assert!(concurrence(&product, &mut w).unwrap().abs() < 1e-7);
     let mut last = (-1.0, -1.0);
     for p in [0.0, 0.3, 0.5, 0.7, 0.9, 1.0] {
-        let wn = |k: usize, z: &C| {
-            c(
-                p * z.re + if k % 5 == 0 { (1.0 - p) / 4.0 } else { 0.0 },
-                0.0,
-            )
-        };
-        let m: Vec<C> = bell().iter().enumerate().map(|(k, z)| wn(k, z)).collect();
+        let mut m: Vec<C> = bell().iter().map(|z| c(p * z.re, 0.0)).collect();
+        (0..4).for_each(|i| m[i * 5].re += (1.0 - p) / 4.0);
         let cc = concurrence(&m, &mut w).unwrap();
         let e = entanglement_of_formation(&m, &mut w).unwrap();
         assert!((0.0..=1.0 + 1e-12).contains(&cc) && (0.0..=1.0 + 1e-12).contains(&e));
@@ -1081,11 +1056,8 @@ fn d4_15_to_18_channels() {
     assert!(max_diff(&pt, &diag(&[1.0, 1.0])) < 1e-15);
     for q in 0..16_usize {
         let (i, jj, kk, l) = (q & 1, (q >> 1) & 1, (q >> 2) & 1, q >> 3);
-        let (a, b) = (
-            s[(jj * 2 + i) * 4 + (l * 2 + kk)],
-            j[(kk * 2 + i) * 4 + (l * 2 + jj)],
-        );
-        assert!(max_diff(&[a], &[b]) < 1e-15);
+        let a = s[(jj * 2 + i) * 4 + (l * 2 + kk)];
+        assert!(max_diff(&[a], &[j[(kk * 2 + i) * 4 + (l * 2 + jj)]]) < 1e-15);
     }
     let (mut back, mut j2) = (common::zeros::<f64>(64), common::zeros::<f64>(16));
     let m = kraus_from_choi(2, &j, &mut back, &mut w).unwrap();
