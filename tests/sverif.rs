@@ -754,11 +754,7 @@ fn d1_8_core_items_exist() {
     let none = Error::NoValue { reason: "r" };
     assert!(as_core_error(&invalid).contains("rho"));
     assert!(as_core_error(&none).starts_with("no value"));
-    let _ = (
-        Subsystem::A,
-        Pauli::X,
-        QubitChannel::Depolarizing,
-    );
+    let _ = (Subsystem::A, Pauli::X, QubitChannel::Depolarizing);
     let float = include_str!("../src/float.rs");
     assert!(float.contains("+ private::Sealed"));
     assert_eq!(float.matches("impl Sealed for").count(), 2);
