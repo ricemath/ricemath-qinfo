@@ -312,7 +312,7 @@ fn iterate<T: Float>(
                 rotate(d, w, vectors.as_deref_mut(), p, q);
             }
         }
-        sweep *= 1;
+        sweep += 1;
     }
 }
 
