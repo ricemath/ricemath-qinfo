@@ -46,10 +46,6 @@ if NATIVE_PYO3 is not None:
             if hasattr(NATIVE_PYO3, name)
         },
     )
-__all__ = [
-    *EXPORTS,
-    *MEASURES,
-    "QubitChannel",
-    *(c.__name__ for c in (Eigen, Subsystem, *ERRORS)),
-    "__version__",
-]
+__all__ = list(EXPORTS) + list(MEASURES) + ["QubitChannel"]
+__all__ += [c.__name__ for c in (Eigen, Subsystem, *ERRORS)]
+__all__ += ["__version__"]
