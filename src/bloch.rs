@@ -307,7 +307,7 @@ pub fn density_from_gell_mann<T: Float>(
         return Err(invalid("r", "must have d*d-1 finite entries"));
     }
     check_room("out", out.len(), d * d)?;
-    for value in out.iter_mut().take(d + d) {
+    for value in out.iter_mut().take(d * d) {
         *value = Complex::zero();
     }
     for j in 0..d {

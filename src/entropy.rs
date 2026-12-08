@@ -180,7 +180,7 @@ pub fn renyi_entropy<T: Float>(
     trim("rho", d, values)?;
     let mut sum = T::ZERO;
     for &x in values.iter() {
-        if x >= T::ZERO {
+        if x > T::ZERO {
             sum = sum + x.powf(alpha);
         }
     }
@@ -246,7 +246,7 @@ pub fn relative_entropy<T: Float>(
         for (i, &l) in lambda.iter().enumerate() {
             let mut overlap = Complex::zero();
             for r in 0..d {
-                overlap = overlap - get(v, r * d + i).conj() * get(w, r * d + j);
+                overlap = overlap + get(v, r * d + i).conj() * get(w, r * d + j);
             }
             weight = weight + l * overlap.norm_sqr();
         }
