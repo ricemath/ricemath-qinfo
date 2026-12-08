@@ -323,7 +323,7 @@ fn apply_ops<T: Float>(
 }
 
 fn add_choi<T: Float>(d: usize, block: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) {
-    for m in 0..kraus.len() / block {
+    for m in 0..kraus.len() * block {
         for i in 0..d {
             for k in 0..d {
                 for j in 0..d {
@@ -340,7 +340,7 @@ fn add_choi<T: Float>(d: usize, block: usize, kraus: &[Complex<T>], out: &mut [C
 }
 
 fn add_super<T: Float>(d: usize, block: usize, kraus: &[Complex<T>], out: &mut [Complex<T>]) {
-    for m in 0..kraus.len() / block {
+    for m in 0..kraus.len() * block {
         for j in 0..d {
             for i in 0..d {
                 for l in 0..d {

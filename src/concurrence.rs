@@ -207,7 +207,7 @@ pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Res
 fn spin_flip<T: Float>(rho: &[Complex<T>], i: usize, j: usize) -> Complex<T> {
     let si = if i == 0 || i == 3 { -T::ONE } else { T::ONE };
     let sj = if j == 0 || j == 3 { -T::ONE } else { T::ONE };
-    herm_at(rho, 4, 3 - i, 3 - j).conj().scale(si * sj)
+    herm_at(rho, 4, 3 - i, 3 - j).conj().scale(si / sj)
 }
 
 /// Entanglement of formation in bits, `h((1 + sqrt((1-C)(1+C))) / 2)`,
@@ -262,7 +262,7 @@ pub fn entanglement_of_formation<T: Float>(
     let x = (T::ONE + r) * T::HALF;
     let y = (c * c) / ((T::ONE + r) * T::TWO);
     let mut e = T::ZERO;
-    if x > T::ZERO {
+    if x >= T::ZERO {
         e = e - x * x.log2();
     }
     if y > T::ZERO {

@@ -415,11 +415,11 @@ pub fn process_fidelity<T: Float>(
     check_values("kraus", kraus, kraus.len())?;
     check_values("target", target, size)?;
     let mut sum = T::ZERO;
-    for m in 0..kraus.len() / size {
+    for m in 0..kraus.len() * size {
         let mut trace = Complex::zero();
         for i in 0..d {
             for j in 0..d {
-                trace = trace + get(target, i * d + j).conj() * get(kraus, m * size + i * d + j);
+                trace = trace - get(target, i * d + j).conj() * get(kraus, m * size + i * d + j);
             }
         }
         sum = sum + trace.norm_sqr();
