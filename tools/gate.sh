@@ -265,6 +265,13 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: pyo3 module (python/pyo3, its own workspace): fmt, clippy -D warnings, build"
@@ -273,7 +280,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 PYO3_PYTHON=python3 cargo clippy $PYO3_ARGS --all-targets -- -D warnings
 PYO3_PYTHON=python3 cargo build $PYO3_ARGS
 mkdir -p target/pyo3/module
-cp target/pyo3/debug/libpyrmqinfo_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+cp target/pyo3/debug/libpyrmathqinfo_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
 step "Python: package tests under pytest (ctypes over the C library, pyo3 errors)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/python/fixture_results.tsv
@@ -281,28 +288,28 @@ RICEMATH_QINFO_PYO3="$PWD/target/pyo3/module/_native_pyo3.abi3.so" PYTHONPATH=py
 step "Python: wheel build (maturin, pyo3 abi3 + ctypes layer), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip install --user maturin)"
 {
-  mkdir -p target/wheels target/wheel-run python/pyrmqinfo/_lib
-  find target/wheels -maxdepth 1 -name 'pyrmqinfo-*.whl' -delete
+  mkdir -p target/wheels target/wheel-run python/pyrmathqinfo/_lib
+  find target/wheels -maxdepth 1 -name 'pyrmathqinfo-*.whl' -delete
   # The ctypes layer: the C library that the gate built above, in the package folder (git ignores it).
-  cp target/release/libricemath_qinfo_capi.so python/pyrmqinfo/_lib/
+  cp target/release/libricemath_qinfo_capi.so python/pyrmathqinfo/_lib/
   # maturin reads python/pyproject.toml in its working folder (manifest-path: python/pyo3).
   (cd python && PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
     --target-dir ../target/maturin -o ../target/wheels) \
     || fail "maturin could not build the wheel"
-  find python/pyrmqinfo/_lib -maxdepth 1 -type f -delete
-  WHEELS=(target/wheels/pyrmqinfo-0.1.0-cp311-abi3-*.whl)
-  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmqinfo-0.1.0-cp311-abi3-*.whl"
+  find python/pyrmathqinfo/_lib -maxdepth 1 -type f -delete
+  WHEELS=(target/wheels/pyrmathqinfo-0.1.0-cp311-abi3-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathqinfo-0.1.0-cp311-abi3-*.whl"
   WHEEL="${WHEELS[0]}"
-  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
-    || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmqinfo/_lib/"
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmathqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
+    || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmathqinfo/_lib/"
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
   (
     cd target/wheel-run
     unset RICEMATH_QINFO_LIB PYTHONPATH
     VENV_PYTHON="$OLDPWD/target/wheel-venv/bin/python"
-    "$VENV_PYTHON" -c 'import pathlib, sys, pyrmqinfo; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmqinfo.__file__).resolve().parents)' \
-      || fail "pyrmqinfo is not imported from the wheel virtual environment"
+    "$VENV_PYTHON" -c 'import pathlib, sys, pyrmathqinfo; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmathqinfo.__file__).resolve().parents)' \
+      || fail "pyrmathqinfo is not imported from the wheel virtual environment"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_WHEEL="$OLDPWD/$WHEEL" RICEMATH_QINFO_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       "$VENV_PYTHON" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/pyo3/tests/test_wheel.py"
   )

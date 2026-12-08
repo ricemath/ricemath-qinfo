@@ -12,8 +12,8 @@ from pathlib import Path
 from threading import Barrier
 from time import monotonic
 
-import pyrmqinfo as q
-from pyrmqinfo._native import LIB, Complex
+import pyrmathqinfo as q
+from pyrmathqinfo._native import LIB, Complex
 from test_replay import FUNCTIONS, decode, encode, fixture_lines, items, verify
 
 ROOT = Path(__file__).resolve().parents[2]

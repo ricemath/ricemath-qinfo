@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmqinfo as q
+import pyrmathqinfo as q
 
 
 def main() -> None:
