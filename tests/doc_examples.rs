@@ -9,11 +9,14 @@ fn readme_sections_follow_task_order() {
     let readme = include_str!("../README.md");
     let mut rest = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute a density matrix",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Errors and input rules",
+        "## Number types and features",
         "## Accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ] {
         let (_, after) = rest.split_once(heading).unwrap();
@@ -263,8 +266,8 @@ fn guide_index_covers_readme_tasks_and_question_map() {
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let (_, questions) = index.split_once("## Which function do I need?").unwrap();
     let readme = include_str!("../README.md");
-    let tasks = readme.split_once("## What you can compute").unwrap().1;
-    let tasks = tasks.split_once("## Install").unwrap().0;
+    let tasks = readme.split_once("## What you can calculate").unwrap().1;
+    let tasks = tasks.split_once("\n## ").unwrap().0;
     for task in tasks.lines().filter(|line| line.starts_with("- [")) {
         let (_, tail) = task.split_once("](docs/guide/").unwrap();
         let (page, _) = tail.split_once(')').unwrap();
