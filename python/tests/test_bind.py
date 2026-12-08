@@ -10,8 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmqinfo as q
 import pytest
-import ricemath_qinfo as q
 
 ROOT = Path(__file__).resolve().parents[2]
 # Exact hex bits from one Rust core fixture_results run; letters index this shared palette.
@@ -98,7 +98,7 @@ def test_errors_and_example() -> None:
 
 def test_package() -> None:
     """Given exports, version, and a missing override, match typing and loading."""
-    tree = ast.parse((ROOT / "python/ricemath_qinfo/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmqinfo/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     imported = {a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
     for name in q.__all__:
@@ -110,5 +110,5 @@ def test_package() -> None:
     verify(f'version = "{q.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = dict(os.environ, RICEMATH_QINFO_LIB=str(ROOT / "target/missing-qinfo-library"))
     options = {"env": env, "capture_output": True, "text": True}
-    result = subprocess.run([sys.executable, "-c", "import ricemath_qinfo"], check=False, **options)
+    result = subprocess.run([sys.executable, "-c", "import pyrmqinfo"], check=False, **options)
     verify(result.returncode != 0 and "LibraryNotFoundError" in result.stderr)

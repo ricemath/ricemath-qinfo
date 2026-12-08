@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_qinfo as q
+import pyrmqinfo as q
 
 
 def main() -> None:

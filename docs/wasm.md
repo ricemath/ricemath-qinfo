@@ -190,7 +190,9 @@ adjust the import path relative to that script.
   `da * db <= 64`, and Choi/superoperator dimensions obey `d * d <= 64`.
 - A Rust panic traps and appears in JavaScript as a `WebAssembly.RuntimeError`.
   Ordinary failed calls throw `QinfoError` as described above.
-- `@ricemath/qinfo` is private and not published. Import the local wrapper directly.
+- `@ricemath/qinfo` is the npm package of the wrapper. `wasm/build-npm.sh` copies the module into it
+  as `qinfo.wasm`, and `load()` with no argument loads that file. The workflow
+  `.github/workflows/npm.yml` publishes it on a tag `npm-v*` with npm trusted publishing.
 - The 0.2 functions without a C export are not in this module.
 - A browser page is not made yet.
 

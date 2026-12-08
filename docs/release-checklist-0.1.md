@@ -86,3 +86,40 @@ criteria: all 31 README rows and their four report measurements; version metadat
 guard; and checklist commands plus the package-list result. The package membership check compared
 Cargo's live listing with every file under `tests/fixtures/`, `tests/common/`, `docs/`, `spec/` and
 `examples/validation_report.rs`; no required file was missing.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` checks
+`cargo package --list --allow-dirty --offline` against the allowed paths and the archive size
+(limit 5000000 bytes). Output line on this repository:
+`crates.io package: 83 files, archive 656673 bytes` (gate run of this row; the size moves a little with each document edit).
+
+Extra paths of the `include` list (`EXTRA` in `tools/gate.sh`):
+
+- `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs`, `tests::version_is_set`
+  (`include_str!`).
+
+Files left out of the package (`"!/tests/<file>.rs"` at the end of `include`; owner answer 2026-12-07:
+the package holds the crate and the tests of its functions, not the tests of the repository):
+
+- `tests/doc_examples.rs`: it reads `docs/metadata.toml`, `docs/guide/` and the README link targets,
+  and it checks the `Cargo.toml` that cargo rewrites in the package.
+- `tests/fn_docs.rs`: it runs `tools/lint/check_fn_docs.py`.
+- `tests/sverif.rs`: it reads `PLAN.md`, `spec/`, `tools/oracle/`, `docs/sverif/report.md` and the
+  test files of the binding folders.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-qinfo`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-qinfo-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks
+   the tag against `Cargo.toml`, and publishes only a version that is not on crates.io.
+
+Proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`: exit 0. Last line:
+  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.18s`.
+- `cargo test --offline` in a copy of `target/package/ricemath-qinfo-0.1.0/` in a temporary folder
+  outside the repository (folder removed after the run): exit 0. Last line:
+  `all doctests ran in 0.88s; merged doctests compilation took 0.82s`.

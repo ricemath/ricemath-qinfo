@@ -108,6 +108,64 @@ except (OSError, ValueError, TypeError) as error:
     raise SystemExit(f"gate: ERROR: release files: {error}") from error
 RELEASE_FILES
 
+step "crates.io package: file list and size"
+python3 -I <<'CRATE_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+PREFIXES = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list; the unit test of src/lib.rs reads each.
+EXTRA = ("docs/validation-report.json", "docs/release-checklist-0.1.md")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    return (
+        path in ALLOWED
+        or path.startswith(PREFIXES)
+        or any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+    )
+
+
+try:
+    result = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    raise SystemExit(f"gate: ERROR: crates.io package: cargo package --list failed: {error}") from error
+if result.returncode != 0:
+    raise SystemExit(f"gate: ERROR: crates.io package: cargo package --list failed:\n{result.stderr}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        raise SystemExit(f"gate: ERROR: crates.io package: path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        raise SystemExit(f"gate: ERROR: crates.io package: required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive).stat().st_size
+finally:
+    Path(archive).unlink()
+if size > LIMIT:
+    raise SystemExit(f"gate: ERROR: crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -209,10 +267,46 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: pyo3 module (python/pyo3, its own workspace): fmt, clippy -D warnings, build"
+PYO3_ARGS="--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+PYO3_PYTHON=python3 cargo clippy $PYO3_ARGS --all-targets -- -D warnings
+PYO3_PYTHON=python3 cargo build $PYO3_ARGS
+mkdir -p target/pyo3/module
+cp target/pyo3/debug/libpyrmqinfo_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+step "Python: package tests under pytest (ctypes over the C library, pyo3 errors)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+RICEMATH_QINFO_PYO3="$PWD/target/pyo3/module/_native_pyo3.abi3.so" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build (maturin, pyo3 abi3 + ctypes layer), install and replay"
+command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip install --user maturin)"
+{
+  mkdir -p target/wheels target/wheel-run python/pyrmqinfo/_lib
+  find target/wheels -maxdepth 1 -name 'pyrmqinfo-*.whl' -delete
+  # The ctypes layer: the C library that the gate built above, in the package folder (git ignores it).
+  cp target/release/libricemath_qinfo_capi.so python/pyrmqinfo/_lib/
+  # maturin reads python/pyproject.toml in its working folder (manifest-path: python/pyo3).
+  (cd python && PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
+    --target-dir ../target/maturin -o ../target/wheels) \
+    || fail "maturin could not build the wheel"
+  find python/pyrmqinfo/_lib -maxdepth 1 -type f -delete
+  WHEELS=(target/wheels/pyrmqinfo-0.1.0-cp311-abi3-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmqinfo-0.1.0-cp311-abi3-*.whl"
+  WHEEL="${WHEELS[0]}"
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
+    || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmqinfo/_lib/"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
+  (
+    cd target/wheel-run
+    unset RICEMATH_QINFO_LIB PYTHONPATH
+    VENV_PYTHON="$OLDPWD/target/wheel-venv/bin/python"
+    "$VENV_PYTHON" -c 'import pathlib, sys, pyrmqinfo; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmqinfo.__file__).resolve().parents)' \
+      || fail "pyrmqinfo is not imported from the wheel virtual environment"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_QINFO_WHEEL="$OLDPWD/$WHEEL" RICEMATH_QINFO_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$VENV_PYTHON" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/pyo3/tests/test_wheel.py"
+  )
+}
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 # Keep Go tool caches in the workspace. A shared home cache is not always

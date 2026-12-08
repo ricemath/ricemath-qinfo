@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 from unittest.mock import patch
 
+import pyrmqinfo as q
 import pytest
-import ricemath_qinfo as q
 from test_bind import verify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -140,7 +140,7 @@ def test_errors(suffix: str) -> None:
         with pytest.raises(q.InvalidInputError) as error:
             getattr(q, name + suffix)(*args)
         verify(error.value.field == field)
-    with patch("ricemath_qinfo._measures.LIB") as native:
+    with patch("pyrmqinfo._measures.LIB") as native:
         with pytest.raises(ValueError, match="r"):
             getattr(q, "density_from_bloch" + suffix)([0.0, 0.0])
         verify(not native.mock_calls)

@@ -4,7 +4,30 @@
 
 Python binding parts 1 to 4 are done: package loading and adapters, the complete
 API, fixture replay, and thread checks with a documented example. The package
-`ricemath_qinfo` is in `python/`. It is not published; no wheel is provided.
+`pyrmqinfo` is in `python/`. maturin builds its platform wheels
+(`.github/workflows/wheels.yml`, and the wheel step of `tools/gate.sh`). Each
+wheel holds two layers:
+
+- the compiled pyo3 module `pyrmqinfo._native_pyo3` (abi3, CPython 3.11 and
+  later), built from `python/pyo3/`;
+- the ctypes layer, with the C library in `pyrmqinfo/_lib/`.
+
+When the wheel is installed, `import pyrmqinfo` uses the compiled module:
+each public function that `pyrmqinfo._native_pyo3` has replaces the ctypes
+function of the same name, and `pyrmqinfo.NATIVE_PYO3` is that module. The
+pyo3 module raises the error classes of the ctypes layer, with the same
+`code`, `field` and `reason`. The other public functions use the ctypes layer.
+A source checkout without the compiled module uses the ctypes layer only
+(`pyrmqinfo.NATIVE_PYO3` is `None`).
+
+### ctypes and pyo3 call overhead
+
+A ctypes call converts each argument to a ctypes object, allocates the output,
+scratch and error-detail buffers in Python, and then calls the C library. A
+pyo3 call reads the Python arguments in Rust and calls the Rust core directly.
+For small inputs the call overhead is most of the time. Measured with
+`python -m timeit` on `purity(2, (0.5, 0, 0, 0.5))` (Linux x86_64, CPython
+3.14): MEASURED_NUMBERS.
 
 ## Why ctypes
 
@@ -13,6 +36,26 @@ the Python standard library only. Users of a built shared library need no
 compiler. Building that library from this checkout requires Rust and Cargo.
 The wrapper packs inputs and owns output, scratch, and error-detail storage
 for each call. The mathematical routines run in the Rust core through C.
+
+## Install
+
+The PyPI package is `pyrmqinfo`. Each platform wheel holds the C library, so it
+needs no compiler and has no runtime dependency:
+
+```sh
+pip install pyrmqinfo
+```
+
+```python
+import pyrmqinfo
+```
+
+The package looks for the C library in this order: the path in
+`RICEMATH_QINFO_LIB`, then `_lib/` next to `_native.py` (an installed wheel),
+then this checkout's `target/release/`. To build a wheel from this checkout,
+build the C library (`cargo build --release -p ricemath-qinfo-capi`), copy it
+to `python/pyrmqinfo/_lib/`, and run
+`maturin build --release -o ../target/wheels` in `python/`.
 
 ## Setup
 
@@ -38,7 +81,7 @@ There is no NumPy dependency, extension compilation, or package download step.
 
 ## API
 
-Import with `import ricemath_qinfo as q`. Each computation has an f64 function
+Import with `import pyrmqinfo as q`. Each computation has an f64 function
 and an `_f32` twin with the same arguments and return layout. The latter rounds
 inputs to f32 before calling C and returns the f32 results as Python numbers.
 The table lists every computation export and its corresponding C exports.
@@ -171,7 +214,7 @@ library; the development checks use pytest and Ruff when installed.
 state, measures the Werner state `0.7 B + 0.075 I`, compares the reduced state
 with the maximally mixed qubit, counts depolarizing Kraus operators, and shows
 an f32 result and a deliberate invalid-dimension error. It imports only
-`ricemath_qinfo` and `sys`, and writes with `sys.stdout.write`. f64 values use
+`pyrmqinfo` and `sys`, and writes with `sys.stdout.write`. f64 values use
 15 significant digits and f32 uses 6, matching the C example's formats.
 
 `python/tests/test_threads_and_example.py::test_example_matches_documents`
