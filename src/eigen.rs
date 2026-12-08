@@ -395,6 +395,31 @@ mod tests {
         Complex::new(re, im)
     }
 
+    /// The tolerance is `eps^2 * fro2`, so it shrinks with the matrix. For `[[0, t], [t, 0]]`
+    /// with `t = 2^-100` (`fro2 = 2^-199`) one rotation is needed: it gives `diag(-t, t)`
+    /// exactly. A tolerance of `eps^2 / fro2 = 2^95` would accept the input unrotated.
+    #[test]
+    fn iterate_tolerance_scales_with_a_small_matrix() {
+        let t = libm::ldexp(1.0, -100);
+        let mut w = [c(0.0, 0.0), c(t, 0.0), c(t, 0.0), c(0.0, 0.0)];
+        assert!(super::iterate(2, &mut w, None).is_ok());
+        assert_eq!(w[1].re.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(w[2].re.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(w[0].re.to_bits(), (-t).to_bits());
+        assert_eq!(w[3].re.to_bits(), t.to_bits());
+    }
+
+    /// A NaN entry never meets the tolerance (`NaN <= tol` is false), so the sweep count must
+    /// grow until it reaches `MAX_SWEEPS` and the call returns `NoValue` instead of looping.
+    #[test]
+    fn iterate_stops_after_max_sweeps() {
+        let mut w = [c(f64::NAN, 0.0), c(1.0, 0.0), c(1.0, 0.0), c(0.0, 0.0)];
+        assert!(matches!(
+            super::iterate(2, &mut w, None),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
     #[test]
     fn cutoff_is_eight_d_eps_top() {
         // 8 * 3 = 24 is a power-of-two multiple only after the product, so compare the bits.
