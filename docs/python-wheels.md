@@ -39,9 +39,14 @@ Each job builds the C library, builds the wheel with maturin and installs it in 
 Then the job replays the fixture rows with pytest.
 The job keeps the wheel as a workflow artifact with the name `wheels-<runner>-<arch>`.
 
-## How a release starts
+## How a release is made
 
-The workflow runs when a tag that matches `v*` is pushed.
-It also runs when you start it by hand (`workflow_dispatch`).
-The workflow has read access to the repository contents only (`permissions: contents: read`).
-It has no upload step to a package index.
+The workflow builds the wheels and publishes them to PyPI when you push a tag that matches `py-v*`.
+The tag `py-v<version>` must name the `version` in `python/pyproject.toml`, for example `py-v0.1.0` for version `0.1.0`.
+The Rust tag `v*` does not start the workflow.
+A run that you start by hand (`workflow_dispatch`) builds the wheels only.
+
+The job `publish` runs after the job `wheels`.
+It uses PyPI trusted publishing, with no token and no secret.
+It stops with an error if the version and the tag differ, or if a file in `dist` does not start with `pyrmathqinfo-`.
+Read [the release steps](python-release.md) for the full procedure.
