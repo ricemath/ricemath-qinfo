@@ -28,7 +28,8 @@ to `python/pyrmathqinfo/_lib/`, and run
 Python binding parts 1 to 4 are done: package loading and adapters, the complete
 API, fixture replay, and thread checks with a documented example. The package
 `pyrmathqinfo` is in `python/`. maturin builds its platform wheels
-(`.github/workflows/wheels.yml`, and the wheel step of `tools/gate.sh`). Each
+(`.github/workflows/wheels.yml`, and the wheel step of `tools/gate.sh`). On a `py-v*` tag the
+workflow publishes them to PyPI; see [python-release.md](python-release.md). Each
 wheel holds two layers:
 
 - the compiled pyo3 module `pyrmathqinfo._native_pyo3` (abi3, CPython 3.11 and
