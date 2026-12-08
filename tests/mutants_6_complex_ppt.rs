@@ -3,8 +3,8 @@
 //! The two mutants of this row are equivalent (see `docs/mutants/6-complex-ppt.md`). These
 //! tests pin the observable facts that make them equivalent, so that a later change that makes
 //! them visible is caught.
-use ricemath_qinfo::ppt::negativity;
 use ricemath_qinfo::Complex;
+use ricemath_qinfo::ppt::negativity;
 
 type C = Complex<f64>;
 
