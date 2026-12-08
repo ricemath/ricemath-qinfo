@@ -10,7 +10,9 @@ import pathlib
 import re
 import sys
 
-WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
+WORKFLOW_DIR = pathlib.Path(".github/workflows")
+WORKFLOW = WORKFLOW_DIR / "wheels.yml"
+RETIRED = re.compile(r"\bmacos-1[34]\b")
 ML = re.MULTILINE
 PIN = re.compile(
     r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
@@ -159,7 +161,10 @@ def check_retired(text: str, name: str, errors: list[str]) -> None:
     """Reject the macOS runners that GitHub retired (macos-13 and macos-14)."""
     for number, line in enumerate(text.splitlines(), 1):
         if RETIRED.search(line):
-            errors.append(f"{name}:{number}: retired runner macos-13 or macos-14; use macos-15-intel or macos-15")
+            errors.append(
+                f"{name}:{number}: retired runner macos-13 or macos-14; "
+                "use macos-15-intel or macos-15"
+            )
 
 
 def check(text: str) -> list[str]:
@@ -199,6 +204,7 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("          - os: macos-15-intel", "          - os: macos-13"),
 )
 
 
@@ -226,7 +232,7 @@ def main() -> int:
             return 1
         print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
         return 0
-    errors = check(text)
+    errors = check(text) + check_all_workflows()
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:
