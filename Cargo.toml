@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-qinfo"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Quantum information math: density matrices, entropy, fidelity, entanglement, Kraus channels and Haar sampling for f32/f64 in Rust. Supports no_std without allocation."
@@ -18,9 +18,6 @@ include = [
     # Tests that check the repository, not the crate's functions (named in the checklist).
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/sverif.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_qinfo"
 
