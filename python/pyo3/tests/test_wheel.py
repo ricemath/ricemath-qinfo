@@ -91,12 +91,14 @@ def test_pyproject_uses_maturin() -> None:
     ensure("pyo3/abi3-py311" in tool["features"], "abi3 is not set")
 
 
-def test_wheels_workflow_builds_only() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds, with no publish or secret."""
+def test_wheels_workflow_publishes_on_py_tag() -> None:
+    """Given wheels.yml, when it is read, then maturin-action builds and a py-v tag publishes."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     ensure("PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text, "no action")
-    ensure("publish" not in text.lower(), "the workflow has a publish step")
-    ensure("secrets" not in text.lower(), "the workflow names a secret")
+    ensure("pypa/gh-action-pypi-publish@" in text, "the workflow has no publish step")
+    ensure("tags: ['py-v*']" in text, "the workflow does not run on a py-v tag")
+    ensure(text.count("id-token: write") == 1, "id-token: write is not set exactly once")
+    ensure("secrets." not in text, "the workflow names a secret")
     for platform in PLATFORMS:
         ensure(f"os: {platform}\n" in text, f"platform {platform} is missing")
 
