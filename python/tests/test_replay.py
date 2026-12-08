@@ -7,7 +7,7 @@ import struct
 from pathlib import Path
 from typing import cast
 
-import pyrmqinfo as q
+import pyrmathqinfo as q
 import pytest
 
 ROW_COUNT = 1010

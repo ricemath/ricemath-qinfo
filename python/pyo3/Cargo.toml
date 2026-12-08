@@ -1,15 +1,15 @@
 [package]
-name = "pyrmqinfo-pyo3"
+name = "pyrmathqinfo-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The pyo3 extension module pyrmqinfo._native_pyo3 over the ricemath-qinfo crate."
+description = "The pyo3 extension module pyrmathqinfo._native_pyo3 over the ricemath-qinfo crate."
 license = "MIT OR Apache-2.0"
 # Guard: refuses `cargo publish`.
 publish = false
 
 [lib]
-name = "pyrmqinfo_native_pyo3"
+name = "pyrmathqinfo_native_pyo3"
 crate-type = ["cdylib"]
 
 [dependencies]

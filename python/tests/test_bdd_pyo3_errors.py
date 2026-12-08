@@ -15,7 +15,7 @@ from types import ModuleType
 from typing import cast
 
 import pytest
-from pyrmqinfo import _native
+from pyrmathqinfo import _native
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).resolve().parent / "features" / "pyo3_errors.feature"
@@ -32,12 +32,12 @@ def ensure(condition: object, message: str = "comparison failed") -> None:
 
 
 def native_pyo3() -> ModuleType:
-    """Load the built module from RICEMATH_QINFO_PYO3 as pyrmqinfo._native_pyo3."""
+    """Load the built module from RICEMATH_QINFO_PYO3 as pyrmathqinfo._native_pyo3."""
     path = os.environ.get("RICEMATH_QINFO_PYO3")
     if not path:
         pytest.fail("RICEMATH_QINFO_PYO3 must name the built pyo3 module (tools/gate.sh sets it)")
-    loader = importlib.machinery.ExtensionFileLoader("pyrmqinfo._native_pyo3", path)
-    spec = importlib.util.spec_from_loader("pyrmqinfo._native_pyo3", loader)
+    loader = importlib.machinery.ExtensionFileLoader("pyrmathqinfo._native_pyo3", path)
+    spec = importlib.util.spec_from_loader("pyrmathqinfo._native_pyo3", loader)
     if spec is None:
         pytest.fail(f"no module spec for {path}")
     module = importlib.util.module_from_spec(spec)
@@ -118,7 +118,7 @@ def test_pyo3_exception_classes_match_the_ctypes_error_classes() -> None:
     for name in CLASSES:
         ours, theirs = getattr(module, name), getattr(_native, name)
         ensure(ours.__name__ == theirs.__name__ == name, name)
-        ensure(ours.__module__ == "pyrmqinfo._native_pyo3", name)
+        ensure(ours.__module__ == "pyrmathqinfo._native_pyo3", name)
         ensure([b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__])
         for base in ours.__bases__:
             ensure(base is getattr(module, base.__name__, base), base.__name__)

@@ -1,6 +1,6 @@
 name: wheels
-# Platform wheels of the Python package pyrmqinfo, built by maturin: the abi3 pyo3 module
-# pyrmqinfo._native_pyo3 and the ctypes layer (the C library of capi/ in pyrmqinfo/_lib/).
+# Platform wheels of the Python package pyrmathqinfo, built by maturin: the abi3 pyo3 module
+# pyrmathqinfo._native_pyo3 and the ctypes layer (the C library of capi/ in pyrmathqinfo/_lib/).
 # Builds and tests only: no upload to a package index and no secret. The wheels are a workflow artifact.
 on:
   push:
@@ -46,8 +46,8 @@ jobs:
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-qinfo-capi
-          mkdir -p python/pyrmqinfo/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmqinfo/_lib/
+          mkdir -p python/pyrmathqinfo/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmathqinfo/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           command: build
@@ -57,8 +57,8 @@ jobs:
           # The manylinux container has Rust: build the C library there, so it links its glibc.
           before-script-linux: |
             cargo build --release --locked -p ricemath-qinfo-capi --manifest-path ../Cargo.toml
-            mkdir -p pyrmqinfo/_lib
-            cp ../target/release/${{ matrix.library }} pyrmqinfo/_lib/
+            mkdir -p pyrmathqinfo/_lib
+            cp ../target/release/${{ matrix.library }} pyrmathqinfo/_lib/
       - name: Install the wheel in a fresh virtual environment and replay the fixtures
         shell: bash
         run: |

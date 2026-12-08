@@ -159,7 +159,9 @@ See [PLAN.md](PLAN.md#sources-and-validation-routes).
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmqinfo`).
+The package `pyrmathqinfo` in `python/` binds the C library with ctypes (standard library only).
+It exposes the 31 functions in f64 and f32, replayed bit for bit against the fixtures.
+The PyPI package is `pyrmathqinfo` (`pip install pyrmathqinfo`): platform wheels with the C library inside.
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
@@ -180,6 +182,7 @@ Status: complete, not yet published. See [docs/go.md](docs/go.md).
 ### Perl
 
 The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Qinfo`).
+The Perl binding uses FFI::Platypus and the C library; it is not on CPAN.
 Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 
 ### Excel (Office add-in)
