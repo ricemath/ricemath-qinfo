@@ -155,6 +155,13 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
         errors.append("remove the 'owner: confirm the SHA' comment")
 
 
+def check_retired(text: str, name: str, errors: list[str]) -> None:
+    """Reject the macOS runners that GitHub retired (macos-13 and macos-14)."""
+    for number, line in enumerate(text.splitlines(), 1):
+        if RETIRED.search(line):
+            errors.append(f"{name}:{number}: retired runner macos-13 or macos-14; use macos-15-intel or macos-15")
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -163,6 +170,15 @@ def check(text: str) -> list[str]:
     check_trigger(top, errors)
     check_jobs(jobs, errors)
     check_pins(lines, errors)
+    check_retired(text, str(WORKFLOW), errors)
+    return errors
+
+
+def check_all_workflows() -> list[str]:
+    """Return the retired-runner errors of every workflow file under .github/workflows/."""
+    errors: list[str] = []
+    for path in sorted(WORKFLOW_DIR.glob("*.yml")):
+        check_retired(path.read_text(encoding="utf-8"), str(path), errors)
     return errors
 
 
