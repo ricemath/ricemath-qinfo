@@ -61,7 +61,13 @@ fn i_concurrence_large_product_state_column() {
 fn i_concurrence_small_reference_states() {
     let one = C::one();
     let product = [one, one, C::zero(), C::zero()];
-    assert_eq!(i_concurrence(2, 2, &product).unwrap().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        i_concurrence(2, 2, &product).unwrap().to_bits(),
+        0.0_f64.to_bits()
+    );
     let bell = [one, C::zero(), C::zero(), one];
-    assert_eq!(i_concurrence(2, 2, &bell).unwrap().to_bits(), 1.0_f64.to_bits());
+    assert_eq!(
+        i_concurrence(2, 2, &bell).unwrap().to_bits(),
+        1.0_f64.to_bits()
+    );
 }
