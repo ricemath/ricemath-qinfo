@@ -10,8 +10,8 @@ It works with CPython 3.11 and later.
 |---|---|---|---|
 | `ubuntu-24.04` | x86_64 | `manylinux_2_28_x86_64` | `libricemath_qinfo_capi.so` |
 | `ubuntu-24.04-arm` | aarch64 | `manylinux_2_28_aarch64` | `libricemath_qinfo_capi.so` |
-| `macos-13` | x86_64 | `macosx_<version>_x86_64` | `libricemath_qinfo_capi.dylib` |
-| `macos-14` | arm64 | `macosx_<version>_arm64` | `libricemath_qinfo_capi.dylib` |
+| `macos-15-intel` | x86_64 | `macosx_<version>_x86_64` | `libricemath_qinfo_capi.dylib` |
+| `macos-15` | arm64 | `macosx_<version>_arm64` | `libricemath_qinfo_capi.dylib` |
 | `windows-2022` | AMD64 | `win_amd64` | `ricemath_qinfo_capi.dll` |
 
 The workflow sets `manylinux: '2_28'` for the Linux wheels.
