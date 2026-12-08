@@ -1,5 +1,5 @@
-Feature: pyo3 exception classes of pyrmqinfo
-  The pyo3 module pyrmqinfo._native_pyo3 raises the same exception classes as the ctypes layer.
+Feature: pyo3 exception classes of pyrmathqinfo
+  The pyo3 module pyrmathqinfo._native_pyo3 raises the same exception classes as the ctypes layer.
   python/tests/test_bdd_pyo3_errors.py proves each scenario with the test of the same name.
 
   Scenario: pyo3 package is excluded from the root workspace
@@ -18,7 +18,7 @@ Feature: pyo3 exception classes of pyrmqinfo
 
   Scenario: pyo3 exception classes match the ctypes error classes
     Given the pyo3 module built in a development install
-    When pyrmqinfo._native_pyo3 is imported
+    When pyrmathqinfo._native_pyo3 is imported
     Then each exception class of the ctypes layer exists in it
     And it has the same name, the same base classes and the same fields
 
