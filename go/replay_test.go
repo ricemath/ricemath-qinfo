@@ -77,8 +77,8 @@ func flat[T Float](a []Complex[T]) []T {
 	}
 	return r
 }
-func split[X any](a []X, n int) ([]X, []X) { n = min(n, len(a)); return a[:n], a[n:] }
-func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
+func split[X any](a []X, n int) (head, tail []X) { n = min(n, len(a)); return a[:n], a[n:] }
+func zeros[T Float](n int) []Complex[T]          { return make([]Complex[T], n) }
 func subsystem(s string) Subsystem {
 	switch s {
 	case "A":

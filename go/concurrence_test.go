@@ -93,12 +93,12 @@ func pureConcurrenceProperties[T Float](t *testing.T) {
 		expectInput(t, e, "rho")
 	}
 	for _, dims := range [][2]int{{0, 1}, {2, 0}, {64, 2}} {
-		_, e := IConcurrence[T](dims[0], dims[1], nil)
+		_, err := IConcurrence[T](dims[0], dims[1], nil)
 		name := "db"
 		if dims[0] == 0 {
 			name = "da"
 		}
-		expectInput(t, e, name)
+		expectInput(t, err, name)
 	}
 	_, e = ConcurrencePure(zeros[T](4))
 	expectInput(t, e, "psi")
