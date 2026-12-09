@@ -26,9 +26,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-qinfo-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-qinfo.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-qinfo/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-qinfo/issues"
+  },
+  "keywords": ["quantum", "density-matrix", "entropy", "fidelity", "no-std", "webassembly", "wasm"],
   "engines": {
     "node": ">=22"
   }
