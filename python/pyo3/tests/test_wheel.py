@@ -11,12 +11,12 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmqinfo as q
+import pyrmathqinfo as q
 import pytest
-from pyrmqinfo import _bind, _measures
+from pyrmathqinfo import _bind, _measures
 
 ROOT = Path(__file__).resolve().parents[3]
-PLATFORMS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022")
+PLATFORMS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022")
 
 
 def ensure(condition: object, message: str) -> None:
@@ -34,10 +34,10 @@ def wheel_names() -> list[str]:
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, when pyrmqinfo is imported, then _native_pyo3 is in use."""
-    module = sys.modules.get("pyrmqinfo._native_pyo3")
-    ensure(module is not None, "pyrmqinfo._native_pyo3 is not imported")
-    ensure(q.NATIVE_PYO3 is module, "pyrmqinfo.NATIVE_PYO3 is not the compiled module")
+    """Given the installed wheel, when pyrmathqinfo is imported, then _native_pyo3 is in use."""
+    module = sys.modules.get("pyrmathqinfo._native_pyo3")
+    ensure(module is not None, "pyrmathqinfo._native_pyo3 is not imported")
+    ensure(q.NATIVE_PYO3 is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module")
     ensure(".abi3." in Path(str(module.__file__)).name, f"not an abi3 module: {module.__file__}")
     venv = Path(sys.prefix).resolve()
     ensure(venv in Path(str(module.__file__)).resolve().parents, "module not from the venv")
@@ -74,11 +74,11 @@ def test_errors_use_the_same_classes(name: str) -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     names = wheel_names()
-    ensure(any(n.startswith("pyrmqinfo/_native_pyo3.") and ".abi3." in n for n in names), names)
-    library = [n for n in names if n.startswith("pyrmqinfo/_lib/") and "qinfo_capi" in n]
+    ensure(any(n.startswith("pyrmathqinfo/_native_pyo3.") and ".abi3." in n for n in names), names)
+    library = [n for n in names if n.startswith("pyrmathqinfo/_lib/") and "qinfo_capi" in n]
     ensure(library, names)
     for part in ("_native.py", "_bind.py", "_measures.py", "_types.py", "__init__.py"):
-        ensure(f"pyrmqinfo/{part}" in names, f"the wheel has no pyrmqinfo/{part}")
+        ensure(f"pyrmathqinfo/{part}" in names, f"the wheel has no pyrmathqinfo/{part}")
 
 
 def test_pyproject_uses_maturin() -> None:
@@ -87,16 +87,18 @@ def test_pyproject_uses_maturin() -> None:
     ensure(data["build-system"]["build-backend"] == "maturin", "backend is not maturin")
     tool = data["tool"]["maturin"]
     ensure(tool["bindings"] == "pyo3", "bindings is not pyo3")
-    ensure(tool["module-name"] == "pyrmqinfo._native_pyo3", "wrong module-name")
+    ensure(tool["module-name"] == "pyrmathqinfo._native_pyo3", "wrong module-name")
     ensure("pyo3/abi3-py311" in tool["features"], "abi3 is not set")
 
 
-def test_wheels_workflow_builds_only() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds, with no publish or secret."""
+def test_wheels_workflow_publishes_on_py_tag() -> None:
+    """Given wheels.yml, when it is read, then maturin-action builds and a py-v tag publishes."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     ensure("PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text, "no action")
-    ensure("publish" not in text.lower(), "the workflow has a publish step")
-    ensure("secrets" not in text.lower(), "the workflow names a secret")
+    ensure("pypa/gh-action-pypi-publish@" in text, "the workflow has no publish step")
+    ensure("tags: ['py-v*']" in text, "the workflow does not run on a py-v tag")
+    ensure(text.count("id-token: write") == 1, "id-token: write is not set exactly once")
+    ensure("secrets." not in text, "the workflow names a secret")
     for platform in PLATFORMS:
         ensure(f"os: {platform}\n" in text, f"platform {platform} is missing")
 
@@ -104,5 +106,5 @@ def test_wheels_workflow_builds_only() -> None:
 def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it names pyo3 and the call overhead."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    ensure("pyrmqinfo._native_pyo3" in text, "docs/python.md does not name the pyo3 module")
+    ensure("pyrmathqinfo._native_pyo3" in text, "docs/python.md does not name the pyo3 module")
     ensure("call overhead" in text, "docs/python.md has no call-overhead note")

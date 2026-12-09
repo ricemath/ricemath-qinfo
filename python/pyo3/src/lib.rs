@@ -1,7 +1,7 @@
-//! The Python extension module `pyrmqinfo._native_pyo3`, part (a): the exception classes.
+//! The Python extension module `pyrmathqinfo._native_pyo3`, part (a): the exception classes.
 //!
 //! The classes have the names, the base classes and the instance fields of the error classes
-//! of the ctypes layer (`python/pyrmqinfo/_native.py`). A status number maps to the class
+//! of the ctypes layer (`python/pyrmathqinfo/_native.py`). A status number maps to the class
 //! that the ctypes layer raises for the same C status: kind 1 to `InvalidInputError`, kind 2
 //! to `NoValueError` and every other kind to the fallback class `QinfoError`.
 //!
@@ -18,7 +18,7 @@ use pyo3::types::{PyComplex, PyDict, PyFloat, PyTuple};
 use ricemath_qinfo::{Complex, Error, Float, MAX_DIM};
 
 /// The module name that Python imports.
-const MODULE: &str = "pyrmqinfo._native_pyo3";
+const MODULE: &str = "pyrmathqinfo._native_pyo3";
 
 /// Status kind of [`Error::InvalidInput`], as in the C library.
 const INVALID_INPUT: i32 = 1;
@@ -112,7 +112,7 @@ fn raise_core(module: &Bound<'_, PyModule>, kind: &str, position: i32) -> PyResu
     Err(status_error(module, code, field, reason)?)
 }
 
-/// The module `pyrmqinfo._native_pyo3`. Each class gets the bases named in its row, looked up
+/// The module `pyrmathqinfo._native_pyo3`. Each class gets the bases named in its row, looked up
 /// first in the module and then in `builtins`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

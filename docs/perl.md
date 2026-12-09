@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Qinfo` version 0.1.0 is a source distribution under `perl/`.
+`Math::RiceMath::Qinfo` version 0.1.1 is a source distribution under `perl/`.
 It is not on CPAN and has not been published. It exposes 54 functions, each
 with an f64 name and an `_f32` twin, over the local C library.
 

@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-qinfo"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Quantum information math: density matrices, entropy, fidelity, entanglement, Kraus channels and Haar sampling for f32/f64 in Rust. Supports no_std without allocation."
@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["quantum", "density-matrix", "entropy", "fidelity", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-qinfo-rust"
+repository = "https://github.com/ricemath/ricemath-qinfo"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",

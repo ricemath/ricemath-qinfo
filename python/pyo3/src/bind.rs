@@ -1,4 +1,4 @@
-//! The functions of `python/pyrmqinfo/_bind.py`: eigen, state, composite and PPT calls.
+//! The functions of `python/pyrmathqinfo/_bind.py`: eigen, state, composite and PPT calls.
 //!
 //! Each adapter sizes its output and work storage as the ctypes layer does, so that the core
 //! sees the same lengths and gives the same error.
@@ -40,7 +40,7 @@ fn g_hermitian_eigenvalues<T: Real>(m: &Module<'_>, d: i64, a: &Any<'_>) -> Out 
     vector(m.py(), &values)
 }
 
-/// Eigenvalues and eigenvectors, as an `Eigen` of `pyrmqinfo._types`.
+/// Eigenvalues and eigenvectors, as an `Eigen` of `pyrmathqinfo._types`.
 fn g_hermitian_eigen<T: Real>(m: &Module<'_>, d: i64, a: &Any<'_>) -> Out {
     let (n, _) = storage(&[d]);
     let a = complexes::<T>(a)?;
@@ -51,7 +51,7 @@ fn g_hermitian_eigen<T: Real>(m: &Module<'_>, d: i64, a: &Any<'_>) -> Out {
         ricemath_qinfo::hermitian_eigen(size(d), &a, &mut values, &mut vectors, &mut work)
     })?;
     let py = m.py();
-    let eigen = py.import("pyrmqinfo._types")?.getattr("Eigen")?;
+    let eigen = py.import("pyrmathqinfo._types")?.getattr("Eigen")?;
     let result = eigen.call1((vector(py, &values)?, matrix(py, &vectors)?))?;
     Ok(result.unbind())
 }
