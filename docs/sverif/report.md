@@ -22,11 +22,13 @@ Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed,
 | D3.1 (purity d = 0, 1, 65), D3.4, D3.5, D3.12 (depolarize out), D3.14 (depolarize) | yes | tests renyi_alpha_errors, renyi_alpha_one_is_continuous, shannon_errors, dimension_edges, out_slice_lengths, depolarize_p_edges |
 | D3.2, D3.3, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.13, D3.15, D3.16, D3.17 | SKIPPED | no probe written |
 | D4.1 to D4.20 | SKIPPED | no property test written, except D4.9 (partial trace keeps the trace: test partial_trace_keeps_trace, yes) |
-| D5.1 to D5.13 | SKIPPED | binding replay tests not read in this run (turn budget) |
-| D6.1, D6.2, D6.3, D6.4, D6.5, D6.6 | SKIPPED | only check_fn_docs.py (section check, ok) ran |
+| D5.1 to D5.13 | no | replays pass (Fix R2-3); named probes missing for some functions and error variants (open, B) |
+| D6.1, D6.4, D6.5 | yes | Fix R2-2 |
+| D6.2, D6.3, D6.6 | no | Fix R3-1 tests report 63 of 63 functions without a located citation, 59 of 63 without an f32 statement, 7 of 21 spec summaries differing (open, B) |
 | D6.7 | yes | grep above |
 | D7.1 | yes | gate: `python3 -I tools/check_fixtures.py` reports 5 files match MANIFEST |
-| D7.2, D7.3, D7.4, D7.5, D7.6 | SKIPPED | not checked independently |
+| D7.2, D7.4, D7.5 | yes | Fix R2-2 |
+| D7.3, D7.6 | no | Fix R3-2: 8 wider literal tolerances (3 with no reason); no mutants report for composite, distance, state, float, types (open, B) |
 | D7.7 | SKIPPED | gate ran through XLL static analysis, then exited 1: Wine could not create its server directory (`Read-only file system`). Full completion requires a writable Wine runtime; no gate check was weakened |
 
 ## Findings
