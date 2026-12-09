@@ -21,6 +21,8 @@ PIN = re.compile(
 USES = re.compile(r"^\s*(?:-\s+)?uses:")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH_ACTION = "pypa/gh-action-pypi-publish@"
+# A commit that does not exist in pypa/gh-action-pypi-publish; the release run failed on it.
+BAD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
 Jobs = list[tuple[str, list[str]]]
 
 # Each rule of the publish job: a regular expression that must match, and the error text.
@@ -157,6 +159,21 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
         errors.append("remove the 'owner: confirm the SHA' comment")
 
 
+def check_workflow_pins(text: str, name: str, errors: list[str]) -> None:
+    """Reject the commit that does not exist for the publish action, and any uses: sha that is not 40 lowercase hex."""
+    for number, line in enumerate(text.splitlines(), 1):
+        if re.match(r"^\s*#", line) or not USES.match(line):
+            continue
+        if BAD_PUBLISH_PIN in line:
+            errors.append(
+                f"{name}:{number}: pypa/gh-action-pypi-publish pins aef6c9b6, which does not exist; "
+                "use 7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3"
+            )
+        ref = re.search(r"@(\S+)", line)
+        if ref and not re.fullmatch(r"[0-9a-f]{40}", ref.group(1).split("#")[0].strip()):
+            errors.append(f"{name}:{number}: uses: sha must be 40 lowercase hex characters")
+
+
 def check_retired(text: str, name: str, errors: list[str]) -> None:
     """Reject the macOS runners that GitHub retired (macos-13 and macos-14)."""
     for number, line in enumerate(text.splitlines(), 1):
@@ -180,11 +197,37 @@ def check(text: str) -> list[str]:
 
 
 def check_all_workflows() -> list[str]:
-    """Return the retired-runner errors of every workflow file under .github/workflows/."""
+    """Return the retired-runner and action-pin errors of every workflow file under .github/workflows/."""
     errors: list[str] = []
     for path in sorted(WORKFLOW_DIR.glob("*.yml")):
-        check_retired(path.read_text(encoding="utf-8"), str(path), errors)
+        text = path.read_text(encoding="utf-8")
+        check_retired(text, str(path), errors)
+        check_workflow_pins(text, str(path), errors)
     return errors
+
+
+PIN_SELF_TESTS = (
+    ("bad publish pin", f"    - uses: {BAD_PUBLISH_PIN} # v1.14.3\n", False),
+    ("short sha", "    - uses: actions/checkout@3d3c42e5 # v7.0.1\n", False),
+    (
+        "correct file",
+        "    - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n",
+        True,
+    ),
+)
+
+
+def pin_self_test() -> list[str]:
+    """Return the failures of the action-pin rule on the three built-in samples."""
+    failures = []
+    for label, sample, should_pass in PIN_SELF_TESTS:
+        errors: list[str] = []
+        check_workflow_pins(sample, label, errors)
+        if should_pass and errors:
+            failures.append(f"pin rule rejected {label}: {errors}")
+        if not should_pass and not errors:
+            failures.append(f"pin rule did not reject {label}")
+    return failures
 
 
 MUTATIONS = (
@@ -225,7 +268,7 @@ def main() -> int:
     """Check the workflow, or run the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
-        failures = self_test(text)
+        failures = self_test(text) + pin_self_test()
         for failure in failures:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
         if failures:
