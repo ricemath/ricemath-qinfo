@@ -24,7 +24,7 @@ func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T
 	return nil
 }
 
-func ptSums[T Float](da, db int, rho, work []Complex[T]) (T, T, error) {
+func ptSums[T Float](da, db int, rho, work []Complex[T]) (negative, norm T, err error) {
 	var values [MaxDim]T
 	n, e := pptDims(da, db)
 	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), 2*n*n)); e != nil {

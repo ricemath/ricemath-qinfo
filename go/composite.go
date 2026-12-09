@@ -86,7 +86,7 @@ func PartialTraceMulti[T Float](dims []int, keep []bool, rho, out []Complex[T]) 
 // PermuteSubsystems writes P rho Pᵀ in rho units, output factor s from perm[s]; buffers must be disjoint. InvalidInputError checks positive dims with product<=MaxDim, complete perm, finite rho of length product², then out capacity product².
 func PermuteSubsystems[T Float](dims, perm []int, rho, out []Complex[T]) error {
 	n, e := checkDims(dims)
-	if e := firstError(e, invalidUnless(validPermutation(dims, perm), "perm", "need a permutation of the subsystems"), checkValues("rho", rho, n*n), checkRoom("out", len(out), n*n)); e != nil {
+	e = firstError(e, invalidUnless(validPermutation(dims, perm), "perm", "need a permutation of the subsystems"), checkValues("rho", rho, n*n), checkRoom("out", len(out), n*n))
 		return e
 	}
 	source := make([]int, n)

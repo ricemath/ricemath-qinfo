@@ -148,7 +148,7 @@ func MutualInformation[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 	return (a + b) - ab, e
 }
 
-func bipartiteEntropies[T Float](da, db int, rho, work []Complex[T]) (T, T, T, error) {
+func bipartiteEntropies[T Float](da, db int, rho, work []Complex[T]) (h, ha, hb T, err error) {
 	if e := firstError(checkDim("da", da), checkDim("db", db)); e != nil {
 		return 0, 0, 0, e
 	}

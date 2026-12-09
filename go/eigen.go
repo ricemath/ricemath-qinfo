@@ -11,7 +11,7 @@ func HermitianEigenvalues[T Float](d int, a []Complex[T], values []T, work []Com
 
 // HermitianEigen returns a=V diag(lambda) V† with ascending values in a units and dimensionless vector columns.
 // InvalidInputError checks d, Hermitian a, values, vectors and work capacities; NoValueError means no convergence.
-func HermitianEigen[T Float](d int, a []Complex[T], values []T, vectors []Complex[T], work []Complex[T]) error {
+func HermitianEigen[T Float](d int, a []Complex[T], values []T, vectors, work []Complex[T]) error {
 	if e := firstError(checkSpectralInput("a", d, a), checkRoom("values", len(values), d), checkRoom("vectors", len(vectors), d*d), checkRoom("work", len(work), d*d)); e != nil {
 		return e
 	}
@@ -20,7 +20,7 @@ func HermitianEigen[T Float](d int, a []Complex[T], values []T, vectors []Comple
 
 // PsdSqrt writes V diag(sqrt(lambda)) V† in square-root input units, trimming eigenvalues at 8*d*eps*max|lambda|.
 // InvalidInputError checks d, Hermitian positive a, out capacity d² and work capacity 2*d²; NoValueError means no convergence.
-func PsdSqrt[T Float](d int, a []Complex[T], out []Complex[T], work []Complex[T]) error {
+func PsdSqrt[T Float](d int, a, out, work []Complex[T]) error {
 	if e := firstError(checkSpectralInput("a", d, a), checkRoom("out", len(out), d*d), checkRoom("work", len(work), 2*d*d)); e != nil {
 		return e
 	}
