@@ -8,12 +8,13 @@ func representDim(d int) (int, error) {
 }
 
 // SuperoperatorFromChoi reshuffles J to column-stacking S with S[(j*d+i)*D+l*d+k]=J[(k*d+i)*D+l*d+j], D=d², in input units. InvalidInputError checks d>=1 and d²<=MaxDim, exactly d⁴ finite choi entries, then out capacity d⁴. Tails are untouched; buffers must be disjoint.
-func SuperoperatorFromChoi[T Float](d int, choi []Complex[T], out []Complex[T]) error {
+func SuperoperatorFromChoi[T Float](d int, choi, out []Complex[T]) error {
 	block, e := representDim(d)
 	if e != nil {
 		return e
 	}
-	if e = firstError(checkValues("choi", choi, block*block), checkRoom("out", len(out), block*block)); e != nil {
+	e = firstError(checkValues("choi", choi, block*block), checkRoom("out", len(out), block*block))
+	if e != nil {
 		return e
 	}
 	for at := range block * block {
@@ -24,12 +25,13 @@ func SuperoperatorFromChoi[T Float](d int, choi []Complex[T], out []Complex[T]) 
 }
 
 // ChoiFromSuperoperator applies the inverse column-stacking reshuffle J[(i*d+k)*D+j*d+l]=S[(l*d+k)*D+j*d+i], in input units. InvalidInputError checks d>=1 and d²<=MaxDim, exactly d⁴ finite superop entries, then out capacity d⁴. Tails are untouched; buffers must be disjoint.
-func ChoiFromSuperoperator[T Float](d int, superop []Complex[T], out []Complex[T]) error {
+func ChoiFromSuperoperator[T Float](d int, superop, out []Complex[T]) error {
 	block, e := representDim(d)
 	if e != nil {
 		return e
 	}
-	if e = checkValues("superop", superop, block*block); e != nil {
+	e = checkValues("superop", superop, block*block)
+	if e != nil {
 		return e
 	}
 	return SuperoperatorFromChoi(d, superop, out)
@@ -40,7 +42,8 @@ func choiDefect[T Float](d int, choi []Complex[T], unital bool) (T, error) {
 	if e != nil {
 		return 0, e
 	}
-	if e = checkValues("choi", choi, block*block); e != nil {
+	e = checkValues("choi", choi, block*block)
+	if e != nil {
 		return 0, e
 	}
 	defect := T(0)
@@ -85,7 +88,8 @@ func krausRepresentation[T Float](d int, kraus, out []Complex[T], super bool) er
 	if e != nil {
 		return e
 	}
-	if e = firstError(checkKraus(d, kraus), checkRoom("out", len(out), block*block)); e != nil {
+	e = firstError(checkKraus(d, kraus), checkRoom("out", len(out), block*block))
+	if e != nil {
 		return e
 	}
 	clear(out[:block*block])
@@ -121,7 +125,9 @@ func ptmColumn[T Float](n, b, d int, kraus []Complex[T], out []T, work []Complex
 			pauli[row*d+col] = z
 		}
 	}
-	_ = ApplyKraus(d, kraus, pauli, image, prod)
+	if e := ApplyKraus(d, kraus, pauli, image, prod); e != nil {
+		return
+	}
 	for a := range block {
 		var word [3]Pauli
 		for q := range n {
@@ -153,19 +159,21 @@ func PtmFromKraus[T Float](nQubits int, kraus []Complex[T], out []T, work []Comp
 }
 
 // KrausFromChoi writes sqrt(lambda)*unvec(v) in descending eigenvalue order, returning rank; units are square-root Choi units. InvalidInputError checks d>=1 and d²<=MaxDim, finite Hermitian choi, out capacity d⁴, work capacity 2d⁴, then positivity at cutoff 8d² eps max|lambda|. NoValueError means no convergence. Tails are untouched.
-func KrausFromChoi[T Float](d int, choi []Complex[T], out, work []Complex[T]) (int, error) {
+func KrausFromChoi[T Float](d int, choi, out, work []Complex[T]) (int, error) {
 	block, e := representDim(d)
 	if e != nil {
 		return 0, e
 	}
 	wide := block * block
-	if e = firstError(checkHermitian("choi", block, choi), checkRoom("out", len(out), wide), checkRoom("work", len(work), 2*wide)); e != nil {
+	e = firstError(checkHermitian("choi", block, choi), checkRoom("out", len(out), wide), checkRoom("work", len(work), 2*wide))
+	if e != nil {
 		return 0, e
 	}
 	var buf [MaxDim]T
 	values := buf[:block]
 	vectors := work[wide : 2*wide]
-	if e = eigenLower(block, choi, values, vectors, work[:wide]); e != nil {
+	e = eigenLower(block, choi, values, vectors, work[:wide])
+	if e != nil {
 		return 0, e
 	}
 	top := T(0)
@@ -205,12 +213,13 @@ func dilationKraus[T Float](d int, kraus []Complex[T]) (int, error) {
 }
 
 // StinespringFromKraus writes V[(i*n+m)*d+j]=K_m[i*d+j], returning n, in Kraus units. InvalidInputError checks d in 1..MaxDim, nonempty finite d² Kraus blocks with d*n<=MaxDim, then out capacity len(kraus). Tails are untouched.
-func StinespringFromKraus[T Float](d int, kraus []Complex[T], out []Complex[T]) (int, error) {
+func StinespringFromKraus[T Float](d int, kraus, out []Complex[T]) (int, error) {
 	n, e := dilationKraus(d, kraus)
 	if e != nil {
 		return 0, e
 	}
-	if e = checkRoom("out", len(out), len(kraus)); e != nil {
+	e = checkRoom("out", len(out), len(kraus))
+	if e != nil {
 		return 0, e
 	}
 	for at, z := range kraus {
@@ -221,7 +230,7 @@ func StinespringFromKraus[T Float](d int, kraus []Complex[T], out []Complex[T]) 
 }
 
 // KrausFromStinespring writes K_m[i*d+j]=V[(i*n+m)*d+j] in dilation units; no isometry check is made. InvalidInputError checks d in 1..MaxDim, positive n with d*n<=MaxDim, exactly n*d² finite v entries, then out capacity len(v). Tails are untouched.
-func KrausFromStinespring[T Float](d, n int, v []Complex[T], out []Complex[T]) error {
+func KrausFromStinespring[T Float](d, n int, v, out []Complex[T]) error {
 	if e := checkDim("d", d); e != nil {
 		return e
 	}
@@ -244,7 +253,8 @@ func ComplementaryChannel[T Float](d int, kraus, rho, out, work []Complex[T]) (i
 	if e != nil {
 		return 0, e
 	}
-	if e = firstError(checkValues("rho", rho, d*d), checkRoom("out", len(out), n*n), checkRoom("work", len(work), len(kraus))); e != nil {
+	e = firstError(checkValues("rho", rho, d*d), checkRoom("out", len(out), n*n), checkRoom("work", len(work), len(kraus)))
+	if e != nil {
 		return 0, e
 	}
 	for m := range n {
