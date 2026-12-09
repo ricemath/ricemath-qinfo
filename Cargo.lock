@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-qinfo-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-qinfo",
 ]
 
 [[package]]
 name = "ricemath-qinfo-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-qinfo",
  "ricemath-qinfo-capi",

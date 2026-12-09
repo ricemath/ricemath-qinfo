@@ -10,8 +10,8 @@ It works with CPython 3.11 and later.
 |---|---|---|---|
 | `ubuntu-24.04` | x86_64 | `manylinux_2_28_x86_64` | `libricemath_qinfo_capi.so` |
 | `ubuntu-24.04-arm` | aarch64 | `manylinux_2_28_aarch64` | `libricemath_qinfo_capi.so` |
-| `macos-13` | x86_64 | `macosx_<version>_x86_64` | `libricemath_qinfo_capi.dylib` |
-| `macos-14` | arm64 | `macosx_<version>_arm64` | `libricemath_qinfo_capi.dylib` |
+| `macos-15-intel` | x86_64 | `macosx_<version>_x86_64` | `libricemath_qinfo_capi.dylib` |
+| `macos-15` | arm64 | `macosx_<version>_arm64` | `libricemath_qinfo_capi.dylib` |
 | `windows-2022` | AMD64 | `win_amd64` | `ricemath_qinfo_capi.dll` |
 
 The workflow sets `manylinux: '2_28'` for the Linux wheels.
@@ -42,7 +42,7 @@ The job keeps the wheel as a workflow artifact with the name `wheels-<runner>-<a
 ## How a release is made
 
 The workflow builds the wheels and publishes them to PyPI when you push a tag that matches `py-v*`.
-The tag `py-v<version>` must name the `version` in `python/pyproject.toml`, for example `py-v0.1.0` for version `0.1.0`.
+The tag `py-v<version>` must name the `version` in `python/pyproject.toml`, for example `py-v0.1.1` for version `0.1.1`.
 The Rust tag `v*` does not start the workflow.
 A run that you start by hand (`workflow_dispatch`) builds the wheels only.
 
