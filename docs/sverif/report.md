@@ -218,3 +218,22 @@ The conflict markers that an earlier merge left in this file were removed; the t
 No check shows the code to be wrong. Open items are missing checks or documentation, not failed values.
 
 SVERIF: B 2026-12-09 966a9e3d
+
+## Fix R3-3 (QINFO-SVERIF-FIX-R3-3): named probes for the names of Fix R2-3, finding F2
+
+Test `d5_named_probes_reduce_entries` (tests/sverif.rs) runs a named probe for each entry that Fix R2-3 lists. A probe
+names a function when the binding source spells it (snake, camel or upper case) or, for the bindings that replay the
+fixture stream by function name (WebAssembly, Excel), when the stream holds a row for it. It names an error variant when
+that stream holds an error row with the variant. The test checks that the lines below match, and that fewer entries
+remain than in Fix R2-3. The replays are unchanged and still pass. An entry that remains is a missing
+named probe in that binding, not a failed replay; the grade effect keeps F2 at B.
+
+- C library (`capi/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- WebAssembly (`wasm/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- Python (`python/tests`): functions not named: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, superoperator_from_choi, trace_preserving_defect, unital_defect; error variants not named: none; grade effect: B (F2, missing check).
+- Go pure (`go`): functions not named: none; error variants not named: none; grade effect: none.
+- Go cgo (`go/cgo`): functions not named: none; error variants not named: none; grade effect: none.
+- Perl (`perl/t`): functions not named: none; error variants not named: NoValue; grade effect: B (F2, missing check).
+- MATLAB (`matlab/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Excel (`excel/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
