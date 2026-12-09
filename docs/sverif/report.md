@@ -246,3 +246,21 @@ D7.3 result: no (open, B). 8 wider literals and 9 within literals are listed; th
 Mutants coverage (D7.6). `grep -ohE 'src/[a-z_]+\.rs' docs/mutants/*.md | sort -u` lists the modules named in the 9 reports: bloch, channel, complex, concurrence, eigen, entropy, error, haar, lib, matrix, ppt, represent. Modules in src/ with no mutants report: composite, distance, state, float, types. Earlier text of this report said bloch, concurrence and haar had none; those three are named in reports 3, 5, 7 and 4, so that line is out of date. Reports 3 to 8 were not read for a tool run here; 1-entropy-represent.md still says the tool was not run on this machine.
 
 D7.6 result: no (open, B): composite, distance, state, float and types have no report.
+
+## Recheck 3 (QINFO-SVERIF-4-RECHECK-3)
+
+Command: `cargo test --offline --test sverif`: 45 passed, 0 failed, 0 ignored. No test carries an ignore attribute, so no ignored test is left to turn on. Fix rows R3-1 and R3-2 added checks that report the gaps; they did not close them. Row R3-3 (named binding probes) is not merged in this base, so D5.x is unchanged.
+
+- F1, F3, Route X, D3, D4, D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4, D7.5: closed (yes), unchanged; the tests pass.
+- F2 (open, B):
+  - D6.2: 63 of 63 public functions have no citation with a read locator (test d6_2_functions_without_a_read_citation_are_reported).
+  - D6.3: 59 of 63 have no f32 statement (test d6_3_functions_without_an_f32_statement_are_reported).
+  - D6.6: 7 of 21 spec summaries differ from the docs (test d6_6_spec_summary_is_compared_with_the_docs).
+  - D7.3: wider literal tolerances with no reason: tests/eigen.rs:172, tests/hs_jensen_shannon.rs:91, tests/mutants_3_concurrence_entropy.rs:37.
+  - D7.6: no mutants report for composite, distance, state, float, types.
+  - D5.x: named-probe gaps of Fix R2-3 remain.
+- SKIPPED statements: none for a missing tool; no new value was drawn, so mpmath was not needed.
+
+No check shows the code to be wrong. Open items are missing documentation, reasons and reports.
+
+SVERIF: B 2026-12-09 28203723
