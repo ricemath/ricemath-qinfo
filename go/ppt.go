@@ -10,7 +10,8 @@ func pptDims(da, db int) (int, error) {
 // PartialTranspose writes rho with the chosen subsystem transposed, in rho units; it accepts non-Hermitian matrices. InvalidInputError checks da, db, product<=MaxDim, finite rho of length (da*db)², which (A or B), then out capacity (da*db)². The output tail is kept.
 func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T]) error {
 	n, e := pptDims(da, db)
-	if e := firstError(e, checkValues("rho", rho, n*n), invalidUnless(which == SubsystemA || which == SubsystemB, "which", "must be A or B"), checkRoom("out", len(out), n*n)); e != nil {
+	e = firstError(e, checkValues("rho", rho, n*n), invalidUnless(which == SubsystemA || which == SubsystemB, "which", "must be A or B"), checkRoom("out", len(out), n*n))
+	if e != nil {
 		return e
 	}
 	for at := range n * n {
@@ -27,7 +28,8 @@ func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T
 func ptSums[T Float](da, db int, rho, work []Complex[T]) (negative, norm T, err error) {
 	var values [MaxDim]T
 	n, e := pptDims(da, db)
-	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), 2*n*n)); e != nil {
+	e = firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), 2*n*n))
+	if e != nil {
 		return 0, 0, e
 	}
 	for at := range n * n {
@@ -73,7 +75,8 @@ func realignDims(da, db int) (int, error) {
 // Realign writes R[i*da+k,j*db+l]=rho[i*db+j,k*db+l], in rho units. InvalidInputError checks da, da²<=MaxDim, db, da*db<=MaxDim, Hermitian rho, then out capacity (da*db)². It reads the Hermitian lower triangle and keeps the output tail.
 func Realign[T Float](da, db int, rho, out []Complex[T]) error {
 	n, e := realignDims(da, db)
-	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("out", len(out), n*n)); e != nil {
+	e = firstError(e, checkHermitian("rho", n, rho), checkRoom("out", len(out), n*n))
+	if e != nil {
 		return e
 	}
 	width := db * db
@@ -88,7 +91,8 @@ func Realign[T Float](da, db int, rho, out []Complex[T]) error {
 func CcnrNorm[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 	n, e := realignDims(da, db)
 	d, width := da*da, db*db
-	if e := firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), n*n+2*d*d)); e != nil {
+	e = firstError(e, checkHermitian("rho", n, rho), checkRoom("work", len(work), n*n+2*d*d))
+	if e != nil {
 		return 0, e
 	}
 	r, gram, scratch := work[:n*n], work[n*n:n*n+d*d], work[n*n+d*d:]

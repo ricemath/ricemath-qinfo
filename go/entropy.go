@@ -169,14 +169,16 @@ func bipartiteEntropies[T Float](da, db int, rho, work []Complex[T]) (h, ha, hb 
 	if e != nil {
 		return 0, 0, 0, e
 	}
-	if e := PartialTrace(da, db, SubsystemB, cp, marginal); e != nil {
+	e = PartialTrace(da, db, SubsystemB, cp, marginal)
+	if e != nil {
 		return 0, 0, 0, e
 	}
 	b, e := VonNeumannEntropy(db, marginal[:db*db], scratch)
 	if e != nil {
 		return 0, 0, 0, e
 	}
-	if e := PartialTrace(da, db, SubsystemA, cp, marginal); e != nil {
+	e = PartialTrace(da, db, SubsystemA, cp, marginal)
+	if e != nil {
 		return 0, 0, 0, e
 	}
 	a, e := VonNeumannEntropy(da, marginal[:da*da], scratch)
