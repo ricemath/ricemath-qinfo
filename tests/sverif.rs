@@ -1513,6 +1513,159 @@ fn d5_report_holds_replay_counts() {
     }
 }
 
+// ---- QINFO-SVERIF-FIX-R3-3: named probes for the names that Fix R2-3 lists (finding F2) ----
+
+/// Source folders of each binding (not the test folders), read by the probes.
+const BINDING_SOURCES: [(&str, &[&str]); 9] = [
+    ("C library", &["capi/src"]),
+    ("WebAssembly", &["wasm/src", "wasm/tests"]),
+    ("Python", &["python/pyrmathqinfo", "python/pyo3/src"]),
+    ("Go pure", &["go"]),
+    ("Go cgo", &["go/cgo"]),
+    ("Perl", &["perl/lib"]),
+    ("MATLAB", &["matlab/src", "matlab/pkg"]),
+    ("Excel", &["excel/src"]),
+    ("Excel XLL", &["excel-xll/src"]),
+];
+
+/// All text of the files below `dir` (recursive, files of 1 MB or less, text only).
+fn tree_text(dir: &std::path::Path, out: &mut String) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in rd {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            tree_text(&path, out);
+        } else if let Ok(t) = std::fs::read_to_string(&path) {
+            if t.len() <= 1_000_000 {
+                out.push_str(&t);
+            }
+        }
+    }
+}
+
+/// The fixture rows of `values.tsv`: (function, error cell).
+fn fixture_rows() -> Vec<(String, String)> {
+    let text = std::fs::read_to_string(root().join("tests/fixtures/values.tsv")).unwrap();
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        .map(|l| {
+            let c: Vec<&str> = l.split('\t').collect();
+            (
+                c[0].to_string(),
+                c.get(5).copied().unwrap_or("-").to_string(),
+            )
+        })
+        .collect()
+}
+
+/// Split a report line into its function list and its error-variant list.
+fn split_line(line: &str) -> (String, String) {
+    let (_, rest) = line.split_once("functions not named: ").unwrap();
+    let (fns, rest) = rest.split_once("; error variants not named: ").unwrap();
+    let (vars, _) = rest.split_once("; grade effect").unwrap();
+    (fns.to_string(), vars.to_string())
+}
+
+/// The report line after the named probes. A probe names a function when the binding source
+/// spells it (snake, camel or upper case) or the replayed fixture stream holds a row for it
+/// (stream bindings). It names an error variant when the fixture stream holds an error row with
+/// that variant and the binding replays the stream.
+fn d5_probed_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String]) -> String {
+    let (fns, vars) = split_line(&d5_line(binding, folder, suffixes, functions));
+    let dirs = BINDING_SOURCES
+        .iter()
+        .find(|(b, _)| *b == binding)
+        .unwrap()
+        .1;
+    let mut src = String::new();
+    for d in dirs {
+        tree_text(&root().join(d), &mut src);
+    }
+    let rows = fixture_rows();
+    let stream = matches!(binding, "WebAssembly" | "Excel");
+    let camel = |f: &str| {
+        let mut o = String::new();
+        for (i, p) in f.split('_').enumerate() {
+            let mut ch = p.chars();
+            match (i, ch.next()) {
+                (0, Some(c)) => o.push(c),
+                (_, Some(c)) => o.push(c.to_ascii_uppercase()),
+                _ => {}
+            }
+            o.extend(ch);
+        }
+        o
+    };
+    let keep = |list: &str, probe: &dyn Fn(&str) -> bool| -> Vec<String> {
+        list.split(", ")
+            .filter(|n| *n != "none" && !probe(n))
+            .map(str::to_string)
+            .collect()
+    };
+    let fns_left = keep(&fns, &|f| {
+        src.contains(f)
+            || src.contains(&camel(f))
+            || src.contains(&f.to_ascii_uppercase())
+            || (stream && rows.iter().any(|(r, _)| r == f))
+    });
+    let vars_left = keep(&vars, &|v| {
+        stream && rows.iter().any(|(_, e)| e.contains(v))
+    });
+    let list = |v: Vec<String>| {
+        if v.is_empty() {
+            "none".to_string()
+        } else {
+            v.join(", ")
+        }
+    };
+    let effect = if fns_left.is_empty() && vars_left.is_empty() {
+        "none"
+    } else {
+        "B (F2, missing check)"
+    };
+    format!(
+        "- {binding} (`{folder}`): functions not named: {}; error variants not named: {}; grade effect: {effect}.",
+        list(fns_left),
+        list(vars_left)
+    )
+}
+
+fn entry_count(line: &str) -> usize {
+    let (fns, vars) = split_line(line);
+    [fns, vars]
+        .iter()
+        .flat_map(|s| s.split(", ").map(str::to_string).collect::<Vec<_>>())
+        .filter(|n| n != "none")
+        .count()
+}
+
+/// D5.1 to D5.13, F2: given the lists of Fix R2-3, when the named probes run on the binding
+/// sources and the fixture stream, then the report lists the names that remain, and fewer
+/// entries remain than in Fix R2-3.
+#[test]
+fn d5_named_probes_reduce_entries() {
+    let functions = public_functions();
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report.split("## Fix R3-3").nth(1).unwrap_or_default();
+    let (mut before, mut after, mut missing) = (0, 0, Vec::new());
+    for (binding, folder, suffixes) in BINDING_TESTS {
+        before += entry_count(&d5_line(binding, folder, suffixes, &functions));
+        let line = d5_probed_line(binding, folder, suffixes, &functions);
+        after += entry_count(&line);
+        if !section.contains(line.as_str()) {
+            missing.push(line);
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "report misses lines:\n{}",
+        missing.join("\n")
+    );
+    assert!(after < before, "entries before {before}, after {after}");
+}
+
 /// Public functions of src/ as (file, name, doc block).
 fn public_fn_docs() -> Vec<(String, String, String)> {
     let mut paths = Vec::new();

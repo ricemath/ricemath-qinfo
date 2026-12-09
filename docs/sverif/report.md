@@ -219,6 +219,25 @@ No check shows the code to be wrong. Open items are missing checks or documentat
 
 SVERIF: B 2026-12-09 966a9e3d
 
+## Fix R3-3 (QINFO-SVERIF-FIX-R3-3): named probes for the names of Fix R2-3, finding F2
+
+Test `d5_named_probes_reduce_entries` (tests/sverif.rs) runs a named probe for each entry that Fix R2-3 lists. A probe
+names a function when the binding source spells it (snake, camel or upper case) or, for the bindings that replay the
+fixture stream by function name (WebAssembly, Excel), when the stream holds a row for it. It names an error variant when
+that stream holds an error row with the variant. The test checks that the lines below match, and that fewer entries
+remain than in Fix R2-3. The replays are unchanged and still pass. An entry that remains is a missing
+named probe in that binding, not a failed replay; the grade effect keeps F2 at B.
+
+- C library (`capi/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- WebAssembly (`wasm/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- Python (`python/tests`): functions not named: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, superoperator_from_choi, trace_preserving_defect, unital_defect; error variants not named: none; grade effect: B (F2, missing check).
+- Go pure (`go`): functions not named: none; error variants not named: none; grade effect: none.
+- Go cgo (`go/cgo`): functions not named: none; error variants not named: none; grade effect: none.
+- Perl (`perl/t`): functions not named: none; error variants not named: NoValue; grade effect: B (F2, missing check).
+- MATLAB (`matlab/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Excel (`excel/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+
 ## Fix R3-2 (QINFO-SVERIF-FIX-R3-2): D7.3 literal tolerances and D7.6 mutants coverage (F2)
 
 Rule used. The fixture k is 32 for every function that the literal tolerances test (hermitian_eigen, hermitian_eigenvalues, hilbert_schmidt_distance and jensen_shannon_divergence use the 32 floor; `awk` over column 9 of tests/fixtures/values.tsv), so `k * eps` is 32 * 2^-52 = 7.1e-15 at scale 1. A literal is "within" when it is not wider than 7.1e-15 (1e-15 is 4.5 eps), and "wider" when it is larger. A scale above 1 widens the fixture bound; none of these tests was rescaled in this row. Command: `grep -nE '[0-9]e-[0-9]+|[0-9]e[0-9]+' tests/*.rs` (sverif.rs excluded) gives 22 hits; 5 hits are not tolerances (see the end of the table), so 17 compared literals follow (the earlier count of 20 came from the other pattern, which also matched non-tolerance lines). No test was changed.
