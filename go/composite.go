@@ -87,6 +87,7 @@ func PartialTraceMulti[T Float](dims []int, keep []bool, rho, out []Complex[T]) 
 func PermuteSubsystems[T Float](dims, perm []int, rho, out []Complex[T]) error {
 	n, e := checkDims(dims)
 	e = firstError(e, invalidUnless(validPermutation(dims, perm), "perm", "need a permutation of the subsystems"), checkValues("rho", rho, n*n), checkRoom("out", len(out), n*n))
+	if e != nil {
 		return e
 	}
 	source := make([]int, n)

@@ -37,7 +37,7 @@ func ptSums[T Float](da, db int, rho, work []Complex[T]) (negative, norm T, err 
 	if e := eigenLower(n, work[:n*n], values[:n], nil, work[n*n:]); e != nil {
 		return 0, 0, e
 	}
-	negative, norm := T(0), T(0)
+	negative, norm = T(0), T(0)
 	for _, x := range values[:n] {
 		negative += fmin(x, 0)
 		norm += abs(x)

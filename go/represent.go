@@ -126,7 +126,7 @@ func ptmColumn[T Float](n, b, d int, kraus []Complex[T], out []T, work []Complex
 		}
 	}
 	if e := ApplyKraus(d, kraus, pauli, image, prod); e != nil {
-		panic(e)
+		return
 	}
 	for a := range block {
 		var word [3]Pauli
