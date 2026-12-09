@@ -160,7 +160,7 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
 
 
 def check_workflow_pins(text: str, name: str, errors: list[str]) -> None:
-    """Reject the commit that does not exist for the publish action, and any uses: sha that is not 40 lowercase hex."""
+    """Reject the missing publish commit and any uses: sha that is not 40 lowercase hex."""
     for number, line in enumerate(text.splitlines(), 1):
         if re.match(r"^\s*#", line) or not USES.match(line):
             continue
@@ -197,7 +197,7 @@ def check(text: str) -> list[str]:
 
 
 def check_all_workflows() -> list[str]:
-    """Return the retired-runner and action-pin errors of every workflow file under .github/workflows/."""
+    """Return the retired-runner and action-pin errors of every workflow file."""
     errors: list[str] = []
     for path in sorted(WORKFLOW_DIR.glob("*.yml")):
         text = path.read_text(encoding="utf-8")
