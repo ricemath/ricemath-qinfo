@@ -1581,7 +1581,9 @@ fn d6_3_functions_without_an_f32_statement_are_reported() {
 #[test]
 fn d6_2_functions_without_a_read_citation_are_reported() {
     let docs = public_fn_docs();
-    let sources = ["Nielsen", "Watrous", "Wilde", "Peres", "Uhlmann", "Wootters", "Mezzadri"];
+    let sources = [
+        "Nielsen", "Watrous", "Wilde", "Peres", "Uhlmann", "Wootters", "Mezzadri",
+    ];
     let missing: Vec<String> = docs
         .iter()
         .filter(|(_, _, d)| {
