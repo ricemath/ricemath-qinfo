@@ -12,10 +12,12 @@ Usage: python3 -I tools/check_npm_workflow.py [PATH]
 import pathlib
 import re
 import sys
+from collections.abc import Callable
 
 DEFAULT = pathlib.Path(".github/workflows/npm.yml")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 JOB_IF = re.compile(r"^    if:")
+TAGS = re.compile(r"^\s*tags:")
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
 PIN = re.compile(r"[^@\s]+@[0-9a-f]{40}")
 PUBLISH = re.compile(r"\bnpm publish\b")
@@ -69,43 +71,36 @@ jobs:
 """
 
 
-def jobs(lines):
+def jobs(lines: list[str]) -> list[tuple[str, int, int]]:
     """Return (name, first line index, end line index) for each job under jobs:."""
-    found = []
+    found: list[list[object]] = []
     in_jobs = False
     for index, line in enumerate(lines):
         if line.rstrip() == "jobs:":
             in_jobs = True
             continue
-        if not in_jobs:
-            continue
-        match = JOB.match(line)
+        match = JOB.match(line) if in_jobs else None
         if match:
             if found:
                 found[-1][2] = index
             found.append([match.group(1), index, len(lines)])
-    return [tuple(item) for item in found]
+    return [(str(name), int(start), int(end)) for name, start, end in found]
 
 
-def check(text, name):
-    """Return a list of error strings, each naming the file and the line."""
-    lines = text.splitlines()
-    errors = []
-
-    def fail(index, message):
-        errors.append(f"{name}:{index + 1}: {message}")
-
-    if "workflow_dispatch:" not in lines and not any(
-        line.strip() == "workflow_dispatch:" for line in lines
-    ):
-        errors.append(f"{name}: trigger: workflow_dispatch is missing")
-    tag_lines = [i for i, line in enumerate(lines) if re.match(r"^\s*tags:", line)]
+def check_triggers(lines: list[str], fail: Callable[[int, str], None]) -> None:
+    """Check the workflow_dispatch trigger and the npm-v* tag pattern."""
+    if not any(line.strip() == "workflow_dispatch:" for line in lines):
+        fail(0, "trigger: workflow_dispatch is missing")
+    tag_lines = [i for i, line in enumerate(lines) if TAGS.match(line)]
     if not tag_lines:
-        errors.append(f"{name}: tag pattern: no tags trigger; it must be npm-v*")
+        fail(0, "tag pattern: no tags trigger; it must be npm-v*")
     for index in tag_lines:
         if re.findall(r"['\"]([^'\"]*)['\"]", lines[index]) != ["npm-v*"]:
             fail(index, "tag pattern: the tag trigger must be exactly npm-v*")
 
+
+def check_jobs(lines: list[str], fail: Callable[[int, str], None]) -> None:
+    """Check that each npm publish without --dry-run is gated to a tag in environment npm."""
     for job, start, end in jobs(lines):
         block = "\n".join(lines[start:end])
         condition = " ".join(lines[i] for i in range(start, end) if JOB_IF.match(lines[i]))
@@ -121,12 +116,22 @@ def check(text, name):
             if not ENVIRONMENT.search(block):
                 fail(index, f"job {job}: the publish has no environment: npm")
 
+
+def check(text: str, name: str) -> list[str]:
+    """Return a list of error strings, each naming the file and the line."""
+    lines = text.splitlines()
+    errors: list[str] = []
+
+    def fail(index: int, message: str) -> None:
+        errors.append(f"{name}:{index + 1}: {message}")
+
+    check_triggers(lines, fail)
+    check_jobs(lines, fail)
     if "wasm/js/package.json" not in text or not re.search(r"npm-v\$", text):
         errors.append(
             f"{name}: tag/version check missing: no step compares the tag with "
             "npm-v plus the version of wasm/js/package.json"
         )
-
     for index, line in enumerate(lines):
         match = USES.match(line)
         if match and not PIN.fullmatch(match.group(1)):
@@ -134,9 +139,9 @@ def check(text, name):
     return errors
 
 
-def self_test():
+def self_test() -> int:
     """Check that the good file passes and that each rule rejects its bad file."""
-    failures = []
+    failures: list[str] = []
     if check(GOOD, "good.yml"):
         failures.append("the good file was rejected")
     cases = (
@@ -173,7 +178,7 @@ def self_test():
         errors = check(GOOD.replace(old, new), "bad.yml")
         if not any(expected in error for error in errors):
             failures.append(f"{label}: expected an error with '{expected}', got {errors}")
-        elif not any(re.search(r"bad\.yml:\d+:|bad\.yml: ", error) for error in errors):
+        elif not any(error.startswith("bad.yml") for error in errors):
             failures.append(f"{label}: the error does not name the file")
     if failures:
         for failure in failures:
@@ -183,7 +188,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow file named by argv, or run the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     path = pathlib.Path(argv[1]) if len(argv) > 1 else DEFAULT
