@@ -22,11 +22,13 @@ Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed,
 | D3.1 (purity d = 0, 1, 65), D3.4, D3.5, D3.12 (depolarize out), D3.14 (depolarize) | yes | tests renyi_alpha_errors, renyi_alpha_one_is_continuous, shannon_errors, dimension_edges, out_slice_lengths, depolarize_p_edges |
 | D3.2, D3.3, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.13, D3.15, D3.16, D3.17 | SKIPPED | no probe written |
 | D4.1 to D4.20 | SKIPPED | no property test written, except D4.9 (partial trace keeps the trace: test partial_trace_keeps_trace, yes) |
-| D5.1 to D5.13 | SKIPPED | binding replay tests not read in this run (turn budget) |
-| D6.1, D6.2, D6.3, D6.4, D6.5, D6.6 | SKIPPED | only check_fn_docs.py (section check, ok) ran |
+| D5.1 to D5.13 | no | replays pass (Fix R2-3); named probes missing for some functions and error variants (open, B) |
+| D6.1, D6.4, D6.5 | yes | Fix R2-2 |
+| D6.2, D6.3, D6.6 | no | Fix R3-1 tests report 63 of 63 functions without a located citation, 59 of 63 without an f32 statement, 7 of 21 spec summaries differing (open, B) |
 | D6.7 | yes | grep above |
 | D7.1 | yes | gate: `python3 -I tools/check_fixtures.py` reports 5 files match MANIFEST |
-| D7.2, D7.3, D7.4, D7.5, D7.6 | SKIPPED | not checked independently |
+| D7.2, D7.4, D7.5 | yes | Fix R2-2 |
+| D7.3, D7.6 | no | Fix R3-2: 8 wider literal tolerances (3 with no reason); no mutants report for composite, distance, state, float, types (open, B) |
 | D7.7 | SKIPPED | gate ran through XLL static analysis, then exited 1: Wine could not create its server directory (`Read-only file system`). Full completion requires a writable Wine runtime; no gate check was weakened |
 
 ## Findings
@@ -263,3 +265,21 @@ D7.3 result: no (open, B). 8 wider literals and 9 within literals are listed; th
 Mutants coverage (D7.6). `grep -ohE 'src/[a-z_]+\.rs' docs/mutants/*.md | sort -u` lists the modules named in the 9 reports: bloch, channel, complex, concurrence, eigen, entropy, error, haar, lib, matrix, ppt, represent. Modules in src/ with no mutants report: composite, distance, state, float, types. Earlier text of this report said bloch, concurrence and haar had none; those three are named in reports 3, 5, 7 and 4, so that line is out of date. Reports 3 to 8 were not read for a tool run here; 1-entropy-represent.md still says the tool was not run on this machine.
 
 D7.6 result: no (open, B): composite, distance, state, float and types have no report.
+
+## Recheck 3 (QINFO-SVERIF-4-RECHECK-3)
+
+Command: `cargo test --offline --test sverif`: 45 passed, 0 failed, 0 ignored. No test carries an ignore attribute, so no ignored test is left to turn on. Fix rows R3-1 and R3-2 added checks that report the gaps; they did not close them. Row R3-3 (named binding probes) is not merged in this base, so D5.x is unchanged.
+
+- F1, F3, Route X, D3, D4, D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4, D7.5: closed (yes), unchanged; the tests pass.
+- F2 (open, B):
+  - D6.2: 63 of 63 public functions have no citation with a read locator (test d6_2_functions_without_a_read_citation_are_reported).
+  - D6.3: 59 of 63 have no f32 statement (test d6_3_functions_without_an_f32_statement_are_reported).
+  - D6.6: 7 of 21 spec summaries differ from the docs (test d6_6_spec_summary_is_compared_with_the_docs).
+  - D7.3: wider literal tolerances with no reason: tests/eigen.rs:172, tests/hs_jensen_shannon.rs:91, tests/mutants_3_concurrence_entropy.rs:37.
+  - D7.6: no mutants report for composite, distance, state, float, types.
+  - D5.x: named-probe gaps of Fix R2-3 remain.
+- SKIPPED statements: none for a missing tool; no new value was drawn, so mpmath was not needed.
+
+No check shows the code to be wrong. Open items are missing documentation, reasons and reports.
+
+SVERIF: B 2026-12-09 28203723
