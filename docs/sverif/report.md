@@ -123,7 +123,6 @@ The code is not shown wrong by any check; open items are missing checks, not fai
 
 SVERIF: B 2026-12-06 b9239c72
 
-<<<<<<< HEAD
 ## Fix R2 4 (QINFO-SVERIF-FIX-R2-4-ROUTE-X-AND-WINE)
 
 Base commit d634cb2d, 2026-12-07. This row changes tests only; no library code, fixture or gate check was changed.
@@ -131,7 +130,6 @@ Base commit d634cb2d, 2026-12-07. This row changes tests only; no library code, 
 - Route X (F2, D2): this box has scipy 1.16.3 and numpy 2.3.5 importable by `python3 -I` (mpmath 1.3.0). tools/sverif/fresh_points.py now writes the x column from `formulas.XROUTES` (read, not changed); a function with no X route (qubit_channel_kraus) keeps `-`. The rerun writes the same 105 rows with the same o column (compared field by field with the previous file); 93 rows have a route X value. The header line names the scipy and numpy versions. New test `fresh_points_route_x` in tests/sverif.rs checks that every row of a function with an X route has a value, that each value agrees with route O within `1e-6 * scale` (the `X_TOL` and `scale_of` of tools/oracle/gen_fixtures.py), and that at least 90 rows are checked. `cargo test --offline --test sverif`: 34 passed, 0 ignored. Route X is no longer SKIPPED.
 - D7.7 (Wine): this box has a writable Wine runtime. `nice -n 10 tools/gate.sh` ran every stage, including `XLL: UDF harness under wine` (Wine made its prefix under target/xll/wine; the harness took 10 s), exited 0 and printed `GATE GREEN` as its last line. No gate check was changed or skipped. D7.7 is no longer SKIPPED. (The first gate run of this row stopped at Clippy `doc_markdown` on the new test's doc comment; the comment was fixed and the gate was run again from the start.)
 - F2 still holds the other SKIPPED statements of Recheck 1 that this row does not cover (D1.8, D1.9, the D2 statement mapping, D5.x, D6.1 to D6.6, D7.2 to D7.6).
-=======
 ## Fix R2-2 (QINFO-SVERIF-FIX-R2-2): D1.8, D1.9, D6.1 to D6.6, D7.2 to D7.6
 
 `cargo test --offline --locked -j 2 --test sverif`: 27 passed, 0 failed, 0 ignored, 0.62 s.
@@ -200,4 +198,23 @@ grade to C or below.
 - Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
 
 Gate: `nice -n 10 tools/gate.sh` exited 0 with last line `GATE GREEN` (base 15c174cc). The XLL Wine harness ran, so D7.7 passed in this run.
->>>>>>> origin/dev-001
+
+## Recheck 2 (QINFO-SVERIF-4-RECHECK-2)
+
+Base commit 966a9e3d. `cargo test --offline --test sverif`: 42 passed, 0 failed, 0 ignored, 0.29 s.
+No test of tests/sverif.rs is ignored, so no `#[ignore]` was removed. No library code, generated value or tool was changed.
+The conflict markers that an earlier merge left in this file were removed; the text of both sides is kept.
+
+- F1 (closed, yes): unchanged; renyi_near_one_f32 and renyi_near_one_f64 pass.
+- F3 (closed, yes): unchanged; plan_lists_implemented_extensions passes.
+- Route X (closed, yes): fresh_points_route_x passes (Fix R2 4). D7.7 passed in the gate of Fix R2 4.
+- D3 (Cutoff, NoValue, other error variants): tests cutoff_rejects_below_and_zeroes_inside, no_value_is_reachable and hermitian_tolerance_edges pass; D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17 are closed (yes) for the variants these tests reach.
+- D4: tests d4_1_eigenvalues to d4_19_20_haar_and_invariance pass; closed (yes) for the properties they name.
+- D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4, D7.5: closed (yes, Fix R2-2).
+- F2 (open, B), still no or missing:
+  - D6.2 (no citation in function docs), D6.3 (f32 rule not stated per function), D6.6 (spec summary and formula not compared with docs), D7.3 (20 literal tolerances not compared with the fixture k), D7.6 (mutants reports exist for 3 groups only).
+  - D5.x: named-probe gaps listed in Fix R2-3. Replays pass; these are missing named probes, not failures.
+
+No check shows the code to be wrong. Open items are missing checks or documentation, not failed values.
+
+SVERIF: B 2026-12-09 966a9e3d
