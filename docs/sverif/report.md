@@ -237,3 +237,29 @@ named probe in that binding, not a failed replay; the grade effect keeps F2 at B
 - MATLAB (`matlab/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
 - Excel (`excel/tests`): functions not named: none; error variants not named: none; grade effect: none.
 - Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+
+## Fix R3-2 (QINFO-SVERIF-FIX-R3-2): D7.3 literal tolerances and D7.6 mutants coverage (F2)
+
+Rule used. The fixture k is 32 for every function that the literal tolerances test (hermitian_eigen, hermitian_eigenvalues, hilbert_schmidt_distance and jensen_shannon_divergence use the 32 floor; `awk` over column 9 of tests/fixtures/values.tsv), so `k * eps` is 32 * 2^-52 = 7.1e-15 at scale 1. A literal is "within" when it is not wider than 7.1e-15 (1e-15 is 4.5 eps), and "wider" when it is larger. A scale above 1 widens the fixture bound; none of these tests was rescaled in this row. Command: `grep -nE '[0-9]e-[0-9]+|[0-9]e[0-9]+' tests/*.rs` (sverif.rs excluded) gives 22 hits; 5 hits are not tolerances (see the end of the table), so 17 compared literals follow (the earlier count of 20 came from the other pattern, which also matched non-tolerance lines). No test was changed.
+
+| Line | Literal | Versus k = 32 | Reason |
+|---|---|---|---|
+| tests/eigen.rs:139 | 1e-15 | within | 4.5 eps, a tighter bound than the fixture |
+| tests/eigen.rs:172 | 1e-9 | wider | trace of a d(d-1)/2 sum for large d; about 4.5e6 eps; no spec reason is written in the test, open |
+| tests/hs_jensen_shannon.rs:91 | 1e-14 | wider | 45 eps, for inputs scaled by 1e-300 and 1e300; the quotient `h / magnitude` has no fixture row, open |
+| tests/mutants_1_entropy_represent.rs:85, 87 | 1e-12 | wider | 4503 eps, a mutant test of a value that must be zero; the absolute bound is wider than k |
+| tests/mutants_1_entropy_represent.rs:97, 100 | 1e-300 | within | exact-zero check (tighter than eps) |
+| tests/mutants_1_entropy_represent.rs:119 | 1e-14 | wider | 45 eps, one logarithm of 3 compared with a closed form |
+| tests/mutants_1_entropy_represent.rs:157 to 161 (5 literals) | 1e-15 | within | 4.5 eps, exact eigenvalues and vectors of a 2 by 2 case |
+| tests/mutants_2_ppt_channel.rs:122 | 1e-12 | wider | the test comment gives the reason: the eigen solver rounds the Gram eigenvalues |
+| tests/mutants_3_concurrence_entropy.rs:37 | 1e-14 | wider | 45 eps, no reason in the test, open |
+| tests/mutants_5_concurrence_channel.rs:31 | 1e-15 | within | 4.5 eps, one-sided bound |
+| tests/mutants_5_concurrence_channel.rs:34 | 1e-7 | wider | by design: the test comment says the gap is about 1.7e-7 (cutoff test), not an accuracy bound |
+
+Not tolerances: tests/eigen.rs:107 (`1e-300` is a floor on a divisor), tests/hs_jensen_shannon.rs:88 (input magnitudes), tests/replay_guard.rs:29 and :37 (perturbations that the guard must catch).
+
+D7.3 result: no (open, B). 8 wider literals and 9 within literals are listed; the wider rows 1e-9 (eigen.rs:172), 1e-14 (hs_jensen_shannon.rs:91, mutants_3:37) have no reason in the test. These are open findings, not wrong values.
+
+Mutants coverage (D7.6). `grep -ohE 'src/[a-z_]+\.rs' docs/mutants/*.md | sort -u` lists the modules named in the 9 reports: bloch, channel, complex, concurrence, eigen, entropy, error, haar, lib, matrix, ppt, represent. Modules in src/ with no mutants report: composite, distance, state, float, types. Earlier text of this report said bloch, concurrence and haar had none; those three are named in reports 3, 5, 7 and 4, so that line is out of date. Reports 3 to 8 were not read for a tool run here; 1-entropy-represent.md still says the tool was not run on this machine.
+
+D7.6 result: no (open, B): composite, distance, state, float and types have no report.
