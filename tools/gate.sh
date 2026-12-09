@@ -61,6 +61,10 @@ for (const name of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 WORKFLOW_PINS
 
+step "npm workflow: npm-v* tag, publish only on a tag in environment npm, dry run on manual run, version check, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
