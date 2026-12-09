@@ -39,11 +39,29 @@ test('package.json is publishable', () => {
   assert.equal(pkg.repository.directory, 'wasm/js');
 });
 
+test('package.json repository, homepage, bugs, keywords and version match the root Cargo.toml', () => {
+  const repo = cargoField('repository');
+  assert.ok(repo, 'root Cargo.toml repository');
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.ok(String(pkg.homepage ?? '').startsWith(repo), 'field homepage must start with the Cargo.toml repository');
+  assert.ok(String(pkg.bugs?.url ?? '').startsWith(repo), 'field bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'field keywords must be a non-empty list');
+  assert.equal(pkg.version, cargoVersion(), 'field version must equal the root Cargo.toml version');
+});
+
 function cargoVersion() {
-  const text = readFileSync(join(root, 'Cargo.toml'), 'utf8');
-  const match = text.match(/^version\s*=\s*"([^"]+)"/m);
+  const match = cargoText().match(/^version\s*=\s*"([^"]+)"/m);
   assert.ok(match, 'root Cargo.toml version');
   return match[1];
+}
+
+function cargoField(name) {
+  const match = cargoText().match(new RegExp(`^${name}\\s*=\\s*"([^"]+)"`, 'm'));
+  return match ? match[1] : null;
+}
+
+function cargoText() {
+  return readFileSync(join(root, 'Cargo.toml'), 'utf8');
 }
 
 test('npm pack tarball installs and load() works with and without bytes', async () => {
@@ -61,6 +79,11 @@ test('npm pack tarball installs and load() works with and without bytes', async 
   await writeFile(join(app, 'package.json'), JSON.stringify({ name: 'qinfo-package-test', private: true, type: 'module' }));
   execFileSync(npm, ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', tarball], { cwd: app, encoding: 'utf8', timeout: 30000 });
   const installed = join(app, 'node_modules', '@ricemath', 'qinfo');
+  for (const f of files) {
+    if (f === 'qinfo.wasm') continue;
+    const text = readFileSync(join(installed, f), 'utf8');
+    assert.ok(!text.includes('ricemath-qinfo-rust'), `tarball file ${f} must not name the old repository ricemath-qinfo-rust`);
+  }
   // Import by package name from inside the temporary project, as a user does.
   const probe = join(app, 'probe.mjs');
   await writeFile(probe, "export * from '@ricemath/qinfo';\n");

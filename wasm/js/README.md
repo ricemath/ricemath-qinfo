@@ -24,7 +24,7 @@ console.log(m.f64.purity(2, rho)); // 1
 `load()` fetches `qinfo.wasm` next to `qinfo.js`.
 
 The functions, the matrix layout and the errors are described in
-[docs/wasm.md](https://github.com/ricemath/ricemath-qinfo-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/wasm.md).
 
 ## Licence
 
