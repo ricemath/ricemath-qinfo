@@ -1512,3 +1512,153 @@ fn d5_report_holds_replay_counts() {
         );
     }
 }
+
+/// Public functions of src/ as (file, name, doc block).
+fn public_fn_docs() -> Vec<(String, String, String)> {
+    let mut paths = Vec::new();
+    files_under(&root().join("src"), &["rs"], &mut paths);
+    let mut out = Vec::new();
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            let Some(rest) = t
+                .strip_prefix("pub fn ")
+                .or_else(|| t.strip_prefix("pub const fn "))
+            else {
+                continue;
+            };
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                let p = prev.trim_start();
+                if p.starts_with("///") {
+                    doc.push(p);
+                } else if !p.starts_with("#[") {
+                    break;
+                }
+            }
+            doc.reverse();
+            let file = path.file_name().unwrap().to_string_lossy().into_owned();
+            out.push((file, name, doc.join("\n")));
+        }
+    }
+    out
+}
+
+/// Given the doc block of each public function, when the test reads it, then it reports the
+/// functions with no f32 statement (D6.3). The count is checked against docs/sverif/report.md.
+#[test]
+fn d6_3_functions_without_an_f32_statement_are_reported() {
+    let docs = public_fn_docs();
+    assert!(docs.len() >= 63, "public functions found: {}", docs.len());
+    let missing: Vec<String> = docs
+        .iter()
+        .filter(|(_, _, d)| !d.contains("f32"))
+        .map(|(f, n, _)| format!("{f}::{n}"))
+        .collect();
+    println!(
+        "D6.3: {} of {} public functions have no f32 statement: {}",
+        missing.len(),
+        docs.len(),
+        missing.join(", ")
+    );
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
+    let line = format!(
+        "{} of {} public functions have no f32 statement",
+        missing.len(),
+        docs.len()
+    );
+    assert!(report.contains(&line), "report.md does not record: {line}");
+}
+
+/// Given the doc block of each public function, when the test reads it, then it reports the
+/// functions with no citation that names a source and a locator (D6.2).
+#[test]
+fn d6_2_functions_without_a_read_citation_are_reported() {
+    let docs = public_fn_docs();
+    let sources = ["Nielsen", "Watrous", "Wilde", "Peres", "Uhlmann", "Wootters", "Mezzadri"];
+    let missing: Vec<String> = docs
+        .iter()
+        .filter(|(_, _, d)| {
+            let cites = d.contains("# References") || sources.iter().any(|s| d.contains(s));
+            !(cites && d.contains("locator"))
+        })
+        .map(|(f, n, _)| format!("{f}::{n}"))
+        .collect();
+    let line = format!(
+        "{} of {} public functions have no citation with a locator",
+        missing.len(),
+        docs.len()
+    );
+    println!("D6.2: {line}");
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
+    assert!(report.contains(&line), "report.md does not record: {line}");
+}
+
+/// Given each spec summary, when it is compared with the docs of the spec functions, then the
+/// words of the summary that no doc of those functions holds are reported (D6.6). The result
+/// line is checked against docs/sverif/report.md.
+#[test]
+fn d6_6_spec_summary_is_compared_with_the_docs() {
+    let docs = public_fn_docs();
+    let mut specs = Vec::new();
+    files_under(&root().join("spec"), &["yaml"], &mut specs);
+    let (mut yes, mut no) = (0, 0);
+    for path in specs {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let field = |key: &str| {
+            text.lines()
+                .find_map(|l| l.strip_prefix(key))
+                .unwrap_or("")
+                .trim()
+                .trim_matches('"')
+                .to_string()
+        };
+        let summary = field("summary:");
+        let functions = field("functions:");
+        let names: Vec<&str> = functions
+            .trim_matches(|c| c == '[' || c == ']')
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
+        if names.is_empty() || summary.is_empty() {
+            continue;
+        }
+        for n in &names {
+            assert!(
+                docs.iter().any(|(_, f, _)| f == n),
+                "{}: {n} has no public fn",
+                path.display()
+            );
+        }
+        let joined: String = docs
+            .iter()
+            .filter(|(_, n, _)| names.contains(&n.as_str()))
+            .map(|(_, _, d)| d.to_lowercase())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let absent: Vec<String> = summary
+            .to_lowercase()
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| w.len() >= 6)
+            .filter(|w| !joined.contains(w))
+            .map(str::to_string)
+            .collect();
+        if absent.is_empty() {
+            yes += 1;
+        } else {
+            no += 1;
+        }
+        println!("D6.6 {}: absent summary words {absent:?}", path.display());
+    }
+    let line = format!("D6.6 summary check: {yes} specs match, {no} specs differ");
+    println!("{line}");
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
+    assert!(report.contains(&line), "report.md does not record: {line}");
+}
