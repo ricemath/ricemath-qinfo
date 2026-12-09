@@ -1552,7 +1552,10 @@ fn fixture_rows() -> Vec<(String, String)> {
         .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
-            (c[0].to_string(), c.get(5).copied().unwrap_or("-").to_string())
+            (
+                c[0].to_string(),
+                c.get(5).copied().unwrap_or("-").to_string(),
+            )
         })
         .collect()
 }
@@ -1571,7 +1574,11 @@ fn split_line(line: &str) -> (String, String) {
 /// that variant and the binding replays the stream.
 fn d5_probed_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String]) -> String {
     let (fns, vars) = split_line(&d5_line(binding, folder, suffixes, functions));
-    let dirs = BINDING_SOURCES.iter().find(|(b, _)| *b == binding).unwrap().1;
+    let dirs = BINDING_SOURCES
+        .iter()
+        .find(|(b, _)| *b == binding)
+        .unwrap()
+        .1;
     let mut src = String::new();
     for d in dirs {
         tree_text(&root().join(d), &mut src);
@@ -1603,7 +1610,9 @@ fn d5_probed_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[S
             || src.contains(&f.to_ascii_uppercase())
             || (stream && rows.iter().any(|(r, _)| r == f))
     });
-    let vars_left = keep(&vars, &|v| stream && rows.iter().any(|(_, e)| e.contains(v)));
+    let vars_left = keep(&vars, &|v| {
+        stream && rows.iter().any(|(_, e)| e.contains(v))
+    });
     let list = |v: Vec<String>| {
         if v.is_empty() {
             "none".to_string()
@@ -1649,6 +1658,10 @@ fn d5_named_probes_reduce_entries() {
             missing.push(line);
         }
     }
-    assert!(missing.is_empty(), "report misses lines:\n{}", missing.join("\n"));
+    assert!(
+        missing.is_empty(),
+        "report misses lines:\n{}",
+        missing.join("\n")
+    );
     assert!(after < before, "entries before {before}, after {after}");
 }
