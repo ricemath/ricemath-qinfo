@@ -73,7 +73,7 @@ PUBLISH_IF = (
     "    if: github.event_name == 'push' && github.ref_type == 'tag' && "
     "startsWith(github.ref_name, 'npm-v')"
 )
-GOOD = GOOD.replace("@@IF@@", PUBLISH_IF)
+GOOD = GOOD.replace("    @@IF@@", PUBLISH_IF)
 
 
 def jobs(lines: list[str]) -> list[tuple[str, int, int]]:
