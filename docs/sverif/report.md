@@ -221,7 +221,7 @@ SVERIF: B 2026-12-09 966a9e3d
 
 ## Fix R3-2 (QINFO-SVERIF-FIX-R3-2): D7.3 literal tolerances and D7.6 mutants coverage (F2)
 
-Rule used. The fixture k is 32 for every function that the literal tolerances test (hermitian_eigen, hermitian_eigenvalues, hilbert_schmidt_distance and jensen_shannon_divergence use the 32 floor; `awk` over column 9 of tests/fixtures/values.tsv), so `k * eps` is 32 * 2^-52 = 7.1e-15 at scale 1. A literal is "within" when it is not wider than 7.1e-15 (1e-15 is 4.5 eps), and "wider" when it is larger. A scale above 1 widens the fixture bound; none of these tests was rescaled in this row. Command: `grep -nE '[0-9]e-[0-9]+|[0-9]e[0-9]+' tests/*.rs` (sverif.rs excluded) gives 22 hits; 3 are not tolerances (see the end of the table), so 19 compared literals follow (the earlier count of 20 came from the other pattern). No test was changed.
+Rule used. The fixture k is 32 for every function that the literal tolerances test (hermitian_eigen, hermitian_eigenvalues, hilbert_schmidt_distance and jensen_shannon_divergence use the 32 floor; `awk` over column 9 of tests/fixtures/values.tsv), so `k * eps` is 32 * 2^-52 = 7.1e-15 at scale 1. A literal is "within" when it is not wider than 7.1e-15 (1e-15 is 4.5 eps), and "wider" when it is larger. A scale above 1 widens the fixture bound; none of these tests was rescaled in this row. Command: `grep -nE '[0-9]e-[0-9]+|[0-9]e[0-9]+' tests/*.rs` (sverif.rs excluded) gives 22 hits; 5 hits are not tolerances (see the end of the table), so 17 compared literals follow (the earlier count of 20 came from the other pattern, which also matched non-tolerance lines). No test was changed.
 
 | Line | Literal | Versus k = 32 | Reason |
 |---|---|---|---|
@@ -237,9 +237,9 @@ Rule used. The fixture k is 32 for every function that the literal tolerances te
 | tests/mutants_5_concurrence_channel.rs:31 | 1e-15 | within | 4.5 eps, one-sided bound |
 | tests/mutants_5_concurrence_channel.rs:34 | 1e-7 | wider | by design: the test comment says the gap is about 1.7e-7 (cutoff test), not an accuracy bound |
 
-Not tolerances: tests/eigen.rs:107 (`1e-300` is a floor on a divisor), tests/hs_jensen_shannon.rs:88 (input magnitudes), tests/replay_guard.rs:29 and :37 (perturbations that the guard must catch). The two hits of replay_guard are counted here as one group of 4 non-tolerance lines with eigen.rs:107 and hs_jensen_shannon.rs:88.
+Not tolerances: tests/eigen.rs:107 (`1e-300` is a floor on a divisor), tests/hs_jensen_shannon.rs:88 (input magnitudes), tests/replay_guard.rs:29 and :37 (perturbations that the guard must catch).
 
-D7.3 result: no (open, B). 9 wider rows and 10 within rows are listed; the wider rows 1e-9 (eigen.rs:172), 1e-14 (hs_jensen_shannon.rs:91, mutants_3:37) have no reason in the test. These are open findings, not wrong values.
+D7.3 result: no (open, B). 8 wider literals and 9 within literals are listed; the wider rows 1e-9 (eigen.rs:172), 1e-14 (hs_jensen_shannon.rs:91, mutants_3:37) have no reason in the test. These are open findings, not wrong values.
 
 Mutants coverage (D7.6). `grep -ohE 'src/[a-z_]+\.rs' docs/mutants/*.md | sort -u` lists the modules named in the 9 reports: bloch, channel, complex, concurrence, eigen, entropy, error, haar, lib, matrix, ppt, represent. Modules in src/ with no mutants report: composite, distance, state, float, types. Earlier text of this report said bloch, concurrence and haar had none; those three are named in reports 3, 5, 7 and 4, so that line is out of date. Reports 3 to 8 were not read for a tool run here; 1-entropy-represent.md still says the tool was not run on this machine.
 
