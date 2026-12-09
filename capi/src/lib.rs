@@ -506,7 +506,7 @@ pub extern "C" fn rm_qinfo_error_kind_name(code: i32) -> *const c_char {
     at(&names, code & 255).unwrap_or(c"unknown").as_ptr()
 }
 
-const CORE_VERSION: &core::ffi::CStr = c"0.1.0";
+const CORE_VERSION: &core::ffi::CStr = c"0.1.1";
 
 /// The version of the core library, a static string.
 #[unsafe(no_mangle)]

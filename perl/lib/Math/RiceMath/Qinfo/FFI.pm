@@ -6,7 +6,7 @@ use File::Basename qw(dirname);
 use File::Spec     ();
 use Math::RiceMath::Qinfo::Error;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my $HERE     = dirname( File::Spec->rel2abs(__FILE__) );
 my $DETAIL   = 'record(Math::RiceMath::Qinfo::FFI::Detail)*';

@@ -68,7 +68,7 @@ await test("Given valid or damaged manifests, when checked, then namespace, reso
     ['DefaultValue="QINFO"', 'DefaultValue="WRONG"'],
     ["/excel/src/functions.html", "/missing.html"],
     ["</OfficeApp>", "</Broken>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
   ]) {
     assert.ok(from !== undefined && to !== undefined);
     const dir = sandbox();

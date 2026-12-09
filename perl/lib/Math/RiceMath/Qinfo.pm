@@ -7,7 +7,7 @@ use Exporter 'import';
 use Math::RiceMath::Qinfo::Error;
 use Math::RiceMath::Qinfo::FFI;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 
 # One line for each function: name, one letter for each argument, the result letter, the arguments.
