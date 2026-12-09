@@ -1,7 +1,9 @@
 """Fresh oracle points for SVERIF-2: inputs that are not in tests/fixtures/.
 
-Route O comes from tools/oracle/formulas.py (read, not changed). scipy may be absent: then
-route X is skipped and a stub module lets the oracle import; every x column is '-'.
+Route O comes from tools/oracle/formulas.py (read, not changed). Route X is formulas.XROUTES
+(numpy and scipy in float64); a row whose function has no X route, or whose X route gives no
+value or a value of another length, has '-' in the x column. scipy may be absent: then route X
+is skipped and a stub module lets the oracle import; every x column is '-'.
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE]
 """
 
@@ -146,6 +148,20 @@ def extra_points(rng: "Random") -> Iterator[tuple[str, str, list[int], list[floa
         yield "haar_unitary", "-", [d], [f32(rng.gauss(0, 1)) for _ in range(2 * d * d)]
 
 
+def route_x(fn: str, var: str, ints: list[int], args: list[float], n: int) -> str:
+    """Return the route X field of a row: the float64 values, or '-' when there are none."""
+    x_fn = None if SCIPY_MISSING else formulas.XROUTES.get(fn)
+    if x_fn is None:
+        return "-"
+    try:
+        x = x_fn(var, ints, args)
+    except formulas.NoValueError:
+        return "-"
+    if x is None or len(x) != n:
+        return "-"
+    return ";".join(f"{float(v):.17g}" for v in x)
+
+
 def main() -> None:
     """Write reproducible fresh oracle points without invoking the crate."""
     ap = argparse.ArgumentParser()
@@ -170,15 +186,22 @@ def main() -> None:
             continue
         vals = formulas.ROUTES[fn][0](var, ints, args)
         o = ";".join(f"{float(v):.17g}" for v in vals)
-        rows.append("\t".join([fn, var, key[1], key[2], o, "-"]))
+        x = route_x(fn, var, ints, args, len(vals))
+        rows.append("\t".join([fn, var, key[1], key[2], o, x]))
     ns.out.parent.mkdir(parents=True, exist_ok=True)
     with ns.out.open("w", encoding="utf-8") as fh:
         fh.write(
             f"# generator: tools/sverif/fresh_points.py 2026-12-06 "
             f"mpmath {mp.__version__} upstream {upstream}\n"
         )
-        route_x = "SKIPPED: scipy not installed" if SCIPY_MISSING else "not used here"
-        fh.write(f"# route X (scipy): {route_x}\n")
+        if SCIPY_MISSING:
+            x_note = "SKIPPED: scipy not installed"
+        else:
+            scipy = importlib.import_module("scipy")
+            numpy = importlib.import_module("numpy")
+            x_rows = sum(1 for r in rows if not r.endswith("\t-"))
+            x_note = f"scipy {scipy.__version__} numpy {numpy.__version__}, {x_rows} rows"
+        fh.write(f"# route X (scipy): {x_note}\n")
         fh.write("function\tvariant\tints\targs\to\tx\n")
         fh.write("\n".join(rows) + "\n")
     print("rows:", len(rows))
