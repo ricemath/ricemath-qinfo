@@ -1,7 +1,7 @@
 package qinfo
 
 // DensityFromKet writes out[i*d+j]=ket[i]*conj(ket[j]), in squared amplitude units, without normalization. InvalidInputError checks d in 1..MaxDim, exactly d finite ket entries, then out capacity d²; tails are untouched.
-func DensityFromKet[T Float](d int, ket []Complex[T], out []Complex[T]) error {
+func DensityFromKet[T Float](d int, ket, out []Complex[T]) error {
 	if e := firstError(checkDim("d", d), checkValues("ket", ket, d), checkRoom("out", len(out), d*d)); e != nil {
 		return e
 	}
