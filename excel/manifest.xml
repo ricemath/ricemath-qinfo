@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
   <Id>6d4e9f12-73c8-4b0d-92a6-5f018c7e234b</Id>
-  <Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName>
+  <Version>0.1.1.0</Version><ProviderName>ricemath</ProviderName>
   <DefaultLocale>en-US</DefaultLocale><DisplayName DefaultValue="ricemath QINFO"/>
   <Description DefaultValue="Quantum information functions powered by WebAssembly."/>
   <Hosts><Host Name="Workbook"/></Hosts>
