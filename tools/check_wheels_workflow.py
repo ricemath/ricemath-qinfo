@@ -23,6 +23,7 @@ JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH_ACTION = "pypa/gh-action-pypi-publish@"
 # A commit that does not exist in pypa/gh-action-pypi-publish; the release run failed on it.
 BAD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
+GOOD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
 Jobs = list[tuple[str, list[str]]]
 
 # Each rule of the publish job: a regular expression that must match, and the error text.
@@ -166,7 +167,7 @@ def check_workflow_pins(text: str, name: str, errors: list[str]) -> None:
             continue
         if BAD_PUBLISH_PIN in line:
             errors.append(
-                f"{name}:{number}: pypa/gh-action-pypi-publish pins aef6c9b6, which does not exist; "
+                f"{name}:{number}: publish action pins aef6c9b6, which does not exist; "
                 "use 7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3"
             )
         ref = re.search(r"@(\S+)", line)
@@ -211,7 +212,7 @@ PIN_SELF_TESTS = (
     ("short sha", "    - uses: actions/checkout@3d3c42e5 # v7.0.1\n", False),
     (
         "correct file",
-        "    - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n",
+        f"    - uses: {GOOD_PUBLISH_PIN} # v1.14.3\n",
         True,
     ),
 )
