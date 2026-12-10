@@ -184,7 +184,9 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (`go/`, package `qinfo`).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Status: complete, not yet published.
+Install: `go get ricemath.com/qinfo@latest`. Documentation: https://pkg.go.dev/ricemath.com/qinfo.
+See [docs/go.md](docs/go.md).
 
 ### Perl
 

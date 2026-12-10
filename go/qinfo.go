@@ -1,6 +1,3 @@
-// Package qinfo provides quantum information math for small dense systems.
-// It ports the Rust crate ricemath-qinfo in this repository. Matrices use
-// row-major entries and entropies are measured in bits, as in src/lib.rs.
 package qinfo
 
 // Version is the version of the Rust crate ported by this module.
