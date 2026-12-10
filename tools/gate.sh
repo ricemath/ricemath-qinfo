@@ -328,7 +328,8 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   )
 }
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 # Keep Go tool caches in the workspace. A shared home cache is not always
 # writable, and golangci-lint's lock lives there, so two gates exit 3.
 export GOCACHE="$PWD/target/go-build"
@@ -338,37 +339,55 @@ mkdir -p "$GOCACHE" "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
+for fx in go/testdata/fixtures/*; do
+  base=$(basename "$fx")
+  cmp -s "$fx" "tests/fixtures/$base" || fail "fixture copy differs: $fx and tests/fixtures/$base"
+done
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
 # Another gate may hold the linter lock and exit 3. The serial flag waits inside
 # one process; if that process still loses the race, wait and try again.
 gcl_status=3
 for _gcl_attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
   set +e
-  (cd go && golangci-lint run --allow-serial-runners ./...)
+  (cd go && golangci-lint run --build-tags ricemath_capi --allow-serial-runners ./...)
   gcl_status=$?
   set -e
   if [ "$gcl_status" -ne 3 ]; then
     break
   fi
-  sleep 2
+  read -r -t 2 <> <(:) || true
 done
 if [ "$gcl_status" -ne 0 ]; then
   exit "$gcl_status"
 fi
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+step "Go: the module alone (a copy of go/ outside the repository)"
+go_tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+(
+  cd "$go_tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/qinfo
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+rm -rf "$go_tmp"
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"

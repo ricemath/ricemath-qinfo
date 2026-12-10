@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
+	"ricemath.com/qinfo/internal/fixture"
 )
 
 func TestComplexArithmetic(t *testing.T) {
@@ -39,7 +39,7 @@ func TestComplexModulusAndFlags(t *testing.T) {
 
 func TestComplexFixtureReplay(t *testing.T) {
 	for _, file := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + file)
+		table, err := fixture.Read("testdata/fixtures/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}

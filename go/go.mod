@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-qinfo-rust/go
+module ricemath.com/qinfo
 
 go 1.24

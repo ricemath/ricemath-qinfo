@@ -13,7 +13,7 @@ func distanceReplay[T Float](t *testing.T) {
 		{"fidelity": Fidelity[T], "trace_distance": TraceDistance[T], "bures_distance": BuresDistance[T]},
 		{"jensen_shannon_divergence": JensenShannonDivergence[T], "hilbert_schmidt_distance": func(d int, r, s, _ []Complex[T]) (T, error) { return HilbertSchmidtDistance(d, r, s) }},
 	} {
-		path := []string{replayPath[T](), dataPath[T]("hs_jensen_shannon")}[group]
+		path := []string{replayPath[T](), dataPath[T](t, "hs_jensen_shannon")}[group]
 		total := 0
 		for name, f := range names {
 			r := replay(t, path, name, func(_ string, i []int, a []T) ([]T, error) {

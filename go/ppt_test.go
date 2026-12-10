@@ -10,7 +10,7 @@ func TestLogNegativityCcnrNormPartialTransposeRealignReplay(t *testing.T) {
 
 func pptReplay[T Float](t *testing.T) {
 	for group, names := range [][]string{{"partial_transpose", "negativity", "log_negativity"}, {"realign", "ccnr_norm"}} {
-		path := []string{replayPath[T](), dataPath[T]("realignment")}[group]
+		path := []string{replayPath[T](), dataPath[T](t, "realignment")}[group]
 		total := 0
 		for _, name := range names {
 			r := replay(t, path, name, func(v string, i []int, a []T) ([]T, error) {

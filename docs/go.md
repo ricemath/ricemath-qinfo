@@ -19,16 +19,16 @@ and does not call the C library. The module is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-qinfo-rust/go`; the package name is `qinfo`.
+Use Go 1.24 or newer. The module path is `ricemath.com/qinfo`; the package name is `qinfo`.
 There are no third-party dependencies and no `go.sum`.
 
 Until publication, use a local clone. In your application's `go.mod`, add a requirement and a replacement pointing to
 the clone's `go/` directory:
 
 ```go
-require github.com/ricemath/ricemath-qinfo-rust/go v0.0.0
+require ricemath.com/qinfo v0.0.0
 
-replace github.com/ricemath/ricemath-qinfo-rust/go => /path/to/ricemath-qinfo-rust/go
+replace ricemath.com/qinfo => /path/to/ricemath-qinfo-rust/go
 ```
 
 ## API
@@ -225,7 +225,7 @@ Error: invalid input d: must be in 1 ..= MAX_DIM
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-qinfo-rust/go/cgo` (package `qinfocgo`) returns the Rust results
+The optional package `ricemath.com/qinfo/cgo` (package `qinfocgo`) returns the Rust results
 through the C library. Build the static library from the repository root before building a cgo caller:
 
 ```sh

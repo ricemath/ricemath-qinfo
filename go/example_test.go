@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	qinfo "github.com/ricemath/ricemath-qinfo-rust/go"
+	qinfo "ricemath.com/qinfo"
 )
 
 // Uses the first successful bloch_vector row of values.tsv.
