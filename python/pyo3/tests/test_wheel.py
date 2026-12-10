@@ -25,6 +25,11 @@ def ensure(condition: object, message: str) -> None:
         pytest.fail(message)
 
 
+def is_abi3_module(file_name: str) -> bool:
+    """Return True for an abi3 module file name: Linux and macOS use .abi3., Windows uses .pyd."""
+    return ".abi3." in file_name or file_name == "_native_pyo3.pyd"
+
+
 def wheel_names() -> list[str]:
     """Return the file list of the wheel that RICEMATH_QINFO_WHEEL names."""
     path = os.environ.get("RICEMATH_QINFO_WHEEL")
@@ -38,7 +43,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     module = sys.modules.get("pyrmathqinfo._native_pyo3")
     ensure(module is not None, "pyrmathqinfo._native_pyo3 is not imported")
     ensure(q.NATIVE_PYO3 is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module")
-    ensure(".abi3." in Path(str(module.__file__)).name, f"not an abi3 module: {module.__file__}")
+    ensure(is_abi3_module(Path(str(module.__file__)).name), f"not an abi3 module: {module.__file__}")
     venv = Path(sys.prefix).resolve()
     ensure(venv in Path(str(module.__file__)).resolve().parents, "module not from the venv")
     names = [name for name in q.__all__ if hasattr(module, name) and callable(getattr(q, name))]
@@ -74,9 +79,12 @@ def test_errors_use_the_same_classes(name: str) -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     names = wheel_names()
-    ensure(any(n.startswith("pyrmathqinfo/_native_pyo3.") and ".abi3." in n for n in names), names)
+    ensure(
+        any(n.startswith("pyrmathqinfo/_native_pyo3.") and is_abi3_module(Path(n).name) for n in names),
+        f"no abi3 module in the wheel: {names}",
+    )
     library = [n for n in names if n.startswith("pyrmathqinfo/_lib/") and "qinfo_capi" in n]
-    ensure(library, names)
+    ensure(library, f"no C library in the wheel: {names}")
     for part in ("_native.py", "_bind.py", "_measures.py", "_types.py", "__init__.py"):
         ensure(f"pyrmathqinfo/{part}" in names, f"the wheel has no pyrmathqinfo/{part}")
 
