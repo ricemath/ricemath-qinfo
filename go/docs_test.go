@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-func docsRead(t *testing.T, directory, name string) string {
+func docsRead(t *testing.T, name string) string {
 	t.Helper()
-	data, err := fs.ReadFile(os.DirFS(directory), name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	mustOK(t, err)
 	return string(data)
 }
@@ -18,7 +18,7 @@ func docsRead(t *testing.T, directory, name string) string {
 // Given marked examples, when the guide is checked, then code and output agree exactly.
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
-	source := docsRead(t, ".", "example_test.go")
+	source := docsRead(t, "example_test.go")
 	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)\t// docs:end\s*// Output:\n((?:\t//[^\n]*\n)+)`).FindAllStringSubmatch(source, -1)
 	if len(marked) != 2 {
 		t.Fatalf("got %d marked examples with output, want 2", len(marked))
@@ -65,7 +65,7 @@ func docsCompareLines(t *testing.T, actual string, expected []string, firstLine 
 // Given the compiled port map, when the guide is scanned, then every API mapping is documented.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
-	source := docsRead(t, ".", "state_test.go")
+	source := docsRead(t, "state_test.go")
 	pairs := regexp.MustCompile(`"([a-z_]+)": ([A-Z][A-Za-z]+)\[float64\]`).FindAllStringSubmatch(source, -1)
 	if len(pairs) != 54 {
 		t.Fatalf("port map has %d functions, want 54", len(pairs))
@@ -79,7 +79,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func docsFirstExample(t *testing.T) (code string, output []string) {
 	t.Helper()
-	source := docsRead(t, ".", "example_test.go")
+	source := docsRead(t, "example_test.go")
 	m := regexp.MustCompile(`(?s)// docs:start\n(.*?)\t// docs:end\s*// Output:\n((?:\t//[^\n]*\n)+)`).FindStringSubmatch(source)
 	if m == nil {
 		t.Fatal("example_test.go: no marked example")
@@ -93,7 +93,7 @@ func docsFirstExample(t *testing.T) (code string, output []string) {
 
 // Given go/README.md, when the headings are read, then the sections are in the required order.
 func TestDocsReadmeSections(t *testing.T) {
-	readme := docsRead(t, ".", "README.md")
+	readme := docsRead(t, "README.md")
 	want := []string{"# qinfo", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
 	pos := 0
 	for _, heading := range want {
@@ -110,7 +110,7 @@ func TestDocsReadmeSections(t *testing.T) {
 
 // Given go/README.md, when its blocks are compared, then code and output equal the first marked example.
 func TestDocsReadmeHoldsTheExample(t *testing.T) {
-	readme := docsRead(t, ".", "README.md")
+	readme := docsRead(t, "README.md")
 	code, output := docsFirstExample(t)
 	_, rest, ok := strings.Cut(readme, "```go\n")
 	if !ok {
@@ -158,7 +158,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 func TestDocsLinksResolve(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(docsRead(t, ".", name), -1) {
+		for _, m := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
 			target := m[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
@@ -176,7 +176,7 @@ func TestDocsLinksResolve(t *testing.T) {
 
 // Given go/CHANGELOG.md, when the top version is read, then it equals Version and the tag form is named.
 func TestDocsChangelogTopVersion(t *testing.T) {
-	text := docsRead(t, ".", "CHANGELOG.md")
+	text := docsRead(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
 	if m == nil || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", m, Version)
@@ -197,7 +197,7 @@ func TestDocsNoReplaceLine(t *testing.T) {
 		if !strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, ".md") && path != "go.mod" {
 			return nil
 		}
-		text := docsRead(t, ".", path)
+		text := docsRead(t, path)
 		if strings.Contains(text, old) || replace.MatchString(text) {
 			t.Errorf("%s: names a replace line or the old module path", path)
 		}
