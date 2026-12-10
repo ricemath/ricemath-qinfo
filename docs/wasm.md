@@ -13,8 +13,21 @@ It needs no JavaScript package or binding generator; the JavaScript wrapper is i
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | done |
 
+## Install from npm
+
+The npm package is `@ricemath/qinfo`.
+Use Node 22 or later.
+Install the package:
+
+```sh
+npm install @ricemath/qinfo
+```
+
+The [npm page](https://www.npmjs.com/package/@ricemath/qinfo) shows how to use it.
+
 ## Build
 
+To build from source, do the steps below.
 From the repository root, the owner installs the target once:
 
 ```sh

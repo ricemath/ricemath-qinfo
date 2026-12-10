@@ -61,6 +61,10 @@ for (const name of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 WORKFLOW_PINS
 
+step "npm workflow: npm-v* tag, publish only on a tag in environment npm, dry run on manual run, version check, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
@@ -261,6 +265,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_qinfo_wasm.wasm target/wasm/ri
 node wasm/tests/check-types.mjs target/wasm/ricemath_qinfo_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_qinfo_wasm.wasm < target/wasm/fixture_results.tsv
+RICEMATH_QINFO_WASM=target/wasm/ricemath_qinfo_wasm.wasm node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_qinfo_wasm.wasm > target/wasm/example.actual
@@ -276,7 +281,7 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 

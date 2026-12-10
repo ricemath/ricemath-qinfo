@@ -22,11 +22,13 @@ Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed,
 | D3.1 (purity d = 0, 1, 65), D3.4, D3.5, D3.12 (depolarize out), D3.14 (depolarize) | yes | tests renyi_alpha_errors, renyi_alpha_one_is_continuous, shannon_errors, dimension_edges, out_slice_lengths, depolarize_p_edges |
 | D3.2, D3.3, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.13, D3.15, D3.16, D3.17 | SKIPPED | no probe written |
 | D4.1 to D4.20 | SKIPPED | no property test written, except D4.9 (partial trace keeps the trace: test partial_trace_keeps_trace, yes) |
-| D5.1 to D5.13 | SKIPPED | binding replay tests not read in this run (turn budget) |
-| D6.1, D6.2, D6.3, D6.4, D6.5, D6.6 | SKIPPED | only check_fn_docs.py (section check, ok) ran |
+| D5.1 to D5.13 | no | replays pass (Fix R2-3); named probes missing for some functions and error variants (open, B) |
+| D6.1, D6.4, D6.5 | yes | Fix R2-2 |
+| D6.2, D6.3, D6.6 | no | Fix R3-1 tests report 63 of 63 functions without a located citation, 59 of 63 without an f32 statement, 7 of 21 spec summaries differing (open, B) |
 | D6.7 | yes | grep above |
 | D7.1 | yes | gate: `python3 -I tools/check_fixtures.py` reports 5 files match MANIFEST |
-| D7.2, D7.3, D7.4, D7.5, D7.6 | SKIPPED | not checked independently |
+| D7.2, D7.4, D7.5 | yes | Fix R2-2 |
+| D7.3, D7.6 | no | Fix R3-2: 8 wider literal tolerances (3 with no reason); no mutants report for composite, distance, state, float, types (open, B) |
 | D7.7 | SKIPPED | gate ran through XLL static analysis, then exited 1: Wine could not create its server directory (`Read-only file system`). Full completion requires a writable Wine runtime; no gate check was weakened |
 
 ## Findings
@@ -123,6 +125,13 @@ The code is not shown wrong by any check; open items are missing checks, not fai
 
 SVERIF: B 2026-12-06 b9239c72
 
+## Fix R2 4 (QINFO-SVERIF-FIX-R2-4-ROUTE-X-AND-WINE)
+
+Base commit d634cb2d, 2026-12-07. This row changes tests only; no library code, fixture or gate check was changed.
+
+- Route X (F2, D2): this box has scipy 1.16.3 and numpy 2.3.5 importable by `python3 -I` (mpmath 1.3.0). tools/sverif/fresh_points.py now writes the x column from `formulas.XROUTES` (read, not changed); a function with no X route (qubit_channel_kraus) keeps `-`. The rerun writes the same 105 rows with the same o column (compared field by field with the previous file); 93 rows have a route X value. The header line names the scipy and numpy versions. New test `fresh_points_route_x` in tests/sverif.rs checks that every row of a function with an X route has a value, that each value agrees with route O within `1e-6 * scale` (the `X_TOL` and `scale_of` of tools/oracle/gen_fixtures.py), and that at least 90 rows are checked. `cargo test --offline --test sverif`: 34 passed, 0 ignored. Route X is no longer SKIPPED.
+- D7.7 (Wine): this box has a writable Wine runtime. `nice -n 10 tools/gate.sh` ran every stage, including `XLL: UDF harness under wine` (Wine made its prefix under target/xll/wine; the harness took 10 s), exited 0 and printed `GATE GREEN` as its last line. No gate check was changed or skipped. D7.7 is no longer SKIPPED. (The first gate run of this row stopped at Clippy `doc_markdown` on the new test's doc comment; the comment was fixed and the gate was run again from the start.)
+- F2 still holds the other SKIPPED statements of Recheck 1 that this row does not cover (D1.8, D1.9, the D2 statement mapping, D5.x, D6.1 to D6.6, D7.2 to D7.6).
 ## Fix R2-2 (QINFO-SVERIF-FIX-R2-2): D1.8, D1.9, D6.1 to D6.6, D7.2 to D7.6
 
 `cargo test --offline --locked -j 2 --test sverif`: 27 passed, 0 failed, 0 ignored, 0.62 s.
@@ -133,11 +142,11 @@ The six new tests are named in the table. No library code, spec, fixture or tool
 | D1.8 | yes | `grep -n 'pub ' src/{float,complex,error,types}.rs` lists `Float` with `private::Sealed` (impl for f32 and f64 only), `Complex<T>` with new, real, zero, one, conj, norm_sqr, abs, scale, is_finite and Add, Sub, Mul, Neg, `#[non_exhaustive] Error` with InvalidInput{name,reason}, NoValue{reason}, Display and core::error::Error, `MAX_DIM: usize = 64`, Subsystem, Pauli, QubitChannel. Test `d1_8_core_items_exist` calls each item: ok. |
 | D1.9 | yes | `grep -H '^module:' spec/*.yaml`: all 21 specs have `status: implemented` and a module in {bloch, channel, composite, concurrence, distance, entropy, eigen, haar, ppt, represent, state}; each is a `pub mod` of src/lib.rs. The 10 specs that dod.md lists as without a module now map to existing modules (for example gell_mann to bloch). Test `d1_9_spec_modules_exist` also finds each of the 54 spec functions as `pub fn` in its module: ok. |
 | D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --locked --no-deps -q`: no output, exit 0. |
-| D6.2 | no | Units and range: entropy docs state bits (for example renyi_entropy "in bits"). Citation: `grep -c 'Nielsen\|Wilde\|Watrous\|# References' src/*.rs` gives 0 in every file; no function doc holds a citation. Spec citations exist but have `read: none`. |
-| D6.3 | no | A script over the doc block of each `pub fn` in src/: 63 public functions, 4 docs name `f32`. The f32 rule (D45) is not stated per function. |
+| D6.2 | no | Units and range: entropy docs state bits (for example renyi_entropy "in bits"). Citation: `grep -c 'Nielsen\|Wilde\|Watrous\|# References' src/*.rs` gives 0 in every file; no function doc holds a citation. Spec citations exist but have `read: none`. Fix R3-1 test `d6_2_functions_without_a_read_citation_are_reported` (tests/sverif.rs): 63 of 63 public functions have no citation with a locator. Result stays no (open finding; src/ is outside this row). |
+| D6.3 | no | A script over the doc block of each `pub fn` in src/: 63 public functions, 4 docs name `f32`. The f32 rule (D45) is not stated per function. Fix R3-1 test `d6_3_functions_without_an_f32_statement_are_reported`: 59 of 63 public functions have no f32 statement (the 4 that name f32 are the Renyi, accuracy and cutoff docs). Result stays no (open finding; src/ is outside this row). |
 | D6.4 | yes | `cargo test --offline --locked --doc`: 65 passed, 0 failed, 0 ignored; 63 public functions. Test `d6_4_every_public_function_has_an_example` finds an Examples section with a code block in each of them: ok. |
 | D6.5 | yes | `grep -h 'locator:' spec/*.yaml \| sort \| uniq -c`: 25 `missing`, 11 "routes O and S of the generator; documentation only", 1 "route O generator"; `grep -h 'read:' spec/*.yaml`: 37 `read: none`. No locator names a page, theorem or equation, and each unread source is marked (missing, read: none). src/ docs hold no locator (D6.2). |
-| D6.6 | no | Not shown: test `d1_9_spec_modules_exist` proves the spec function names exist in the spec module, but `summary`, `formula` and `signatures` were not compared with the docs in this row. |
+| D6.6 | no | Not shown: test `d1_9_spec_modules_exist` proves the spec function names exist in the spec module, but `summary`, `formula` and `signatures` were not compared with the docs in this row. Fix R3-1 test `d6_6_spec_summary_is_compared_with_the_docs` compares each spec summary (words of 6 letters or more) with the docs of the spec functions and checks every spec function is public: D6.6 summary check: 14 specs match, 7 specs differ. The differing words (for example haar: states, matrices, caller, supplied; choi_superop: reshuffling, preservation, unitality, defects; eigen: cyclic, jacobi) are absent from the docs, so D6.6 stays no. |
 | D7.2 | yes | `grep -rn 'ricemath' tools/oracle`: 4 hits, all in prose (README.md line 4, docstrings of formulas.py, gen_fixtures.py, mirror.py line 1); no import. Test `d7_2_oracle_does_not_import_the_crate` reads each `import`/`from` line of tools/oracle/*.py: ok. |
 | D7.3 | no | Not shown: `grep -rnE 'EPSILON \* *[0-9]{4,}\|[0-9]e-[0-9]+' tests/*.rs` (sverif.rs excluded) gives 20 literal tolerances; they were not compared with the spec or fixture `k eps scale` in this row. sverif.rs itself uses the fixture k (header of tests/sverif.rs) and widens it only for the Renyi near-one rows with the stated reason (F1). |
 | D7.4 | yes | `grep -rnE '#\[ignore\|t\.Skip\|pytest\.skip\|\.skip\(\|unittest\.skip' tests capi go python wasm`: only iterator `.skip(n)` calls, no ignored or skipped test. Test `d7_4_no_ignored_or_skipped_test` reads every .rs, .c, .h, .go, .py, .js, .mjs and .ts file of those folders: ok. |
@@ -191,3 +200,86 @@ grade to C or below.
 - Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
 
 Gate: `nice -n 10 tools/gate.sh` exited 0 with last line `GATE GREEN` (base 15c174cc). The XLL Wine harness ran, so D7.7 passed in this run.
+
+## Recheck 2 (QINFO-SVERIF-4-RECHECK-2)
+
+Base commit 966a9e3d. `cargo test --offline --test sverif`: 42 passed, 0 failed, 0 ignored, 0.29 s.
+No test of tests/sverif.rs is ignored, so no `#[ignore]` was removed. No library code, generated value or tool was changed.
+The conflict markers that an earlier merge left in this file were removed; the text of both sides is kept.
+
+- F1 (closed, yes): unchanged; renyi_near_one_f32 and renyi_near_one_f64 pass.
+- F3 (closed, yes): unchanged; plan_lists_implemented_extensions passes.
+- Route X (closed, yes): fresh_points_route_x passes (Fix R2 4). D7.7 passed in the gate of Fix R2 4.
+- D3 (Cutoff, NoValue, other error variants): tests cutoff_rejects_below_and_zeroes_inside, no_value_is_reachable and hermitian_tolerance_edges pass; D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17 are closed (yes) for the variants these tests reach.
+- D4: tests d4_1_eigenvalues to d4_19_20_haar_and_invariance pass; closed (yes) for the properties they name.
+- D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4, D7.5: closed (yes, Fix R2-2).
+- F2 (open, B), still no or missing:
+  - D6.2 (no citation in function docs), D6.3 (f32 rule not stated per function), D6.6 (spec summary and formula not compared with docs), D7.3 (20 literal tolerances not compared with the fixture k), D7.6 (mutants reports exist for 3 groups only).
+  - D5.x: named-probe gaps listed in Fix R2-3. Replays pass; these are missing named probes, not failures.
+
+No check shows the code to be wrong. Open items are missing checks or documentation, not failed values.
+
+SVERIF: B 2026-12-09 966a9e3d
+
+## Fix R3-3 (QINFO-SVERIF-FIX-R3-3): named probes for the names of Fix R2-3, finding F2
+
+Test `d5_named_probes_reduce_entries` (tests/sverif.rs) runs a named probe for each entry that Fix R2-3 lists. A probe
+names a function when the binding source spells it (snake, camel or upper case) or, for the bindings that replay the
+fixture stream by function name (WebAssembly, Excel), when the stream holds a row for it. It names an error variant when
+that stream holds an error row with the variant. The test checks that the lines below match, and that fewer entries
+remain than in Fix R2-3. The replays are unchanged and still pass. An entry that remains is a missing
+named probe in that binding, not a failed replay; the grade effect keeps F2 at B.
+
+- C library (`capi/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- WebAssembly (`wasm/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- Python (`python/tests`): functions not named: average_gate_fidelity, ccnr_norm, choi_from_superoperator, complementary_channel, concurrence_pure, conditional_entropy, density_from_gell_mann, gell_mann_vector, generalized_amplitude_damping_kraus, hilbert_schmidt_distance, i_concurrence, jensen_shannon_divergence, kraus_from_stinespring, mutual_information, partial_trace_multi, pauli_channel_kraus, permute_subsystems, process_fidelity, realign, stinespring_from_kraus, superoperator_from_choi, trace_preserving_defect, unital_defect; error variants not named: none; grade effect: B (F2, missing check).
+- Go pure (`go`): functions not named: none; error variants not named: none; grade effect: none.
+- Go cgo (`go/cgo`): functions not named: none; error variants not named: none; grade effect: none.
+- Perl (`perl/t`): functions not named: none; error variants not named: NoValue; grade effect: B (F2, missing check).
+- MATLAB (`matlab/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+- Excel (`excel/tests`): functions not named: none; error variants not named: none; grade effect: none.
+- Excel XLL (`excel-xll/tests`): functions not named: none; error variants not named: InvalidInput, NoValue; grade effect: B (F2, missing check).
+
+## Fix R3-2 (QINFO-SVERIF-FIX-R3-2): D7.3 literal tolerances and D7.6 mutants coverage (F2)
+
+Rule used. The fixture k is 32 for every function that the literal tolerances test (hermitian_eigen, hermitian_eigenvalues, hilbert_schmidt_distance and jensen_shannon_divergence use the 32 floor; `awk` over column 9 of tests/fixtures/values.tsv), so `k * eps` is 32 * 2^-52 = 7.1e-15 at scale 1. A literal is "within" when it is not wider than 7.1e-15 (1e-15 is 4.5 eps), and "wider" when it is larger. A scale above 1 widens the fixture bound; none of these tests was rescaled in this row. Command: `grep -nE '[0-9]e-[0-9]+|[0-9]e[0-9]+' tests/*.rs` (sverif.rs excluded) gives 22 hits; 5 hits are not tolerances (see the end of the table), so 17 compared literals follow (the earlier count of 20 came from the other pattern, which also matched non-tolerance lines). No test was changed.
+
+| Line | Literal | Versus k = 32 | Reason |
+|---|---|---|---|
+| tests/eigen.rs:139 | 1e-15 | within | 4.5 eps, a tighter bound than the fixture |
+| tests/eigen.rs:172 | 1e-9 | wider | trace of a d(d-1)/2 sum for large d; about 4.5e6 eps; no spec reason is written in the test, open |
+| tests/hs_jensen_shannon.rs:91 | 1e-14 | wider | 45 eps, for inputs scaled by 1e-300 and 1e300; the quotient `h / magnitude` has no fixture row, open |
+| tests/mutants_1_entropy_represent.rs:85, 87 | 1e-12 | wider | 4503 eps, a mutant test of a value that must be zero; the absolute bound is wider than k |
+| tests/mutants_1_entropy_represent.rs:97, 100 | 1e-300 | within | exact-zero check (tighter than eps) |
+| tests/mutants_1_entropy_represent.rs:119 | 1e-14 | wider | 45 eps, one logarithm of 3 compared with a closed form |
+| tests/mutants_1_entropy_represent.rs:157 to 161 (5 literals) | 1e-15 | within | 4.5 eps, exact eigenvalues and vectors of a 2 by 2 case |
+| tests/mutants_2_ppt_channel.rs:122 | 1e-12 | wider | the test comment gives the reason: the eigen solver rounds the Gram eigenvalues |
+| tests/mutants_3_concurrence_entropy.rs:37 | 1e-14 | wider | 45 eps, no reason in the test, open |
+| tests/mutants_5_concurrence_channel.rs:31 | 1e-15 | within | 4.5 eps, one-sided bound |
+| tests/mutants_5_concurrence_channel.rs:34 | 1e-7 | wider | by design: the test comment says the gap is about 1.7e-7 (cutoff test), not an accuracy bound |
+
+Not tolerances: tests/eigen.rs:107 (`1e-300` is a floor on a divisor), tests/hs_jensen_shannon.rs:88 (input magnitudes), tests/replay_guard.rs:29 and :37 (perturbations that the guard must catch).
+
+D7.3 result: no (open, B). 8 wider literals and 9 within literals are listed; the wider rows 1e-9 (eigen.rs:172), 1e-14 (hs_jensen_shannon.rs:91, mutants_3:37) have no reason in the test. These are open findings, not wrong values.
+
+Mutants coverage (D7.6). `grep -ohE 'src/[a-z_]+\.rs' docs/mutants/*.md | sort -u` lists the modules named in the 9 reports: bloch, channel, complex, concurrence, eigen, entropy, error, haar, lib, matrix, ppt, represent. Modules in src/ with no mutants report: composite, distance, state, float, types. Earlier text of this report said bloch, concurrence and haar had none; those three are named in reports 3, 5, 7 and 4, so that line is out of date. Reports 3 to 8 were not read for a tool run here; 1-entropy-represent.md still says the tool was not run on this machine.
+
+D7.6 result: no (open, B): composite, distance, state, float and types have no report.
+
+## Recheck 3 (QINFO-SVERIF-4-RECHECK-3)
+
+Command: `cargo test --offline --test sverif`: 45 passed, 0 failed, 0 ignored. No test carries an ignore attribute, so no ignored test is left to turn on. Fix rows R3-1 and R3-2 added checks that report the gaps; they did not close them. Row R3-3 (named binding probes) is not merged in this base, so D5.x is unchanged.
+
+- F1, F3, Route X, D3, D4, D1.8, D1.9, D6.1, D6.4, D6.5, D7.2, D7.4, D7.5: closed (yes), unchanged; the tests pass.
+- F2 (open, B):
+  - D6.2: 63 of 63 public functions have no citation with a read locator (test d6_2_functions_without_a_read_citation_are_reported).
+  - D6.3: 59 of 63 have no f32 statement (test d6_3_functions_without_an_f32_statement_are_reported).
+  - D6.6: 7 of 21 spec summaries differ from the docs (test d6_6_spec_summary_is_compared_with_the_docs).
+  - D7.3: wider literal tolerances with no reason: tests/eigen.rs:172, tests/hs_jensen_shannon.rs:91, tests/mutants_3_concurrence_entropy.rs:37.
+  - D7.6: no mutants report for composite, distance, state, float, types.
+  - D5.x: named-probe gaps of Fix R2-3 remain.
+- SKIPPED statements: none for a missing tool; no new value was drawn, so mpmath was not needed.
+
+No check shows the code to be wrong. Open items are missing documentation, reasons and reports.
+
+SVERIF: B 2026-12-09 28203723

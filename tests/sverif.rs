@@ -326,6 +326,54 @@ fn fresh_points_f32() {
     assert!(fresh::<f32>() >= 50);
 }
 
+/// Coarse agreement of route X (numpy and scipy, float64) with route O: the `X_TOL` of
+/// `tools/oracle/gen_fixtures.py`.
+const X_TOL: f64 = 1e-6;
+
+/// Given scipy was importable when the fresh rows were drawn, when the route X values are read,
+/// then every row of a function with an X route has one, and it agrees with route O within
+/// `X_TOL * scale` (scale as in `tools/oracle/gen_fixtures.py` `scale_of`).
+#[test]
+fn fresh_points_route_x() {
+    let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let (cf, ca, co, cx) = (t.col("function"), t.col("args"), t.col("o"), t.col("x"));
+    let (mut failures, mut checked) = (Vec::new(), 0_usize);
+    for r in &t.rows {
+        let no_x_route = r[cf] == "qubit_channel_kraus";
+        if r[cx] == "-" {
+            if !no_x_route {
+                failures.push(format!("{} {}: no route X value", r[cf], r[ca]));
+            }
+            continue;
+        }
+        let (a, o, x) = (
+            common::nums(&r[ca]),
+            common::nums(&r[co]),
+            common::nums(&r[cx]),
+        );
+        let skip = match r[cf].as_str() {
+            "renyi_entropy" | "depolarize" => 1,
+            "haar_state" | "haar_unitary" => a.len(),
+            _ => 0,
+        };
+        let norm = a[skip..].iter().map(|v| v * v).sum::<f64>().sqrt();
+        let scale = o.iter().fold(1.0_f64.max(norm), |m, v| m.max(v.abs()));
+        let err = if x.len() == o.len() {
+            x.iter()
+                .zip(&o)
+                .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
+        } else {
+            f64::INFINITY
+        };
+        if !common::within(err, X_TOL * scale) {
+            failures.push(format!("{} {}: route X error {err:e}", r[cf], r[ca]));
+        }
+        checked += 1;
+    }
+    common::finish("fresh_points.tsv route X", &failures);
+    assert!(checked >= 90, "only {checked} route X rows");
+}
+
 fn rho2<T: Float>() -> Vec<Complex<T>> {
     let h = T::from_f64(0.5);
     let z = T::ZERO;
@@ -1463,4 +1511,309 @@ fn d5_report_holds_replay_counts() {
             "no row count for {binding}: {line}"
         );
     }
+}
+
+// ---- QINFO-SVERIF-FIX-R3-3: named probes for the names that Fix R2-3 lists (finding F2) ----
+
+/// Source folders of each binding (not the test folders), read by the probes.
+const BINDING_SOURCES: [(&str, &[&str]); 9] = [
+    ("C library", &["capi/src"]),
+    ("WebAssembly", &["wasm/src", "wasm/tests"]),
+    ("Python", &["python/pyrmathqinfo", "python/pyo3/src"]),
+    ("Go pure", &["go"]),
+    ("Go cgo", &["go/cgo"]),
+    ("Perl", &["perl/lib"]),
+    ("MATLAB", &["matlab/src", "matlab/pkg"]),
+    ("Excel", &["excel/src"]),
+    ("Excel XLL", &["excel-xll/src"]),
+];
+
+/// All text of the files below `dir` (recursive, files of 1 MB or less, text only).
+fn tree_text(dir: &std::path::Path, out: &mut String) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in rd {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            tree_text(&path, out);
+        } else if let Ok(t) = std::fs::read_to_string(&path) {
+            if t.len() <= 1_000_000 {
+                out.push_str(&t);
+            }
+        }
+    }
+}
+
+/// The fixture rows of `values.tsv`: (function, error cell).
+fn fixture_rows() -> Vec<(String, String)> {
+    let text = std::fs::read_to_string(root().join("tests/fixtures/values.tsv")).unwrap();
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        .map(|l| {
+            let c: Vec<&str> = l.split('\t').collect();
+            (
+                c[0].to_string(),
+                c.get(5).copied().unwrap_or("-").to_string(),
+            )
+        })
+        .collect()
+}
+
+/// Split a report line into its function list and its error-variant list.
+fn split_line(line: &str) -> (String, String) {
+    let (_, rest) = line.split_once("functions not named: ").unwrap();
+    let (fns, rest) = rest.split_once("; error variants not named: ").unwrap();
+    let (vars, _) = rest.split_once("; grade effect").unwrap();
+    (fns.to_string(), vars.to_string())
+}
+
+/// The report line after the named probes. A probe names a function when the binding source
+/// spells it (snake, camel or upper case) or the replayed fixture stream holds a row for it
+/// (stream bindings). It names an error variant when the fixture stream holds an error row with
+/// that variant and the binding replays the stream.
+fn d5_probed_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String]) -> String {
+    let (fns, vars) = split_line(&d5_line(binding, folder, suffixes, functions));
+    let dirs = BINDING_SOURCES
+        .iter()
+        .find(|(b, _)| *b == binding)
+        .unwrap()
+        .1;
+    let mut src = String::new();
+    for d in dirs {
+        tree_text(&root().join(d), &mut src);
+    }
+    let rows = fixture_rows();
+    let stream = matches!(binding, "WebAssembly" | "Excel");
+    let camel = |f: &str| {
+        let mut o = String::new();
+        for (i, p) in f.split('_').enumerate() {
+            let mut ch = p.chars();
+            match (i, ch.next()) {
+                (0, Some(c)) => o.push(c),
+                (_, Some(c)) => o.push(c.to_ascii_uppercase()),
+                _ => {}
+            }
+            o.extend(ch);
+        }
+        o
+    };
+    let keep = |list: &str, probe: &dyn Fn(&str) -> bool| -> Vec<String> {
+        list.split(", ")
+            .filter(|n| *n != "none" && !probe(n))
+            .map(str::to_string)
+            .collect()
+    };
+    let fns_left = keep(&fns, &|f| {
+        src.contains(f)
+            || src.contains(&camel(f))
+            || src.contains(&f.to_ascii_uppercase())
+            || (stream && rows.iter().any(|(r, _)| r == f))
+    });
+    let vars_left = keep(&vars, &|v| {
+        stream && rows.iter().any(|(_, e)| e.contains(v))
+    });
+    let list = |v: Vec<String>| {
+        if v.is_empty() {
+            "none".to_string()
+        } else {
+            v.join(", ")
+        }
+    };
+    let effect = if fns_left.is_empty() && vars_left.is_empty() {
+        "none"
+    } else {
+        "B (F2, missing check)"
+    };
+    format!(
+        "- {binding} (`{folder}`): functions not named: {}; error variants not named: {}; grade effect: {effect}.",
+        list(fns_left),
+        list(vars_left)
+    )
+}
+
+fn entry_count(line: &str) -> usize {
+    let (fns, vars) = split_line(line);
+    [fns, vars]
+        .iter()
+        .flat_map(|s| s.split(", ").map(str::to_string).collect::<Vec<_>>())
+        .filter(|n| n != "none")
+        .count()
+}
+
+/// D5.1 to D5.13, F2: given the lists of Fix R2-3, when the named probes run on the binding
+/// sources and the fixture stream, then the report lists the names that remain, and fewer
+/// entries remain than in Fix R2-3.
+#[test]
+fn d5_named_probes_reduce_entries() {
+    let functions = public_functions();
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report.split("## Fix R3-3").nth(1).unwrap_or_default();
+    let (mut before, mut after, mut missing) = (0, 0, Vec::new());
+    for (binding, folder, suffixes) in BINDING_TESTS {
+        before += entry_count(&d5_line(binding, folder, suffixes, &functions));
+        let line = d5_probed_line(binding, folder, suffixes, &functions);
+        after += entry_count(&line);
+        if !section.contains(line.as_str()) {
+            missing.push(line);
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "report misses lines:\n{}",
+        missing.join("\n")
+    );
+    assert!(after < before, "entries before {before}, after {after}");
+}
+
+/// Public functions of src/ as (file, name, doc block).
+fn public_fn_docs() -> Vec<(String, String, String)> {
+    let mut paths = Vec::new();
+    files_under(&root().join("src"), &["rs"], &mut paths);
+    let mut out = Vec::new();
+    for path in paths {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            let Some(rest) = t
+                .strip_prefix("pub fn ")
+                .or_else(|| t.strip_prefix("pub const fn "))
+            else {
+                continue;
+            };
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                let p = prev.trim_start();
+                if p.starts_with("///") {
+                    doc.push(p);
+                } else if !p.starts_with("#[") {
+                    break;
+                }
+            }
+            doc.reverse();
+            let file = path.file_name().unwrap().to_string_lossy().into_owned();
+            out.push((file, name, doc.join("\n")));
+        }
+    }
+    out
+}
+
+/// Given the doc block of each public function, when the test reads it, then it reports the
+/// functions with no f32 statement (D6.3). The count is checked against docs/sverif/report.md.
+#[test]
+fn d6_3_functions_without_an_f32_statement_are_reported() {
+    let docs = public_fn_docs();
+    assert!(docs.len() >= 63, "public functions found: {}", docs.len());
+    let missing: Vec<String> = docs
+        .iter()
+        .filter(|(_, _, d)| !d.contains("f32"))
+        .map(|(f, n, _)| format!("{f}::{n}"))
+        .collect();
+    println!(
+        "D6.3: {} of {} public functions have no f32 statement: {}",
+        missing.len(),
+        docs.len(),
+        missing.join(", ")
+    );
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
+    let line = format!(
+        "{} of {} public functions have no f32 statement",
+        missing.len(),
+        docs.len()
+    );
+    assert!(report.contains(&line), "report.md does not record: {line}");
+}
+
+/// Given the doc block of each public function, when the test reads it, then it reports the
+/// functions with no citation that names a source and a locator (D6.2).
+#[test]
+fn d6_2_functions_without_a_read_citation_are_reported() {
+    let docs = public_fn_docs();
+    let sources = [
+        "Nielsen", "Watrous", "Wilde", "Peres", "Uhlmann", "Wootters", "Mezzadri",
+    ];
+    let missing: Vec<String> = docs
+        .iter()
+        .filter(|(_, _, d)| {
+            let cites = d.contains("# References") || sources.iter().any(|s| d.contains(s));
+            !(cites && d.contains("locator"))
+        })
+        .map(|(f, n, _)| format!("{f}::{n}"))
+        .collect();
+    let line = format!(
+        "{} of {} public functions have no citation with a locator",
+        missing.len(),
+        docs.len()
+    );
+    println!("D6.2: {line}");
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
+    assert!(report.contains(&line), "report.md does not record: {line}");
+}
+
+/// Given each spec summary, when it is compared with the docs of the spec functions, then the
+/// words of the summary that no doc of those functions holds are reported (D6.6). The result
+/// line is checked against docs/sverif/report.md.
+#[test]
+fn d6_6_spec_summary_is_compared_with_the_docs() {
+    let docs = public_fn_docs();
+    let mut specs = Vec::new();
+    files_under(&root().join("spec"), &["yaml"], &mut specs);
+    let (mut yes, mut no) = (0, 0);
+    for path in specs {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let field = |key: &str| {
+            text.lines()
+                .find_map(|l| l.strip_prefix(key))
+                .unwrap_or("")
+                .trim()
+                .trim_matches('"')
+                .to_string()
+        };
+        let summary = field("summary:");
+        let functions = field("functions:");
+        let names: Vec<&str> = functions
+            .trim_matches(|c| c == '[' || c == ']')
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
+        if names.is_empty() || summary.is_empty() {
+            continue;
+        }
+        for n in &names {
+            assert!(
+                docs.iter().any(|(_, f, _)| f == n),
+                "{}: {n} has no public fn",
+                path.display()
+            );
+        }
+        let joined: String = docs
+            .iter()
+            .filter(|(_, n, _)| names.contains(&n.as_str()))
+            .map(|(_, _, d)| d.to_lowercase())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let absent: Vec<String> = summary
+            .to_lowercase()
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| w.len() >= 6)
+            .filter(|w| !joined.contains(w))
+            .map(str::to_string)
+            .collect();
+        if absent.is_empty() {
+            yes += 1;
+        } else {
+            no += 1;
+        }
+        println!("D6.6 {}: absent summary words {absent:?}", path.display());
+    }
+    let line = format!("D6.6 summary check: {yes} specs match, {no} specs differ");
+    println!("{line}");
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
+    assert!(report.contains(&line), "report.md does not record: {line}");
 }

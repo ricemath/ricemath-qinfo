@@ -298,7 +298,7 @@ func stinespringProperties[T Float](t *testing.T) {
 	}
 }
 
-func representationBuffers[T Float](name string, i []int) ([]Complex[T], []Complex[T]) {
+func representationBuffers[T Float](name string, i []int) (out, work []Complex[T]) {
 	d := i[0]
 	size, workspace := 0, 0
 	switch len(i) {

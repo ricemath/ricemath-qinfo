@@ -44,7 +44,7 @@ func (r result[T]) b() ([3]T, error) { return r.values, r.err }
 
 // address borrows scalar-only Go storage for one synchronous C call. Empty slices
 // get a non-null dummy so C reports a core length error rather than a null pointer.
-func address[T any](a []T) (unsafe.Pointer, int, any) {
+func address[T any](a []T) (ptr unsafe.Pointer, n int, keep any) {
 	if len(a) == 0 {
 		p := new(T)
 		return unsafe.Pointer(p), 0, p
@@ -52,7 +52,7 @@ func address[T any](a []T) (unsafe.Pointer, int, any) {
 	return unsafe.Pointer(unsafe.SliceData(a)), len(a), a
 }
 
-func buffer[T qinfo.Float](a any) (unsafe.Pointer, int, any) {
+func buffer[T qinfo.Float](a any) (ptr unsafe.Pointer, n int, keep any) {
 	switch a := a.(type) {
 	case []qinfo.Complex[T]:
 		return address(a)
@@ -463,7 +463,7 @@ func ComplementaryChannel(a int, b, c, d, e []z64) (int, error) { return f(53, a
 // ComplementaryChannelF32 calls the C complementary_channel function; buffers and errors follow qinfo.ComplementaryChannel.
 func ComplementaryChannelF32(a int, b, c, d, e []z32) (int, error) { return g(53, a, b, c, d, e).c() }
 
-func converted[A, B any](a []A, f func(A) B) (unsafe.Pointer, int, any) {
+func converted[A, B any](a []A, f func(A) B) (ptr unsafe.Pointer, n int, keep any) {
 	b := make([]B, len(a))
 	for i, n := range a {
 		b[i] = f(n)

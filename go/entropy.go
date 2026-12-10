@@ -148,7 +148,7 @@ func MutualInformation[T Float](da, db int, rho, work []Complex[T]) (T, error) {
 	return (a + b) - ab, e
 }
 
-func bipartiteEntropies[T Float](da, db int, rho, work []Complex[T]) (T, T, T, error) {
+func bipartiteEntropies[T Float](da, db int, rho, work []Complex[T]) (h, ha, hb T, err error) {
 	if e := firstError(checkDim("da", da), checkDim("db", db)); e != nil {
 		return 0, 0, 0, e
 	}
@@ -169,14 +169,16 @@ func bipartiteEntropies[T Float](da, db int, rho, work []Complex[T]) (T, T, T, e
 	if e != nil {
 		return 0, 0, 0, e
 	}
-	if e := PartialTrace(da, db, SubsystemB, cp, marginal); e != nil {
+	e = PartialTrace(da, db, SubsystemB, cp, marginal)
+	if e != nil {
 		return 0, 0, 0, e
 	}
 	b, e := VonNeumannEntropy(db, marginal[:db*db], scratch)
 	if e != nil {
 		return 0, 0, 0, e
 	}
-	if e := PartialTrace(da, db, SubsystemA, cp, marginal); e != nil {
+	e = PartialTrace(da, db, SubsystemA, cp, marginal)
+	if e != nil {
 		return 0, 0, 0, e
 	}
 	a, e := VonNeumannEntropy(da, marginal[:da*da], scratch)

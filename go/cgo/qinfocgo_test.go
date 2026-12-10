@@ -49,7 +49,7 @@ func complexValues[T qinfo.Float](a []float64) []qinfo.Complex[T] {
 }
 
 // Each invocation owns its output and scratch buffers, including during concurrent calls.
-func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, any) {
+func arguments[T qinfo.Float](name, variant string, ints, a []float64) (args []any, keep any) {
 	d, db := 0, 0
 	if len(ints) > 0 {
 		d = int(ints[0])
@@ -94,7 +94,7 @@ func arguments[T qinfo.Float](name, variant string, ints, a []float64) ([]any, a
 	return specialArguments[T](name, variant, a, d, z, out, w)
 }
 
-func specialArguments[T qinfo.Float](name, variant string, a []float64, d int, z, out, w []qinfo.Complex[T]) ([]any, any) {
+func specialArguments[T qinfo.Float](name, variant string, a []float64, d int, z, out, w []qinfo.Complex[T]) (args []any, keep any) {
 	switch name {
 	case "renyi_entropy":
 		return []any{d, T(a[0]), complexValues[T](a[1:]), w}, nil
