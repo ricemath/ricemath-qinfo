@@ -1,7 +1,7 @@
 # Pure Go package
 
 `go/` ports every public computation function of the Rust crate to package `qinfo`. It uses only the Go standard library
-and does not call the C library. The module is not published.
+and does not call the C library.
 
 ## Status
 
@@ -22,14 +22,13 @@ and does not call the C library. The module is not published.
 Use Go 1.24 or newer. The module path is `ricemath.com/qinfo`; the package name is `qinfo`.
 There are no third-party dependencies and no `go.sum`.
 
-Until publication, use a local clone. In your application's `go.mod`, add a requirement and a replacement pointing to
-the clone's `go/` directory:
+Install the module from the module proxy:
 
-```go
-require ricemath.com/qinfo v0.0.0
-
-replace ricemath.com/qinfo => /path/to/ricemath-qinfo-rust/go
+```sh
+go get ricemath.com/qinfo@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 ## API
 
