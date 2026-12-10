@@ -3,7 +3,6 @@
 package qinfocgo
 
 import (
-	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -23,20 +22,4 @@ func repoPath(t testing.TB, rel string) string {
 		t.Skipf("%s: not in a clone of the repository", rel)
 	}
 	return p
-}
-
-// repoFile reads a file given by a path from the repository root.
-func repoFile(t *testing.T, rel string) []byte {
-	t.Helper()
-	data, err := os.ReadFile(repoPath(t, rel))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return data
-}
-
-// repoDir opens a folder given by a path from the repository root.
-func repoDir(t *testing.T, rel string) fs.FS {
-	t.Helper()
-	return os.DirFS(repoPath(t, rel))
 }
