@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package qinfocgo
 
@@ -24,7 +24,7 @@ import (
 	"runtime"
 	"unsafe"
 
-	qinfo "github.com/ricemath/ricemath-qinfo-rust/go"
+	qinfo "ricemath.com/qinfo"
 )
 
 type (

@@ -12,23 +12,20 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
+	"ricemath.com/qinfo/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	match := regexp.MustCompile(`(?m)^version = "([^"]+)"$`).FindSubmatch(data)
 	if len(match) != 2 || string(match[1]) != Version {
 		t.Fatalf("version mismatch: %q", match)
 	}
-	data, err = os.ReadFile("go.mod")
+	data, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "module github.com/ricemath/ricemath-qinfo-rust/go\n\ngo 1.24\n" {
+	if string(data) != "module ricemath.com/qinfo\n\ngo 1.24\n" {
 		t.Fatalf("unexpected module: %s", data)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -67,12 +64,12 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
 		t.Run(name, func(t *testing.T) {
-			path := filepath.Join("..", "tests", "fixtures", name)
+			path := filepath.Join("testdata", "fixtures", name)
 			table, err := fixture.Read(path)
 			if err != nil {
 				t.Fatal(err)
 			}
-			data, err := fs.ReadFile(os.DirFS("../tests/fixtures"), name)
+			data, err := fs.ReadFile(os.DirFS("testdata/fixtures"), name)
 			if err != nil {
 				t.Fatal(err)
 			}

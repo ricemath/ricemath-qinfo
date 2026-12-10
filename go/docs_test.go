@@ -17,7 +17,7 @@ func docsRead(t *testing.T, directory, name string) string {
 
 // Given marked examples, when the guide is checked, then code and output agree exactly.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := docsRead(t, "../docs", "go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := docsRead(t, ".", "example_test.go")
 	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)\t// docs:end\s*// Output:\n((?:\t//[^\n]*\n)+)`).FindAllStringSubmatch(source, -1)
 	if len(marked) != 2 {
@@ -64,7 +64,7 @@ func docsCompareLines(t *testing.T, actual string, expected []string, firstLine 
 
 // Given the compiled port map, when the guide is scanned, then every API mapping is documented.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs", "go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := docsRead(t, ".", "state_test.go")
 	pairs := regexp.MustCompile(`"([a-z_]+)": ([A-Z][A-Za-z]+)\[float64\]`).FindAllStringSubmatch(source, -1)
 	if len(pairs) != 54 {

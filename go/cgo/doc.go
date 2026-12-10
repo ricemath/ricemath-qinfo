@@ -7,4 +7,9 @@
 // use float32. Output and work slices are caller-owned, and calls are stateless.
 // All 54 computation functions currently declared in the C header are covered;
 // no computation function remains available only in pure Go.
+//
+// This package is for tests in a clone of this repository. Its files carry the
+// build tag ricemath_capi. First build the C library with cargo build --release
+// of the capi crate, as tools/gate.sh does. Then run go test -tags ricemath_capi
+// ./cgo/... in go/. It does not work from the module cache.
 package qinfocgo

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
+	"ricemath.com/qinfo/internal/fixture"
 )
 
 // Given generated inputs, when both types run, then O/X bounds, named errors and Choi tails hold.
@@ -17,7 +17,7 @@ func TestChoiFromKrausChoiFromSuperoperatorKrausFromChoiKrausFromStinespringComp
 }
 
 func representationReplay[T Float](t *testing.T) {
-	for path, want := range map[string]int{replayPath[T](): 67, dataPath[T]("choi_superop"): 114, dataPath[T]("stinespring"): 23} {
+	for path, want := range map[string]int{replayPath[T](): 67, dataPath[T](t, "choi_superop"): 114, dataPath[T](t, "stinespring"): 23} {
 		table, e := fixture.Read(path)
 		mustOK(t, e)
 		r := report{}
