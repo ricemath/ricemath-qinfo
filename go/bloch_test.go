@@ -31,9 +31,9 @@ func TestReplayGellMannVector(t *testing.T) {
 
 func replayGellMann[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/gell_mann.tsv"
+	path := repoPath(t, "tests/data/gell_mann.tsv")
 	if is32[T]() {
-		path = "../tests/data/gell_mann_f32.tsv"
+		path = repoPath(t, "tests/data/gell_mann_f32.tsv")
 	}
 	a := replayDimension(t, path, "gell_mann_vector", func(d, n int, a []T) ([]T, error) {
 		out := make([]T, n+1)

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
+	"ricemath.com/qinfo/internal/fixture"
 )
 
 // Parsing and rounding follow tests/common: '-' is an absent list; args round to T.
@@ -247,9 +247,9 @@ func matchesError(want string, err error) bool {
 
 func replayPath[T Float]() string {
 	if is32[T]() {
-		return "../tests/fixtures/values_f32.tsv"
+		return "testdata/fixtures/values_f32.tsv"
 	}
-	return "../tests/fixtures/values.tsv"
+	return "testdata/fixtures/values.tsv"
 }
 
 func replayMatrixVector[T Float](t replayLogger, name string, f func([]Complex[T]) ([3]T, error)) report {

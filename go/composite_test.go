@@ -14,7 +14,7 @@ func replayComposite[T Float](t *testing.T) {
 			return i[int(subsystem(v))] * i[int(subsystem(v))], PartialTrace(i[0], i[1], subsystem(v), cm(a), o)
 		},
 	})
-	replayGroup(t, dataPath[T]("multipartite"), 24, map[string]replayCall[T]{
+	replayGroup(t, dataPath[T](t, "multipartite"), 24, map[string]replayCall[T]{
 		"partial_trace_multi": func(_ string, i []int, a []T, o []Complex[T]) (int, error) {
 			return PartialTraceMulti(i[1:1+i[0]], keepFlags(i[1+i[0]:]), cm(a), o)
 		},

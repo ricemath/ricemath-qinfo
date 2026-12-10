@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package qinfocgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	qinfo "github.com/ricemath/ricemath-qinfo-rust/go"
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
+	qinfo "ricemath.com/qinfo"
+	"ricemath.com/qinfo/internal/fixture"
 )
 
 type entry struct {
@@ -196,7 +196,7 @@ func TestAgreement(t *testing.T) {
 }
 
 func agreement[T qinfo.Float](t *testing.T, suffix string, eps float64) {
-	table, err := fixture.Read("../../tests/fixtures/values" + suffix + ".tsv")
+	table, err := fixture.Read("../testdata/fixtures/values" + suffix + ".tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -267,9 +267,9 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, cgo bool) {
-	path := "../../tests/fixtures/values.tsv"
+	path := "../testdata/fixtures/values.tsv"
 	if name == "superoperator_from_choi" {
-		path = "../../tests/data/choi_superop.tsv"
+		path = repoPath(b, "tests/data/choi_superop.tsv")
 	}
 	table, e := fixture.Read(path)
 	if e != nil {

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ricemath/ricemath-qinfo-rust/go/internal/fixture"
+	"ricemath.com/qinfo/internal/fixture"
 )
 
 type replayCall[T Float] func(string, []int, []T, []Complex[T]) (int, error)
@@ -31,7 +31,7 @@ func replayChannels[T Float](t *testing.T) {
 			return i[0] * i[0], Depolarize(i[0], a[0], cm(a[1:]), o)
 		},
 	})
-	replayGroup(t, dataPath[T]("gate_fidelity"), 380, map[string]replayCall[T]{
+	replayGroup(t, dataPath[T](t, "gate_fidelity"), 380, map[string]replayCall[T]{
 		"process_fidelity": func(_ string, i []int, a []T, o []Complex[T]) (int, error) {
 			y, e := ProcessFidelity(i[0], cm(a[:min(len(a), 2*i[1])]), cm(a[min(len(a), 2*i[1]):]))
 			o[0] = ComplexReal(y)
@@ -43,7 +43,7 @@ func replayChannels[T Float](t *testing.T) {
 			return 1, e
 		},
 	})
-	replayGroup(t, dataPath[T]("pauli_channels"), 33, map[string]replayCall[T]{
+	replayGroup(t, dataPath[T](t, "pauli_channels"), 33, map[string]replayCall[T]{
 		"pauli_channel_kraus": func(_ string, _ []int, a []T, o []Complex[T]) (int, error) {
 			return PauliChannelKraus(a[0], a[1], a[2], o)
 		},
@@ -89,8 +89,8 @@ func replayGroup[T Float](t *testing.T, path string, want int, calls map[string]
 	}
 }
 
-func dataPath[T Float](name string) string {
-	return "../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv"
+func dataPath[T Float](t *testing.T, name string) string {
+	return repoPath(t, "tests/data/"+name+map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
 }
 
 // Given each qubit channel, when applied, then completeness and trace preservation hold.
