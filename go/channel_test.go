@@ -90,7 +90,7 @@ func replayGroup[T Float](t *testing.T, path string, want int, calls map[string]
 }
 
 func dataPath[T Float](t *testing.T, name string) string {
-	return repoPath(t, "tests/data/"+name+map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
+	return repoPath(t, "tests/data/"+name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 }
 
 // Given each qubit channel, when applied, then completeness and trace preservation hold.

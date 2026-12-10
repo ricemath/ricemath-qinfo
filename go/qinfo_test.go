@@ -17,14 +17,11 @@ import (
 
 func TestVersion(t *testing.T) {
 	data := repoFile(t, "Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
 	match := regexp.MustCompile(`(?m)^version = "([^"]+)"$`).FindSubmatch(data)
 	if len(match) != 2 || string(match[1]) != Version {
 		t.Fatalf("version mismatch: %q", match)
 	}
-	data, err = os.ReadFile("go.mod")
+	data, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
