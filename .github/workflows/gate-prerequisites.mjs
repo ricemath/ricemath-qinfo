@@ -123,7 +123,7 @@ for (const lintStatus of [0, 7]) {
     executable(join(bin, 'staticcheck'), 'exit 0');
     // Model the shared lock: only a runner that requests serialization may proceed.
     executable(join(bin, 'golangci-lint'), `
-if [ "$*" != 'run --allow-serial-runners ./...' ]; then
+if [ "$*" != 'run --build-tags ricemath_capi --allow-serial-runners ./...' ]; then
   echo 'parallel golangci-lint is running' >&2
   exit 3
 fi
@@ -149,7 +149,7 @@ test('Go lint retries when the shared lock answers 3', () => {
   writeFileSync(count, '0');
   executable(join(bin, 'staticcheck'), 'exit 0');
   executable(join(bin, 'golangci-lint'), `
-if [ "$*" != 'run --allow-serial-runners ./...' ]; then
+if [ "$*" != 'run --build-tags ricemath_capi --allow-serial-runners ./...' ]; then
   echo 'parallel golangci-lint is running' >&2
   exit 3
 fi
