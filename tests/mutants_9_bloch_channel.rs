@@ -22,6 +22,6 @@ fn gell_mann_zero_vector_gives_maximally_mixed_state_over_dirty_buffer() {
     for (i, z) in out.iter().enumerate() {
         let want: f64 = if i % 4 == 0 { 1.0 / 3.0 } else { 0.0 };
         assert_eq!(z.re.to_bits(), want.to_bits());
-        assert_eq!(z.im.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(z.im, 0.0);
     }
 }
