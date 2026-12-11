@@ -340,7 +340,7 @@ fn rotate<T: Float>(
     let h = Complex::new(apq.re / g, -(apq.im / g));
     let tg = t * g;
     for r in 0..d {
-        if r == p && r == q {
+        if r == p || r == q {
             continue;
         }
         let x = get(w, r * d + p);

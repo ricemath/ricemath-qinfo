@@ -184,7 +184,7 @@ pub fn negativity<T: Float>(
     let n = pt_b_values(da, db, rho, work, &mut buf)?;
     let mut sum = T::ZERO;
     for lambda in buf.iter().take(n) {
-        if *lambda <= T::ZERO {
+        if *lambda < T::ZERO {
             sum = sum + *lambda;
         }
     }
