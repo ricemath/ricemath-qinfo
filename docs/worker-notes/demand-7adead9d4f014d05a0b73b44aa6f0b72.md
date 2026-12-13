@@ -18,3 +18,4 @@ C documentation examples and WebAssembly replay pass (2584 rows with equal bits)
 The Python extension build and its 43 package tests pass. The gate is building the wheel for its installation replay, then will reach Go and the remaining bindings.
 The wheel built successfully. Its installation replay is still running; the gate has not exited or reported a new failure.
 The installed-wheel replay passes all 17 tests. The gate has reached Go: build, vet, formatting, staticcheck and golangci-lint all pass with zero issues. Race-enabled tests and benchmarks are running.
+Race-enabled Go tests pass: the main package took 29.745 seconds and cgo took 1.464 seconds. The gate is proceeding through benchmarks and platform builds.
