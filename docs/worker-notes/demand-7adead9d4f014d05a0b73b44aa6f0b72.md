@@ -11,3 +11,4 @@ The full pure-Go suite passes in about 3 seconds. Lint found inherited subproces
 Go lint reports zero issues and the full pure-Go suite passes in 2.778 seconds. Documentation and test edits are complete. I am waiting for the full gate, which has passed page checks, formatting, Rust clippy, and the C, JavaScript, Python and shell lint stages.
 The gate is still compiling the Rust workspace tests; no failure has been reported. The final page check and whitespace check pass after the last wording correction.
 The Rust workspace tests and all 66 Rust/WebAssembly documentation examples pass. The validation report is current. The gate has advanced to the no_std host test build.
+The no_std test binaries are still compiling. No additional change is needed; I am keeping the completed documentation stable while the mandatory gate finishes.
