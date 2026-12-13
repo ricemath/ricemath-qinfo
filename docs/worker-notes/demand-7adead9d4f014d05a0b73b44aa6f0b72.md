@@ -20,3 +20,4 @@ The wheel built successfully. Its installation replay is still running; the gate
 The installed-wheel replay passes all 17 tests. The gate has reached Go: build, vet, formatting, staticcheck and golangci-lint all pass with zero issues. Race-enabled tests and benchmarks are running.
 Race-enabled Go tests pass: the main package took 29.745 seconds and cgo took 1.464 seconds. The gate is proceeding through benchmarks and platform builds.
 Go benchmarks pass. Cross builds are running for Linux ARM64, macOS ARM64, Windows AMD64, WebAssembly and big-endian Linux s390x. No documentation or source changes remain pending.
+The gate stopped at the standalone Go module copy: git archive did not produce a tar stream. All Go platform builds passed. I am diagnosing the checkout's read-only git archive support without changing the gate or protected project files.
