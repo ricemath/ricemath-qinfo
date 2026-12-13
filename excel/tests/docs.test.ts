@@ -53,15 +53,19 @@ await test("Given metadata, when reading the document, then every function and r
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(document.includes(`QINFO.${id}`), id);
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ])
     assert.ok(document.includes(`## ${section}\n`), section);
+  for (const section of ["How it works", "Build and sideload", "Lint and tests", "Example"])
+    assert.ok(document.includes(`### ${section}\n`), section);
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TODO"));
 });
