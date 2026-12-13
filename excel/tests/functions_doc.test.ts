@@ -25,7 +25,9 @@ await test("Given each excel block of the page, when its formula runs, then the 
 });
 await test("Given the metadata, when the page is read, then each function has a section and an example", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
-  const metadata = JSON.parse(await readFile(metadataUrl, "utf8")) as { functions: { id: string }[] };
+  const metadata = JSON.parse(await readFile(metadataUrl, "utf8")) as {
+    functions: { id: string }[];
+  };
   const shown = blocks(document).map((b: string[]): string => b[0] ?? "");
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`### \`${id}\`\n`), `section ${id}`);

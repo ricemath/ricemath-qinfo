@@ -109,10 +109,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rho` | range of numbers | none | the density matrix of one qubit, 4 complex numbers, row-major, without units. All numbers must be finite. The table must be Hermitian. | Dimensionless finite Hermitian 2 by 2 matrix, interleaved real/imaginary entries. |
+| `rho` | range of numbers | none | The density matrix of one qubit, 4 complex numbers, row-major, without units. All numbers must be finite. The table must be Hermitian. | Dimensionless finite Hermitian 2 by 2 matrix, interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless coordinates (x, y, z) as a column; trace is not normalized.
-- **Errors:** `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless coordinates (x, y, z) as a column; trace is not normalized.
+- **Errors:** It fails when `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -131,10 +131,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `r` | range of numbers | none | three finite real numbers (x, y, z), without units. A normal state has a length of at most 1, but the function does not check this. | Three finite dimensionless coordinates (x, y, z); norm is not restricted. |
+| `r` | range of numbers | none | Three finite real numbers (x, y, z), without units. A normal state has a length of at most 1, but the function does not check this. | Three finite dimensionless coordinates (x, y, z); norm is not restricted. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless row-major matrix as a column of interleaved real/imaginary entries.
-- **Errors:** a number of `r` is not finite, or `out` has fewer than 4 entries. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless row-major matrix as a column of interleaved real/imaginary entries.
+- **Errors:** It fails when a number of `r` is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -153,11 +153,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `paulis` | range of numbers | none | a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. The first letter acts on the first qubit. | One to six dimensionless enum codes: I=0, X=1, Y=2, Z=3 |
-| `rho` | range of numbers | none | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian 2^n by 2^n matrix, interleaved real/imaginary entries. |
+| `paulis` | range of numbers | none | A list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. The first letter acts on the first qubit. | One to six dimensionless enum codes: I=0, X=1, Y=2, Z=3 |
+| `rho` | range of numbers | none | The density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian 2^n by 2^n matrix, interleaved real/imaginary entries. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless real expectation; positivity and unit trace are not checked.
-- **Errors:** the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless real expectation; positivity and unit trace are not checked.
+- **Errors:** It fails when the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -176,11 +176,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 2 to 64. | Dimensionless integer dimension, 2 through 64 inclusive |
-| `rho` | range of numbers | none | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian d by d matrix, interleaved real/imaginary entries. |
+| `d` | number | none | The dimension, from 2 to 64. | Dimensionless integer dimension, 2 through 64 inclusive |
+| `rho` | range of numbers | none | The density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian d by d matrix, interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless d*d-1 coordinates as a column; at d=2 the order is (X, Y, Z).
-- **Errors:** `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless d*d-1 coordinates as a column; at d=2 the order is (X, Y, Z).
+- **Errors:** It fails when `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -199,11 +199,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 2 to 64. | Dimensionless integer 2 through 64; dimension products at most 64 |
+| `d` | number | none | The dimension, from 2 to 64. | Dimensionless integer 2 through 64; dimension products at most 64 |
 | `r` | range of numbers | none | `d*d-1` finite real numbers, without units. | Exactly d*d-1 finite dimensionless coordinates; norm unrestricted. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -226,8 +226,8 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | `py` | number | none | Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1 | Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1 |
 | `pz` | number | none | Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1. | Dimensionless finite probabilities in [0,1]; Pauli probabilities sum to at most 1. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
-- **Errors:** a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
+- **Errors:** It fails when a chance is not finite or is outside 0 to 1, the sum is more than 1. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -246,11 +246,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `gamma` | number | none | the damping, without units, from 0 to 1. | Dimensionless finite probability in [0,1] |
-| `p` | number | none | the share of the first level in the final state, without units, from 0 to 1. | Dimensionless finite probability in [0,1]. |
+| `gamma` | number | none | The damping, without units, from 0 to 1. | Dimensionless finite probability in [0,1] |
+| `p` | number | none | The share of the first level in the final state, without units, from 0 to 1. | Dimensionless finite probability in [0,1]. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
-- **Errors:** `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
+- **Errors:** It fails when `gamma` or `p` is not finite or is outside 0 to 1. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -269,11 +269,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `channel` | number | none | the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | Dimensionless code: BitFlip=0, PhaseFlip=1, BitPhaseFlip=2, Depolarizing=3, AmplitudeDamping=4, PhaseDamping=5 |
-| `p` | number | none | the strength of the noise, without units, from 0 to 1. | Dimensionless finite probability in [0,1]. |
+| `channel` | number | none | The kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | Dimensionless code: BitFlip=0, PhaseFlip=1, BitPhaseFlip=2, Depolarizing=3, AmplitudeDamping=4, PhaseDamping=5 |
+| `p` | number | none | The strength of the noise, without units, from 0 to 1. | Dimensionless finite probability in [0,1]. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
-- **Errors:** `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless row: count, then consecutive row-major interleaved real/imaginary operators.
+- **Errors:** It fails when `p` is not finite or is outside 0 to 1. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -292,12 +292,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `kraus` | range of numbers | none | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | Dimensionless finite row-major interleaved real/imaginary entries |
-| `rho` | range of numbers | none | the state, `d*d` finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
+| `d` | number | none | The dimension, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `kraus` | range of numbers | none | The operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | Dimensionless finite row-major interleaved real/imaginary entries |
+| `rho` | range of numbers | none | The state, `d*d` finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite, or `out` or `work` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -316,12 +316,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `p` | number | none | the share of noise, without units, from 0 to 1. 0 keeps the state and 1 gives the fully mixed state. | Dimensionless finite probability in [0,1] |
-| `rho` | range of numbers | none | the state, `d*d` finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
+| `d` | number | none | The dimension, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `p` | number | none | The share of noise, without units, from 0 to 1. 0 keeps the state and 1 gives the fully mixed state. | Dimensionless finite probability in [0,1] |
+| `rho` | range of numbers | none | The state, `d*d` finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -340,12 +340,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `kraus` | range of numbers | none | the operators of the channel, `d` times `d` blocks, finite. | Dimensionless finite row-major interleaved real/imaginary entries |
-| `target` | range of numbers | none | the table of the wanted gate, `d*d` finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
+| `d` | number | none | The dimension, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `kraus` | range of numbers | none | The operators of the channel, `d` times `d` blocks, finite. | Dimensionless finite row-major interleaved real/imaginary entries |
+| `target` | range of numbers | none | The table of the wanted gate, `d*d` finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -368,8 +368,8 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | `kraus` | range of numbers | none | Dimensionless finite row-major interleaved real/imaginary entries | Dimensionless finite row-major interleaved real/imaginary entries |
 | `target` | range of numbers | none | Dimensionless finite row-major interleaved real/imaginary entries. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** the same inputs are wrong as for `process_fidelity`. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when the same inputs are wrong as for `process_fidelity`. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -393,8 +393,8 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | `db` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
 | `b` | range of numbers | none | Dimensionless finite row-major interleaved real/imaginary entries. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -415,11 +415,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | --- | --- | --- | --- | --- |
 | `da` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
 | `db` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `keep` | number | none | the part to keep (A or B). | Dimensionless subsystem code A=0, B=1 |
-| `rho` | range of numbers | none | the joint table, `(da*db)` squared finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
+| `keep` | number | none | The part to keep (A or B). | Dimensionless subsystem code A=0, B=1 |
+| `rho` | range of numbers | none | The joint table, `(da*db)` squared finite complex numbers. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -438,12 +438,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dims` | range of numbers | none | the size of each part, each at least 1, with a product of at most 64. | Dimensionless positive integer dimensions, product at most 64 |
-| `keep` | range of numbers | none | one yes or no for each part. | Dimensionless flags 0=trace out, 1=keep |
-| `rho` | range of numbers | none | the joint table, finite. | Dimensionless finite row-major interleaved real/imaginary entries. |
+| `dims` | range of numbers | none | The size of each part, each at least 1, with a product of at most 64. | Dimensionless positive integer dimensions, product at most 64 |
+| `keep` | range of numbers | none | One yes or no for each part. | Dimensionless flags 0=trace out, 1=keep |
+| `rho` | range of numbers | none | The joint table, finite. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -462,12 +462,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dims` | range of numbers | none | the size of each part, each at least 1, with a product of at most 64. | Dimensionless positive integer dimensions, product at most 64 |
-| `perm` | range of numbers | none | the new order. Output part `s` is input part `perm[s]`. | Dimensionless permutation of 0 through dims.length-1 |
-| `rho` | range of numbers | none | the table, finite. | Dimensionless finite row-major interleaved real/imaginary entries. |
+| `dims` | range of numbers | none | The size of each part, each at least 1, with a product of at most 64. | Dimensionless positive integer dimensions, product at most 64 |
+| `perm` | range of numbers | none | The new order. Output part `s` is input part `perm[s]`. | Dimensionless permutation of 0 through dims.length-1 |
+| `rho` | range of numbers | none | The table, finite. | Dimensionless finite row-major interleaved real/imaginary entries. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -486,11 +486,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `a` | range of numbers | none | the Hermitian table, `d*d` finite complex numbers, row-major. | Dimensionless finite Hermitian d by d matrix; trace unchecked. |
+| `d` | number | none | The size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `a` | range of numbers | none | The Hermitian table, `d*d` finite complex numbers, row-major. | Dimensionless finite Hermitian d by d matrix; trace unchecked. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Ascending dimensionless eigenvalues as a column.
-- **Errors:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Ascending dimensionless eigenvalues as a column.
+- **Errors:** It fails when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values`, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -509,11 +509,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `a` | range of numbers | none | the Hermitian table, `d*d` finite complex numbers. | Dimensionless finite Hermitian d by d matrix; trace unchecked. |
+| `d` | number | none | The size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `a` | range of numbers | none | The Hermitian table, `d*d` finite complex numbers. | Dimensionless finite Hermitian d by d matrix; trace unchecked. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns).
-- **Errors:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless row: eigenvalues, then row-major interleaved real/imaginary eigenvectors (columns).
+- **Errors:** It fails when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -532,11 +532,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `a` | range of numbers | none | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. |
+| `d` | number | none | The size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `a` | range of numbers | none | The Hermitian table, `d*d` finite complex numbers, positive semidefinite. | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
-- **Errors:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless entries as a column, row-major interleaved real/imaginary for complex results.
+- **Errors:** It fails when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -555,10 +555,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `psi` | range of numbers | none | the ket of two qubits, 4 finite complex numbers. They need not be normal. | Finite dimensionless ket with positive norm; four complex entries for two qubits. |
+| `psi` | range of numbers | none | The ket of two qubits, 4 finite complex numbers. They need not be normal. | Finite dimensionless ket with positive norm; four complex entries for two qubits. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `psi` does not have 4 entries, has an entry that is not finite, or has length zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `psi` does not have 4 entries, has an entry that is not finite, or has length zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -579,10 +579,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | --- | --- | --- | --- | --- |
 | `da` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
 | `db` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `psi` | range of numbers | none | the ket, `da*db` finite complex numbers. | Exactly da*db finite dimensionless complex amplitudes with positive norm. |
+| `psi` | range of numbers | none | The ket, `da*db` finite complex numbers. | Exactly da*db finite dimensionless complex amplitudes with positive norm. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -601,10 +601,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rho` | range of numbers | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked. |
+| `rho` | range of numbers | none | The density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -623,10 +623,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rho` | range of numbers | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked. |
+| `rho` | range of numbers | none | The density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Dimensionless finite Hermitian PSD 4 by 4 state; trace unchecked. |
 
-- **Result:** number; unit: none (dimensionless). Bits.
-- **Errors:** `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). 
+- **Errors:** It fails when `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -645,10 +645,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `p` | range of numbers | none | a list of chances, finite, not negative, without units. The list must not be empty. They should add up to 1, but the function does not check this. | Nonempty finite nonnegative dimensionless probabilities; sum unchecked. |
+| `p` | range of numbers | none | A list of chances, finite, not negative, without units. The list must not be empty. They should add up to 1, but the function does not check this. | Nonempty finite nonnegative dimensionless probabilities; sum unchecked. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** `p` is empty, has an entry that is not finite, or has a negative entry. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when `p` is empty, has an entry that is not finite, or has a negative entry. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -667,11 +667,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `rho` | range of numbers | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. |
+| `d` | number | none | The size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `rho` | range of numbers | none | The density matrix, `d*d` finite complex numbers, Hermitian, without units. | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -690,12 +690,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `alpha` | number | none | the setting, finite and more than 0, without units. | Dimensionless finite positive order; 1 selects von Neumann entropy |
-| `rho` | range of numbers | none | the density matrix, `d*d` finite complex numbers, Hermitian. | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. |
+| `d` | number | none | The size, from 1 to 64. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `alpha` | number | none | The setting, finite and more than 0, without units. | Dimensionless finite positive order; 1 selects von Neumann entropy |
+| `rho` | range of numbers | none | The density matrix, `d*d` finite complex numbers, Hermitian. | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -714,12 +714,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the size, from 1 to 64. `rho`, `sigma`: two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | Dimensionless integer 1 through 64; dimension products at most 64 |
+| `d` | number | none | The size, from 1 to 64. `rho`, `sigma`: two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | Dimensionless integer 1 through 64; dimension products at most 64 |
 | `rho` | range of numbers | none | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked |
 | `sigma` | range of numbers | none | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -740,10 +740,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | --- | --- | --- | --- | --- |
 | `da` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
 | `db` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
-| `rho` | range of numbers | none | the joint density matrix, finite, Hermitian and positive semidefinite. | Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked. |
+| `rho` | range of numbers | none | The joint density matrix, finite, Hermitian and positive semidefinite. | Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -766,8 +766,8 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | `db` | number | none | Dimensionless integer 1 through 64; dimension products at most 64 | Dimensionless integer 1 through 64; dimension products at most 64 |
 | `rho` | range of numbers | none | Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked. | Dimensionless finite Hermitian PSD (da*db) by (da*db) matrix; trace unchecked. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** the same inputs are wrong as for `conditional_entropy`. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when the same inputs are wrong as for `conditional_entropy`. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -786,12 +786,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. `rho`, `sigma`: two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | Integer 1..64 |
+| `d` | number | none | The dimension, from 1 to 64. `rho`, `sigma`: two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | Integer 1..64 |
 | `rho` | range of numbers | none | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts |
 | `sigma` | range of numbers | none | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -810,12 +810,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units. | Integer 1..64 |
+| `d` | number | none | The dimension, from 1 to 64. `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units. | Integer 1..64 |
 | `rho` | range of numbers | none | Finite Hermitian d by d matrices; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian d by d matrices; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts |
 | `sigma` | range of numbers | none | Finite Hermitian d by d matrices; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian d by d matrices; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -834,12 +834,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. | Integer 1..64 |
+| `d` | number | none | The dimension, from 1 to 64. `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. | Integer 1..64 |
 | `rho` | range of numbers | none | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts |
 | `sigma` | range of numbers | none | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -858,12 +858,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units. | Integer 1..64 |
+| `d` | number | none | The dimension, from 1 to 64. `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units. | Integer 1..64 |
 | `rho` | range of numbers | none | Finite Hermitian d by d matrices; positivity and traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian d by d matrices; positivity and traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts |
 | `sigma` | range of numbers | none | Finite Hermitian d by d matrices; positivity and traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian d by d matrices; positivity and traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -882,12 +882,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. | Integer 1..64 |
+| `d` | number | none | The dimension, from 1 to 64. `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. | Integer 1..64 |
 | `rho` | range of numbers | none | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts |
 | `sigma` | range of numbers | none | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian PSD d by d states; traces unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -906,11 +906,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. | Integer 1..64 |
-| `normals` | range of numbers | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | Exactly 2*d finite independent standard normals with nonzero norm. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 64. | Integer 1..64 |
+| `normals` | range of numbers | none | Exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | Exactly 2*d finite independent standard normals with nonzero norm. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex ket column.
-- **Errors:** `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short, or all the numbers are zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex ket column.
+- **Errors:** It fails when `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, or all the numbers are zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -929,11 +929,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. | Integer 1..64 |
-| `normals` | range of numbers | none | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | Exactly 2*d*d finite independent standard normals; columns independent. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 64. | Integer 1..64 |
+| `normals` | range of numbers | none | Exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | Exactly 2*d*d finite independent standard normals; columns independent. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex matrix column.
-- **Errors:** `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex matrix column.
+- **Errors:** It fails when `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, or two columns depend on each other, so that one has length zero after the other is removed. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -954,11 +954,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | --- | --- | --- | --- | --- |
 | `da` | number | none | Positive integer dimensions with da*db<=64 | Positive integer dimensions with da*db<=64 |
 | `db` | number | none | Positive integer dimensions with da*db<=64 | Positive integer dimensions with da*db<=64 |
-| `which` | number | none | the part to flip (A or B). | Enum A=0, B=1 |
-| `rho` | range of numbers | none | the joint table, `(da*db)` squared finite complex numbers. | Finite (da*db) squared complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `which` | number | none | The part to flip (A or B). | Enum A=0, B=1 |
+| `rho` | range of numbers | none | The joint table, `(da*db)` squared finite complex numbers. | Finite (da*db) squared complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex matrix column.
-- **Errors:** `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex matrix column.
+- **Errors:** It fails when `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -979,10 +979,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | --- | --- | --- | --- | --- |
 | `da` | number | none | Positive integer dimensions with da*db<=64 | Positive integer dimensions with da*db<=64 |
 | `db` | number | none | Positive integer dimensions with da*db<=64 | Positive integer dimensions with da*db<=64 |
-| `rho` | range of numbers | none | the joint density matrix, finite and Hermitian, without units. | Finite Hermitian bipartite matrix; trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `rho` | range of numbers | none | The joint density matrix, finite and Hermitian, without units. | Finite Hermitian bipartite matrix; trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1005,8 +1005,8 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | `db` | number | none | Positive integer dimensions with da*db<=64 | Positive integer dimensions with da*db<=64 |
 | `rho` | range of numbers | none | Finite Hermitian bipartite matrix with nonzero trace norm. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian bipartite matrix with nonzero trace norm. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: bits. Bits.
-- **Errors:** the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: bits. 
+- **Errors:** It fails when the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1027,10 +1027,10 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | --- | --- | --- | --- | --- |
 | `da` | number | none | Positive integers with da*db<=64 and da*da<=64 | Positive integers with da*db<=64 and da*da<=64 |
 | `db` | number | none | Positive integers with da*db<=64 and da*da<=64 | Positive integers with da*db<=64 and da*da<=64 |
-| `rho` | range of numbers | none | the joint table, finite and Hermitian. | Finite Hermitian bipartite matrix. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `rho` | range of numbers | none | The joint table, finite and Hermitian. | Finite Hermitian bipartite matrix. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex matrix column, da*da by db*db.
-- **Errors:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex matrix column, da*da by db*db.
+- **Errors:** It fails when a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1053,8 +1053,8 @@ Each example shows the formula, then its printed result (12 significant digits; 
 | `db` | number | none | Positive integers with da*db<=64 and da*da<=64 | Positive integers with da*db<=64 and da*da<=64 |
 | `rho` | range of numbers | none | Finite Hermitian bipartite matrix; positivity and trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Finite Hermitian bipartite matrix; positivity and trace unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when a size or `rho` is not valid, or the eigenvalue steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1073,11 +1073,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 8. | Integer 1..8 |
+| `d` | number | none | The dimension, from 1 to 8. | Integer 1..8 |
 | `choi` | range of numbers | none | `d` to the fourth power finite complex numbers. | Exactly d^4 finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex matrix column.
-- **Errors:** `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex matrix column.
+- **Errors:** It fails when `d` is not valid, `choi` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1096,11 +1096,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 8. | Integer 1..8 |
+| `d` | number | none | The dimension, from 1 to 8. | Integer 1..8 |
 | `superop` | range of numbers | none | `d` to the fourth power finite complex numbers. | Exactly d^4 finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex matrix column.
-- **Errors:** `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex matrix column.
+- **Errors:** It fails when `d` is not valid, `superop` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1119,11 +1119,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 8. | Integer 1..8 |
-| `choi` | range of numbers | none | the Choi matrix, `d` to the fourth power finite complex numbers. | Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 8. | Integer 1..8 |
+| `choi` | range of numbers | none | The Choi matrix, `d` to the fourth power finite complex numbers. | Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1142,11 +1142,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 8. | Integer 1..8 |
-| `choi` | range of numbers | none | the Choi matrix, `d` to the fourth power finite complex numbers. | Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 8. | Integer 1..8 |
+| `choi` | range of numbers | none | The Choi matrix, `d` to the fourth power finite complex numbers. | Exactly d^4 finite complex entries; positivity unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1165,11 +1165,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 8 (`d*d` at most 64). | Integer 1..8 |
-| `kraus` | range of numbers | none | the operators, each `d*d` finite complex numbers, row-major. | Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 8 (`d*d` at most 64). | Integer 1..8 |
+| `kraus` | range of numbers | none | The operators, each `d*d` finite complex numbers, row-major. | Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex matrix column.
-- **Errors:** `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex matrix column.
+- **Errors:** It fails when `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1188,11 +1188,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 8 (`d*d` at most 64). | Integer 1..8 |
-| `kraus` | range of numbers | none | the operators, each `d*d` finite complex numbers, row-major. | Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 8 (`d*d` at most 64). | Integer 1..8 |
+| `kraus` | range of numbers | none | The operators, each `d*d` finite complex numbers, row-major. | Nonempty finite complex d*d blocks; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex matrix column.
-- **Errors:** `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex matrix column.
+- **Errors:** It fails when `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1211,11 +1211,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `n_qubits` | number | none | the number of qubits, from 1 to 3. | Integer 1..3 |
-| `kraus` | range of numbers | none | the operators, each `2^n` by `2^n` finite complex numbers. | Nonempty finite complex (2^n_qubits) squared blocks. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `n_qubits` | number | none | The number of qubits, from 1 to 3. | Integer 1..3 |
+| `kraus` | range of numbers | none | The operators, each `2^n` by `2^n` finite complex numbers. | Nonempty finite complex (2^n_qubits) squared blocks. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless real matrix column.
-- **Errors:** `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite, or `out` or `work` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless real matrix column.
+- **Errors:** It fails when `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1234,11 +1234,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 8 (`d*d` at most 64). | Integer 1..8 |
-| `choi` | range of numbers | none | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | Exactly d^4 finite Hermitian PSD complex entries; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 8 (`d*d` at most 64). | Integer 1..8 |
+| `choi` | range of numbers | none | The Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | Exactly d^4 finite Hermitian PSD complex entries; trace preservation unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless row: count, operators in consecutive row-major complex blocks.
-- **Errors:** `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless row: count, operators in consecutive row-major complex blocks.
+- **Errors:** It fails when `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1257,11 +1257,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension. | Integer 1..64 |
-| `kraus` | range of numbers | none | the operators, each `d*d` finite complex numbers. | n nonempty finite d*d blocks with d*n<=64; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension. | Integer 1..64 |
+| `kraus` | range of numbers | none | The operators, each `d*d` finite complex numbers. | n nonempty finite d*d blocks with d*n<=64; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex dilation column, (d*n) by d.
-- **Errors:** `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex dilation column, (d*n) by d.
+- **Errors:** It fails when `d` is not valid, `kraus` is empty, incomplete or not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1280,12 +1280,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension. | Positive integers with d*n<=64 |
-| `n` | number | none | the number of operators. | Positive integers with d*n<=64 |
-| `v` | range of numbers | none | the tall table, `n*d` by `d`, finite. | Exactly n*d*d finite complex entries; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension. | Positive integers with d*n<=64 |
+| `n` | number | none | The number of operators. | Positive integers with d*n<=64 |
+| `v` | range of numbers | none | The tall table, `n*d` by `d`, finite. | Exactly n*d*d finite complex entries; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless column of consecutive complex Kraus blocks.
-- **Errors:** `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless column of consecutive complex Kraus blocks.
+- **Errors:** It fails when `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1304,12 +1304,12 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension. | Integer 1..64 |
-| `kraus` | range of numbers | none | the operators, finite. | n nonempty finite d*d blocks with d*n<=64 |
-| `rho` | range of numbers | none | the state, `d*d` finite complex numbers. | Exactly d*d finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension. | Integer 1..64 |
+| `kraus` | range of numbers | none | The operators, finite. | n nonempty finite d*d blocks with d*n<=64 |
+| `rho` | range of numbers | none | The state, `d*d` finite complex numbers. | Exactly d*d finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex environment matrix column, n by n.
-- **Errors:** an input is not valid, or `out` or `work` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex environment matrix column, n by n.
+- **Errors:** It fails when an input is not valid. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1328,11 +1328,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. | Integer 1..64 |
-| `ket` | range of numbers | none | exactly `d` finite complex numbers, without units. Make the length 1 first if you want trace 1. | Exactly d finite complex amplitudes; zero is accepted. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 64. | Integer 1..64 |
+| `ket` | range of numbers | none | Exactly `d` finite complex numbers, without units. Make the length 1 first if you want trace 1. | Exactly d finite complex amplitudes; zero is accepted. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** range of numbers (spills into the cells below or beside the formula); unit: none (dimensionless). Dimensionless complex density matrix column.
-- **Errors:** `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite, or `out` is too short. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** range of numbers (spills into the cells below or beside the formula). Unit: none (dimensionless). Dimensionless complex density matrix column.
+- **Errors:** It fails when `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
@@ -1351,11 +1351,11 @@ Each example shows the formula, then its printed result (12 significant digits; 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number | none | the dimension, from 1 to 64. | Integer 1..64 |
-| `rho` | range of numbers | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | Exactly d*d finite Hermitian complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
+| `d` | number | none | The dimension, from 1 to 64. | Integer 1..64 |
+| `rho` | range of numbers | none | The density matrix, `d*d` finite complex numbers, Hermitian, without units. | Exactly d*d finite Hermitian complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. |
 
-- **Result:** number; unit: none (dimensionless). Dimensionless value.
-- **Errors:** `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
+- **Result:** number. Unit: none (dimensionless). Dimensionless value.
+- **Errors:** It fails when `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cell shows `#NUM!` and the hover text names the input and the reason. Correct the input that the text names.
 - **Example:**
 
 ```excel
