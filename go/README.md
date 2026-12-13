@@ -2282,7 +2282,7 @@ A function returns an `error`, or a value and an `error`. It does not panic on b
 
 ## Number types
 
-- `Float` is a type constraint. It admits `float32` and `float64`. Use `float64` unless you need to save memory. `float32` functions calculate in `float64` and round the result.
+- `Float` is a type constraint. It admits `float32` and `float64`. Use `float64` unless you need to save memory. For `float32`, Go math functions calculate in `float64` and round back to `float32`. The other operations use the chosen number type. Named types with these underlying types also work.
 - `Complex[T]` is a struct with two fields, `Re` and `Im`. Make one with `qinfo.NewComplex(re, im)`, `qinfo.ComplexReal(re)`, `qinfo.ComplexZero[T]()` or `qinfo.ComplexOne[T]()`.
 - `Subsystem` is `SubsystemA` or `SubsystemB`. `Pauli` is `PauliI`, `PauliX`, `PauliY` or `PauliZ`.
 - `QubitChannel` is `QubitChannelBitFlip`, `QubitChannelPhaseFlip`, `QubitChannelBitPhaseFlip`, `QubitChannelDepolarizing`, `QubitChannelAmplitudeDamping` or `QubitChannelPhaseDamping`.

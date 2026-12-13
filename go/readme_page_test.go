@@ -1,6 +1,7 @@
 package qinfo
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -151,5 +152,48 @@ func TestDocsReadmeUserFacts(t *testing.T) {
 	}
 	if strings.Contains(readme, "**Rust 0.1.1") {
 		t.Error("README.md: Rust release is not a Go release")
+	}
+}
+
+// Given public Go signatures, when the page is read, then each calculation has its exact call.
+func TestDocsReadmeSignatures(t *testing.T) {
+	readme := docsRead(t, "README.md")
+	files, err := filepath.Glob("*.go")
+	mustOK(t, err)
+	signature := regexp.MustCompile(`(?m)^func ([A-Z][A-Za-z]+)\[T Float\].*? \{`)
+	count := 0
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") || file == "complex.go" {
+			continue
+		}
+		for _, match := range signature.FindAllStringSubmatch(docsRead(t, file), -1) {
+			call := strings.TrimSuffix(match[0], " {")
+			if !strings.Contains(readme, "**Call:** `"+call+"`") {
+				t.Errorf("README.md: missing exact signature %s", call)
+			}
+			count++
+		}
+	}
+	if count != 54 {
+		t.Fatalf("checked %d signatures, want 54", count)
+	}
+}
+
+// Given Bures reference rows in both precisions, when replayed, then the page reports the measured maximum.
+func TestDocsReadmeAccuracy(t *testing.T) {
+	docsBuresAccuracy[float64](t, "float64")
+	docsBuresAccuracy[float32](t, "float32")
+}
+
+func docsBuresAccuracy[T Float](t *testing.T, name string) {
+	t.Helper()
+	r := replay(t, replayPath[T](), "bures_distance", func(_ string, i []int, a []T) ([]T, error) {
+		d := i[0]
+		left, right := split(a, 2*d*d)
+		return scalarResult(BuresDistance(d, cm(left), cm(right), zeros[T](4*d*d)))
+	})
+	want := fmt.Sprintf("| `%s` | %.6g |", name, r.worst)
+	if !strings.Contains(docsRead(t, "README.md"), want) {
+		t.Errorf("README.md: missing measured accuracy %s", want)
 	}
 }

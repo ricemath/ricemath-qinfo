@@ -99,11 +99,8 @@ func TestDocsLinksResolve(t *testing.T) {
 		for _, m := range link.FindAllStringSubmatch(doc, -1) {
 			target := m[1]
 			if strings.HasPrefix(target, "#") {
-				if !strings.Contains(doc, "### `"+strings.TrimPrefix(target, "#")+"`\n") {
-					headings := strings.ToLower(doc)
-					if !strings.Contains(headings, "### `"+strings.TrimPrefix(target, "#")+"`\n") {
-						t.Errorf("%s: missing anchor %q", name, target)
-					}
+				if !docsHasAnchor(doc, strings.TrimPrefix(target, "#")) {
+					t.Errorf("%s: missing anchor %q", name, target)
 				}
 				continue
 			}
@@ -151,4 +148,14 @@ func TestDocsNoReplaceLine(t *testing.T) {
 		return nil
 	})
 	mustOK(t, err)
+}
+
+func docsHasAnchor(doc, anchor string) bool {
+	for _, match := range regexp.MustCompile(`(?m)^#{1,6} (.+)$`).FindAllStringSubmatch(doc, -1) {
+		heading := strings.ToLower(strings.ReplaceAll(match[1], "`", ""))
+		if strings.ReplaceAll(heading, " ", "-") == anchor {
+			return true
+		}
+	}
+	return false
 }
