@@ -190,7 +190,7 @@ The index below lists each function. A name links to its section.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix of one qubit, 4 complex numbers, row-major, without units. | All numbers must be finite. The table must be Hermitian. |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix of one qubit, 4 complex numbers, row-major, without units. | All numbers must be finite. The table must be Hermitian. |
 
 - **Result:** Perl value: three-real array reference. Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -223,7 +223,7 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `r` | array ref of numbers | none | three finite real numbers (x, y, z), without units. | A normal state has a length of at most 1, but the function does not check this. |
+  | `r` | array ref of numbers | none | Three finite real numbers (x, y, z), without units. | A normal state has a length of at most 1, but the function does not check this. |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 8 numbers. |
 
 - **Result:** Perl value: returns 1. The 4 entries of the 2 by 2 density matrix, written into `out`, row-major.
@@ -258,8 +258,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `paulis` | array ref of integers | none | a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. | The first letter acts on the first qubit. |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | none stated |
+  | `paulis` | array ref of integers | none | A list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. | The first letter acts on the first qubit. |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | none stated |
 
 - **Result:** Perl value: scalar. One real number, without units. For a normal state it is between -1 and 1.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -294,8 +294,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 2 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | none stated |
+  | `d` | integer | none | The dimension, from 2 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: d*d-1 numbers. |
 
 - **Result:** Perl value: returns 1. `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers.
@@ -331,7 +331,7 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 2 to 64. | none stated |
+  | `d` | integer | none | The dimension, from 2 to 64. | none stated |
   | `r` | array ref of numbers | none | `d*d-1` finite real numbers, without units. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d*d numbers. |
 
@@ -369,8 +369,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `channel` | integer | none | the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | none stated |
-  | `p` | number | none | the strength of the noise, without units, from 0 to 1. | none stated |
+  | `channel` | integer | none | The kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | none stated |
+  | `p` | number | none | The strength of the noise, without units, from 0 to 1. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 32 numbers. |
 
 - **Result:** Perl value: integer count/dimension. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major.
@@ -405,9 +405,9 @@ operators: 4
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `px` | number | none | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
-  | `py` | number | none | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
-  | `pz` | number | none | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
+  | `px` | number | none | The chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
+  | `py` | number | none | The chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
+  | `pz` | number | none | The chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 32 numbers. |
 
 - **Result:** Perl value: integer count/dimension. The number of operators (4). They are written into `out`, each as 4 numbers.
@@ -442,8 +442,8 @@ operators: 4
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `gamma` | number | none | the damping, without units, from 0 to 1. | none stated |
-  | `p` | number | none | the share of the first level in the final state, without units, from 0 to 1. | none stated |
+  | `gamma` | number | none | The damping, without units, from 0 to 1. | none stated |
+  | `p` | number | none | The share of the first level in the final state, without units, from 0 to 1. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 32 numbers. |
 
 - **Result:** Perl value: integer count/dimension. The number of operators (4). They are written into `out`, each as 4 numbers.
@@ -478,9 +478,9 @@ operators: 4
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the state, `d*d` finite complex numbers. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | The operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The state, `d*d` finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d*d numbers. |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 2*d*d numbers. |
 
@@ -520,9 +520,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `p` | number | none | the share of noise, without units, from 0 to 1. | 0 keeps the state and 1 gives the fully mixed state. |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the state, `d*d` finite complex numbers. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `p` | number | none | The share of noise, without units, from 0 to 1. | 0 keeps the state and 1 gives the fully mixed state. |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The state, `d*d` finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d*d numbers. |
 
 - **Result:** Perl value: returns 1. The new table, written into `out`, row-major.
@@ -558,9 +558,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | the operators of the channel, `d` times `d` blocks, finite. | none stated |
-  | `target` | array ref of numbers (complex, `re, im` pairs) | none | the table of the wanted gate, `d*d` finite complex numbers. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | The operators of the channel, `d` times `d` blocks, finite. | none stated |
+  | `target` | array ref of numbers (complex, `re, im` pairs) | none | The table of the wanted gate, `d*d` finite complex numbers. | none stated |
 
 - **Result:** Perl value: scalar. One real number, without units. 1 means the channel is the gate.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -636,10 +636,10 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
-  | `a` | array ref of numbers (complex, `re, im` pairs) | none | the two tables, row-major, finite. | none stated |
-  | `db` | integer | none | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
-  | `b` | array ref of numbers | none | the two tables, row-major, finite. | none stated |
+  | `da` | integer | none | The sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
+  | `a` | array ref of numbers (complex, `re, im` pairs) | none | The two tables, row-major, finite. | none stated |
+  | `db` | integer | none | The sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
+  | `b` | array ref of numbers | none | The two tables, row-major, finite. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*(da*db)**2 numbers. |
 
 - **Result:** Perl value: returns 1. The joint table, written into `out`, row-major. The first system is the most significant.
@@ -676,10 +676,10 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `db` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `keep` | integer | none | the part to keep (A or B). | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the joint table, `(da*db)` squared finite complex numbers. | none stated |
+  | `da` | integer | none | The sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
+  | `db` | integer | none | The sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
+  | `keep` | integer | none | The part to keep (A or B). | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The joint table, `(da*db)` squared finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*r*r, where r is the size of the part that you keep numbers. |
 
 - **Result:** Perl value: returns 1. The table of the kept part, written into `out`, row-major.
@@ -717,9 +717,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `dims` | array ref of integers | none | the size of each part, each at least 1, with a product of at most 64. | none stated |
-  | `keep` | array ref of integers | none | one yes or no for each part. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the joint table, finite. | none stated |
+  | `dims` | array ref of integers | none | The size of each part, each at least 1, with a product of at most 64. | none stated |
+  | `keep` | array ref of integers | none | One yes or no for each part. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The joint table, finite. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*r*r, where r is the product of the sizes that you keep numbers. |
 
 - **Result:** Perl value: integer count/dimension. The size of the kept table, and the table itself in `out`, row-major.
@@ -759,9 +759,9 @@ result dimension: 2
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `dims` | array ref of integers | none | the size of each part, each at least 1, with a product of at most 64. | none stated |
-  | `perm` | array ref of integers | none | the new order. | Output part `s` is input part `perm[s]`. |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the table, finite. | none stated |
+  | `dims` | array ref of integers | none | The size of each part, each at least 1, with a product of at most 64. | none stated |
+  | `perm` | array ref of integers | none | The new order. | Output part `s` is input part `perm[s]`. |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The table, finite. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*N*N, where N is the product of dims numbers. |
 
 - **Result:** Perl value: returns 1. The reordered table, written into `out`, row-major.
@@ -801,7 +801,7 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 128 numbers. |
 
 - **Result:** Perl value: scalar. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link.
@@ -837,7 +837,7 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 128 numbers. |
 
 - **Result:** Perl value: scalar. One real number from 0 to 1, in bits.
@@ -873,7 +873,7 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `psi` | array ref of numbers (complex, `re, im` pairs) | none | the ket of two qubits, 4 finite complex numbers. | They need not be normal. |
+  | `psi` | array ref of numbers (complex, `re, im` pairs) | none | The ket of two qubits, 4 finite complex numbers. | They need not be normal. |
 
 - **Result:** Perl value: scalar. One real number from 0 to 1.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: `psi` does not have 4 entries, has an entry that is not finite, or has length zero. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -906,9 +906,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | the sizes of the two parts, at least 1. | none stated |
-  | `db` | integer | none | the sizes of the two parts, at least 1. | none stated |
-  | `psi` | array ref of numbers (complex, `re, im` pairs) | none | the ket, `da*db` finite complex numbers. | none stated |
+  | `da` | integer | none | The sizes of the two parts, at least 1. | none stated |
+  | `db` | integer | none | The sizes of the two parts, at least 1. | none stated |
+  | `psi` | array ref of numbers (complex, `re, im` pairs) | none | The ket, `da*db` finite complex numbers. | none stated |
 
 - **Result:** Perl value: scalar. One real number, without units.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -941,10 +941,10 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `db` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `which` | integer | none | the part to flip (A or B). | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the joint table, `(da*db)` squared finite complex numbers. | none stated |
+  | `da` | integer | none | The sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
+  | `db` | integer | none | The sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
+  | `which` | integer | none | The part to flip (A or B). | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The joint table, `(da*db)` squared finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*N*N, where N=da*db numbers. |
 
 - **Result:** Perl value: returns 1. The flipped table, written into `out`, row-major.
@@ -982,9 +982,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | none stated |
-  | `db` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the joint density matrix, finite and Hermitian, without units. | none stated |
+  | `da` | integer | none | The sizes of the two parts, at least 1, with `da*db` at most 64. | none stated |
+  | `db` | integer | none | The sizes of the two parts, at least 1, with `da*db` at most 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The joint density matrix, finite and Hermitian, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 4*N*N, where N=da*db numbers. |
 
 - **Result:** Perl value: scalar. One real number, 0 or more, without units. 0 means that the test finds no entanglement.
@@ -1058,9 +1058,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | none stated |
-  | `db` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the joint table, finite and Hermitian. | none stated |
+  | `da` | integer | none | The sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | none stated |
+  | `db` | integer | none | The sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The joint table, finite and Hermitian. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*N*N, where N=da*db numbers. |
 
 - **Result:** Perl value: returns 1. The new table, written into `out`, row-major.
@@ -1098,9 +1098,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | as for `realign`. | none stated |
-  | `db` | integer | none | as for `realign`. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | as for `realign`. | none stated |
+  | `da` | integer | none | As for `realign`. | none stated |
+  | `db` | integer | none | As for `realign`. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | As for `realign`. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 2*N*N+4*da**4, where N=da*db numbers. |
 
 - **Result:** Perl value: scalar. One real number, 0 or more, without units.
@@ -1138,9 +1138,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none stated |
-  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 8*d*d numbers. |
 
 - **Result:** Perl value: scalar. One real number from 0 to 1. 1 means that the states are equal.
@@ -1175,9 +1175,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
-  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | Two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
+  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | Two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 4*d*d numbers. |
 
 - **Result:** Perl value: scalar. One real number from 0 to 1 for states. 0 means that the states are equal.
@@ -1212,9 +1212,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
-  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 8*d*d numbers. |
 
 - **Result:** Perl value: scalar. One real number from 0 to the square root of 2. 0 means that the states are equal.
@@ -1249,9 +1249,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
-  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | Two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
+  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | Two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
 
 - **Result:** Perl value: scalar. One real number, 0 or more. 0 means that the tables are equal.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -1285,9 +1285,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
-  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 4*d*d numbers. |
 
 - **Result:** Perl value: scalar. One real number from 0 to 1, in bits.
@@ -1324,8 +1324,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the size, from 1 to 64. | none stated |
-  | `a` | array ref of numbers (complex, `re, im` pairs) | none | the Hermitian table, `d*d` finite complex numbers, row-major. | none stated |
+  | `d` | integer | none | The size, from 1 to 64. | none stated |
+  | `a` | array ref of numbers (complex, `re, im` pairs) | none | The Hermitian table, `d*d` finite complex numbers, row-major. | none stated |
   | `values` | array ref of numbers (output) | none | Output array for the eigenvalues. The call fills it in place. | Size: d numbers. |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 2*d*d numbers. |
 
@@ -1362,8 +1362,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the size, from 1 to 64. | none stated |
-  | `a` | array ref of numbers (complex, `re, im` pairs) | none | the Hermitian table, `d*d` finite complex numbers. | none stated |
+  | `d` | integer | none | The size, from 1 to 64. | none stated |
+  | `a` | array ref of numbers (complex, `re, im` pairs) | none | The Hermitian table, `d*d` finite complex numbers. | none stated |
   | `values` | array ref of numbers (output) | none | Output array for the eigenvalues. The call fills it in place. | Size: d numbers. |
   | `vectors` | array ref of numbers (output) | none | Output array for the eigenvectors, one in each column, as `re, im` pairs. The call fills it in place. | Size: 2*d*d numbers. |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 2*d*d numbers. |
@@ -1403,8 +1403,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the size, from 1 to 64. | none stated |
-  | `a` | array ref of numbers (complex, `re, im` pairs) | none | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. | none stated |
+  | `d` | integer | none | The size, from 1 to 64. | none stated |
+  | `a` | array ref of numbers (complex, `re, im` pairs) | none | The Hermitian table, `d*d` finite complex numbers, positive semidefinite. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d*d numbers. |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 4*d*d numbers. |
 
@@ -1475,8 +1475,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the size, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | none stated |
+  | `d` | integer | none | The size, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix, `d*d` finite complex numbers, Hermitian, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 2*d*d numbers. |
 
 - **Result:** Perl value: scalar. One real number, 0 or more, in bits.
@@ -1510,9 +1510,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the size, from 1 to 64. | none stated |
-  | `alpha` | number | none | the setting, finite and more than 0, without units. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix, `d*d` finite complex numbers, Hermitian. | none stated |
+  | `d` | integer | none | The size, from 1 to 64. | none stated |
+  | `alpha` | number | none | The setting, finite and more than 0, without units. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix, `d*d` finite complex numbers, Hermitian. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 2*d*d numbers. |
 
 - **Result:** Perl value: scalar. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy.
@@ -1546,9 +1546,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the size, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none stated |
-  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none stated |
+  | `d` | integer | none | The size, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none stated |
+  | `sigma` | array ref of numbers (complex, `re, im` pairs) | none | Two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 6*d*d numbers. |
 
 - **Result:** Perl value: scalar. One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none.
@@ -1583,9 +1583,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | integer | none | the sizes of the two parts, at least 1, with a product of at most 64. | none stated |
-  | `db` | integer | none | the sizes of the two parts, at least 1, with a product of at most 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the joint density matrix, finite, Hermitian and positive semidefinite. | none stated |
+  | `da` | integer | none | The sizes of the two parts, at least 1, with a product of at most 64. | none stated |
+  | `db` | integer | none | The sizes of the two parts, at least 1, with a product of at most 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The joint density matrix, finite, Hermitian and positive semidefinite. | none stated |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 6*N*N, where N=da*db numbers. |
 
 - **Result:** Perl value: scalar. One real number, in bits.
@@ -1661,8 +1661,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `normals` | array ref of numbers | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `normals` | array ref of numbers | none | Exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d numbers. |
 
 - **Result:** Perl value: returns 1. A ket of length 1, written into `out`.
@@ -1697,8 +1697,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `normals` | array ref of numbers | none | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `normals` | array ref of numbers | none | Exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d*d numbers. |
 
 - **Result:** Perl value: returns 1. A unitary table, written into `out`, row-major.
@@ -1735,8 +1735,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 8 (`d*d` at most 64). | none stated |
-  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | the operators, each `d*d` finite complex numbers, row-major. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 8 (`d*d` at most 64). | none stated |
+  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | The operators, each `d*d` finite complex numbers, row-major. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d**4 numbers. |
 
 - **Result:** Perl value: returns 1. The Choi matrix, written into `out`, row-major. It is not divided by `d`.
@@ -1774,8 +1774,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 8 (`d*d` at most 64). | none stated |
-  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | the operators, each `d*d` finite complex numbers, row-major. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 8 (`d*d` at most 64). | none stated |
+  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | The operators, each `d*d` finite complex numbers, row-major. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d**4 numbers. |
 
 - **Result:** Perl value: returns 1. The table, written into `out`, row-major. It works on a state that is stored column by column.
@@ -1813,8 +1813,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n_qubits` | integer | none | the number of qubits, from 1 to 3. | none stated |
-  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | the operators, each `2^n` by `2^n` finite complex numbers. | none stated |
+  | `n_qubits` | integer | none | The number of qubits, from 1 to 3. | none stated |
+  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | The operators, each `2^n` by `2^n` finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: D**4 numbers. |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 6*D*D, where D=2**n_qubits numbers. |
 
@@ -1853,8 +1853,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 8 (`d*d` at most 64). | none stated |
-  | `choi` | array ref of numbers (complex, `re, im` pairs) | none | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 8 (`d*d` at most 64). | none stated |
+  | `choi` | array ref of numbers (complex, `re, im` pairs) | none | The Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d**4 numbers. |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 4*d**4 numbers. |
 
@@ -1895,7 +1895,7 @@ operators: 2
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 8. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 8. | none stated |
   | `choi` | array ref of numbers (complex, `re, im` pairs) | none | `d` to the fourth power finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d**4 numbers. |
 
@@ -1936,7 +1936,7 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 8. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 8. | none stated |
   | `superop` | array ref of numbers (complex, `re, im` pairs) | none | `d` to the fourth power finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d**4 numbers. |
 
@@ -1977,8 +1977,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 8. | none stated |
-  | `choi` | array ref of numbers (complex, `re, im` pairs) | none | the Choi matrix, `d` to the fourth power finite complex numbers. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 8. | none stated |
+  | `choi` | array ref of numbers (complex, `re, im` pairs) | none | The Choi matrix, `d` to the fourth power finite complex numbers. | none stated |
 
 - **Result:** Perl value: scalar. One real number, 0 or more, without units.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -2015,8 +2015,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 8. | none stated |
-  | `choi` | array ref of numbers (complex, `re, im` pairs) | none | the Choi matrix, `d` to the fourth power finite complex numbers. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 8. | none stated |
+  | `choi` | array ref of numbers (complex, `re, im` pairs) | none | The Choi matrix, `d` to the fourth power finite complex numbers. | none stated |
 
 - **Result:** Perl value: scalar. One real number, 0 or more, without units.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct that input and call again. A wrong number of arguments croaks with the usage text.
@@ -2053,8 +2053,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension. | none stated |
-  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | the operators, each `d*d` finite complex numbers. | none stated |
+  | `d` | integer | none | The dimension. | none stated |
+  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | The operators, each `d*d` finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*n*d*d numbers. |
 
 - **Result:** Perl value: integer count/dimension. The number of operators, and the tall table in `out`.
@@ -2094,9 +2094,9 @@ blocks: 2
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension. | none stated |
-  | `n` | integer | none | the number of operators. | none stated |
-  | `v` | array ref of numbers (complex, `re, im` pairs) | none | the tall table, `n*d` by `d`, finite. | none stated |
+  | `d` | integer | none | The dimension. | none stated |
+  | `n` | integer | none | The number of operators. | none stated |
+  | `v` | array ref of numbers (complex, `re, im` pairs) | none | The tall table, `n*d` by `d`, finite. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*n*d*d numbers. |
 
 - **Result:** Perl value: returns 1. The `n` operators, written into `out`.
@@ -2136,9 +2136,9 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension. | none stated |
-  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | the operators, finite. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the state, `d*d` finite complex numbers. | none stated |
+  | `d` | integer | none | The dimension. | none stated |
+  | `kraus` | array ref of numbers (complex, `re, im` pairs) | none | The operators, finite. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The state, `d*d` finite complex numbers. | none stated |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*n*n numbers. |
   | `work` | array ref of numbers (scratch) | none | Scratch array. The call uses it for its own steps. Its content after the call has no meaning. | Size: 2*n*d*d numbers. |
 
@@ -2182,8 +2182,8 @@ dimension: 2
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `ket` | array ref of numbers (complex, `re, im` pairs) | none | exactly `d` finite complex numbers, without units. | Make the length 1 first if you want trace 1. |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `ket` | array ref of numbers (complex, `re, im` pairs) | none | Exactly `d` finite complex numbers, without units. | Make the length 1 first if you want trace 1. |
   | `out` | array ref of numbers (output) | none | Output array. The call fills it in place. | Size: 2*d*d numbers. |
 
 - **Result:** Perl value: returns 1. The density matrix, written into `out`, row-major.
@@ -2218,8 +2218,8 @@ Output:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | integer | none | the dimension, from 1 to 64. | none stated |
-  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | none stated |
+  | `d` | integer | none | The dimension, from 1 to 64. | none stated |
+  | `rho` | array ref of numbers (complex, `re, im` pairs) | none | The density matrix, `d*d` finite complex numbers, Hermitian, without units. | none stated |
 
 - **Result:** Perl value: scalar. One real number. For a normal state it is from 1 divided by `d` up to 1.
 - **Errors:** The call throws `Math::RiceMath::Qinfo::Error::InvalidInput` (kind `invalid_input`; `field` names the input) when it fails. Cause: `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct that input and call again. A wrong number of arguments croaks with the usage text.
