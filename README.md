@@ -424,10 +424,10 @@ pub fn kron<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `da` | `usize` | none | see the call | none beyond the type |
-| `a` | `&[Complex<T>]` | none | see the call | none beyond the type |
-| `db` | `usize` | none | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. `a`, |
-| `b` | `&[Complex<T>]` | none | the two tables, row-major, finite. | none beyond the type |
+| `da` | `usize` | none | the size of table `a`, from 1. | `da*db` is at most 64. A qubit has size 2. |
+| `a` | `&[Complex<T>]` | any | the first table, `da*da` finite complex numbers, row-major. | none beyond the type |
+| `db` | `usize` | none | the size of table `b`, from 1. | `da*db` is at most 64. |
+| `b` | `&[Complex<T>]` | any | the second table, `db*db` finite complex numbers, row-major. | none beyond the type |
 | `out` | `&mut [Complex<T>]` | none | room for `(da*db)` squared entries. | none beyond the type |
 
 - **Result:** Nothing (`()`). The joint table, written into `out`, row-major. The first system is the most significant.
@@ -477,8 +477,8 @@ pub fn partial_trace<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `da` | `usize` | none | see the call | none beyond the type |
-| `db` | `usize` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none beyond the type |
+| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
+| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
 | `keep` | `Subsystem` | none | the part to keep (A or B). | none beyond the type |
 | `rho` | `&[Complex<T>]` | none | the joint table, `(da*db)` squared finite complex numbers. | none beyond the type |
 | `out` | `&mut [Complex<T>]` | none | room for the kept table. | none beyond the type |
@@ -524,7 +524,7 @@ pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Res
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rho` | `&[Complex<T>]` | bits | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none beyond the type |
+| `rho` | `&[Complex<T>]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none beyond the type |
 | `work` | `&mut [Complex<T>]` | none | work space of at least 64 entries. | none beyond the type |
 
 - **Result:** `T`. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link.
@@ -572,7 +572,7 @@ pub fn entanglement_of_formation<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rho` | `&[Complex<T>]` | bits | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none beyond the type |
+| `rho` | `&[Complex<T>]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none beyond the type |
 | `work` | `&mut [Complex<T>]` | none | work space of at least 64 entries. | none beyond the type |
 
 - **Result:** `T`. One real number from 0 to 1, in bits.
@@ -622,8 +622,8 @@ pub fn bures_distance<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | `rho`, |
-| `rho` | `&[Complex<T>]` | none | see the call | none beyond the type |
+| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
+| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
 | `sigma` | `&[Complex<T>]` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | none beyond the type |
 | `work` | `&mut [Complex<T>]` | none | work space of at least `4*d*d` entries. | none beyond the type |
 
@@ -672,8 +672,8 @@ pub fn fidelity<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | `rho`, |
-| `rho` | `&[Complex<T>]` | none | see the call | none beyond the type |
+| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
+| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
 | `sigma` | `&[Complex<T>]` | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none beyond the type |
 | `work` | `&mut [Complex<T>]` | none | work space of at least `4*d*d` entries. | none beyond the type |
 
@@ -722,8 +722,8 @@ pub fn trace_distance<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | `rho`, |
-| `rho` | `&[Complex<T>]` | none | see the call | none beyond the type |
+| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
+| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
 | `sigma` | `&[Complex<T>]` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | none beyond the type |
 | `work` | `&mut [Complex<T>]` | none | work space of at least `2*d*d` entries. | none beyond the type |
 
@@ -925,8 +925,8 @@ pub fn relative_entropy<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `usize` | none | the size, from 1 to 64. | `rho`, |
-| `rho` | `&[Complex<T>]` | none | see the call | none beyond the type |
+| `d` | `usize` | none | the size, from 1 to 64. | none beyond the type |
+| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
 | `sigma` | `&[Complex<T>]` | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none beyond the type |
 | `work` | `&mut [Complex<T>]` | none | work space of at least `3*d*d` entries. | none beyond the type |
 
@@ -1199,10 +1199,10 @@ pub fn log_negativity<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `da` | `usize` | none | see the call | none beyond the type |
-| `db` | `usize` | none | see the call | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | see the call | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | see the call | none beyond the type |
+| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
+| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
+| `rho` | `&[Complex<T>]` | none | the joint density matrix, `(da*db)` squared complex numbers, row-major, finite and Hermitian. | none beyond the type |
+| `work` | `&mut [Complex<T>]` | none | work space of at least `2*(da*db)` squared entries. | none beyond the type |
 
 - **Result:** `T`. One real number, 0 or more, in bits.
 
@@ -1251,8 +1251,8 @@ pub fn negativity<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `da` | `usize` | none | see the call | none beyond the type |
-| `db` | `usize` | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | none beyond the type |
+| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
+| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
 | `rho` | `&[Complex<T>]` | none | the joint density matrix, finite and Hermitian, without units. | none beyond the type |
 | `work` | `&mut [Complex<T>]` | none | work space of at least `2*(da*db)` squared entries. | none beyond the type |
 
@@ -1304,8 +1304,8 @@ pub fn partial_transpose<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `da` | `usize` | none | see the call | none beyond the type |
-| `db` | `usize` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none beyond the type |
+| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
+| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
 | `which` | `Subsystem` | none | the part to flip (A or B). | none beyond the type |
 | `rho` | `&[Complex<T>]` | none | the joint table, `(da*db)` squared finite complex numbers. | none beyond the type |
 | `out` | `&mut [Complex<T>]` | none | room for the same number of entries. | none beyond the type |
