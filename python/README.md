@@ -26,7 +26,7 @@ Read the [install guide](https://github.com/ricemath/ricemath-qinfo/blob/main/do
 
 ## Quick start
 
-This program gets a result. It makes the state `|0>` of one qubit, mixes two states, and prints the purity and the entropy:
+This program gets a result. It makes the state `|0>` of one qubit and prints its purity. Then it prints the purity and the entropy of a fully mixed state:
 
 ```python
 import pyrmathqinfo as q
