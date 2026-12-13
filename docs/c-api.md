@@ -222,13 +222,13 @@ int32_t rm_qinfo_hermitian_eigenvalues_f32(size_t d, const rm_qinfo_complex_f32 
 | `a_len` | `size_t` | entries | Number of entries in `a` (not bytes). | Exactly the entry count in the buffer size line. |
 | `values` | `double *` | none | room for `d` real numbers. | Not null. Writable. |
 | `values_len` | `size_t` | entries | Number of entries in `values` (not bytes). | At least the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers, row-major. `values`: room for `d` real numbers. `work`: work space of at least `d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`. Real values have no unit. Ascending eigenvalues.
+- **Result:** the function returns an `int32_t` status. Zero means success. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`. The unit is no unit.
 - **Single precision:** `rm_qinfo_hermitian_eigenvalues_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -269,13 +269,13 @@ int32_t rm_qinfo_hermitian_eigen_f32(size_t d, const rm_qinfo_complex_f32 *a, si
 | `values_len` | `size_t` | entries | Number of entries in `values` (not bytes). | At least the entry count in the buffer size line. |
 | `vectors` | `rm_qinfo_complex *` | none | room for `d*d` entries. | Not null. Writable. |
 | `vectors_len` | `size_t` | entries | Number of entries in `vectors` (not bytes). | At least the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers. `values`: room for `d` real numbers. `vectors`: room for `d*d` entries. `work`: work space of at least `d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`. Real values have no unit. Eigenvalues and eigenvectors as columns.
+- **Result:** the function returns an `int32_t` status. Zero means success. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`. The unit is no unit.
 - **Single precision:** `rm_qinfo_hermitian_eigen_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -316,13 +316,13 @@ int32_t rm_qinfo_psd_sqrt_f32(size_t d, const rm_qinfo_complex_f32 *a, size_t a_
 | `a_len` | `size_t` | entries | Number of entries in `a` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d*d` entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers, positive semidefinite. `out`: room for `d*d` entries. `work`: work space of at least `2*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`. Real values have no unit. Positive semidefinite square root.
+- **Result:** the function returns an `int32_t` status. Zero means success. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`. The unit is no unit.
 - **Single precision:** `rm_qinfo_psd_sqrt_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -360,11 +360,11 @@ int32_t rm_qinfo_density_from_ket_f32(size_t d, const rm_qinfo_complex_f32 *ket,
 | `ket_len` | `size_t` | entries | Number of entries in `ket` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d*d` entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `ket`: exactly `d` finite complex numbers, without units. Make the length 1 first if you want trace 1. `out`: room for `d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The density matrix, written into `out`, row-major. Real values have no unit. Density matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The density matrix, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_density_from_ket_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -400,12 +400,12 @@ int32_t rm_qinfo_purity_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rh
 | `d` | `size_t` | none | the dimension, from 1 to 64. | - |
 | `rho` | `const rm_qinfo_complex *` | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `rho`: the density matrix, `d*d` finite complex numbers, Hermitian, without units.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number. For a normal state it is from 1 divided by `d` up to 1. Real values have no unit. Purity.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number. For a normal state it is from 1 divided by `d` up to 1. The unit is no unit.
 - **Single precision:** `rm_qinfo_purity_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -446,11 +446,11 @@ int32_t rm_qinfo_kron_f32(size_t da, const rm_qinfo_complex_f32 *a, size_t a_len
 | `b_len` | `size_t` | entries | Number of entries in `b` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `(da*db)` squared entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`: the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. `a`, `b`: the two tables, row-major, finite. `out`: room for `(da*db)` squared entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The joint table, written into `out`, row-major. The first system is the most significant. Real values have no unit. Kronecker product.
+- **Result:** the function returns an `int32_t` status. Zero means success. The joint table, written into `out`, row-major. The first system is the most significant. The unit is no unit.
 - **Single precision:** `rm_qinfo_kron_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -491,11 +491,11 @@ int32_t rm_qinfo_partial_trace_f32(size_t da, size_t db, int32_t keep, const rm_
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for the kept table. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`: the sizes of part A and part B, at least 1, with `da*db` at most 64. `keep`: the part to keep (A or B). `rho`: the joint table, `(da*db)` squared finite complex numbers. `out`: room for the kept table.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The table of the kept part, written into `out`, row-major. Real values have no unit. Reduced matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The table of the kept part, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_partial_trace_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -535,11 +535,11 @@ int32_t rm_qinfo_partial_transpose_f32(size_t da, size_t db, int32_t which, cons
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for the same number of entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`: the sizes of part A and part B, at least 1, with `da*db` at most 64. `which`: the part to flip (A or B). `rho`: the joint table, `(da*db)` squared finite complex numbers. `out`: room for the same number of entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The flipped table, written into `out`, row-major. Real values have no unit. Partial transpose.
+- **Result:** the function returns an `int32_t` status. Zero means success. The flipped table, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_partial_transpose_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -576,14 +576,14 @@ int32_t rm_qinfo_negativity_f32(size_t da, size_t db, const rm_qinfo_complex_f32
 | `db` | `size_t` | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | - |
 | `rho` | `const rm_qinfo_complex *` | none | the joint density matrix, finite and Hermitian, without units. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`: the sizes of the two parts, at least 1, with `da*db` at most 64. `rho`: the joint density matrix, finite and Hermitian, without units. `work`: work space of at least `2*(da*db)` squared entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. 0 means that the test finds no entanglement. Real values have no unit. Negativity.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. 0 means that the test finds no entanglement. The unit is no unit.
 - **Single precision:** `rm_qinfo_negativity_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -621,14 +621,14 @@ int32_t rm_qinfo_log_negativity_f32(size_t da, size_t db, const rm_qinfo_complex
 | `db` | `size_t` | none | See the description above. | - |
 | `rho` | `const rm_qinfo_complex *` | none | See the description above. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   The same as `negativity`: `da`, `db`, `rho` and `work`.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. Real values have bits. Log negativity, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. The unit is bits.
 - **Single precision:** `rm_qinfo_log_negativity_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -664,12 +664,12 @@ int32_t rm_qinfo_shannon_entropy_f32(const float *p, size_t p_len, float *result
 |---|---|---|---|---|
 | `p` | `const double *` | none | a list of chances, finite, not negative, without units. | Not null. The list must not be empty. They should add up to 1, but the function does not check this. |
 | `p_len` | `size_t` | entries | Number of entries in `p` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `p`: a list of chances, finite, not negative, without units. The list must not be empty. They should add up to 1, but the function does not check this.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. Real values have bits. Shannon entropy, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. The unit is bits.
 - **Single precision:** `rm_qinfo_shannon_entropy_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `p` is empty, has an entry that is not finite, or has a negative entry. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -705,14 +705,14 @@ int32_t rm_qinfo_von_neumann_entropy_f32(size_t d, const rm_qinfo_complex_f32 *r
 | `d` | `size_t` | none | the size, from 1 to 64. | - |
 | `rho` | `const rm_qinfo_complex *` | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the size, from 1 to 64. `rho`: the density matrix, `d*d` finite complex numbers, Hermitian, without units. `work`: work space of at least `d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. Real values have bits. von Neumann entropy, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. The unit is bits.
 - **Single precision:** `rm_qinfo_von_neumann_entropy_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -750,14 +750,14 @@ int32_t rm_qinfo_renyi_entropy_f32(size_t d, float alpha, const rm_qinfo_complex
 | `alpha` | `double` | none | the setting, finite and more than 0, without units. | - |
 | `rho` | `const rm_qinfo_complex *` | none | the density matrix, `d*d` finite complex numbers, Hermitian. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the size, from 1 to 64. `alpha`: the setting, finite and more than 0, without units. `rho`: the density matrix, `d*d` finite complex numbers, Hermitian. `work`: work space of at least `d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy. Real values have bits. Renyi entropy, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy. The unit is bits.
 - **Single precision:** `rm_qinfo_renyi_entropy_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -796,14 +796,14 @@ int32_t rm_qinfo_relative_entropy_f32(size_t d, const rm_qinfo_complex_f32 *rho,
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | Not null. |
 | `sigma_len` | `size_t` | entries | Number of entries in `sigma` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the size, from 1 to 64. `rho`, `sigma`: two density matrices, `d*d` finite complex numbers each, Hermitian, without units. `work`: work space of at least `3*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none. Real values have bits. Relative entropy, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none. The unit is bits.
 - **Single precision:** `rm_qinfo_relative_entropy_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -843,14 +843,14 @@ int32_t rm_qinfo_fidelity_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t 
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | Not null. |
 | `sigma_len` | `size_t` | entries | Number of entries in `sigma` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `rho`, `sigma`: two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. `work`: work space of at least `4*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1. 1 means that the states are equal. Real values have no unit. Squared Uhlmann fidelity.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1. 1 means that the states are equal. The unit is no unit.
 - **Single precision:** `rm_qinfo_fidelity_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -890,14 +890,14 @@ int32_t rm_qinfo_trace_distance_f32(size_t d, const rm_qinfo_complex_f32 *rho, s
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `sigma` | `const rm_qinfo_complex *` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | Not null. |
 | `sigma_len` | `size_t` | entries | Number of entries in `sigma` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units. `work`: work space of at least `2*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1 for states. 0 means that the states are equal. Real values have no unit. Trace distance.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1 for states. 0 means that the states are equal. The unit is no unit.
 - **Single precision:** `rm_qinfo_trace_distance_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -937,14 +937,14 @@ int32_t rm_qinfo_bures_distance_f32(size_t d, const rm_qinfo_complex_f32 *rho, s
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | Not null. |
 | `sigma_len` | `size_t` | entries | Number of entries in `sigma` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. `work`: work space of at least `4*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to the square root of 2. 0 means that the states are equal. Real values have no unit. Bures distance.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to the square root of 2. 0 means that the states are equal. The unit is no unit.
 - **Single precision:** `rm_qinfo_bures_distance_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -981,14 +981,14 @@ int32_t rm_qinfo_concurrence_f32(const rm_qinfo_complex_f32 *rho, size_t rho_len
 |---|---|---|---|---|
 | `rho` | `const rm_qinfo_complex *` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `rho`: the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. `work`: work space of at least 64 entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link. Real values have no unit. Two-qubit concurrence.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link. The unit is no unit.
 - **Single precision:** `rm_qinfo_concurrence_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1024,14 +1024,14 @@ int32_t rm_qinfo_entanglement_of_formation_f32(const rm_qinfo_complex_f32 *rho, 
 |---|---|---|---|---|
 | `rho` | `const rm_qinfo_complex *` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `rho`: the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. `work`: work space of at least 64 entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1, in bits. Real values have bits. Two-qubit entanglement, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1, in bits. The unit is bits.
 - **Single precision:** `rm_qinfo_entanglement_of_formation_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1067,12 +1067,12 @@ int32_t rm_qinfo_bloch_vector_f32(const rm_qinfo_complex_f32 *rho, size_t rho_le
 |---|---|---|---|---|
 | `rho` | `const rm_qinfo_complex *` | none | the density matrix of one qubit, 4 complex numbers, row-major, without units. | Not null. All numbers must be finite. The table must be Hermitian. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: three reals (x, y, z). It has no length argument. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: three reals (x, y, z). It has no length argument. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `rho`: the density matrix of one qubit, 4 complex numbers, row-major, without units. All numbers must be finite. The table must be Hermitian.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1. Real values have no unit. Bloch coordinates.
+- **Result:** the function returns an `int32_t` status. Zero means success. Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1. The unit is no unit.
 - **Single precision:** `rm_qinfo_bloch_vector_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1108,11 +1108,11 @@ int32_t rm_qinfo_density_from_bloch_f32(const float *r, rm_qinfo_complex_f32 *ou
 | `r` | `const double *` | none | three finite real numbers (x, y, z), without units. | Not null. A normal state has a length of at most 1, but the function does not check this. |
 | `out` | `rm_qinfo_complex *` | none | room for at least 4 complex numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `r`: three finite real numbers (x, y, z), without units. A normal state has a length of at most 1, but the function does not check this. `out`: room for at least 4 complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The 4 entries of the 2 by 2 density matrix, written into `out`, row-major. Real values have no unit. Qubit density matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The 4 entries of the 2 by 2 density matrix, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_density_from_bloch_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when a number of `r` is not finite, or `out` has fewer than 4 entries. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1149,12 +1149,12 @@ int32_t rm_qinfo_pauli_expectation_f32(const int32_t *paulis, size_t paulis_len,
 | `paulis_len` | `size_t` | entries | Number of entries in `paulis` (not bytes). | Exactly the entry count in the buffer size line. |
 | `rho` | `const rm_qinfo_complex *` | none | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `paulis`: a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. The first letter acts on the first qubit. `rho`: the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. For a normal state it is between -1 and 1. Real values have no unit. Pauli string expectation.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. For a normal state it is between -1 and 1. The unit is no unit.
 - **Single precision:** `rm_qinfo_pauli_expectation_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1192,12 +1192,12 @@ int32_t rm_qinfo_qubit_channel_kraus_f32(int32_t channel, float p, rm_qinfo_comp
 | `p` | `double` | none | the strength of the noise, without units, from 0 to 1. | - |
 | `out` | `rm_qinfo_complex *` | none | room for at least 16 complex numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `count` | `size_t * *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `count` | `size_t *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `channel`: the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). `p`: the strength of the noise, without units, from 0 to 1. `out`: room for at least 16 complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major. Real values have no unit. Operator count; first `4 * count` entries written.
+- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_qubit_channel_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1239,13 +1239,13 @@ int32_t rm_qinfo_apply_kraus_f32(size_t d, const rm_qinfo_complex_f32 *kraus, si
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d*d` entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `kraus`: the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. `rho`: the state, `d*d` finite complex numbers. `out`: room for `d*d` entries. `work`: work space of at least `d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The new table, written into `out`, row-major. Real values have no unit. Channel output.
+- **Result:** the function returns an `int32_t` status. Zero means success. The new table, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_apply_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite, or `out` or `work` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1287,11 +1287,11 @@ int32_t rm_qinfo_depolarize_f32(size_t d, float p, const rm_qinfo_complex_f32 *r
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d*d` entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `p`: the share of noise, without units, from 0 to 1. 0 keeps the state and 1 gives the fully mixed state. `rho`: the state, `d*d` finite complex numbers. `out`: room for `d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The new table, written into `out`, row-major. Real values have no unit. Depolarized matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The new table, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_depolarize_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1329,11 +1329,11 @@ int32_t rm_qinfo_choi_from_kraus_f32(size_t d, const rm_qinfo_complex_f32 *kraus
 | `kraus_len` | `size_t` | entries | Number of entries in `kraus` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d` to the fourth power entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 8 (`d*d` at most 64). `kraus`: the operators, each `d*d` finite complex numbers, row-major. `out`: room for `d` to the fourth power entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The Choi matrix, written into `out`, row-major. It is not divided by `d`. Real values have no unit. Choi matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The Choi matrix, written into `out`, row-major. It is not divided by `d`. The unit is no unit.
 - **Single precision:** `rm_qinfo_choi_from_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1373,11 +1373,11 @@ int32_t rm_qinfo_superoperator_from_kraus_f32(size_t d, const rm_qinfo_complex_f
 | `kraus_len` | `size_t` | entries | Number of entries in `kraus` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d` to the fourth power entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 8 (`d*d` at most 64). `kraus`: the operators, each `d*d` finite complex numbers, row-major. `out`: room for `d` to the fourth power entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The table, written into `out`, row-major. It works on a state that is stored column by column. Real values have no unit. Superoperator.
+- **Result:** the function returns an `int32_t` status. Zero means success. The table, written into `out`, row-major. It works on a state that is stored column by column. The unit is no unit.
 - **Single precision:** `rm_qinfo_superoperator_from_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1417,13 +1417,13 @@ int32_t rm_qinfo_ptm_from_kraus_f32(size_t n_qubits, const rm_qinfo_complex_f32 
 | `kraus_len` | `size_t` | entries | Number of entries in `kraus` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `double *` | none | room for `d` to the fourth power real numbers, with `d` = 2 to the power `n_qubits`. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `n_qubits`: the number of qubits, from 1 to 3. `kraus`: the operators, each `2^n` by `2^n` finite complex numbers. `out`: room for `d` to the fourth power real numbers, with `d` = 2 to the power `n_qubits`. `work`: work space of `3*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The real table, written into `out`, row-major. Real values have no unit. Pauli transfer matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The real table, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_ptm_from_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite, or `out` or `work` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1464,14 +1464,14 @@ int32_t rm_qinfo_kraus_from_choi_f32(size_t d, const rm_qinfo_complex_f32 *choi,
 | `choi_len` | `size_t` | entries | Number of entries in `choi` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d` to the fourth power entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `count` | `size_t * *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `count` | `size_t *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 8 (`d*d` at most 64). `choi`: the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. `out`: room for `d` to the fourth power entries. `work`: work space of twice that size.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators, and the operators in `out`. The operators are not unique. Real values have no unit. Operator count; first `count * d²` entries written.
+- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators, and the operators in `out`. The operators are not unique. The unit is no unit.
 - **Single precision:** `rm_qinfo_kraus_from_choi_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1513,11 +1513,11 @@ int32_t rm_qinfo_haar_state_f32(size_t d, const float *normals, size_t normals_l
 | `normals_len` | `size_t` | entries | Number of entries in `normals` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d` complex numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `normals`: exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. `out`: room for `d` complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. A ket of length 1, written into `out`. Real values have no unit. Haar state.
+- **Result:** the function returns an `int32_t` status. Zero means success. A ket of length 1, written into `out`. The unit is no unit.
 - **Single precision:** `rm_qinfo_haar_state_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short, or all the numbers are zero. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1555,11 +1555,11 @@ int32_t rm_qinfo_haar_unitary_f32(size_t d, const float *normals, size_t normals
 | `normals_len` | `size_t` | entries | Number of entries in `normals` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d*d` complex numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `normals`: exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. `out`: room for `d*d` complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. A unitary table, written into `out`, row-major. Real values have no unit. Haar unitary.
+- **Result:** the function returns an `int32_t` status. Zero means success. A unitary table, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_haar_unitary_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1597,11 +1597,11 @@ int32_t rm_qinfo_gell_mann_vector_f32(size_t d, const rm_qinfo_complex_f32 *rho,
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `double *` | none | room for `d*d-1` real numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 2 to 64. `rho`: the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. `out`: room for `d*d-1` real numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers. Real values have no unit. Generalized Bloch coordinates, `2 <= d`.
+- **Result:** the function returns an `int32_t` status. Zero means success. `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers. The unit is no unit.
 - **Single precision:** `rm_qinfo_gell_mann_vector_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1639,11 +1639,11 @@ int32_t rm_qinfo_density_from_gell_mann_f32(size_t d, const float *r, size_t r_l
 | `r_len` | `size_t` | entries | Number of entries in `r` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `d*d` complex numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 2 to 64. `r`: `d*d-1` finite real numbers, without units. `out`: room for `d*d` complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The density matrix with trace 1, written into `out`, row-major. Real values have no unit. Density matrix from Gell-Mann coordinates.
+- **Result:** the function returns an `int32_t` status. Zero means success. The density matrix with trace 1, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_density_from_gell_mann_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1681,12 +1681,12 @@ int32_t rm_qinfo_pauli_channel_kraus_f32(float px, float py, float pz, rm_qinfo_
 | `pz` | `double` | none | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
 | `out` | `rm_qinfo_complex *` | none | room for 16 complex numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `count` | `size_t * *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `count` | `size_t *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `px`, `py`, `pz`: the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. `out`: room for 16 complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators (4). They are written into `out`, each as 4 numbers. Real values have no unit. Operator count; first `4 * count` entries written.
+- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators (4). They are written into `out`, each as 4 numbers. The unit is no unit.
 - **Single precision:** `rm_qinfo_pauli_channel_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1725,12 +1725,12 @@ int32_t rm_qinfo_generalized_amplitude_damping_kraus_f32(float gamma, float p, r
 | `p` | `double` | none | the share of the first level in the final state, without units, from 0 to 1. | - |
 | `out` | `rm_qinfo_complex *` | none | room for 16 complex numbers. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `count` | `size_t * *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `count` | `size_t *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `gamma`: the damping, without units, from 0 to 1. `p`: the share of the first level in the final state, without units, from 0 to 1. `out`: room for 16 complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators (4). They are written into `out`, each as 4 numbers. Real values have no unit. Operator count; first `4 * count` entries written.
+- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators (4). They are written into `out`, each as 4 numbers. The unit is no unit.
 - **Single precision:** `rm_qinfo_generalized_amplitude_damping_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1770,12 +1770,12 @@ int32_t rm_qinfo_process_fidelity_f32(size_t d, const rm_qinfo_complex_f32 *krau
 | `kraus_len` | `size_t` | entries | Number of entries in `kraus` (not bytes). | Exactly the entry count in the buffer size line. |
 | `target` | `const rm_qinfo_complex *` | none | the table of the wanted gate, `d*d` finite complex numbers. | Not null. |
 | `target_len` | `size_t` | entries | Number of entries in `target` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `kraus`: the operators of the channel, `d` times `d` blocks, finite. `target`: the table of the wanted gate, `d*d` finite complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. 1 means the channel is the gate. Real values have no unit. Process fidelity.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. 1 means the channel is the gate. The unit is no unit.
 - **Single precision:** `rm_qinfo_process_fidelity_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1816,12 +1816,12 @@ int32_t rm_qinfo_average_gate_fidelity_f32(size_t d, const rm_qinfo_complex_f32 
 | `kraus_len` | `size_t` | entries | Number of entries in `kraus` (not bytes). | Exactly the entry count in the buffer size line. |
 | `target` | `const rm_qinfo_complex *` | none | See the description above. | Not null. |
 | `target_len` | `size_t` | entries | Number of entries in `target` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   The same as `process_fidelity`: `d`, `kraus` and `target`.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. 1 means a perfect gate. Real values have no unit. Average gate fidelity.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. 1 means a perfect gate. The unit is no unit.
 - **Single precision:** `rm_qinfo_average_gate_fidelity_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when the same inputs are wrong as for `process_fidelity`. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1865,12 +1865,12 @@ int32_t rm_qinfo_partial_trace_multi_f32(const size_t *dims, size_t dims_len, co
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for the kept table. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `count` | `size_t * *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `count` | `size_t *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `dims`: the size of each part, each at least 1, with a product of at most 64. `keep`: one yes or no for each part. `rho`: the joint table, finite. `out`: room for the kept table.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The size of the kept table, and the table itself in `out`, row-major. Real values have no unit. Output dimension `m`.
+- **Result:** the function returns an `int32_t` status. Zero means success. The size of the kept table, and the table itself in `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_partial_trace_multi_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1916,11 +1916,11 @@ int32_t rm_qinfo_permute_subsystems_f32(const size_t *dims, size_t dims_len, con
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for the table. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `dims`: the size of each part, each at least 1, with a product of at most 64. `perm`: the new order. Output part `s` is input part `perm[s]`. `rho`: the table, finite. `out`: room for the table.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The reordered table, written into `out`, row-major. Real values have no unit. Permuted matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The reordered table, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_permute_subsystems_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1956,12 +1956,12 @@ int32_t rm_qinfo_concurrence_pure_f32(const rm_qinfo_complex_f32 *psi, size_t ps
 |---|---|---|---|---|
 | `psi` | `const rm_qinfo_complex *` | none | the ket of two qubits, 4 finite complex numbers. | Not null. They need not be normal. |
 | `psi_len` | `size_t` | entries | Number of entries in `psi` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `psi`: the ket of two qubits, 4 finite complex numbers. They need not be normal.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1. Real values have no unit. Pure-state concurrence.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1. The unit is no unit.
 - **Single precision:** `rm_qinfo_concurrence_pure_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `psi` does not have 4 entries, has an entry that is not finite, or has length zero. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -1998,12 +1998,12 @@ int32_t rm_qinfo_i_concurrence_f32(size_t da, size_t db, const rm_qinfo_complex_
 | `db` | `size_t` | none | the sizes of the two parts, at least 1. | - |
 | `psi` | `const rm_qinfo_complex *` | none | the ket, `da*db` finite complex numbers. | Not null. |
 | `psi_len` | `size_t` | entries | Number of entries in `psi` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`: the sizes of the two parts, at least 1. `psi`: the ket, `da*db` finite complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. Real values have no unit. I-concurrence.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, without units. The unit is no unit.
 - **Single precision:** `rm_qinfo_i_concurrence_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2040,21 +2040,21 @@ int32_t rm_qinfo_conditional_entropy_f32(size_t da, size_t db, const rm_qinfo_co
 | `db` | `size_t` | none | the sizes of the two parts, at least 1, with a product of at most 64. | - |
 | `rho` | `const rm_qinfo_complex *` | none | the joint density matrix, finite, Hermitian and positive semidefinite. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`: the sizes of the two parts, at least 1, with a product of at most 64. `rho`: the joint density matrix, finite, Hermitian and positive semidefinite. `work`: work space for three full tables.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, in bits. Real values have bits. Conditional entropy, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, in bits. The unit is bits.
 - **Single precision:** `rm_qinfo_conditional_entropy_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
 
 ```c
-cx w[16] = {[0] = {0.4, 0}, [3] = {0.3, 0}, [5] = {0.1, 0}, [10] = {0.1, 0}, [12] = {0.3, 0}, [15] = {0.4, 0}};
-cx work[64];
+cx w[16] = {[0] = {0.4, 0}, [3] = {0.2, 0}, [5] = {0.1, 0}, [10] = {0.2, 0}, [12] = {0.2, 0}, [15] = {0.3, 0}};
+cx work[128];
 double r;
 OK(rm_qinfo_conditional_entropy(2, 2, w, N(w), work, N(work), &r, NULL));
 showr(&r, 1);
@@ -2085,21 +2085,21 @@ int32_t rm_qinfo_mutual_information_f32(size_t da, size_t db, const rm_qinfo_com
 | `db` | `size_t` | none | See the description above. | - |
 | `rho` | `const rm_qinfo_complex *` | none | See the description above. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   The same as `conditional_entropy`: `da`, `db`, `rho` and `work`.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. Real values have bits. Mutual information, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, in bits. The unit is bits.
 - **Single precision:** `rm_qinfo_mutual_information_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when the same inputs are wrong as for `conditional_entropy`. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
 
 ```c
-cx w[16] = {[0] = {0.4, 0}, [3] = {0.3, 0}, [5] = {0.1, 0}, [10] = {0.1, 0}, [12] = {0.3, 0}, [15] = {0.4, 0}};
-cx work[64];
+cx w[16] = {[0] = {0.4, 0}, [3] = {0.2, 0}, [5] = {0.1, 0}, [10] = {0.2, 0}, [12] = {0.2, 0}, [15] = {0.3, 0}};
+cx work[128];
 double r;
 OK(rm_qinfo_mutual_information(2, 2, w, N(w), work, N(work), &r, NULL));
 showr(&r, 1);
@@ -2131,12 +2131,12 @@ int32_t rm_qinfo_hilbert_schmidt_distance_f32(size_t d, const rm_qinfo_complex_f
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `sigma` | `const rm_qinfo_complex *` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | Not null. |
 | `sigma_len` | `size_t` | entries | Number of entries in `sigma` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more. 0 means that the tables are equal. Real values have no unit. Hilbert-Schmidt distance.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more. 0 means that the tables are equal. The unit is no unit.
 - **Single precision:** `rm_qinfo_hilbert_schmidt_distance_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2175,14 +2175,14 @@ int32_t rm_qinfo_jensen_shannon_divergence_f32(size_t d, const rm_qinfo_complex_
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | Not null. |
 | `sigma_len` | `size_t` | entries | Number of entries in `sigma` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | bits | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 64. `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. `work`: work space of at least `2*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1, in bits. Real values have bits. Jensen-Shannon divergence, bits.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number from 0 to 1, in bits. The unit is bits.
 - **Single precision:** `rm_qinfo_jensen_shannon_divergence_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2223,11 +2223,11 @@ int32_t rm_qinfo_realign_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *r
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `da*da*db*db` entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`: the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. `rho`: the joint table, finite and Hermitian. `out`: room for `da*da*db*db` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The new table, written into `out`, row-major. Real values have no unit. Realigned matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The new table, written into `out`, row-major. The unit is no unit.
 - **Single precision:** `rm_qinfo_realign_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2264,28 +2264,28 @@ int32_t rm_qinfo_ccnr_norm_f32(size_t da, size_t db, const rm_qinfo_complex_f32 
 | `db` | `size_t` | none | as for `realign`. | - |
 | `rho` | `const rm_qinfo_complex *` | none | as for `realign`. | Not null. |
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `da`, `db`, `rho`: as for `realign`. `work`: work space of at least `da*da*db*db + 2*da` to the fourth power entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. Real values have no unit. CCNR norm.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. The unit is no unit.
 - **Single precision:** `rm_qinfo_ccnr_norm_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
 
 ```c
 cx w[16] = {[0] = {0.4, 0}, [3] = {0.3, 0}, [5] = {0.1, 0}, [10] = {0.1, 0}, [12] = {0.3, 0}, [15] = {0.4, 0}};
-cx work[32];
+cx work[64];
 double r;
 OK(rm_qinfo_ccnr_norm(2, 2, w, N(w), work, N(work), &r, NULL));
 showr(&r, 1);
 ```
 
 ```text
-code 1281
+code 2
 ```
 
 - **Method:** It sums the square roots of the eigenvalues of the realigned table times its conjugate transpose.
@@ -2310,11 +2310,11 @@ int32_t rm_qinfo_superoperator_from_choi_f32(size_t d, const rm_qinfo_complex_f3
 | `choi_len` | `size_t` | entries | Number of entries in `choi` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for the same number of entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 8. `choi`: `d` to the fourth power finite complex numbers. `out`: room for the same number of entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The superoperator, written into `out`. Real values have no unit. Superoperator.
+- **Result:** the function returns an `int32_t` status. Zero means success. The superoperator, written into `out`. The unit is no unit.
 - **Single precision:** `rm_qinfo_superoperator_from_choi_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2355,11 +2355,11 @@ int32_t rm_qinfo_choi_from_superoperator_f32(size_t d, const rm_qinfo_complex_f3
 | `superop_len` | `size_t` | entries | Number of entries in `superop` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for the same number of entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 8. `superop`: `d` to the fourth power finite complex numbers. `out`: room for the same number of entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The Choi matrix, written into `out`. Real values have no unit. Choi matrix.
+- **Result:** the function returns an `int32_t` status. Zero means success. The Choi matrix, written into `out`. The unit is no unit.
 - **Single precision:** `rm_qinfo_choi_from_superoperator_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2399,12 +2399,12 @@ int32_t rm_qinfo_trace_preserving_defect_f32(size_t d, const rm_qinfo_complex_f3
 | `d` | `size_t` | none | the dimension, from 1 to 8. | - |
 | `choi` | `const rm_qinfo_complex *` | none | the Choi matrix, `d` to the fourth power finite complex numbers. | Not null. |
 | `choi_len` | `size_t` | entries | Number of entries in `choi` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 8. `choi`: the Choi matrix, `d` to the fourth power finite complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. Real values have no unit. Trace-preserving defect.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. The unit is no unit.
 - **Single precision:** `rm_qinfo_trace_preserving_defect_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2444,12 +2444,12 @@ int32_t rm_qinfo_unital_defect_f32(size_t d, const rm_qinfo_complex_f32 *choi, s
 | `d` | `size_t` | none | the dimension, from 1 to 8. | - |
 | `choi` | `const rm_qinfo_complex *` | none | the Choi matrix, `d` to the fourth power finite complex numbers. | Not null. |
 | `choi_len` | `size_t` | entries | Number of entries in `choi` (not bytes). | Exactly the entry count in the buffer size line. |
-| `result` | `double * *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `result` | `double *` | none | Output: one value, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension, from 1 to 8. `choi`: the Choi matrix, `d` to the fourth power finite complex numbers.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. Real values have no unit. Unital defect.
+- **Result:** the function returns an `int32_t` status. Zero means success. One real number, 0 or more, without units. The unit is no unit.
 - **Single precision:** `rm_qinfo_unital_defect_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2491,12 +2491,12 @@ int32_t rm_qinfo_stinespring_from_kraus_f32(size_t d, const rm_qinfo_complex_f32
 | `kraus_len` | `size_t` | entries | Number of entries in `kraus` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for one entry for each entry of `kraus`. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `count` | `size_t * *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `count` | `size_t *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension. `kraus`: the operators, each `d*d` finite complex numbers. `out`: room for one entry for each entry of `kraus`.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators, and the tall table in `out`. Real values have no unit. Operator count.
+- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators, and the tall table in `out`. The unit is no unit.
 - **Single precision:** `rm_qinfo_stinespring_from_kraus_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2540,11 +2540,11 @@ int32_t rm_qinfo_kraus_from_stinespring_f32(size_t d, size_t n, const rm_qinfo_c
 | `v_len` | `size_t` | entries | Number of entries in `v` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `n*d*d` entries. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension. `n`: the number of operators. `v`: the tall table, `n*d` by `d`, finite. `out`: room for `n*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The `n` operators, written into `out`. Real values have no unit. Kraus operators.
+- **Result:** the function returns an `int32_t` status. Zero means success. The `n` operators, written into `out`. The unit is no unit.
 - **Single precision:** `rm_qinfo_kraus_from_stinespring_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
@@ -2588,14 +2588,14 @@ int32_t rm_qinfo_complementary_channel_f32(size_t d, const rm_qinfo_complex_f32 
 | `rho_len` | `size_t` | entries | Number of entries in `rho` (not bytes). | Exactly the entry count in the buffer size line. |
 | `out` | `rm_qinfo_complex *` | none | room for `n*n` entries, with `n` the number of operators. | Not null. Writable. |
 | `out_len` | `size_t` | entries | Number of entries in `out` (not bytes). | At least the entry count in the buffer size line. |
-| `work` | `rm_qinfo_complex * *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
+| `work` | `rm_qinfo_complex *` | none | Scratch space. The function overwrites it. | Not null. Writable. Size in the buffer size line. |
 | `work_len` | `size_t` | entries | Number of entries in `work` (not bytes). | At least the entry count in the buffer size line. |
-| `count` | `size_t * *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
-| `detail` | `rm_qinfo_error_detail * *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
+| `count` | `size_t *` | none | Output: number of operators or the dimension, written only on code 0. | Not null. Writable. Must not overlap another buffer. |
+| `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail, or null. | May be null. Never code 3. |
 
   `d`: the dimension. `kraus`: the operators, finite. `rho`: the state, `d*d` finite complex numbers. `out`: room for `n*n` entries, with `n` the number of operators. `work`: work space of `n*d*d` entries.
 
-- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators `n`, and the `n` by `n` table in `out`. Real values have no unit. Output dimension `n`, the operator count.
+- **Result:** the function returns an `int32_t` status. Zero means success. The number of operators `n`, and the `n` by `n` table in `out`. The unit is no unit.
 - **Single precision:** `rm_qinfo_complementary_channel_f32` does the same work in `float`. Its result has the same kind of unit.
 - **Errors:** a non-zero status is `kind + 256 * (position + 1)`. Kind 1 (`RM_QINFO_INVALID_INPUT`) comes when an input is not valid, or `out` or `work` is too short. Correct the argument at the position in the code. Kind 3 (`RM_QINFO_NULL_POINTER`) comes when a pointer other than `detail` is null, even when its length is zero. Pass a valid pointer. Kind 4 (`RM_QINFO_PANIC`) means a caught panic. Read `detail->reason` for the cause.
 - **Example:** the code runs inside the frame that is shown in [Quick start](#quick-start). The text block after it is the real output.
