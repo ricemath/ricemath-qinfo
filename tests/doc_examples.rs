@@ -812,7 +812,9 @@ mod examples {
         captured
     }
 
-    pub(crate) const ALL: &[(&str, fn() -> String)] = &[
+    pub(crate) type Example = (&'static str, fn() -> String);
+
+    pub(crate) const ALL: &[Example] = &[
         ("quick1", run_quick1),
         ("quick2", run_quick2),
         ("bloch_vector", run_bloch_vector),
