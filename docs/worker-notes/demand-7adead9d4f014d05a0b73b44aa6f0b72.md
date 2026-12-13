@@ -13,3 +13,4 @@ The gate is still compiling the Rust workspace tests; no failure has been report
 The Rust workspace tests and all 66 Rust/WebAssembly documentation examples pass. The validation report is current. The gate has advanced to the no_std host test build.
 The no_std test binaries are still compiling. No additional change is needed; I am keeping the completed documentation stable while the mandatory gate finishes.
 The mandatory no_std build remains in progress without new output or failure. The completed Go documentation and executable checks remain unchanged.
+The no_std host tests, warnings-as-errors rustdoc build, microcontroller core build, and C99 smoke test (898 checks) pass. The gate is now building the remaining target libraries and bindings.
