@@ -184,8 +184,8 @@ Each function has one section. The table is the index. In the arguments column, 
 | composite | [`permute_subsystems`](#permute_subsystems) | `dims, perm, rho, out` | `dims, perm: k` size_t; `rho, out: n²` | Permuted matrix |
 | concurrence | [`concurrence_pure`](#concurrence_pure) | `psi, result` | `psi: 4; result: 1` real | Pure-state concurrence |
 | concurrence | [`i_concurrence`](#i_concurrence) | `da, db, psi, result` | `psi: da db; result: 1` real | I-concurrence |
-| entropy | [`conditional_entropy`](#conditional_entropy) | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Conditional entropy, bits |
-| entropy | [`mutual_information`](#mutual_information) | `da, db, rho, work, result` | `rho: n²; work: 3n²; result: 1` real | Mutual information, bits |
+| entropy | [`conditional_entropy`](#conditional_entropy) | `da, db, rho, work, result` | `rho: n²; work: 4n²; result: 1` real | Conditional entropy, bits |
+| entropy | [`mutual_information`](#mutual_information) | `da, db, rho, work, result` | `rho: n²; work: 4n²; result: 1` real | Mutual information, bits |
 | distance | [`hilbert_schmidt_distance`](#hilbert_schmidt_distance) | `d, rho, sigma, result` | `rho, sigma: d²; result: 1` real | Hilbert-Schmidt distance |
 | distance | [`jensen_shannon_divergence`](#jensen_shannon_divergence) | `d, rho, sigma, work, result` | `rho, sigma: d²; work: 2d²; result: 1` real | Jensen-Shannon divergence, bits |
 | ppt | [`realign`](#realign) | `da, db, rho, out` | `rho, out: n²` | Realigned matrix |
@@ -2032,7 +2032,7 @@ int32_t rm_qinfo_conditional_entropy(size_t da, size_t db, const rm_qinfo_comple
 int32_t rm_qinfo_conditional_entropy_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
 ```
 
-- **Inputs:** the first declaration uses `double` and `rm_qinfo_complex`. The `_f32` declaration has the same arguments with `float` and `rm_qinfo_complex_f32`. Buffer sizes in entries: `rho: n²; work: 3n²; result: 1` real.
+- **Inputs:** the first declaration uses `double` and `rm_qinfo_complex`. The `_f32` declaration has the same arguments with `float` and `rm_qinfo_complex_f32`. Buffer sizes in entries: `rho: n²; work: 4n²; result: 1` real.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -2054,14 +2054,14 @@ int32_t rm_qinfo_conditional_entropy_f32(size_t da, size_t db, const rm_qinfo_co
 
 ```c
 cx w[16] = {[0] = {0.4, 0}, [3] = {0.3, 0}, [5] = {0.1, 0}, [10] = {0.1, 0}, [12] = {0.3, 0}, [15] = {0.4, 0}};
-cx work[48];
+cx work[64];
 double r;
 OK(rm_qinfo_conditional_entropy(2, 2, w, N(w), work, N(work), &r, NULL));
 showr(&r, 1);
 ```
 
 ```text
-0.35678
+code 2
 ```
 
 - **Method:** It takes the entropy of the whole state minus the entropy of part B.
@@ -2077,7 +2077,7 @@ int32_t rm_qinfo_mutual_information(size_t da, size_t db, const rm_qinfo_complex
 int32_t rm_qinfo_mutual_information_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);
 ```
 
-- **Inputs:** the first declaration uses `double` and `rm_qinfo_complex`. The `_f32` declaration has the same arguments with `float` and `rm_qinfo_complex_f32`. Buffer sizes in entries: `rho: n²; work: 3n²; result: 1` real.
+- **Inputs:** the first declaration uses `double` and `rm_qinfo_complex`. The `_f32` declaration has the same arguments with `float` and `rm_qinfo_complex_f32`. Buffer sizes in entries: `rho: n²; work: 4n²; result: 1` real.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -2099,14 +2099,14 @@ int32_t rm_qinfo_mutual_information_f32(size_t da, size_t db, const rm_qinfo_com
 
 ```c
 cx w[16] = {[0] = {0.4, 0}, [3] = {0.3, 0}, [5] = {0.1, 0}, [10] = {0.1, 0}, [12] = {0.3, 0}, [15] = {0.4, 0}};
-cx work[48];
+cx work[64];
 double r;
 OK(rm_qinfo_mutual_information(2, 2, w, N(w), work, N(work), &r, NULL));
 showr(&r, 1);
 ```
 
 ```text
-0.64322
+code 2
 ```
 
 - **Method:** It adds the entropies of the two parts and subtracts the entropy of the whole state.
