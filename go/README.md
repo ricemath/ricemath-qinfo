@@ -1,8 +1,8 @@
 # qinfo, for Go
 
-[![Go Reference](https://pkg.go.dev/badge/ricemath.com/qinfo.svg)](https://pkg.go.dev/ricemath.com/qinfo)
-
 **Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#vb)
+
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/qinfo.svg)](https://pkg.go.dev/ricemath.com/qinfo)
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
@@ -121,6 +121,7 @@ Error: invalid input d: must be in 1 ..= MAX_DIM
 - **Fidelity:** a number that says how much two states look alike. 1 means they are equal.
 - **Haar random:** random in the fairest way. No state or basis is more likely than another.
 - **Work space:** an empty list that you give to a function. The function uses it for its own steps.
+- **Normalized:** scaled so that a ket has squared length 1 or a density matrix has trace 1.
 - **f32 and f64:** two sizes of decimal number. f64 is more exact than f32.
 
 ## Functions
@@ -614,7 +615,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(T, error)`. One real number, without units. 1 means a perfect gate.
 
-- **Errors:** `qinfo.ErrInvalidInput`: The same inputs are wrong as for `process_fidelity`. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or a nonfinite entry. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -693,7 +694,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `error`. The table of the kept part, written into `out`, row-major.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
+- **Errors:** `qinfo.ErrInvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, `keep` is not `SubsystemA` or `SubsystemB`, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -960,7 +961,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `error`. The flipped table, written into `out`, row-major.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
+- **Errors:** `qinfo.ErrInvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, `which` is not `SubsystemA` or `SubsystemB`, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1118,7 +1119,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units.
 
-- **Errors:** `qinfo.ErrInvalidInput`: A size or `rho` is not valid, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: A size is outside its limits, `rho` has the wrong size, nonfinite entries or a non-Hermitian table, `work` is too short, or the computed Gram matrix has a negative eigenvalue. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1356,7 +1357,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `error`. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1396,7 +1397,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `error`. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1436,7 +1437,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `error`. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1509,7 +1510,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1548,7 +1549,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1587,7 +1588,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits. It returns `qinfo.ErrNoValue` when `rho` has weight where `sigma` has none.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge, or `rho` has weight outside the support of `sigma`. Use `float64` for convergence, or choose `sigma` with support that contains `rho`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge, or `rho` has weight outside the support of `sigma`. Use `float64` for convergence, or choose `sigma` with support that contains `rho`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1627,7 +1628,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(T, error)`. One real number, in bits.
 
-- **Errors:** `qinfo.ErrInvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -1704,7 +1705,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `normals` | `[]T` | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units | See the meaning. |
 | `out` | `[]Complex[T]` | none | room for `d` complex numbers | See the meaning. |
 
-- **Result:** `error`. A ket of length 1, written into `out`.
+- **Result:** `error`. A ket with `d` entries and squared length 1, written into `out`. The entries have no unit.
 
 - **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `normals` has the wrong length or a nonfinite entry, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: All samples have zero length. Supply new samples. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
@@ -1894,7 +1895,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(int, error)`. The number of operators, and the operators in `out`. The operators are not unique.
 
-- **Errors:** `qinfo.ErrInvalidInput`: `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -2177,7 +2178,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(int, error)`. The number of operators `n`, and the `n` by `n` table in `out`.
 
-- **Errors:** `qinfo.ErrInvalidInput`: An input is not valid, or `out` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `kraus` has no complete finite operator blocks, `d*n` exceeds 64, `rho` has the wrong size or a nonfinite entry, or `out` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
@@ -2212,7 +2213,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
-| `ket` | `[]Complex[T]` | none | exactly `d` finite complex numbers, without units | Make the length 1 first if you want trace 1. |
+| `ket` | `[]Complex[T]` | none | exactly `d` finite complex numbers, without units | Make the squared length 1 first if you want trace 1. |
 | `out` | `[]Complex[T]` | none | room for `d*d` entries | See the meaning. |
 
 - **Result:** `error`. The density matrix, written into `out`, row-major.
@@ -2319,9 +2320,11 @@ To report a problem or ask a question, open the [issues page](https://github.com
 
 ## Technical notes
 
+The generic names in **Call** are shown without the `qinfo.` prefix. Use that prefix in a caller. Some shared plain-word descriptions name Rust modules. Go exports these functions directly from `qinfo`.
+
 These notes are for people who work on the package.
 
-- Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [go/CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/go/CHANGELOG.md).
+- The planned release tag form is `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [go/CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/go/CHANGELOG.md).
 - The maintainer guide is [docs/go.md](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/go.md). Use the checkout install steps above until the Go module is released.
 - The optional package `ricemath.com/qinfo/cgo` calls the Rust C library through cgo. It needs a C compiler and the Rust static library.
 - The package documentation is at https://pkg.go.dev/ricemath.com/qinfo.
