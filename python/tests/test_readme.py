@@ -13,7 +13,9 @@ PYTHON_DIR = Path(__file__).resolve().parent.parent
 ROOT = PYTHON_DIR.parent
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 FENCE = re.compile(r"```(\w+)\n(.*?)```", re.DOTALL)
-PAIR = re.compile(r"```python\n(.*?)```\n\nThe program prints:\n\n```text\n(.*?)```", re.DOTALL)
+PAIR = re.compile(
+    r"```python\n((?:(?!```).)*)```\n\nThe program prints:\n\n```text\n((?:(?!```).)*)```", re.DOTALL
+)
 FOOT = "<!-- user-page -->"
 
 

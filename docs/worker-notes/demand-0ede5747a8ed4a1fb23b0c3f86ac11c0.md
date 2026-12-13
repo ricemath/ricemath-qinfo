@@ -2,3 +2,4 @@ Plan: inspect python/README.md state (already 1302 lines), fix gaps vs task, run
 - 2026-12-13T23:41:35Z launcher: no commit for 61 s; 124 s elapsed. Files changed so far: docs/worker-notes/demand-0ede5747a8ed4a1fb23b0c3f86ac11c0.md, python/README.md.
 - 2026-12-13T23:42:38Z launcher: no commit for 60 s; 186 s elapsed. Files changed so far: docs/worker-notes/demand-0ede5747a8ed4a1fb23b0c3f86ac11c0.md, python/README.md.
 - 2026-12-13T23:43:42Z launcher: no commit for 60 s; 251 s elapsed. Files changed so far: docs/worker-notes/demand-0ede5747a8ed4a1fb23b0c3f86ac11c0.md, python/README.md.
+fixed PAIR regex; check_pages ok; running gate
