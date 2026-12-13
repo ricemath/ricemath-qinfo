@@ -29,7 +29,8 @@ _LANGS = [
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
     + B
     + "LICENSE-MIT) or the "
@@ -54,12 +55,14 @@ NO_RELEASE = ("functions.md", "under-construction.md")
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Return a name without case, underscores and a leading New."""
     name = name.strip("`* ").replace("_", "").lower()
     return name.removeprefix("new")
 
 
-def root_functions(lib):
+def root_functions(lib: str) -> list[str]:
+    """Return the function names that src/lib.rs re-exports."""
     names = []
     for group in re.findall(r"^pub use \w+::\{([^}]*)\};", lib, re.MULTILINE):
         names += [
@@ -68,7 +71,7 @@ def root_functions(lib):
     return names
 
 
-def sections(text):
+def sections(text: str) -> dict:
     """Map the normalized name of each `###` header to its plain-words paragraph (or None)."""
     found = {}
     for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
@@ -81,7 +84,8 @@ def sections(text):
     return found
 
 
-def check_functions(text, names):
+def check_functions(text: str, names: list[str]) -> list[str]:
+    """Return the faults of docs/pages/functions.md."""
     faults = []
     found = sections(text)
     for n in names:
@@ -92,7 +96,7 @@ def check_functions(text, names):
     return faults
 
 
-def check_page(rel, text, ref, names):
+def check_page(rel: str, text: str, ref: dict, names: list[str]) -> list[str]:
     """Return the faults of one page; a page without the user-page line is skipped."""
     if MARK not in text:
         return []
@@ -125,7 +129,8 @@ def check_page(rel, text, ref, names):
     return [f"{rel}: {f}" for f in faults]
 
 
-def run():
+def run() -> list[str]:
+    """Check every page and return all faults."""
     names = root_functions((ROOT / "src/lib.rs").read_text())
     ftext = (ROOT / "docs/pages/functions.md").read_text()
     faults = [f"docs/pages/functions.md: {f}" for f in check_functions(ftext, names)]
@@ -142,9 +147,11 @@ def run():
     return faults
 
 
-def self_test():
+def self_test() -> None:
+    """Run each fault case once."""
     names = ["rafter_length", "kron"]
-    good = f"# t\n\n{LANGUAGES}\n\n## Release notes\n\nx\n\n### RafterLength\n{PLAIN} One.\n\n### kron\n{PLAIN} Two\nlines.\n\n{FOOTER}\n"
+    funcs = f"### RafterLength\n{PLAIN} One.\n\n### kron\n{PLAIN} Two\nlines.\n\n"
+    good = f"# t\n\n{LANGUAGES}\n\n## Release notes\n\nx\n\n{funcs}{FOOTER}\n"
     ref = sections(good)
     assert check_functions(good, names) == []
     assert check_functions(good.replace("### kron", "### other"), names)
@@ -161,7 +168,8 @@ def self_test():
     }
     for label, text in cases.items():
         res = check_page("a.md", text, ref, names)
-        assert res and res[0].startswith("a.md: "), label
+        assert res, label
+        assert res[0].startswith("a.md: "), label
     ok = good.replace("### kron\n", "Not in this language: Kron\n### x\n")
     assert check_page("a.md", ok, ref, names) == []
     tech = good.replace(
