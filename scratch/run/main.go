@@ -408,7 +408,7 @@ func ex39() {
 }
 
 func ex40() {
-	normals := []float64{1, 0, 0, 1, 0, 0, 0, 0}
+	normals := []float64{1, 0, 0, 0, 0, 0, 1, 0}
 	out := make([]qinfo.Complex[float64], 4)
 	if err := qinfo.HaarUnitary(2, normals, out); err != nil {
 		panic(err)

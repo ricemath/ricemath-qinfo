@@ -66,7 +66,7 @@ EX["relativeentropy"] = Q0 + "\nsigma := []qinfo.Complex[float64]{{Re: 0.75}, {}
 EX["conditionalentropy"] = BELL + "\n" + mk("work", 128) + chk("s, err := qinfo.ConditionalEntropy(2, 2, rho, work)", BITS)
 EX["mutualinformation"] = BELL + "\n" + mk("work", 128) + chk("s, err := qinfo.MutualInformation(2, 2, rho, work)", BITS)
 EX["haarstate"] = "normals := []float64{1, 0, 0, 0}\n" + mk("out", 2) + one("qinfo.HaarState(2, normals, out)", PR2 + "out[0].Re, out[1].Re)")
-EX["haarunitary"] = "normals := []float64{1, 0, 0, 1, 0, 0, 0, 0}\n" + mk("out", 4) + one("qinfo.HaarUnitary(2, normals, out)", PR2 + "out[0].Re, out[3].Re)")
+EX["haarunitary"] = "normals := []float64{1, 0, 0, 0, 0, 0, 1, 0}\n" + mk("out", 4) + one("qinfo.HaarUnitary(2, normals, out)", PR2 + "out[0].Re, out[3].Re)")
 EX["choifromkraus"] = ID + "\n" + mk("out", 16) + one("qinfo.ChoiFromKraus(2, kraus, out)", PR2 + "out[0].Re, out[3].Re)")
 EX["superoperatorfromkraus"] = ID + "\n" + mk("out", 16) + one("qinfo.SuperoperatorFromKraus(2, kraus, out)", PR2 + "out[0].Re, out[5].Re)")
 EX["ptmfromkraus"] = ID + "\nout := make([]float64, 16)\n" + mk("work", 16) + one("qinfo.PtmFromKraus(1, kraus, out, work)", PR2 + "out[0], out[3])")
