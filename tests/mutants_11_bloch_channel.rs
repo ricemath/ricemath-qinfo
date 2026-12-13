@@ -12,7 +12,10 @@ fn process_fidelity_of_identity_sums_both_diagonal_terms() {
         Complex::real(1.0),
     ];
     // A sign error in the trace sum would give 0 here.
-    assert_eq!(process_fidelity(2, &id, &id).unwrap().to_bits(), 1.0_f64.to_bits());
+    assert_eq!(
+        process_fidelity(2, &id, &id).unwrap().to_bits(),
+        1.0_f64.to_bits()
+    );
 }
 
 #[test]
