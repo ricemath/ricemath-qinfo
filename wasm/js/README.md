@@ -211,6 +211,7 @@ The package exports `load`, `QinfoError` and `KIND`. `load()` returns an object 
 ### `blochVector`
 
 - **In plain words:** Tells you where the state of one qubit sits in the Bloch ball. You need it when you want to see a qubit state as three simple numbers.
+
 - **Call:** `m.f64.blochVector(rho)`. Signature: `blochVector(rho: Matrix): number[]`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -245,6 +246,7 @@ console.log(m.f64.blochVector(zero).join(" "));
 ### `densityFromBloch`
 
 - **In plain words:** Builds the density matrix of one qubit from its three Bloch numbers. You need it when you start from a point in the Bloch ball.
+
 - **Call:** `m.f64.densityFromBloch(r)`. Signature: `densityFromBloch(r: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -275,6 +277,7 @@ console.log(m.f64.densityFromBloch([0, 0, 1]).join(" "));
 ### `pauliExpectation`
 
 - **In plain words:** Tells you the average result of a Pauli measurement on a state. You need it when you measure X, Y or Z on each qubit and want the mean value.
+
 - **Call:** `m.f64.pauliExpectation(paulis, rho)`. Signature: `pauliExpectation(paulis: string, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -312,6 +315,7 @@ console.log(m.f64.pauliExpectation("XZ", bell));
 ### `gellMannVector`
 
 - **In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
+
 - **Call:** `m.f64.gellMannVector(d, rho)`. Signature: `gellMannVector(d: number, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -344,6 +348,7 @@ console.log(m.f64.gellMannVector(2, plus).join(" "));
 ### `densityFromGellMann`
 
 - **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
+
 - **Call:** `m.f64.densityFromGellMann(d, r)`. Signature: `densityFromGellMann(d: number, r: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -375,6 +380,7 @@ console.log(m.f64.densityFromGellMann(2, [1, 0, 0]).join(" "));
 ### `qubitChannelKraus`
 
 - **In plain words:** Gives you the Kraus operators of a common kind of noise on one qubit. You need them when you want to apply that noise to a state.
+
 - **Call:** `m.f64.qubitChannelKraus(channel, p)`. Signature: `qubitChannelKraus(channel: Channel, p: number): Kraus`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -409,6 +415,7 @@ console.log(k.operators.join(" "));
 ### `pauliChannelKraus`
 
 - **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
+
 - **Call:** `m.f64.pauliChannelKraus(px, py, pz)`. Signature: `pauliChannelKraus(px: number, py: number, pz: number): Kraus`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -444,6 +451,7 @@ console.log(k.operators.join(" "));
 ### `generalizedAmplitudeDampingKraus`
 
 - **In plain words:** Gives you the Kraus operators of a qubit that loses energy to a warm surrounding. You need it to model a qubit that relaxes toward a mixed state. This function is in the module `channel`.
+
 - **Call:** `m.f64.generalizedAmplitudeDampingKraus(gamma, p)`. Signature: `generalizedAmplitudeDampingKraus(gamma: number, p: number): Kraus`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -478,6 +486,7 @@ console.log(k.operators.join(" "));
 ### `applyKraus`
 
 - **In plain words:** Applies a channel to a state and gives you the new state. You need it to see what a noise does to a state.
+
 - **Call:** `m.f64.applyKraus(d, kraus, rho)`. Signature: `applyKraus(d: number, kraus: Matrix, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -512,6 +521,7 @@ console.log(m.f64.applyKraus(2, k.operators, plus).join(" "));
 ### `depolarize`
 
 - **In plain words:** Mixes a state with pure noise. You need it to model white noise on a system of any size.
+
 - **Call:** `m.f64.depolarize(d, p, rho)`. Signature: `depolarize(d: number, p: number, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -545,6 +555,7 @@ console.log(m.f64.depolarize(2, 0.5, zero).join(" "));
 ### `processFidelity`
 
 - **In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
+
 - **Call:** `m.f64.processFidelity(d, kraus, target)`. Signature: `processFidelity(d: number, kraus: Matrix, target: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -579,6 +590,7 @@ console.log(m.f64.processFidelity(2, k.operators, id2));
 ### `averageGateFidelity`
 
 - **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
+
 - **Call:** `m.f64.averageGateFidelity(d, kraus, target)`. Signature: `averageGateFidelity(d: number, kraus: Matrix, target: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -613,6 +625,7 @@ console.log(m.f64.averageGateFidelity(2, k.operators, id2));
 ### `kron`
 
 - **In plain words:** Joins two systems into one bigger system. You need it to describe two qubits when you know each qubit alone.
+
 - **Call:** `m.f64.kron(da, a, db, b)`. Signature: `kron(da: number, a: Matrix, db: number, b: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -648,6 +661,7 @@ console.log(m.f64.kron(2, x, 2, z).join(" "));
 ### `partialTrace`
 
 - **In plain words:** Cuts one part away from a two-part system and keeps the other. You need it to ask what the state of one part is when you ignore the other.
+
 - **Call:** `m.f64.partialTrace(da, db, keep, rho)`. Signature: `partialTrace(da: number, db: number, keep: Subsystem, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -683,6 +697,7 @@ console.log(m.f64.partialTrace(2, 2, "A", bell).join(" "));
 ### `partialTraceMulti`
 
 - **In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
+
 - **Call:** `m.f64.partialTraceMulti(dims, keep, rho)`. Signature: `partialTraceMulti(dims: Matrix, keep: ArrayLike<boolean>, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -717,6 +732,7 @@ console.log(m.f64.partialTraceMulti([2, 2], [true, false], bell).join(" "));
 ### `permuteSubsystems`
 
 - **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
+
 - **Call:** `m.f64.permuteSubsystems(dims, perm, rho)`. Signature: `permuteSubsystems(dims: Matrix, perm: Matrix, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -752,6 +768,7 @@ console.log([0, 1, 2, 3].map((i) => out[10 * i]).join(" ")); // the diagonal
 ### `concurrence`
 
 - **In plain words:** Tells you how strongly two qubits are linked. You need it to check whether two qubits are entangled.
+
 - **Call:** `m.f64.concurrence(rho)`. Signature: `concurrence(rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -784,6 +801,7 @@ console.log(m.f64.concurrence(bell));
 ### `entanglementOfFormation`
 
 - **In plain words:** Tells you how many bits of entanglement two qubits hold. You need it when you want the link measured in bits.
+
 - **Call:** `m.f64.entanglementOfFormation(rho)`. Signature: `entanglementOfFormation(rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -816,6 +834,7 @@ console.log(m.f64.entanglementOfFormation(bell));
 ### `concurrencePure`
 
 - **In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
+
 - **Call:** `m.f64.concurrencePure(psi)`. Signature: `concurrencePure(psi: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -847,6 +866,7 @@ console.log(m.f64.concurrencePure(psi));
 ### `iConcurrence`
 
 - **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
+
 - **Call:** `m.f64.iConcurrence(da, db, psi)`. Signature: `iConcurrence(da: number, db: number, psi: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -880,6 +900,7 @@ console.log(m.f64.iConcurrence(2, 2, psi));
 ### `partialTranspose`
 
 - **In plain words:** Flips one part of a two-part state and keeps the other. You need it as the first step of a test for entanglement.
+
 - **Call:** `m.f64.partialTranspose(da, db, which, rho)`. Signature: `partialTranspose(da: number, db: number, which: Subsystem, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -915,6 +936,7 @@ console.log(m.f64.partialTranspose(2, 2, "B", bell).join(" "));
 ### `negativity`
 
 - **In plain words:** Tells you how entangled two parts are, for parts of any size. You need it when the concurrence does not apply, for example for two parts that are larger than a qubit.
+
 - **Call:** `m.f64.negativity(da, db, rho)`. Signature: `negativity(da: number, db: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -949,6 +971,7 @@ console.log(m.f64.negativity(2, 2, bell));
 ### `logNegativity`
 
 - **In plain words:** Tells you the entanglement of two parts as a number of bits. You need it when you want a measure that adds up for independent pairs.
+
 - **Call:** `m.f64.logNegativity(da, db, rho)`. Signature: `logNegativity(da: number, db: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -983,6 +1006,7 @@ console.log(m.f64.logNegativity(2, 2, bell));
 ### `realign`
 
 - **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
+
 - **Call:** `m.f64.realign(da, db, rho)`. Signature: `realign(da: number, db: number, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1017,6 +1041,7 @@ console.log(m.f64.realign(2, 2, bell).join(" "));
 ### `ccnrNorm`
 
 - **In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
+
 - **Call:** `m.f64.ccnrNorm(da, db, rho)`. Signature: `ccnrNorm(da: number, db: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1051,6 +1076,7 @@ console.log(m.f64.ccnrNorm(2, 2, bell));
 ### `fidelity`
 
 - **In plain words:** Tells you how much two states look alike. You need it to compare the state that you made with the state that you wanted.
+
 - **Call:** `m.f64.fidelity(d, rho, sigma)`. Signature: `fidelity(d: number, rho: Matrix, sigma: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1085,6 +1111,7 @@ console.log(m.f64.fidelity(2, zero, plus));
 ### `traceDistance`
 
 - **In plain words:** Tells you how well an observer can tell two states apart. You need it when you want the best chance to see a difference.
+
 - **Call:** `m.f64.traceDistance(d, rho, sigma)`. Signature: `traceDistance(d: number, rho: Matrix, sigma: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1119,6 +1146,7 @@ console.log(m.f64.traceDistance(2, zero, plus));
 ### `buresDistance`
 
 - **In plain words:** Tells you how far apart two states are, as a true distance that comes from the fidelity. You need it when you want a distance that follows how much states look alike.
+
 - **Call:** `m.f64.buresDistance(d, rho, sigma)`. Signature: `buresDistance(d: number, rho: Matrix, sigma: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1153,6 +1181,7 @@ console.log(m.f64.buresDistance(2, zero, plus));
 ### `hilbertSchmidtDistance`
 
 - **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
+
 - **Call:** `m.f64.hilbertSchmidtDistance(d, rho, sigma)`. Signature: `hilbertSchmidtDistance(d: number, rho: Matrix, sigma: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1187,6 +1216,7 @@ console.log(m.f64.hilbertSchmidtDistance(2, zero, plus));
 ### `jensenShannonDivergence`
 
 - **In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
+
 - **Call:** `m.f64.jensenShannonDivergence(d, rho, sigma)`. Signature: `jensenShannonDivergence(d: number, rho: Matrix, sigma: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1221,6 +1251,7 @@ console.log(m.f64.jensenShannonDivergence(2, zero, plus));
 ### `hermitianEigenvalues`
 
 - **In plain words:** Gives you the eigenvalues of a Hermitian table, from small to large. You need it when you want only the numbers and not the directions.
+
 - **Call:** `m.f64.hermitianEigenvalues(d, a)`. Signature: `hermitianEigenvalues(d: number, a: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1253,6 +1284,7 @@ console.log(m.f64.hermitianEigenvalues(2, mixed).join(" "));
 ### `hermitianEigen`
 
 - **In plain words:** Gives you the eigenvalues and the eigenvectors of a Hermitian table. You need it when you also want the special directions.
+
 - **Call:** `m.f64.hermitianEigen(d, a)`. Signature: `hermitianEigen(d: number, a: Matrix): Eigen`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1288,6 +1320,7 @@ console.log(e.vectors.join(" "));
 ### `psdSqrt`
 
 - **In plain words:** Gives you the square root of a table that has no negative eigenvalue. You need it for formulas that use the square root of a state.
+
 - **Call:** `m.f64.psdSqrt(d, a)`. Signature: `psdSqrt(d: number, a: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1320,6 +1353,7 @@ console.log(m.f64.psdSqrt(2, a).join(" "));
 ### `shannonEntropy`
 
 - **In plain words:** Tells you how uncertain a set of chances is. You need it for ordinary chances, for example the results of a measurement.
+
 - **Call:** `m.f64.shannonEntropy(p)`. Signature: `shannonEntropy(p: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1352,6 +1386,7 @@ console.log(m.f64.shannonEntropy([0.25, 0.25, 0.25, 0.25]));
 ### `vonNeumannEntropy`
 
 - **In plain words:** Tells you how mixed a quantum state is. 0 means that you know the state exactly. You need it to measure how much information a state lacks.
+
 - **Call:** `m.f64.vonNeumannEntropy(d, rho)`. Signature: `vonNeumannEntropy(d: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1384,6 +1419,7 @@ console.log(m.f64.vonNeumannEntropy(2, mixed));
 ### `renyiEntropy`
 
 - **In plain words:** Tells you how mixed a state is, with a setting that you choose. A high setting looks at the biggest eigenvalues. A low setting looks at all of them. You need it when one number is not enough.
+
 - **Call:** `m.f64.renyiEntropy(d, alpha, rho)`. Signature: `renyiEntropy(d: number, alpha: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1417,6 +1453,7 @@ console.log(m.f64.renyiEntropy(2, 2, mixed));
 ### `relativeEntropy`
 
 - **In plain words:** Tells you how bad it is to take one state for another. You need it to compare a real state with a model of it. The order of the two states matters.
+
 - **Call:** `m.f64.relativeEntropy(d, rho, sigma)`. Signature: `relativeEntropy(d: number, rho: Matrix, sigma: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1451,6 +1488,7 @@ console.log(m.f64.relativeEntropy(2, mixed, half));
 ### `conditionalEntropy`
 
 - **In plain words:** Tells you how much uncertainty is left in part A when you know part B. The result can be negative for entangled states. This function is in the module `entropy`.
+
 - **Call:** `m.f64.conditionalEntropy(da, db, rho)`. Signature: `conditionalEntropy(da: number, db: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1485,6 +1523,7 @@ console.log(m.f64.conditionalEntropy(2, 2, bell));
 ### `mutualInformation`
 
 - **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
+
 - **Call:** `m.f64.mutualInformation(da, db, rho)`. Signature: `mutualInformation(da: number, db: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1519,6 +1558,7 @@ console.log(m.f64.mutualInformation(2, 2, bell));
 ### `haarState`
 
 - **In plain words:** Turns random numbers into a random pure state of a system. You need it to test a method on states that are chosen in the fairest way. The library makes no random numbers, so you give them.
+
 - **Call:** `m.f64.haarState(d, normals)`. Signature: `haarState(d: number, normals: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1550,6 +1590,7 @@ console.log(m.f64.haarState(2, [1, 0, 0, 1]).join(" "));
 ### `haarUnitary`
 
 - **In plain words:** Turns random numbers into a random rotation of a system. A rotation is a table that keeps all lengths. You need it to test a method on rotations that are chosen in the fairest way.
+
 - **Call:** `m.f64.haarUnitary(d, normals)`. Signature: `haarUnitary(d: number, normals: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1581,6 +1622,7 @@ console.log(m.f64.haarUnitary(2, [1, 0, 0, 1, 1, 1, 0, 1]).join(" "));
 ### `choiFromKraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into one big table, the Choi matrix. You need it to study a channel as one table.
+
 - **Call:** `m.f64.choiFromKraus(d, kraus)`. Signature: `choiFromKraus(d: number, kraus: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1613,6 +1655,7 @@ console.log(m.f64.choiFromKraus(2, k.operators).join(" "));
 ### `superoperatorFromKraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into a table that you can multiply by a state. You need it when you want to apply a channel as one multiplication.
+
 - **Call:** `m.f64.superoperatorFromKraus(d, kraus)`. Signature: `superoperatorFromKraus(d: number, kraus: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1645,6 +1688,7 @@ console.log(m.f64.superoperatorFromKraus(2, k.operators).join(" "));
 ### `ptmFromKraus`
 
 - **In plain words:** Turns the Kraus operators of a channel on qubits into a table of real numbers, the Pauli transfer matrix. You need it to see what a channel does to X, Y and Z.
+
 - **Call:** `m.f64.ptmFromKraus(nQubits, kraus)`. Signature: `ptmFromKraus(nQubits: number, kraus: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1677,6 +1721,7 @@ console.log(m.f64.ptmFromKraus(1, k.operators).join(" "));
 ### `krausFromChoi`
 
 - **In plain words:** Turns the Choi matrix of a channel back into Kraus operators. You need it when you have the big table and want operators.
+
 - **Call:** `m.f64.krausFromChoi(d, choi)`. Signature: `krausFromChoi(d: number, choi: Matrix): Kraus`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1711,6 +1756,7 @@ console.log(back.count);
 ### `superoperatorFromChoi`
 
 - **In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
+
 - **Call:** `m.f64.superoperatorFromChoi(d, choi)`. Signature: `superoperatorFromChoi(d: number, choi: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1744,6 +1790,7 @@ console.log(m.f64.superoperatorFromChoi(2, choi).join(" "));
 ### `choiFromSuperoperator`
 
 - **In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
+
 - **Call:** `m.f64.choiFromSuperoperator(d, superop)`. Signature: `choiFromSuperoperator(d: number, superop: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1777,6 +1824,7 @@ console.log(m.f64.choiFromSuperoperator(2, superop).join(" "));
 ### `tracePreservingDefect`
 
 - **In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
+
 - **Call:** `m.f64.tracePreservingDefect(d, choi)`. Signature: `tracePreservingDefect(d: number, choi: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1810,6 +1858,7 @@ console.log(m.f64.tracePreservingDefect(2, choi));
 ### `unitalDefect`
 
 - **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
+
 - **Call:** `m.f64.unitalDefect(d, choi)`. Signature: `unitalDefect(d: number, choi: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1843,6 +1892,7 @@ console.log(m.f64.unitalDefect(2, choi));
 ### `stinespringFromKraus`
 
 - **In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
+
 - **Call:** `m.f64.stinespringFromKraus(d, kraus)`. Signature: `stinespringFromKraus(d: number, kraus: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1875,6 +1925,7 @@ console.log(m.f64.stinespringFromKraus(2, k.operators).join(" "));
 ### `krausFromStinespring`
 
 - **In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
+
 - **Call:** `m.f64.krausFromStinespring(d, n, v)`. Signature: `krausFromStinespring(d: number, n: number, v: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1909,6 +1960,7 @@ console.log(m.f64.krausFromStinespring(2, k.count, v).join(" "));
 ### `complementaryChannel`
 
 - **In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
+
 - **Call:** `m.f64.complementaryChannel(d, kraus, rho)`. Signature: `complementaryChannel(d: number, kraus: Matrix, rho: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1943,6 +1995,7 @@ console.log(m.f64.complementaryChannel(2, k.operators, plus).join(" "));
 ### `densityFromKet`
 
 - **In plain words:** Turns the list of numbers of a pure state into its density matrix. You need it when other functions ask for a density matrix and you have a ket.
+
 - **Call:** `m.f64.densityFromKet(d, ket)`. Signature: `densityFromKet(d: number, ket: Matrix): Float64Array`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
@@ -1974,6 +2027,7 @@ console.log(m.f64.densityFromKet(2, [Math.SQRT1_2, 0, Math.SQRT1_2, 0]).join(" "
 ### `purity`
 
 - **In plain words:** Tells you how pure a state is. 1 means that you know the state exactly. You need it as a quick check of how much noise a state has.
+
 - **Call:** `m.f64.purity(d, rho)`. Signature: `purity(d: number, rho: Matrix): number`. The same call on `m.f32` gives single-precision values.
 - **Inputs:**
 
