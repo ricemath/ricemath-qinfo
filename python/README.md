@@ -107,6 +107,7 @@ These are the functions:
 ### `hermitian_eigenvalues`
 
 - **In plain words:** Gives you the eigenvalues of a Hermitian table, from small to large. You need it when you want only the numbers and not the directions.
+
 - **Call:** `hermitian_eigenvalues(d: int, a: Sequence[complex]) -> tuple[float, ...]`. The f32 form is `hermitian_eigenvalues_f32` with the same arguments.
 - **Inputs:**
 
@@ -143,6 +144,7 @@ The program prints:
 ### `hermitian_eigen`
 
 - **In plain words:** Gives you the eigenvalues and the eigenvectors of a Hermitian table. You need it when you also want the special directions.
+
 - **Call:** `hermitian_eigen(d: int, a: Sequence[complex]) -> Eigen`. The f32 form is `hermitian_eigen_f32` with the same arguments.
 - **Inputs:**
 
@@ -184,6 +186,7 @@ The program prints:
 ### `psd_sqrt`
 
 - **In plain words:** Gives you the square root of a table that has no negative eigenvalue. You need it for formulas that use the square root of a state.
+
 - **Call:** `psd_sqrt(d: int, a: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `psd_sqrt_f32` with the same arguments.
 - **Inputs:**
 
@@ -221,6 +224,7 @@ The program prints:
 ### `density_from_ket`
 
 - **In plain words:** Turns the list of numbers of a pure state into its density matrix. You need it when other functions ask for a density matrix and you have a ket.
+
 - **Call:** `density_from_ket(d: int, ket: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `density_from_ket_f32` with the same arguments.
 - **Inputs:**
 
@@ -255,6 +259,7 @@ The program prints:
 ### `purity`
 
 - **In plain words:** Tells you how pure a state is. 1 means that you know the state exactly. You need it as a quick check of how much noise a state has.
+
 - **Call:** `purity(d: int, rho: Sequence[complex]) -> float`. The f32 form is `purity_f32` with the same arguments.
 - **Inputs:**
 
@@ -290,6 +295,7 @@ The program prints:
 ### `kron`
 
 - **In plain words:** Joins two systems into one bigger system. You need it to describe two qubits when you know each qubit alone.
+
 - **Call:** `kron(da: int, a: Sequence[complex], db: int, b: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `kron_f32` with the same arguments.
 - **Inputs:**
 
@@ -326,6 +332,7 @@ The program prints:
 ### `partial_trace`
 
 - **In plain words:** Cuts one part away from a two-part system and keeps the other. You need it to ask what the state of one part is when you ignore the other.
+
 - **Call:** `partial_trace(da: int, db: int, keep: Subsystem | int, rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `partial_trace_f32` with the same arguments.
 - **Inputs:**
 
@@ -365,6 +372,7 @@ The program prints:
 ### `partial_transpose`
 
 - **In plain words:** Flips one part of a two-part state and keeps the other. You need it as the first step of a test for entanglement.
+
 - **Call:** `partial_transpose(da: int, db: int, which: Subsystem | int, rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `partial_transpose_f32` with the same arguments.
 - **Inputs:**
 
@@ -402,6 +410,7 @@ The program prints:
 ### `negativity`
 
 - **In plain words:** Tells you how entangled two parts are, for parts of any size. You need it when the concurrence does not apply, for example for two parts that are larger than a qubit.
+
 - **Call:** `negativity(da: int, db: int, rho: Sequence[complex]) -> float`. The f32 form is `negativity_f32` with the same arguments.
 - **Inputs:**
 
@@ -440,6 +449,7 @@ The program prints:
 ### `log_negativity`
 
 - **In plain words:** Tells you the entanglement of two parts as a number of bits. You need it when you want a measure that adds up for independent pairs.
+
 - **Call:** `log_negativity(da: int, db: int, rho: Sequence[complex]) -> float`. The f32 form is `log_negativity_f32` with the same arguments.
 - **Inputs:**
 
@@ -478,6 +488,7 @@ The program prints:
 ### `concurrence`
 
 - **In plain words:** Tells you how strongly two qubits are linked. You need it to check whether two qubits are entangled.
+
 - **Call:** `concurrence(rho: Sequence[complex]) -> float`. The f32 form is `concurrence_f32` with the same arguments.
 - **Inputs:**
 
@@ -514,6 +525,7 @@ The program prints:
 ### `entanglement_of_formation`
 
 - **In plain words:** Tells you how many bits of entanglement two qubits hold. You need it when you want the link measured in bits.
+
 - **Call:** `entanglement_of_formation(rho: Sequence[complex]) -> float`. The f32 form is `entanglement_of_formation_f32` with the same arguments.
 - **Inputs:**
 
@@ -550,6 +562,7 @@ The program prints:
 ### `shannon_entropy`
 
 - **In plain words:** Tells you how uncertain a set of chances is. You need it for ordinary chances, for example the results of a measurement.
+
 - **Call:** `shannon_entropy(p: Sequence[float]) -> float`. The f32 form is `shannon_entropy_f32` with the same arguments.
 - **Inputs:**
 
@@ -581,6 +594,7 @@ The program prints:
 ### `von_neumann_entropy`
 
 - **In plain words:** Tells you how mixed a quantum state is. 0 means that you know the state exactly. You need it to measure how much information a state lacks.
+
 - **Call:** `von_neumann_entropy(d: int, rho: Sequence[complex]) -> float`. The f32 form is `von_neumann_entropy_f32` with the same arguments.
 - **Inputs:**
 
@@ -618,6 +632,7 @@ The program prints:
 ### `renyi_entropy`
 
 - **In plain words:** Tells you how mixed a state is, with a setting that you choose. A high setting looks at the biggest eigenvalues. A low setting looks at all of them. You need it when one number is not enough.
+
 - **Call:** `renyi_entropy(d: int, alpha: float, rho: Sequence[complex]) -> float`. The f32 form is `renyi_entropy_f32` with the same arguments.
 - **Inputs:**
 
@@ -656,6 +671,7 @@ The program prints:
 ### `relative_entropy`
 
 - **In plain words:** Tells you how bad it is to take one state for another. You need it to compare a real state with a model of it. The order of the two states matters.
+
 - **Call:** `relative_entropy(d: int, rho: Sequence[complex], sigma: Sequence[complex]) -> float`. The f32 form is `relative_entropy_f32` with the same arguments.
 - **Inputs:**
 
@@ -694,6 +710,7 @@ The program prints:
 ### `fidelity`
 
 - **In plain words:** Tells you how much two states look alike. You need it to compare the state that you made with the state that you wanted.
+
 - **Call:** `fidelity(d: int, rho: Sequence[complex], sigma: Sequence[complex]) -> float`. The f32 form is `fidelity_f32` with the same arguments.
 - **Inputs:**
 
@@ -732,6 +749,7 @@ The program prints:
 ### `trace_distance`
 
 - **In plain words:** Tells you how well an observer can tell two states apart. You need it when you want the best chance to see a difference.
+
 - **Call:** `trace_distance(d: int, rho: Sequence[complex], sigma: Sequence[complex]) -> float`. The f32 form is `trace_distance_f32` with the same arguments.
 - **Inputs:**
 
@@ -769,6 +787,7 @@ The program prints:
 ### `bures_distance`
 
 - **In plain words:** Tells you how far apart two states are, as a true distance that comes from the fidelity. You need it when you want a distance that follows how much states look alike.
+
 - **Call:** `bures_distance(d: int, rho: Sequence[complex], sigma: Sequence[complex]) -> float`. The f32 form is `bures_distance_f32` with the same arguments.
 - **Inputs:**
 
@@ -807,6 +826,7 @@ The program prints:
 ### `bloch_vector`
 
 - **In plain words:** Tells you where the state of one qubit sits in the Bloch ball. You need it when you want to see a qubit state as three simple numbers.
+
 - **Call:** `bloch_vector(rho: Sequence[complex]) -> tuple[float, ...]`. The f32 form is `bloch_vector_f32` with the same arguments.
 - **Inputs:**
 
@@ -840,6 +860,7 @@ The program prints:
 ### `density_from_bloch`
 
 - **In plain words:** Builds the density matrix of one qubit from its three Bloch numbers. You need it when you start from a point in the Bloch ball.
+
 - **Call:** `density_from_bloch(r: Sequence[float]) -> tuple[complex, ...]`. The f32 form is `density_from_bloch_f32` with the same arguments.
 - **Inputs:**
 
@@ -872,6 +893,7 @@ The program prints:
 ### `pauli_expectation`
 
 - **In plain words:** Tells you the average result of a Pauli measurement on a state. You need it when you measure X, Y or Z on each qubit and want the mean value.
+
 - **Call:** `pauli_expectation(paulis: str, rho: Sequence[complex]) -> float`. The f32 form is `pauli_expectation_f32` with the same arguments.
 - **Inputs:**
 
@@ -907,6 +929,7 @@ The program prints:
 ### `qubit_channel_kraus`
 
 - **In plain words:** Gives you the Kraus operators of a common kind of noise on one qubit. You need them when you want to apply that noise to a state.
+
 - **Call:** `qubit_channel_kraus(channel: QubitChannel | int, p: float) -> tuple[tuple[complex, ...], ...]`. The f32 form is `qubit_channel_kraus_f32` with the same arguments.
 - **Inputs:**
 
@@ -941,6 +964,7 @@ The program prints:
 ### `apply_kraus`
 
 - **In plain words:** Applies a channel to a state and gives you the new state. You need it to see what a noise does to a state.
+
 - **Call:** `apply_kraus(d: int, kraus: Sequence[complex], rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `apply_kraus_f32` with the same arguments.
 - **Inputs:**
 
@@ -978,6 +1002,7 @@ The program prints:
 ### `depolarize`
 
 - **In plain words:** Mixes a state with pure noise. You need it to model white noise on a system of any size.
+
 - **Call:** `depolarize(d: int, p: float, rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `depolarize_f32` with the same arguments.
 - **Inputs:**
 
@@ -1014,6 +1039,7 @@ The program prints:
 ### `choi_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into one big table, the Choi matrix. You need it to study a channel as one table.
+
 - **Call:** `choi_from_kraus(d: int, kraus: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `choi_from_kraus_f32` with the same arguments.
 - **Inputs:**
 
@@ -1049,6 +1075,7 @@ The program prints:
 ### `superoperator_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into a table that you can multiply by a state. You need it when you want to apply a channel as one multiplication.
+
 - **Call:** `superoperator_from_kraus(d: int, kraus: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `superoperator_from_kraus_f32` with the same arguments.
 - **Inputs:**
 
@@ -1084,6 +1111,7 @@ The program prints:
 ### `ptm_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel on qubits into a table of real numbers, the Pauli transfer matrix. You need it to see what a channel does to X, Y and Z.
+
 - **Call:** `ptm_from_kraus(n_qubits: int, kraus: Sequence[complex]) -> tuple[float, ...]`. The f32 form is `ptm_from_kraus_f32` with the same arguments.
 - **Inputs:**
 
@@ -1119,6 +1147,7 @@ The program prints:
 ### `kraus_from_choi`
 
 - **In plain words:** Turns the Choi matrix of a channel back into Kraus operators. You need it when you have the big table and want operators.
+
 - **Call:** `kraus_from_choi(d: int, choi: Sequence[complex]) -> tuple[tuple[complex, ...], ...]`. The f32 form is `kraus_from_choi_f32` with the same arguments.
 - **Inputs:**
 
@@ -1157,6 +1186,7 @@ The program prints:
 ### `haar_state`
 
 - **In plain words:** Turns random numbers into a random pure state of a system. You need it to test a method on states that are chosen in the fairest way. The library makes no random numbers, so you give them.
+
 - **Call:** `haar_state(d: int, normals: Sequence[float]) -> tuple[complex, ...]`. The f32 form is `haar_state_f32` with the same arguments.
 - **Inputs:**
 
@@ -1194,6 +1224,7 @@ The program prints:
 ### `haar_unitary`
 
 - **In plain words:** Turns random numbers into a random rotation of a system. A rotation is a table that keeps all lengths. You need it to test a method on rotations that are chosen in the fairest way.
+
 - **Call:** `haar_unitary(d: int, normals: Sequence[float]) -> tuple[complex, ...]`. The f32 form is `haar_unitary_f32` with the same arguments.
 - **Inputs:**
 
