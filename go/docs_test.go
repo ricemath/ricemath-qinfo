@@ -94,7 +94,7 @@ func docsFirstExample(t *testing.T) (code string, output []string) {
 // Given go/README.md, when the headings are read, then the sections are in the required order.
 func TestDocsReadmeSections(t *testing.T) {
 	readme := docsRead(t, "README.md")
-	want := []string{"# qinfo", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+	want := []string{"# qinfo", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## License"}
 	pos := 0
 	for _, heading := range want {
 		i := strings.Index(readme[pos:], heading+"\n")
@@ -178,7 +178,7 @@ func TestDocsLinksResolve(t *testing.T) {
 func TestDocsChangelogTopVersion(t *testing.T) {
 	text := docsRead(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(text, "go/v"+Version) {
