@@ -91,12 +91,22 @@ func docsFirstExample(t *testing.T) (code string, output []string) {
 	return code, output
 }
 
-// Given the guides in go/, when links are read, then each is a relative file in go/ or an https link.
+// Given the guides in go/, when links are read, then files and section anchors resolve.
 func TestDocsLinksResolve(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
+		doc := docsRead(t, name)
+		for _, m := range link.FindAllStringSubmatch(doc, -1) {
 			target := m[1]
+			if strings.HasPrefix(target, "#") {
+				if !strings.Contains(doc, "### `"+strings.TrimPrefix(target, "#")+"`\n") {
+					headings := strings.ToLower(doc)
+					if !strings.Contains(headings, "### `"+strings.TrimPrefix(target, "#")+"`\n") {
+						t.Errorf("%s: missing anchor %q", name, target)
+					}
+				}
+				continue
+			}
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}

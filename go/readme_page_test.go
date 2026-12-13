@@ -81,7 +81,7 @@ func docsRun(t *testing.T, source string) string {
 // Given the example blocks of go/README.md, when each is run, then its output equals the text block after it.
 func TestDocsReadmeExamplesRun(t *testing.T) {
 	readme := docsRead(t, "README.md")
-	pairs := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```").FindAllStringSubmatch(readme, -1)
+	pairs := regexp.MustCompile("(?s)```go\n([^`]*?)\n```\n\n```text\n([^`]*?)\n```").FindAllStringSubmatch(readme, -1)
 	if len(pairs) < 54+2 {
 		t.Fatalf("README.md: %d example pairs, want at least 56", len(pairs))
 	}
