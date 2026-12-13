@@ -12,18 +12,20 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN quick1
-        use ricemath_qinfo::{Complex, density_from_ket, depolarize, purity};
-        let ket = [Complex::real(1.0_f64), Complex::zero()];
-        let mut rho = [Complex::zero(); 4];
-        density_from_ket(2, &ket, &mut rho).unwrap();
-        let p = purity(2, &rho).unwrap();
-        println!("pure: {p}");
-        let mut mixed = [Complex::zero(); 4];
-        depolarize(2, 1.0, &rho, &mut mixed).unwrap();
-        let mixed_purity = purity(2, &mixed).unwrap();
-        println!("mixed: {mixed_purity}");
-        // END quick1
+        {
+            // BEGIN quick1
+            use ricemath_qinfo::{Complex, density_from_ket, depolarize, purity};
+            let ket = [Complex::real(1.0_f64), Complex::zero()];
+            let mut rho = [Complex::zero(); 4];
+            density_from_ket(2, &ket, &mut rho).unwrap();
+            let p = purity(2, &rho).unwrap();
+            println!("pure: {p}");
+            let mut mixed = [Complex::zero(); 4];
+            depolarize(2, 1.0, &rho, &mut mixed).unwrap();
+            let mixed_purity = purity(2, &mixed).unwrap();
+            println!("mixed: {mixed_purity}");
+            // END quick1
+        }
         captured
     }
 
@@ -35,14 +37,16 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN quick2
-        use ricemath_qinfo::{Complex, purity};
-        let bad = [Complex::real(1.0_f64); 3];
-        match purity(2, &bad) {
-            Ok(p) => println!("purity {p}"),
-            Err(error) => println!("error: {error}"),
+        {
+            // BEGIN quick2
+            use ricemath_qinfo::{Complex, purity};
+            let bad = [Complex::real(1.0_f64); 3];
+            match purity(2, &bad) {
+                Ok(p) => println!("purity {p}"),
+                Err(error) => println!("error: {error}"),
+            }
+            // END quick2
         }
-        // END quick2
         captured
     }
 
@@ -54,12 +58,14 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN bloch_vector
-        use ricemath_qinfo::{Complex, bloch_vector};
-        let rho = [Complex::real(0.5_f64); 4];
-        let r = bloch_vector(&rho).unwrap();
-        println!("{r:?}");
-        // END bloch_vector
+        {
+            // BEGIN bloch_vector
+            use ricemath_qinfo::{Complex, bloch_vector};
+            let rho = [Complex::real(0.5_f64); 4];
+            let r = bloch_vector(&rho).unwrap();
+            println!("{r:?}");
+            // END bloch_vector
+        }
         captured
     }
 
@@ -71,12 +77,14 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN density_from_bloch
-        use ricemath_qinfo::{Complex, density_from_bloch};
-        let mut rho = [Complex::zero(); 4];
-        density_from_bloch([0.0_f64, 0.0, 1.0], &mut rho).unwrap();
-        println!("{:?}", rho.map(|c| c.re));
-        // END density_from_bloch
+        {
+            // BEGIN density_from_bloch
+            use ricemath_qinfo::{Complex, density_from_bloch};
+            let mut rho = [Complex::zero(); 4];
+            density_from_bloch([0.0_f64, 0.0, 1.0], &mut rho).unwrap();
+            println!("{:?}", rho.map(|c| c.re));
+            // END density_from_bloch
+        }
         captured
     }
 
@@ -88,17 +96,19 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN pauli_expectation
-        use ricemath_qinfo::{Complex, Pauli, pauli_expectation};
-        let rho = [
-            Complex::real(0.75_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.25_f64),
-        ];
-        let z = pauli_expectation(&[Pauli::Z], &rho).unwrap();
-        println!("{z}");
-        // END pauli_expectation
+        {
+            // BEGIN pauli_expectation
+            use ricemath_qinfo::{Complex, Pauli, pauli_expectation};
+            let rho = [
+                Complex::real(0.75_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.25_f64),
+            ];
+            let z = pauli_expectation(&[Pauli::Z], &rho).unwrap();
+            println!("{z}");
+            // END pauli_expectation
+        }
         captured
     }
 
@@ -110,25 +120,27 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN apply_kraus
-        use ricemath_qinfo::{Complex, apply_kraus};
-        let x = [
-            Complex::zero(),
-            Complex::real(1.0_f64),
-            Complex::real(1.0),
-            Complex::zero(),
-        ];
-        let rho = [
-            Complex::real(1.0_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.0_f64),
-        ];
-        let mut out = [Complex::zero(); 4];
-        let mut work = [Complex::zero(); 4];
-        apply_kraus(2, &x, &rho, &mut out, &mut work).unwrap();
-        println!("{:?}", out.map(|c| c.re));
-        // END apply_kraus
+        {
+            // BEGIN apply_kraus
+            use ricemath_qinfo::{Complex, apply_kraus};
+            let x = [
+                Complex::zero(),
+                Complex::real(1.0_f64),
+                Complex::real(1.0),
+                Complex::zero(),
+            ];
+            let rho = [
+                Complex::real(1.0_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.0_f64),
+            ];
+            let mut out = [Complex::zero(); 4];
+            let mut work = [Complex::zero(); 4];
+            apply_kraus(2, &x, &rho, &mut out, &mut work).unwrap();
+            println!("{:?}", out.map(|c| c.re));
+            // END apply_kraus
+        }
         captured
     }
 
@@ -140,18 +152,20 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN depolarize
-        use ricemath_qinfo::{Complex, depolarize};
-        let rho = [
-            Complex::real(1.0_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.0_f64),
-        ];
-        let mut out = [Complex::zero(); 4];
-        depolarize(2, 0.5, &rho, &mut out).unwrap();
-        println!("{:?}", out.map(|c| c.re));
-        // END depolarize
+        {
+            // BEGIN depolarize
+            use ricemath_qinfo::{Complex, depolarize};
+            let rho = [
+                Complex::real(1.0_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.0_f64),
+            ];
+            let mut out = [Complex::zero(); 4];
+            depolarize(2, 0.5, &rho, &mut out).unwrap();
+            println!("{:?}", out.map(|c| c.re));
+            // END depolarize
+        }
         captured
     }
 
@@ -163,13 +177,15 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN qubit_channel_kraus
-        use ricemath_qinfo::{Complex, QubitChannel, qubit_channel_kraus};
-        let mut out = [Complex::zero(); 16];
-        let count = qubit_channel_kraus(QubitChannel::BitFlip, 0.25_f64, &mut out).unwrap();
-        println!("{count} operators");
-        println!("{:?}", out[..8].iter().map(|c| c.re).collect::<Vec<_>>());
-        // END qubit_channel_kraus
+        {
+            // BEGIN qubit_channel_kraus
+            use ricemath_qinfo::{Complex, QubitChannel, qubit_channel_kraus};
+            let mut out = [Complex::zero(); 16];
+            let count = qubit_channel_kraus(QubitChannel::BitFlip, 0.25_f64, &mut out).unwrap();
+            println!("{count} operators");
+            println!("{:?}", out[..8].iter().map(|c| c.re).collect::<Vec<_>>());
+            // END qubit_channel_kraus
+        }
         captured
     }
 
@@ -181,19 +197,21 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN kron
-        use ricemath_qinfo::{Complex, kron};
-        let z = [
-            Complex::real(1.0_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(-1.0),
-        ];
-        let two = [Complex::real(2.0_f64)];
-        let mut out = [Complex::zero(); 4];
-        kron(2, &z, 1, &two, &mut out).unwrap();
-        println!("{:?}", out.map(|c| c.re));
-        // END kron
+        {
+            // BEGIN kron
+            use ricemath_qinfo::{Complex, kron};
+            let z = [
+                Complex::real(1.0_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(-1.0),
+            ];
+            let two = [Complex::real(2.0_f64)];
+            let mut out = [Complex::zero(); 4];
+            kron(2, &z, 1, &two, &mut out).unwrap();
+            println!("{:?}", out.map(|c| c.re));
+            // END kron
+        }
         captured
     }
 
@@ -205,16 +223,18 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN partial_trace
-        use ricemath_qinfo::{Complex, Subsystem, partial_trace};
-        let mut rho = [Complex::zero(); 16];
-        for i in [0, 3, 12, 15] {
-            rho[i] = Complex::real(0.5_f64);
+        {
+            // BEGIN partial_trace
+            use ricemath_qinfo::{Complex, Subsystem, partial_trace};
+            let mut rho = [Complex::zero(); 16];
+            for i in [0, 3, 12, 15] {
+                rho[i] = Complex::real(0.5_f64);
+            }
+            let mut out = [Complex::zero(); 4];
+            partial_trace(2, 2, Subsystem::A, &rho, &mut out).unwrap();
+            println!("{:?}", out.map(|c| c.re));
+            // END partial_trace
         }
-        let mut out = [Complex::zero(); 4];
-        partial_trace(2, 2, Subsystem::A, &rho, &mut out).unwrap();
-        println!("{:?}", out.map(|c| c.re));
-        // END partial_trace
         captured
     }
 
@@ -226,16 +246,18 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN concurrence
-        use ricemath_qinfo::{Complex, concurrence};
-        let mut rho = [Complex::zero(); 16];
-        for i in [0, 3, 12, 15] {
-            rho[i] = Complex::real(0.5_f64);
+        {
+            // BEGIN concurrence
+            use ricemath_qinfo::{Complex, concurrence};
+            let mut rho = [Complex::zero(); 16];
+            for i in [0, 3, 12, 15] {
+                rho[i] = Complex::real(0.5_f64);
+            }
+            let mut work = [Complex::zero(); 64];
+            let c = concurrence(&rho, &mut work).unwrap();
+            println!("{c}");
+            // END concurrence
         }
-        let mut work = [Complex::zero(); 64];
-        let c = concurrence(&rho, &mut work).unwrap();
-        println!("{c}");
-        // END concurrence
         captured
     }
 
@@ -247,16 +269,18 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN entanglement_of_formation
-        use ricemath_qinfo::{Complex, entanglement_of_formation};
-        let mut rho = [Complex::zero(); 16];
-        for i in [0, 3, 12, 15] {
-            rho[i] = Complex::real(0.5_f64);
+        {
+            // BEGIN entanglement_of_formation
+            use ricemath_qinfo::{Complex, entanglement_of_formation};
+            let mut rho = [Complex::zero(); 16];
+            for i in [0, 3, 12, 15] {
+                rho[i] = Complex::real(0.5_f64);
+            }
+            let mut work = [Complex::zero(); 64];
+            let e = entanglement_of_formation(&rho, &mut work).unwrap();
+            println!("{e} bits");
+            // END entanglement_of_formation
         }
-        let mut work = [Complex::zero(); 64];
-        let e = entanglement_of_formation(&rho, &mut work).unwrap();
-        println!("{e} bits");
-        // END entanglement_of_formation
         captured
     }
 
@@ -268,24 +292,26 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN bures_distance
-        use ricemath_qinfo::{Complex, bures_distance};
-        let rho = [
-            Complex::real(1.0_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.0_f64),
-        ];
-        let sigma = [
-            Complex::real(0.5_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.5_f64),
-        ];
-        let mut work = [Complex::zero(); 64];
-        let b = bures_distance(2, &rho, &sigma, &mut work).unwrap();
-        println!("{b:.6}");
-        // END bures_distance
+        {
+            // BEGIN bures_distance
+            use ricemath_qinfo::{Complex, bures_distance};
+            let rho = [
+                Complex::real(1.0_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.0_f64),
+            ];
+            let sigma = [
+                Complex::real(0.5_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.5_f64),
+            ];
+            let mut work = [Complex::zero(); 64];
+            let b = bures_distance(2, &rho, &sigma, &mut work).unwrap();
+            println!("{b:.6}");
+            // END bures_distance
+        }
         captured
     }
 
@@ -297,24 +323,26 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN fidelity
-        use ricemath_qinfo::{Complex, fidelity};
-        let rho = [
-            Complex::real(1.0_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.0_f64),
-        ];
-        let sigma = [
-            Complex::real(0.5_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.5_f64),
-        ];
-        let mut work = [Complex::zero(); 64];
-        let f = fidelity(2, &rho, &sigma, &mut work).unwrap();
-        println!("{f}");
-        // END fidelity
+        {
+            // BEGIN fidelity
+            use ricemath_qinfo::{Complex, fidelity};
+            let rho = [
+                Complex::real(1.0_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.0_f64),
+            ];
+            let sigma = [
+                Complex::real(0.5_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.5_f64),
+            ];
+            let mut work = [Complex::zero(); 64];
+            let f = fidelity(2, &rho, &sigma, &mut work).unwrap();
+            println!("{f}");
+            // END fidelity
+        }
         captured
     }
 
@@ -326,24 +354,26 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN trace_distance
-        use ricemath_qinfo::{Complex, trace_distance};
-        let rho = [
-            Complex::real(1.0_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.0_f64),
-        ];
-        let sigma = [
-            Complex::real(0.5_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.5_f64),
-        ];
-        let mut work = [Complex::zero(); 64];
-        let t = trace_distance(2, &rho, &sigma, &mut work).unwrap();
-        println!("{t}");
-        // END trace_distance
+        {
+            // BEGIN trace_distance
+            use ricemath_qinfo::{Complex, trace_distance};
+            let rho = [
+                Complex::real(1.0_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.0_f64),
+            ];
+            let sigma = [
+                Complex::real(0.5_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.5_f64),
+            ];
+            let mut work = [Complex::zero(); 64];
+            let t = trace_distance(2, &rho, &sigma, &mut work).unwrap();
+            println!("{t}");
+            // END trace_distance
+        }
         captured
     }
 
@@ -355,20 +385,22 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN hermitian_eigen
-        use ricemath_qinfo::{Complex, hermitian_eigen};
-        let a = [
-            Complex::real(2.0_f64),
-            Complex::real(1.0),
-            Complex::real(1.0),
-            Complex::real(2.0),
-        ];
-        let mut values = [0.0_f64; 2];
-        let mut vectors = [Complex::zero(); 4];
-        let mut work = [Complex::zero(); 32];
-        hermitian_eigen(2, &a, &mut values, &mut vectors, &mut work).unwrap();
-        println!("{values:.6?}");
-        // END hermitian_eigen
+        {
+            // BEGIN hermitian_eigen
+            use ricemath_qinfo::{Complex, hermitian_eigen};
+            let a = [
+                Complex::real(2.0_f64),
+                Complex::real(1.0),
+                Complex::real(1.0),
+                Complex::real(2.0),
+            ];
+            let mut values = [0.0_f64; 2];
+            let mut vectors = [Complex::zero(); 4];
+            let mut work = [Complex::zero(); 32];
+            hermitian_eigen(2, &a, &mut values, &mut vectors, &mut work).unwrap();
+            println!("{values:.6?}");
+            // END hermitian_eigen
+        }
         captured
     }
 
@@ -380,19 +412,21 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN hermitian_eigenvalues
-        use ricemath_qinfo::{Complex, hermitian_eigenvalues};
-        let a = [
-            Complex::real(2.0_f64),
-            Complex::real(1.0),
-            Complex::real(1.0),
-            Complex::real(2.0),
-        ];
-        let mut values = [0.0_f64; 2];
-        let mut work = [Complex::zero(); 32];
-        hermitian_eigenvalues(2, &a, &mut values, &mut work).unwrap();
-        println!("{values:.6?}");
-        // END hermitian_eigenvalues
+        {
+            // BEGIN hermitian_eigenvalues
+            use ricemath_qinfo::{Complex, hermitian_eigenvalues};
+            let a = [
+                Complex::real(2.0_f64),
+                Complex::real(1.0),
+                Complex::real(1.0),
+                Complex::real(2.0),
+            ];
+            let mut values = [0.0_f64; 2];
+            let mut work = [Complex::zero(); 32];
+            hermitian_eigenvalues(2, &a, &mut values, &mut work).unwrap();
+            println!("{values:.6?}");
+            // END hermitian_eigenvalues
+        }
         captured
     }
 
@@ -404,19 +438,21 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN psd_sqrt
-        use ricemath_qinfo::{Complex, psd_sqrt};
-        let a = [
-            Complex::real(4.0_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(9.0),
-        ];
-        let mut out = [Complex::zero(); 4];
-        let mut work = [Complex::zero(); 32];
-        psd_sqrt(2, &a, &mut out, &mut work).unwrap();
-        println!("{:.6?}", out.map(|c| c.re));
-        // END psd_sqrt
+        {
+            // BEGIN psd_sqrt
+            use ricemath_qinfo::{Complex, psd_sqrt};
+            let a = [
+                Complex::real(4.0_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(9.0),
+            ];
+            let mut out = [Complex::zero(); 4];
+            let mut work = [Complex::zero(); 32];
+            psd_sqrt(2, &a, &mut out, &mut work).unwrap();
+            println!("{:.6?}", out.map(|c| c.re));
+            // END psd_sqrt
+        }
         captured
     }
 
@@ -428,24 +464,26 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN relative_entropy
-        use ricemath_qinfo::{Complex, relative_entropy};
-        let rho = [
-            Complex::real(0.75_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.25_f64),
-        ];
-        let sigma = [
-            Complex::real(0.5_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.5_f64),
-        ];
-        let mut work = [Complex::zero(); 64];
-        let s = relative_entropy(2, &rho, &sigma, &mut work).unwrap();
-        println!("{s:.6} bits");
-        // END relative_entropy
+        {
+            // BEGIN relative_entropy
+            use ricemath_qinfo::{Complex, relative_entropy};
+            let rho = [
+                Complex::real(0.75_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.25_f64),
+            ];
+            let sigma = [
+                Complex::real(0.5_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.5_f64),
+            ];
+            let mut work = [Complex::zero(); 64];
+            let s = relative_entropy(2, &rho, &sigma, &mut work).unwrap();
+            println!("{s:.6} bits");
+            // END relative_entropy
+        }
         captured
     }
 
@@ -457,18 +495,20 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN renyi_entropy
-        use ricemath_qinfo::{Complex, renyi_entropy};
-        let rho = [
-            Complex::real(0.75_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.25_f64),
-        ];
-        let mut work = [Complex::zero(); 32];
-        let s = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
-        println!("{s:.6} bits");
-        // END renyi_entropy
+        {
+            // BEGIN renyi_entropy
+            use ricemath_qinfo::{Complex, renyi_entropy};
+            let rho = [
+                Complex::real(0.75_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.25_f64),
+            ];
+            let mut work = [Complex::zero(); 32];
+            let s = renyi_entropy(2, 2.0, &rho, &mut work).unwrap();
+            println!("{s:.6} bits");
+            // END renyi_entropy
+        }
         captured
     }
 
@@ -480,11 +520,13 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN shannon_entropy
-        use ricemath_qinfo::shannon_entropy;
-        let h = shannon_entropy(&[0.5_f64, 0.25, 0.25]).unwrap();
-        println!("{h} bits");
-        // END shannon_entropy
+        {
+            // BEGIN shannon_entropy
+            use ricemath_qinfo::shannon_entropy;
+            let h = shannon_entropy(&[0.5_f64, 0.25, 0.25]).unwrap();
+            println!("{h} bits");
+            // END shannon_entropy
+        }
         captured
     }
 
@@ -496,18 +538,20 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN von_neumann_entropy
-        use ricemath_qinfo::{Complex, von_neumann_entropy};
-        let rho = [
-            Complex::real(0.5_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.5_f64),
-        ];
-        let mut work = [Complex::zero(); 32];
-        let s = von_neumann_entropy(2, &rho, &mut work).unwrap();
-        println!("{s:.6} bits");
-        // END von_neumann_entropy
+        {
+            // BEGIN von_neumann_entropy
+            use ricemath_qinfo::{Complex, von_neumann_entropy};
+            let rho = [
+                Complex::real(0.5_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.5_f64),
+            ];
+            let mut work = [Complex::zero(); 32];
+            let s = von_neumann_entropy(2, &rho, &mut work).unwrap();
+            println!("{s:.6} bits");
+            // END von_neumann_entropy
+        }
         captured
     }
 
@@ -519,13 +563,15 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN haar_state
-        use ricemath_qinfo::{Complex, haar_state};
-        let normals = [3.0_f64, 0.0, 4.0, 0.0];
-        let mut ket = [Complex::zero(); 2];
-        haar_state(2, &normals, &mut ket).unwrap();
-        println!("{:?}", ket.map(|c| c.re));
-        // END haar_state
+        {
+            // BEGIN haar_state
+            use ricemath_qinfo::{Complex, haar_state};
+            let normals = [3.0_f64, 0.0, 4.0, 0.0];
+            let mut ket = [Complex::zero(); 2];
+            haar_state(2, &normals, &mut ket).unwrap();
+            println!("{:?}", ket.map(|c| c.re));
+            // END haar_state
+        }
         captured
     }
 
@@ -537,13 +583,15 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN haar_unitary
-        use ricemath_qinfo::{Complex, haar_unitary};
-        let normals = [1.0_f64, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0];
-        let mut u = [Complex::zero(); 4];
-        haar_unitary(2, &normals, &mut u).unwrap();
-        println!("{:.6?}", u.map(|c| c.re));
-        // END haar_unitary
+        {
+            // BEGIN haar_unitary
+            use ricemath_qinfo::{Complex, haar_unitary};
+            let normals = [1.0_f64, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0];
+            let mut u = [Complex::zero(); 4];
+            haar_unitary(2, &normals, &mut u).unwrap();
+            println!("{:.6?}", u.map(|c| c.re));
+            // END haar_unitary
+        }
         captured
     }
 
@@ -555,16 +603,18 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN log_negativity
-        use ricemath_qinfo::{Complex, log_negativity};
-        let mut rho = [Complex::zero(); 16];
-        for i in [0, 3, 12, 15] {
-            rho[i] = Complex::real(0.5_f64);
+        {
+            // BEGIN log_negativity
+            use ricemath_qinfo::{Complex, log_negativity};
+            let mut rho = [Complex::zero(); 16];
+            for i in [0, 3, 12, 15] {
+                rho[i] = Complex::real(0.5_f64);
+            }
+            let mut work = [Complex::zero(); 128];
+            let n = log_negativity(2, 2, &rho, &mut work).unwrap();
+            println!("{n} bits");
+            // END log_negativity
         }
-        let mut work = [Complex::zero(); 128];
-        let n = log_negativity(2, 2, &rho, &mut work).unwrap();
-        println!("{n} bits");
-        // END log_negativity
         captured
     }
 
@@ -576,16 +626,18 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN negativity
-        use ricemath_qinfo::{Complex, negativity};
-        let mut rho = [Complex::zero(); 16];
-        for i in [0, 3, 12, 15] {
-            rho[i] = Complex::real(0.5_f64);
+        {
+            // BEGIN negativity
+            use ricemath_qinfo::{Complex, negativity};
+            let mut rho = [Complex::zero(); 16];
+            for i in [0, 3, 12, 15] {
+                rho[i] = Complex::real(0.5_f64);
+            }
+            let mut work = [Complex::zero(); 128];
+            let n = negativity(2, 2, &rho, &mut work).unwrap();
+            println!("{n}");
+            // END negativity
         }
-        let mut work = [Complex::zero(); 128];
-        let n = negativity(2, 2, &rho, &mut work).unwrap();
-        println!("{n}");
-        // END negativity
         captured
     }
 
@@ -597,16 +649,18 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN partial_transpose
-        use ricemath_qinfo::{Complex, Subsystem, partial_transpose};
-        let mut rho = [Complex::zero(); 16];
-        for i in [0, 3, 12, 15] {
-            rho[i] = Complex::real(0.5_f64);
+        {
+            // BEGIN partial_transpose
+            use ricemath_qinfo::{Complex, Subsystem, partial_transpose};
+            let mut rho = [Complex::zero(); 16];
+            for i in [0, 3, 12, 15] {
+                rho[i] = Complex::real(0.5_f64);
+            }
+            let mut out = [Complex::zero(); 16];
+            partial_transpose(2, 2, Subsystem::B, &rho, &mut out).unwrap();
+            println!("{:?}", out.map(|c| c.re));
+            // END partial_transpose
         }
-        let mut out = [Complex::zero(); 16];
-        partial_transpose(2, 2, Subsystem::B, &rho, &mut out).unwrap();
-        println!("{:?}", out.map(|c| c.re));
-        // END partial_transpose
         captured
     }
 
@@ -618,18 +672,20 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN choi_from_kraus
-        use ricemath_qinfo::{Complex, choi_from_kraus};
-        let x = [
-            Complex::zero(),
-            Complex::real(1.0_f64),
-            Complex::real(1.0),
-            Complex::zero(),
-        ];
-        let mut choi = [Complex::zero(); 16];
-        choi_from_kraus(2, &x, &mut choi).unwrap();
-        println!("{:?}", choi.map(|c| c.re));
-        // END choi_from_kraus
+        {
+            // BEGIN choi_from_kraus
+            use ricemath_qinfo::{Complex, choi_from_kraus};
+            let x = [
+                Complex::zero(),
+                Complex::real(1.0_f64),
+                Complex::real(1.0),
+                Complex::zero(),
+            ];
+            let mut choi = [Complex::zero(); 16];
+            choi_from_kraus(2, &x, &mut choi).unwrap();
+            println!("{:?}", choi.map(|c| c.re));
+            // END choi_from_kraus
+        }
         captured
     }
 
@@ -641,21 +697,23 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN kraus_from_choi
-        use ricemath_qinfo::{Complex, choi_from_kraus, kraus_from_choi};
-        let x = [
-            Complex::zero(),
-            Complex::real(1.0_f64),
-            Complex::real(1.0),
-            Complex::zero(),
-        ];
-        let mut choi = [Complex::zero(); 16];
-        choi_from_kraus(2, &x, &mut choi).unwrap();
-        let mut out = [Complex::zero(); 64];
-        let mut work = [Complex::zero(); 128];
-        let count = kraus_from_choi(2, &choi, &mut out, &mut work).unwrap();
-        println!("{count} operator");
-        // END kraus_from_choi
+        {
+            // BEGIN kraus_from_choi
+            use ricemath_qinfo::{Complex, choi_from_kraus, kraus_from_choi};
+            let x = [
+                Complex::zero(),
+                Complex::real(1.0_f64),
+                Complex::real(1.0),
+                Complex::zero(),
+            ];
+            let mut choi = [Complex::zero(); 16];
+            choi_from_kraus(2, &x, &mut choi).unwrap();
+            let mut out = [Complex::zero(); 64];
+            let mut work = [Complex::zero(); 128];
+            let count = kraus_from_choi(2, &choi, &mut out, &mut work).unwrap();
+            println!("{count} operator");
+            // END kraus_from_choi
+        }
         captured
     }
 
@@ -667,19 +725,21 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN ptm_from_kraus
-        use ricemath_qinfo::{Complex, ptm_from_kraus};
-        let x = [
-            Complex::zero(),
-            Complex::real(1.0_f64),
-            Complex::real(1.0),
-            Complex::zero(),
-        ];
-        let mut ptm = [0.0_f64; 16];
-        let mut work = [Complex::zero(); 64];
-        ptm_from_kraus(1, &x, &mut ptm, &mut work).unwrap();
-        println!("{ptm:?}");
-        // END ptm_from_kraus
+        {
+            // BEGIN ptm_from_kraus
+            use ricemath_qinfo::{Complex, ptm_from_kraus};
+            let x = [
+                Complex::zero(),
+                Complex::real(1.0_f64),
+                Complex::real(1.0),
+                Complex::zero(),
+            ];
+            let mut ptm = [0.0_f64; 16];
+            let mut work = [Complex::zero(); 64];
+            ptm_from_kraus(1, &x, &mut ptm, &mut work).unwrap();
+            println!("{ptm:?}");
+            // END ptm_from_kraus
+        }
         captured
     }
 
@@ -691,18 +751,20 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN superoperator_from_kraus
-        use ricemath_qinfo::{Complex, superoperator_from_kraus};
-        let x = [
-            Complex::zero(),
-            Complex::real(1.0_f64),
-            Complex::real(1.0),
-            Complex::zero(),
-        ];
-        let mut s = [Complex::zero(); 16];
-        superoperator_from_kraus(2, &x, &mut s).unwrap();
-        println!("{:?}", s.map(|c| c.re));
-        // END superoperator_from_kraus
+        {
+            // BEGIN superoperator_from_kraus
+            use ricemath_qinfo::{Complex, superoperator_from_kraus};
+            let x = [
+                Complex::zero(),
+                Complex::real(1.0_f64),
+                Complex::real(1.0),
+                Complex::zero(),
+            ];
+            let mut s = [Complex::zero(); 16];
+            superoperator_from_kraus(2, &x, &mut s).unwrap();
+            println!("{:?}", s.map(|c| c.re));
+            // END superoperator_from_kraus
+        }
         captured
     }
 
@@ -714,13 +776,15 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN density_from_ket
-        use ricemath_qinfo::{Complex, density_from_ket};
-        let ket = [Complex::real(0.6_f64), Complex::real(0.8)];
-        let mut rho = [Complex::zero(); 4];
-        density_from_ket(2, &ket, &mut rho).unwrap();
-        println!("{:.2?}", rho.map(|c| c.re));
-        // END density_from_ket
+        {
+            // BEGIN density_from_ket
+            use ricemath_qinfo::{Complex, density_from_ket};
+            let ket = [Complex::real(0.6_f64), Complex::real(0.8)];
+            let mut rho = [Complex::zero(); 4];
+            density_from_ket(2, &ket, &mut rho).unwrap();
+            println!("{:.2?}", rho.map(|c| c.re));
+            // END density_from_ket
+        }
         captured
     }
 
@@ -732,17 +796,19 @@ mod examples {
                 captured.push('\n');
             }};
         }
-        // BEGIN purity
-        use ricemath_qinfo::{Complex, purity};
-        let rho = [
-            Complex::real(0.75_f64),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.25_f64),
-        ];
-        let p = purity(2, &rho).unwrap();
-        println!("{p}");
-        // END purity
+        {
+            // BEGIN purity
+            use ricemath_qinfo::{Complex, purity};
+            let rho = [
+                Complex::real(0.75_f64),
+                Complex::zero(),
+                Complex::zero(),
+                Complex::real(0.25_f64),
+            ];
+            let p = purity(2, &rho).unwrap();
+            println!("{p}");
+            // END purity
+        }
         captured
     }
 
