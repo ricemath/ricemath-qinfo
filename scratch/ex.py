@@ -52,7 +52,7 @@ TWO = Q0 + "\nsigma := []qinfo.Complex[float64]{{Re: 0.5}, {}, {}, {Re: 0.5}}\n"
 EX["fidelity"] = TWO + chk("f, err := qinfo.Fidelity(2, rho, sigma, work)", PR1 + "f)")
 EX["tracedistance"] = TWO + chk("t, err := qinfo.TraceDistance(2, rho, sigma, work)", PR1 + "t)")
 EX["buresdistance"] = TWO + chk("b, err := qinfo.BuresDistance(2, rho, sigma, work)", PR1 + "b)")
-EX["hilbertschmidtdistance"] = TWO + chk("h, err := qinfo.HilbertSchmidtDistance(2, rho, sigma)", PR1 + "h)")
+EX["hilbertschmidtdistance"] = TWO.replace(mk("work", 64), "") + chk("h, err := qinfo.HilbertSchmidtDistance(2, rho, sigma)", PR1 + "h)")
 EX["jensenshannondivergence"] = TWO + chk("j, err := qinfo.JensenShannonDivergence(2, rho, sigma, work)", PR1 + "j)")
 A2 = "a := []qinfo.Complex[float64]{{Re: 2}, {}, {}, {Re: 1}}\n"
 EX["hermitianeigenvalues"] = A2 + "values := make([]float64, 2)\n" + mk("work", 16) + one("qinfo.HermitianEigenvalues(2, a, values, work)", PR2 + "values[0], values[1])")
