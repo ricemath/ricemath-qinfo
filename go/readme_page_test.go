@@ -137,3 +137,19 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 		t.Errorf("README.md: output %q, want %q", actual, strings.Join(output, "\n"))
 	}
 }
+
+// Given the Go page, when release and precision facts are read, then they describe this package.
+func TestDocsReadmeUserFacts(t *testing.T) {
+	readme := docsRead(t, "README.md")
+	for _, text := range []string{
+		"go get` does not work", "go mod edit -require ricemath.com/qinfo@v0.0.0",
+		"largest error", "float32", "float64", "## Unreleased",
+	} {
+		if !strings.Contains(readme, text) {
+			t.Errorf("README.md: missing user fact %q", text)
+		}
+	}
+	if strings.Contains(readme, "**Rust 0.1.1") {
+		t.Error("README.md: Rust release is not a Go release")
+	}
+}
