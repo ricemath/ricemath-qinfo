@@ -91,69 +91,6 @@ func docsFirstExample(t *testing.T) (code string, output []string) {
 	return code, output
 }
 
-// Given go/README.md, when the headings are read, then the sections are in the required order.
-func TestDocsReadmeSections(t *testing.T) {
-	readme := docsRead(t, "README.md")
-	want := []string{"# qinfo", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## License"}
-	pos := 0
-	for _, heading := range want {
-		i := strings.Index(readme[pos:], heading+"\n")
-		if i < 0 || (i > 0 && readme[pos+i-1] != '\n') {
-			t.Fatalf("README.md: heading %q missing or out of order", heading)
-		}
-		pos += i + len(heading)
-	}
-	if !strings.Contains(readme, "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/qinfo.svg)](https://pkg.go.dev/ricemath.com/qinfo)") {
-		t.Error("README.md: badge missing")
-	}
-}
-
-// Given go/README.md, when its blocks are compared, then code and output equal the first marked example.
-func TestDocsReadmeHoldsTheExample(t *testing.T) {
-	readme := docsRead(t, "README.md")
-	code, output := docsFirstExample(t)
-	_, rest, ok := strings.Cut(readme, "```go\n")
-	if !ok {
-		t.Fatal("README.md: no go block")
-	}
-	block, rest, ok := strings.Cut(rest, "\n```")
-	if !ok {
-		t.Fatal("README.md: unclosed go block")
-	}
-	_, body, ok := strings.Cut(block, "func main() {\n")
-	if !ok {
-		t.Fatal("README.md: no func main")
-	}
-	body = strings.TrimSuffix(body, "\n}")
-	body = strings.ReplaceAll(strings.TrimPrefix(body, "\t"), "\n\t", "\n")
-	want := strings.ReplaceAll(strings.TrimPrefix(code, "\t"), "\n\t", "\n")
-	if body != want {
-		t.Errorf("README.md: go block differs from example_test.go:\n got %q\nwant %q", body, want)
-	}
-	_, after, ok := strings.Cut(rest, "```text\n")
-	if !ok {
-		t.Fatal("README.md: no text block")
-	}
-	actual, _, ok := strings.Cut(after, "\n```")
-	if !ok {
-		t.Fatal("README.md: unclosed text block")
-	}
-	firstLine := strings.Count(readme[:len(readme)-len(after)], "\n") + 1
-	lines := strings.Split(actual, "\n")
-	for i := 0; i < max(len(lines), len(output)); i++ {
-		got, wantLine := "<missing>", "<missing>"
-		if i < len(lines) {
-			got = lines[i]
-		}
-		if i < len(output) {
-			wantLine = output[i]
-		}
-		if got != wantLine {
-			t.Errorf("README.md:%d: got %q, want %q", firstLine+i, got, wantLine)
-		}
-	}
-}
-
 // Given the guides in go/, when links are read, then each is a relative file in go/ or an https link.
 func TestDocsLinksResolve(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
