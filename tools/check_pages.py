@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Check the user pages: docs/pages/functions.md and every page with the user-page line."""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+B = "https://github.com/ricemath/ricemath-qinfo/blob/main/"
+U = B + "docs/pages/under-construction.md#"
+_LANGS = [
+    ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
+    ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
+    ("R (under construction)", U + "r"), ("Perl", B + "docs/perl.md"),
+    ("Java (under construction)", U + "java"), ("Ada (under construction)", U + "ada"),
+    ("Kotlin (under construction)", U + "kotlin"), ("Fortran (under construction)", U + "fortran"),
+    ("MATLAB and Octave", B + "docs/matlab.md"), ("C# and .NET (under construction)", U + "csharp"),
+    ("Excel", B + "docs/excel.md"), ("PHP (under construction)", U + "php"),
+    ("Swift (under construction)", U + "swift"), ("Visual Basic (under construction)", U + "vb"),
+]
+LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + B + "LICENSE-MIT) or the "
+    "[Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option.\n\n"
+    "<!-- user-page -->"
+)
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
+          "route X", "not yet published", "names no overlap"]
+MARK = "<!-- user-page -->"
+PLAIN = "**In plain words:**"
+NO_RELEASE = ("functions.md", "under-construction.md")
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+
+
+def norm(name):
+    name = name.strip("`* ").replace("_", "").lower()
+    return name[3:] if name.startswith("new") else name
+
+
+def root_functions(lib):
+    names = []
+    for group in re.findall(r"^pub use \w+::\{([^}]*)\};", lib, re.M):
+        names += [n.strip() for n in group.split(",") if n.strip() and n.strip()[0].islower()]
+    return names
+
+
+def sections(text):
+    """Map the normalized name of each `###` header to its plain-words paragraph (or None)."""
+    found = {}
+    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+        head, _, body = part.partition("\n")
+        m = re.search(re.escape(PLAIN) + r"[ \t]*(.*?)(?:\n\s*\n|\Z)", body, re.S)
+        found[norm(head)] = (head.strip("` "), re.sub(r"\s+", " ", m.group(1)).strip() if m else None)
+    return found
+
+
+def check_functions(text, names):
+    faults = []
+    found = sections(text)
+    for n in names:
+        if norm(n) not in found:
+            faults.append(f"no ### header for function {n}")
+        elif not found[norm(n)][1]:
+            faults.append(f"no 'In plain words' paragraph for function {n}")
+    return faults
+
+
+def check_page(rel, text, ref, names):
+    """Return the faults of one page; a page without the user-page line is skipped."""
+    if MARK not in text:
+        return []
+    faults = []
+    if LANGUAGES not in text:
+        faults.append("Languages line missing or changed")
+    if FOOTER not in text:
+        faults.append("footer text missing or changed")
+    if not rel.endswith(NO_RELEASE) and "## Release notes" not in text:
+        faults.append("## Release notes missing")
+    body = text.split("\n## Technical notes", 1)[0]
+    faults += [f"banned text {b!r}" for b in BANNED if b in body]
+    mine = sections(text)
+    if mine:
+        skipped = {norm(n) for m in re.finditer(r"^Not in this language:(.*)$", text, re.M)
+                   for n in re.split(r"[,\s]+", m.group(1)) if n}
+        for n in names:
+            k = norm(n)
+            if k in mine:
+                if mine[k][1] != ref.get(k, (None, None))[1]:
+                    faults.append(f"plain words of {n} differ from functions.md")
+            elif k not in skipped:
+                faults.append(f"function {n} has no section and is not in 'Not in this language'")
+    return [f"{rel}: {f}" for f in faults]
+
+
+def run():
+    names = root_functions((ROOT / "src/lib.rs").read_text())
+    ftext = (ROOT / "docs/pages/functions.md").read_text()
+    faults = [f"docs/pages/functions.md: {f}" for f in check_functions(ftext, names)]
+    ref = sections(ftext)
+    files = PAGES + sorted(str(p.relative_to(ROOT)) for pat in ("docs/*.md", "docs/pages/*.md")
+                           for p in ROOT.glob(pat))
+    for rel in dict.fromkeys(files):
+        path = ROOT / rel
+        if path.is_file():
+            faults += check_page(rel, path.read_text(), ref, names)
+    return faults
+
+
+def self_test():
+    names = ["rafter_length", "kron"]
+    good = f"# t\n\n{LANGUAGES}\n\n## Release notes\n\nx\n\n### RafterLength\n{PLAIN} One.\n\n### kron\n{PLAIN} Two\nlines.\n\n{FOOTER}\n"
+    ref = sections(good)
+    assert check_functions(good, names) == []
+    assert check_functions(good.replace("### kron", "### other"), names)
+    assert check_functions(good.replace(PLAIN + " Two", "Two"), names)
+    assert check_page("a.md", good, ref, names) == []
+    assert check_page("a.md", "no mark", ref, names) == []
+    cases = {
+        "missing function": good.replace("### kron\n", "### x\n"),
+        "changed words": good.replace("One.", "Uno."),
+        "missing footer": good.replace("home page", "page"),
+        "banned text": good.replace("x\n", "see PLAN.md\n", 1),
+        "missing languages": good.replace("**Languages:**", "**Tongues:**"),
+        "missing release notes": good.replace("## Release notes", "## News"),
+    }
+    for label, text in cases.items():
+        res = check_page("a.md", text, ref, names)
+        assert res and res[0].startswith("a.md: "), label
+    ok = good.replace("### kron\n", "Not in this language: Kron\n### x\n")
+    assert check_page("a.md", ok, ref, names) == []
+    tech = good.replace("## Release notes", "## Technical notes\nPLAN.md\n\n## Release notes")
+    assert not any("banned" in f for f in check_page("a.md", tech, ref, names))
+    print("check_pages self-test ok")
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        self_test()
+        sys.exit(0)
+    bad = run()
+    print("\n".join(bad) if bad else "check_pages ok")
+    sys.exit(1 if bad else 0)
