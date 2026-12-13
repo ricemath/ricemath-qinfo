@@ -22,10 +22,18 @@ and does not call the C library.
 Use Go 1.24 or newer. The module path is `ricemath.com/qinfo`; the package name is `qinfo`.
 There are no third-party dependencies and no `go.sum`.
 
-Install the module from the module proxy:
+The Go module is not released. Build and test a checkout:
 
 ```sh
-go get ricemath.com/qinfo@latest
+git clone https://github.com/ricemath/ricemath-qinfo
+cd ricemath-qinfo/go
+go test ./...
+```
+
+In your own module, use the checkout as a local dependency:
+
+```sh
+go mod edit -require ricemath.com/qinfo@v0.0.0 -replace ricemath.com/qinfo=/path/to/ricemath-qinfo/go
 ```
 
 See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).

@@ -143,7 +143,7 @@ func TestDocsReadmeUserFacts(t *testing.T) {
 	readme := docsRead(t, "README.md")
 	for _, text := range []string{
 		"go get` does not work", "go mod edit -require ricemath.com/qinfo@v0.0.0",
-		"largest error", "float32", "float64", "## Unreleased",
+		"largest error", "float32", "float64", "### Unreleased",
 	} {
 		if !strings.Contains(readme, text) {
 			t.Errorf("README.md: missing user fact %q", text)

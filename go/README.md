@@ -184,11 +184,13 @@ Each function has its own section below. The first column of this table links to
 | [`DensityFromKet`](#densityfromket) | Turns the list of numbers of a pure state into its density matrix |
 | [`Purity`](#purity) | Tells you how pure a state is |
 
-All functions are generic over the type parameter `T`. `T` is `float32` or `float64`. A matrix is a slice of `qinfo.Complex[T]` in row-major order. Go does not allocate for you: you give each function the output slices and the work space that it needs.
+All functions are generic over the type parameter `T`. `T` is `float32` or `float64`. A matrix is a slice of `qinfo.Complex[T]` in row-major order. You supply the output slices and work space. Some functions also use internal storage. Keep mutable buffers separate from inputs unless a function says that overlap is safe. Extra output entries stay unchanged. Results below have no unit for normalized states unless the section says bits. For arbitrary operators, units follow the input: traces and transposes keep units, products multiply units, and square roots take square-root units. The functions do not normalize your states. A state must have trace 1 when you use the stated state ranges.
 
 ### `BlochVector`
 
 - **In plain words:** Tells you where the state of one qubit sits in the Bloch ball. You need it when you want to see a qubit state as three simple numbers.
+
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
 
 - **Call:** `func BlochVector[T Float](rho []Complex[T]) ([3]T, error)`
 
@@ -200,9 +202,9 @@ All functions are generic over the type parameter `T`. `T` is `float32` or `floa
 
 - **Result:** `([3]T, error)`. Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 0.5}, {Re: 0.5}, {Re: 0.5}, {Re: 0.5}}
@@ -223,6 +225,8 @@ fmt.Printf("%.6g %.6g %.6g\n", r[0], r[1], r[2])
 
 - **In plain words:** Builds the density matrix of one qubit from its three Bloch numbers. You need it when you start from a point in the Bloch ball.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func DensityFromBloch[T Float](r [3]T, out []Complex[T]) error`
 
 - **Inputs:**
@@ -234,9 +238,9 @@ fmt.Printf("%.6g %.6g %.6g\n", r[0], r[1], r[2])
 
 - **Result:** `error`. The 4 entries of the 2 by 2 density matrix, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: a number of `r` is not finite, or `out` has fewer than 4 entries. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: A number of `r` is not finite, or `out` has fewer than 4 entries. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 r := [3]float64{0, 0, 1}
@@ -257,6 +261,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Tells you the average result of a Pauli measurement on a state. You need it when you measure X, Y or Z on each qubit and want the mean value.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PauliExpectation[T Float](paulis []Pauli, rho []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -268,9 +274,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **Result:** `(T, error)`. One real number, without units. For a normal state it is between -1 and 1.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: The list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 0.5}, {Re: 0.5}, {Re: 0.5}, {Re: 0.5}}
@@ -291,6 +297,8 @@ fmt.Printf("%.6g\n", x)
 
 - **In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func GellMannVector[T Float](d int, rho []Complex[T], out []T) error`
 
 - **Inputs:**
@@ -303,9 +311,9 @@ fmt.Printf("%.6g\n", x)
 
 - **Result:** `error`. `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -326,6 +334,8 @@ fmt.Printf("%.6g %.6g %.6g\n", out[0], out[1], out[2])
 
 - **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func DensityFromGellMann[T Float](d int, r []T, out []Complex[T]) error`
 
 - **Inputs:**
@@ -338,9 +348,9 @@ fmt.Printf("%.6g %.6g %.6g\n", out[0], out[1], out[2])
 
 - **Result:** `error`. The density matrix with trace 1, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 r := []float64{0, 0, 1}
@@ -361,6 +371,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Gives you the Kraus operators of a common kind of noise on one qubit. You need them when you want to apply that noise to a state.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (int, error)`
 
 - **Inputs:**
@@ -373,9 +385,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **Result:** `(int, error)`. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries, or `channel` is not one of the six named channel values. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 out := make([]qinfo.Complex[float64], 16)
@@ -396,22 +408,24 @@ fmt.Printf("%d operators; first entry %.6g\n", n, out[0].Re)
 
 - **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PauliChannelKraus[T Float](px, py, pz T, out []Complex[T]) (int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `px` | `T` | none | `px`, `py`, `pz`: the chances of X, Y and Z errors, without units, each from 0 to 1 | Their sum must not be more than 1. `out`: room for 16 complex numbers. |
-| `py` | `T` | none | `px`, `py`, `pz`: the chances of X, Y and Z errors, without units, each from 0 to 1 | Their sum must not be more than 1. `out`: room for 16 complex numbers. |
-| `pz` | `T` | none | the chances of X, Y and Z errors, without units, each from 0 to 1 | Their sum must not be more than 1. |
+| `px` | `T` | none | Chance of a Pauli X error. | Finite; 0 to 1; `px + py + pz <= 1`. |
+| `py` | `T` | none | Chance of a Pauli Y error. | Finite; 0 to 1; `px + py + pz <= 1`. |
+| `pz` | `T` | none | Chance of a Pauli Z error. | Finite; 0 to 1; `px + py + pz <= 1`. |
 | `out` | `[]Complex[T]` | none | room for 16 complex numbers | See the meaning. |
 
 - **Result:** `(int, error)`. The number of operators (4). They are written into `out`, each as 4 numbers.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: A chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 out := make([]qinfo.Complex[float64], 16)
@@ -432,6 +446,8 @@ fmt.Printf("%d operators; first entry %.6g\n", n, out[0].Re)
 
 - **In plain words:** Gives you the Kraus operators of a qubit that loses energy to a warm surrounding. You need it to model a qubit that relaxes toward a mixed state. This function is in the module `channel`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func GeneralizedAmplitudeDampingKraus[T Float](gamma, p T, out []Complex[T]) (int, error)`
 
 - **Inputs:**
@@ -444,9 +460,9 @@ fmt.Printf("%d operators; first entry %.6g\n", n, out[0].Re)
 
 - **Result:** `(int, error)`. The number of operators (4). They are written into `out`, each as 4 numbers.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 out := make([]qinfo.Complex[float64], 16)
@@ -467,6 +483,8 @@ fmt.Printf("%d operators; first entry %.6g\n", n, out[0].Re)
 
 - **In plain words:** Applies a channel to a state and gives you the new state. You need it to see what a noise does to a state.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ApplyKraus[T Float](d int, kraus, rho, out, work []Complex[T]) error`
 
 - **Inputs:**
@@ -474,16 +492,16 @@ fmt.Printf("%d operators; first entry %.6g\n", n, out[0].Re)
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite | See the meaning. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
 | `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers | See the meaning. |
 | `out` | `[]Complex[T]` | none | room for `d*d` entries | See the meaning. |
 | `work` | `[]Complex[T]` | none | work space of at least `d*d` entries | See the meaning. |
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite, or `out` or `work` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite, or `out` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -506,6 +524,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Mixes a state with pure noise. You need it to model white noise on a system of any size.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func Depolarize[T Float](d int, p T, rho, out []Complex[T]) error`
 
 - **Inputs:**
@@ -519,9 +539,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -542,21 +562,23 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ProcessFidelity[T Float](d int, kraus, target []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | the operators of the channel, `d` times `d` blocks, finite | See the meaning. |
-| `target` | `[]Complex[T]` | none | the table of the wanted gate, `d*d` finite complex numbers | See the meaning. |
+| `d` | `int` | none | Dimension of each operator. | 1 to 64. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
+| `target` | `[]Complex[T]` | none | Wanted gate. | Exactly `d*d` finite entries. Use a unitary gate for gate fidelity; this is not checked. |
 
 - **Result:** `(T, error)`. One real number, without units. 1 means the channel is the gate.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -578,21 +600,23 @@ fmt.Printf("%.6g\n", f)
 
 - **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func AverageGateFidelity[T Float](d int, kraus, target []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | The same as `process_fidelity`: `d`, `kraus` and `target` | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | The same as `process_fidelity`: `d`, `kraus` and `target` | See the meaning. |
-| `target` | `[]Complex[T]` | none | The same as `process_fidelity`: `d`, `kraus` and `target` | See the meaning. |
+| `d` | `int` | none | Dimension of each operator. | 1 to 64. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
+| `target` | `[]Complex[T]` | none | Wanted gate. | Exactly `d*d` finite entries. Use a unitary gate for gate fidelity; this is not checked. |
 
 - **Result:** `(T, error)`. One real number, without units. 1 means a perfect gate.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: the same inputs are wrong as for `process_fidelity`. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: The same inputs are wrong as for `process_fidelity`. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -614,23 +638,25 @@ fmt.Printf("%.6g\n", f)
 
 - **In plain words:** Joins two systems into one bigger system. You need it to describe two qubits when you know each qubit alone.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func Kron[T Float](da int, a []Complex[T], db int, b, out []Complex[T]) error`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`: the sizes of the two tables, at least 1, with `da*db` at most 64 | A qubit has size 2. `a`, `b`: the two tables, row-major, finite. `out`: room for `(da*db)` squared entries. |
-| `a` | `[]Complex[T]` | none | `da`, `db`: the sizes of the two tables, at least 1, with `da*db` at most 64 | A qubit has size 2. `a`, `b`: the two tables, row-major, finite. `out`: room for `(da*db)` squared entries. |
-| `db` | `int` | none | the sizes of the two tables, at least 1, with `da*db` at most 64 | A qubit has size 2. `a`, |
-| `b` | `[]Complex[T]` | none | the two tables, row-major, finite | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `(da*db)` squared entries | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `a` | `[]Complex[T]` | none | Table for part A. | Exactly `da*da` finite entries. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
+| `b` | `[]Complex[T]` | none | Table for part B. | Exactly `db*db` finite entries. |
+| `out` | `[]Complex[T]` | none | Output table. | At least `(da*db)*(da*db)` entries. |
 
 - **Result:** `error`. The joint table, written into `out`, row-major. The first system is the most significant.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -651,23 +677,25 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[15].Re)
 
 - **In plain words:** Cuts one part away from a two-part system and keeps the other. You need it to ask what the state of one part is when you ignore the other.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PartialTrace[T Float](da, db int, keep Subsystem, rho, out []Complex[T]) error`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`: the sizes of part A and part B, at least 1, with `da*db` at most 64 | `keep`: the part to keep (A or B). `rho`: the joint table, `(da*db)` squared finite complex numbers. `out`: room for the kept table. |
-| `db` | `int` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64 | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
 | `keep` | `Subsystem` | none | the part to keep (A or B) | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the joint table, `(da*db)` squared finite complex numbers | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for the kept table | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. |
+| `out` | `[]Complex[T]` | none | Output table for the part kept. | At least `da*da` entries for A, or `db*db` for B. |
 
 - **Result:** `error`. The table of the kept part, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -689,22 +717,24 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PartialTraceMulti[T Float](dims []int, keep []bool, rho, out []Complex[T]) (int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dims` | `[]int` | none | the size of each part, each at least 1, with a product of at most 64 | See the meaning. |
-| `keep` | `[]bool` | none | one yes or no for each part | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the joint table, finite | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for the kept table | See the meaning. |
+| `dims` | `[]int` | none | Dimensions of the parts. | Nonempty; each from 1 to 64; product at most 64. |
+| `keep` | `[]bool` | none | Parts to keep. | One entry per part; `true` keeps that part. |
+| `rho` | `[]Complex[T]` | none | Joint table. | Exactly `d*d` finite entries, where `d` is the product of `dims`. |
+| `out` | `[]Complex[T]` | none | Output table. | At least `k*k` entries; `k` is the product of the dimensions kept. With none kept, `k = 1`. |
 
 - **Result:** `(int, error)`. The size of the kept table, and the table itself in `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -727,22 +757,24 @@ fmt.Printf("%d %.6g %.6g\n", n, out[0].Re, out[3].Re)
 
 - **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PermuteSubsystems[T Float](dims, perm []int, rho, out []Complex[T]) error`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dims` | `[]int` | none | the size of each part, each at least 1, with a product of at most 64 | See the meaning. |
-| `perm` | `[]int` | none | the new order | Output part `s` is input part `perm[s]`. |
-| `rho` | `[]Complex[T]` | none | the table, finite | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for the table | See the meaning. |
+| `dims` | `[]int` | none | Dimensions of the parts. | Nonempty; each from 1 to 64; product at most 64. |
+| `perm` | `[]int` | none | New order of parts; output part `s` is input part `perm[s]`. | Each index from 0 to `len(dims)-1` exactly once. |
+| `rho` | `[]Complex[T]` | none | Joint table. | Exactly `d*d` finite entries, where `d` is the product of `dims`. |
+| `out` | `[]Complex[T]` | none | Output table. | At least `d*d` entries; disjoint from `rho`. |
 
 - **Result:** `error`. The reordered table, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -764,6 +796,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[15].Re)
 
 - **In plain words:** Tells you how strongly two qubits are linked. You need it to check whether two qubits are entangled.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func Concurrence[T Float](rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -775,9 +809,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[15].Re)
 
 - **Result:** `(T, error)`. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -800,6 +834,8 @@ fmt.Printf("%.6g\n", c)
 
 - **In plain words:** Tells you how many bits of entanglement two qubits hold. You need it when you want the link measured in bits.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func EntanglementOfFormation[T Float](rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -811,9 +847,9 @@ fmt.Printf("%.6g\n", c)
 
 - **Result:** `(T, error)`. One real number from 0 to 1, in bits.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -836,19 +872,21 @@ fmt.Printf("%.6g\n", e)
 
 - **In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ConcurrencePure[T Float](psi []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `psi` | `[]Complex[T]` | none | the ket of two qubits, 4 finite complex numbers | They need not be normal. |
+| `psi` | `[]Complex[T]` | none | Ket of two qubits. | Exactly 4 finite entries; positive squared length. Normalization is not required. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `psi` does not have 4 entries, has an entry that is not finite, or has length zero. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `psi` does not have 4 entries, has an entry that is not finite, or has length zero. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 psi := []qinfo.Complex[float64]{{Re: 0.7071067811865476}, {}, {}, {Re: 0.7071067811865476}}
@@ -869,21 +907,23 @@ fmt.Printf("%.6g\n", c)
 
 - **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func IConcurrence[T Float](da, db int, psi []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`: the sizes of the two parts, at least 1 | `psi`: the ket, `da*db` finite complex numbers. |
-| `db` | `int` | none | the sizes of the two parts, at least 1 | See the meaning. |
-| `psi` | `[]Complex[T]` | none | the ket, `da*db` finite complex numbers | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
+| `psi` | `[]Complex[T]` | none | Ket of the two parts. | Exactly `da*db` finite entries; positive squared length. Normalization is not required. |
 
 - **Result:** `(T, error)`. One real number, without units.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: A size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 psi := []qinfo.Complex[float64]{{Re: 0.7071067811865476}, {}, {}, {Re: 0.7071067811865476}}
@@ -904,23 +944,25 @@ fmt.Printf("%.6g\n", c)
 
 - **In plain words:** Flips one part of a two-part state and keeps the other. You need it as the first step of a test for entanglement.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T]) error`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`: the sizes of part A and part B, at least 1, with `da*db` at most 64 | `which`: the part to flip (A or B). `rho`: the joint table, `(da*db)` squared finite complex numbers. `out`: room for the same number of entries. |
-| `db` | `int` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64 | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
 | `which` | `Subsystem` | none | the part to flip (A or B) | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the joint table, `(da*db)` squared finite complex numbers | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. |
 | `out` | `[]Complex[T]` | none | room for the same number of entries | See the meaning. |
 
 - **Result:** `error`. The flipped table, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -942,22 +984,24 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[5].Re)
 
 - **In plain words:** Tells you how entangled two parts are, for parts of any size. You need it when the concurrence does not apply, for example for two parts that are larger than a qubit.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func Negativity[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`: the sizes of the two parts, at least 1, with `da*db` at most 64 | `rho`: the joint density matrix, finite and Hermitian, without units. `work`: work space of at least `2*(da*db)` squared entries. |
-| `db` | `int` | none | the sizes of the two parts, at least 1, with `da*db` at most 64 | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the joint density matrix, finite and Hermitian, without units | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `2*(da*db)` squared entries | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. Hermitian. |
+| `work` | `[]Complex[T]` | none | Work space. | At least `2*(da*db)*(da*db)` complex entries. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units. 0 means that the test finds no entanglement.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: A size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -980,22 +1024,24 @@ fmt.Printf("%.6g\n", n)
 
 - **In plain words:** Tells you the entanglement of two parts as a number of bits. You need it when you want a measure that adds up for independent pairs.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func LogNegativity[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | The same as `negativity`: `da`, `db`, `rho` and `work` | See the meaning. |
-| `db` | `int` | none | The same as `negativity`: `da`, `db`, `rho` and `work` | See the meaning. |
-| `rho` | `[]Complex[T]` | none | The same as `negativity`: `da`, `db`, `rho` and `work` | See the meaning. |
-| `work` | `[]Complex[T]` | none | The same as `negativity`: `da`, `db`, `rho` and `work` | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. Hermitian. |
+| `work` | `[]Complex[T]` | none | Work space. | At least `2*(da*db)*(da*db)` complex entries. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: A dimension is outside its limits, `rho` has the wrong size, a nonfinite entry or a non-Hermitian table, or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge, or the trace norm is zero. Use `float64` for convergence, or supply a nonzero state. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -1018,22 +1064,24 @@ fmt.Printf("%.6g\n", n)
 
 - **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func Realign[T Float](da, db int, rho, out []Complex[T]) error`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`: the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64 | `rho`: the joint table, finite and Hermitian. `out`: room for `da*da*db*db` entries. |
-| `db` | `int` | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64 | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the joint table, finite and Hermitian | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. `da*da <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. `da*da <= 64`. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. Hermitian. |
 | `out` | `[]Complex[T]` | none | room for `da*da*db*db` entries | See the meaning. |
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -1055,22 +1103,24 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[5].Re)
 
 - **In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func CcnrNorm[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`, `rho`: as for `realign` | `work`: work space of at least `da*da*db*db + 2*da` to the fourth power entries. |
-| `db` | `int` | none | `da`, `db`, `rho`: as for `realign` | `work`: work space of at least `da*da*db*db + 2*da` to the fourth power entries. |
-| `rho` | `[]Complex[T]` | none | as for `realign` | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `da*da*db*db + 2*da` to the fourth power entries | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. `da*da <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. `da*da <= 64`. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. Hermitian. |
+| `work` | `[]Complex[T]` | none | Work space. | At least `(da*db)*(da*db) + 2*da*da*da*da` complex entries. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: A size or `rho` is not valid, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -1093,22 +1143,24 @@ fmt.Printf("%.6g\n", n)
 
 - **In plain words:** Tells you how much two states look alike. You need it to compare the state that you made with the state that you wanted.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func Fidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | `rho`, |
-| `rho` | `[]Complex[T]` | none | `d`: the dimension, from 1 to 64 | `rho`, `sigma`: two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. `work`: work space of at least `4*d*d` entries. |
-| `sigma` | `[]Complex[T]` | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units | See the meaning. |
+| `d` | `int` | none | Dimension of each table. | 1 to 64. |
+| `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
+| `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `work` | `[]Complex[T]` | none | work space of at least `4*d*d` entries | See the meaning. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1. 1 means that the states are equal.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -1131,22 +1183,24 @@ fmt.Printf("%.6g\n", f)
 
 - **In plain words:** Tells you how well an observer can tell two states apart. You need it when you want the best chance to see a difference.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | `rho`, |
-| `rho` | `[]Complex[T]` | none | `d`: the dimension, from 1 to 64 | `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units. `work`: work space of at least `2*d*d` entries. |
-| `sigma` | `[]Complex[T]` | none | two Hermitian tables, `d*d` finite complex numbers each, without units | See the meaning. |
+| `d` | `int` | none | Dimension of each table. | 1 to 64. |
+| `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. |
+| `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. |
 | `work` | `[]Complex[T]` | none | work space of at least `2*d*d` entries | See the meaning. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1 for states. 0 means that the states are equal.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -1169,22 +1223,24 @@ fmt.Printf("%.6g\n", t)
 
 - **In plain words:** Tells you how far apart two states are, as a true distance that comes from the fidelity. You need it when you want a distance that follows how much states look alike.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func BuresDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | `rho`, |
-| `rho` | `[]Complex[T]` | none | `d`: the dimension, from 1 to 64 | `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. `work`: work space of at least `4*d*d` entries. |
-| `sigma` | `[]Complex[T]` | none | two density matrices, finite, Hermitian and positive semidefinite, without units | See the meaning. |
+| `d` | `int` | none | Dimension of each table. | 1 to 64. |
+| `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
+| `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `work` | `[]Complex[T]` | none | work space of at least `4*d*d` entries | See the meaning. |
 
 - **Result:** `(T, error)`. One real number from 0 to the square root of 2. 0 means that the states are equal.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -1207,21 +1263,23 @@ fmt.Printf("%.6g\n", b)
 
 - **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func HilbertSchmidtDistance[T Float](d int, rho, sigma []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | `rho`, |
-| `rho` | `[]Complex[T]` | none | `d`: the dimension, from 1 to 64 | `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units. |
-| `sigma` | `[]Complex[T]` | none | two Hermitian tables, `d*d` finite complex numbers each, without units | See the meaning. |
+| `d` | `int` | none | Dimension of each table. | 1 to 64. |
+| `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. |
+| `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. |
 
 - **Result:** `(T, error)`. One real number, 0 or more. 0 means that the tables are equal.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -1243,22 +1301,24 @@ fmt.Printf("%.6g\n", h)
 
 - **In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func JensenShannonDivergence[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | `rho`, |
-| `rho` | `[]Complex[T]` | none | `d`: the dimension, from 1 to 64 | `rho`, `sigma`: two density matrices, finite, Hermitian and positive semidefinite, without units. `work`: work space of at least `2*d*d` entries. |
-| `sigma` | `[]Complex[T]` | none | two density matrices, finite, Hermitian and positive semidefinite, without units | See the meaning. |
+| `d` | `int` | none | Dimension of each table. | 1 to 64. |
+| `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
+| `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `work` | `[]Complex[T]` | none | work space of at least `2*d*d` entries | See the meaning. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1, in bits.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -1281,6 +1341,8 @@ fmt.Printf("%.6g\n", j)
 
 - **In plain words:** Gives you the eigenvalues of a Hermitian table, from small to large. You need it when you want only the numbers and not the directions.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func HermitianEigenvalues[T Float](d int, a []Complex[T], values []T, work []Complex[T]) error`
 
 - **Inputs:**
@@ -1294,9 +1356,9 @@ fmt.Printf("%.6g\n", j)
 
 - **Result:** `error`. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 a := []qinfo.Complex[float64]{{Re: 2}, {}, {}, {Re: 1}}
@@ -1318,6 +1380,8 @@ fmt.Printf("%.6g %.6g\n", values[0], values[1])
 
 - **In plain words:** Gives you the eigenvalues and the eigenvectors of a Hermitian table. You need it when you also want the special directions.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func HermitianEigen[T Float](d int, a []Complex[T], values []T, vectors, work []Complex[T]) error`
 
 - **Inputs:**
@@ -1332,9 +1396,9 @@ fmt.Printf("%.6g %.6g\n", values[0], values[1])
 
 - **Result:** `error`. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 a := []qinfo.Complex[float64]{{Re: 2}, {}, {}, {Re: 1}}
@@ -1357,6 +1421,8 @@ fmt.Printf("%.6g %.6g\n", values[0], values[1])
 
 - **In plain words:** Gives you the square root of a table that has no negative eigenvalue. You need it for formulas that use the square root of a state.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PsdSqrt[T Float](d int, a, out, work []Complex[T]) error`
 
 - **Inputs:**
@@ -1370,9 +1436,9 @@ fmt.Printf("%.6g %.6g\n", values[0], values[1])
 
 - **Result:** `error`. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 a := []qinfo.Complex[float64]{{Re: 4}, {}, {}, {Re: 1}}
@@ -1394,6 +1460,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Tells you how uncertain a set of chances is. You need it for ordinary chances, for example the results of a measurement.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ShannonEntropy[T Float](p []T) (T, error)`
 
 - **Inputs:**
@@ -1404,9 +1472,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `p` is empty, has an entry that is not finite, or has a negative entry. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `p` is empty, has an entry that is not finite, or has a negative entry. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 p := []float64{0.5, 0.5}
@@ -1427,6 +1495,8 @@ fmt.Printf("%.6g bits\n", h)
 
 - **In plain words:** Tells you how mixed a quantum state is. 0 means that you know the state exactly. You need it to measure how much information a state lacks.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -1439,9 +1509,9 @@ fmt.Printf("%.6g bits\n", h)
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 0.5}, {}, {}, {Re: 0.5}}
@@ -1463,6 +1533,8 @@ fmt.Printf("%.6g bits\n", s)
 
 - **In plain words:** Tells you how mixed a state is, with a setting that you choose. A high setting looks at the biggest eigenvalues. A low setting looks at all of them. You need it when one number is not enough.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func RenyiEntropy[T Float](d int, alpha T, rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -1476,9 +1548,9 @@ fmt.Printf("%.6g bits\n", s)
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 0.5}, {}, {}, {Re: 0.5}}
@@ -1500,22 +1572,24 @@ fmt.Printf("%.6g bits\n", s)
 
 - **In plain words:** Tells you how bad it is to take one state for another. You need it to compare a real state with a model of it. The order of the two states matters.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func RelativeEntropy[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the size, from 1 to 64 | `rho`, |
-| `rho` | `[]Complex[T]` | none | `d`: the size, from 1 to 64 | `rho`, `sigma`: two density matrices, `d*d` finite complex numbers each, Hermitian, without units. `work`: work space of at least `3*d*d` entries. |
-| `sigma` | `[]Complex[T]` | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units | See the meaning. |
+| `d` | `int` | none | Dimension of each table. | 1 to 64. |
+| `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
+| `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `work` | `[]Complex[T]` | none | work space of at least `3*d*d` entries | See the meaning. |
 
-- **Result:** `(T, error)`. One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none.
+- **Result:** `(T, error)`. One real number, 0 or more, in bits. It returns `qinfo.ErrNoValue` when `rho` has weight where `sigma` has none.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge, or `rho` has weight outside the support of `sigma`. Use `float64` for convergence, or choose `sigma` with support that contains `rho`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {}}
@@ -1538,22 +1612,24 @@ fmt.Printf("%.6g bits\n", s)
 
 - **In plain words:** Tells you how much uncertainty is left in part A when you know part B. The result can be negative for entangled states. This function is in the module `entropy`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ConditionalEntropy[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | `da`, `db`: the sizes of the two parts, at least 1, with a product of at most 64 | `rho`: the joint density matrix, finite, Hermitian and positive semidefinite. `work`: work space for three full tables. |
-| `db` | `int` | none | the sizes of the two parts, at least 1, with a product of at most 64 | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the joint density matrix, finite, Hermitian and positive semidefinite | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space for three full tables | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. Hermitian. Positive semidefinite. |
+| `work` | `[]Complex[T]` | none | Work space. | At least `3*(da*db)*(da*db)` complex entries. |
 
 - **Result:** `(T, error)`. One real number, in bits.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -1576,22 +1652,24 @@ fmt.Printf("%.6g bits\n", s)
 
 - **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func MutualInformation[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `da` | `int` | none | The same as `conditional_entropy`: `da`, `db`, `rho` and `work` | See the meaning. |
-| `db` | `int` | none | The same as `conditional_entropy`: `da`, `db`, `rho` and `work` | See the meaning. |
-| `rho` | `[]Complex[T]` | none | The same as `conditional_entropy`: `da`, `db`, `rho` and `work` | See the meaning. |
-| `work` | `[]Complex[T]` | none | The same as `conditional_entropy`: `da`, `db`, `rho` and `work` | See the meaning. |
+| `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
+| `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. Hermitian. Positive semidefinite. |
+| `work` | `[]Complex[T]` | none | Work space. | At least `3*(da*db)*(da*db)` complex entries. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: the same inputs are wrong as for `conditional_entropy`. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: A dimension is outside its limits, `rho` has the wrong size, a nonfinite entry, a non-Hermitian table or a negative eigenvalue, or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := make([]qinfo.Complex[float64], 16)
@@ -1614,6 +1692,8 @@ fmt.Printf("%.6g bits\n", s)
 
 - **In plain words:** Turns random numbers into a random pure state of a system. You need it to test a method on states that are chosen in the fairest way. The library makes no random numbers, so you give them.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func HaarState[T Float](d int, normals []T, out []Complex[T]) error`
 
 - **Inputs:**
@@ -1626,9 +1706,9 @@ fmt.Printf("%.6g bits\n", s)
 
 - **Result:** `error`. A ket of length 1, written into `out`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short, or all the numbers are zero. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `normals` has the wrong length or a nonfinite entry, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: All samples have zero length. Supply new samples. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 normals := []float64{1, 0, 0, 0}
@@ -1649,6 +1729,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[1].Re)
 
 - **In plain words:** Turns random numbers into a random rotation of a system. A rotation is a table that keeps all lengths. You need it to test a method on rotations that are chosen in the fairest way.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func HaarUnitary[T Float](d int, normals []T, out []Complex[T]) error`
 
 - **Inputs:**
@@ -1661,9 +1743,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[1].Re)
 
 - **Result:** `error`. A unitary table, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `normals` has the wrong length or a nonfinite entry, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: A column has zero length after projection. Supply independent samples. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 normals := []float64{1, 0, 0, 0, 0, 0, 1, 0}
@@ -1684,6 +1766,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Turns the Kraus operators of a channel into one big table, the Choi matrix. You need it to study a channel as one table.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ChoiFromKraus[T Float](d int, kraus, out []Complex[T]) error`
 
 - **Inputs:**
@@ -1691,14 +1775,14 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `d` | `int` | none | the dimension, from 1 to 8 (`d*d` at most 64) | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | the operators, each `d*d` finite complex numbers, row-major | See the meaning. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
 | `out` | `[]Complex[T]` | none | room for `d` to the fourth power entries | See the meaning. |
 
 - **Result:** `error`. The Choi matrix, written into `out`, row-major. It is not divided by `d`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1719,6 +1803,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Turns the Kraus operators of a channel into a table that you can multiply by a state. You need it when you want to apply a channel as one multiplication.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func SuperoperatorFromKraus[T Float](d int, kraus, out []Complex[T]) error`
 
 - **Inputs:**
@@ -1726,14 +1812,14 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `d` | `int` | none | the dimension, from 1 to 8 (`d*d` at most 64) | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | the operators, each `d*d` finite complex numbers, row-major | See the meaning. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
 | `out` | `[]Complex[T]` | none | room for `d` to the fourth power entries | See the meaning. |
 
 - **Result:** `error`. The table, written into `out`, row-major. It works on a state that is stored column by column.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1754,6 +1840,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[5].Re)
 
 - **In plain words:** Turns the Kraus operators of a channel on qubits into a table of real numbers, the Pauli transfer matrix. You need it to see what a channel does to X, Y and Z.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func PtmFromKraus[T Float](nQubits int, kraus []Complex[T], out []T, work []Complex[T]) error`
 
 - **Inputs:**
@@ -1761,15 +1849,15 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[5].Re)
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `nQubits` | `int` | none | the number of qubits, from 1 to 3 | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | the operators, each `2^n` by `2^n` finite complex numbers | See the meaning. |
-| `out` | `[]T` | none | room for `d` to the fourth power real numbers, with `d` = 2 to the power `n_qubits` | See the meaning. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
+| `out` | `[]T` | none | room for `d` to the fourth power real numbers, with `d` = 2 to the power `nQubits` | See the meaning. |
 | `work` | `[]Complex[T]` | none | work space of `3*d*d` entries | See the meaning. |
 
 - **Result:** `error`. The real table, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite, or `out` or `work` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `nQubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite, or `out` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1791,6 +1879,8 @@ fmt.Printf("%.6g %.6g\n", out[0], out[3])
 
 - **In plain words:** Turns the Choi matrix of a channel back into Kraus operators. You need it when you have the big table and want operators.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func KrausFromChoi[T Float](d int, choi, out, work []Complex[T]) (int, error)`
 
 - **Inputs:**
@@ -1804,9 +1894,9 @@ fmt.Printf("%.6g %.6g\n", out[0], out[3])
 
 - **Result:** `(int, error)`. The number of operators, and the operators in `out`. The operators are not unique.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the argument that `invalid.Name` names. A second error, `qinfo.ErrNoValue`, means that the inputs are valid but the calculation has no value (for example, the eigenvalue steps did not converge). Read `*qinfo.NoValueError` for the reason.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`. `qinfo.ErrNoValue`: The eigenvalue steps do not converge. Try a better-scaled input or use `float64`. Use `errors.As` with `*qinfo.NoValueError` to read `Reason`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1833,6 +1923,8 @@ fmt.Printf("%d operator\n", n)
 
 - **In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func SuperoperatorFromChoi[T Float](d int, choi, out []Complex[T]) error`
 
 - **Inputs:**
@@ -1845,9 +1937,9 @@ fmt.Printf("%d operator\n", n)
 
 - **Result:** `error`. The superoperator, written into `out`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1872,6 +1964,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[5].Re)
 
 - **In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ChoiFromSuperoperator[T Float](d int, superop, out []Complex[T]) error`
 
 - **Inputs:**
@@ -1884,9 +1978,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[5].Re)
 
 - **Result:** `error`. The Choi matrix, written into `out`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1911,6 +2005,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func TracePreservingDefect[T Float](d int, choi []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -1922,9 +2018,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1949,6 +2045,8 @@ fmt.Printf("%.6g\n", x)
 
 - **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func UnitalDefect[T Float](d int, choi []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -1960,9 +2058,9 @@ fmt.Printf("%.6g\n", x)
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -1987,21 +2085,23 @@ fmt.Printf("%.6g\n", x)
 
 - **In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func StinespringFromKraus[T Float](d int, kraus, out []Complex[T]) (int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | the operators, each `d*d` finite complex numbers | See the meaning. |
+| `d` | `int` | none | System dimension. | 1 to 64. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. With `n` operators, `d*n <= 64`. |
 | `out` | `[]Complex[T]` | none | room for one entry for each entry of `kraus` | See the meaning. |
 
 - **Result:** `(int, error)`. The number of operators, and the tall table in `out`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -2023,22 +2123,24 @@ fmt.Printf("%d operator; first entry %.6g\n", n, out[0].Re)
 
 - **In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func KrausFromStinespring[T Float](d, n int, v, out []Complex[T]) error`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension | See the meaning. |
-| `n` | `int` | none | the number of operators | See the meaning. |
+| `d` | `int` | none | System dimension. | 1 to 64. |
+| `n` | `int` | none | Number of operators. | At least 1; `d*n <= 64`. |
 | `v` | `[]Complex[T]` | none | the tall table, `n*d` by `d`, finite | See the meaning. |
 | `out` | `[]Complex[T]` | none | room for `n*d*d` entries | See the meaning. |
 
 - **Result:** `error`. The `n` operators, written into `out`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 v := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -2059,23 +2161,25 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func ComplementaryChannel[T Float](d int, kraus, rho, out, work []Complex[T]) (int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension | See the meaning. |
-| `kraus` | `[]Complex[T]` | none | the operators, finite | See the meaning. |
+| `d` | `int` | none | System dimension. | 1 to 64. |
+| `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. With `n` operators, `d*n <= 64`. |
 | `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers | See the meaning. |
 | `out` | `[]Complex[T]` | none | room for `n*n` entries, with `n` the number of operators | See the meaning. |
 | `work` | `[]Complex[T]` | none | work space of `n*d*d` entries | See the meaning. |
 
 - **Result:** `(int, error)`. The number of operators `n`, and the `n` by `n` table in `out`.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: an input is not valid, or `out` or `work` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: An input is not valid, or `out` or `work` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 kraus := []qinfo.Complex[float64]{{Re: 1}, {}, {}, {Re: 1}}
@@ -2099,6 +2203,8 @@ fmt.Printf("%d %.6g\n", n, out[0].Re)
 
 - **In plain words:** Turns the list of numbers of a pure state into its density matrix. You need it when other functions ask for a density matrix and you have a ket.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func DensityFromKet[T Float](d int, ket, out []Complex[T]) error`
 
 - **Inputs:**
@@ -2111,9 +2217,9 @@ fmt.Printf("%d %.6g\n", n, out[0].Re)
 
 - **Result:** `error`. The density matrix, written into `out`, row-major.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite, or `out` is too short. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite, or `out` is too short. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 ket := []qinfo.Complex[float64]{{Re: 1}, {}}
@@ -2134,6 +2240,8 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **In plain words:** Tells you how pure a state is. 1 means that you know the state exactly. You need it as a quick check of how much noise a state has.
 
+Both `float32` and `float64` use this call. See [Number types](#number-types) for rounding.
+
 - **Call:** `func Purity[T Float](d int, rho []Complex[T]) (T, error)`
 
 - **Inputs:**
@@ -2145,9 +2253,9 @@ fmt.Printf("%.6g %.6g\n", out[0].Re, out[3].Re)
 
 - **Result:** `(T, error)`. One real number. For a normal state it is from 1 divided by `d` up to 1.
 
-- **Errors:** the function gives an error value. Test it with `errors.Is(err, qinfo.ErrInvalidInput)` or `errors.As(err, &invalid)`, with `var invalid *qinfo.InvalidInputError`. The cause: `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the argument that `invalid.Name` names.
+- **Errors:** `qinfo.ErrInvalidInput`: `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
-- **Example:** this body goes into `func main()`. The page test runs it and compares its output with the block after it.
+- **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
 ```go
 rho := []qinfo.Complex[float64]{{Re: 0.5}, {}, {}, {Re: 0.5}}
@@ -2186,27 +2294,35 @@ Each Go function takes the same steps as the Rust function. The `math` functions
 
 The tests compared every Go result with a table of reference values. The reference values come from a high-precision calculation of a different kind. Every result is within the error limit of its table row. The tests use both `float64` and `float32`.
 
-The error limit is a small multiple of the rounding size of the type. The limits are the same as the limits of the Rust tests.
+The largest error measured in the reference replays was in Bures distance for nearly equal states. The table gives the error divided by the rounding size and the scale of that input. It shows measured results, not a bound for every possible input.
+
+| Number type | Largest error / (rounding size × scale) |
+| --- | ---: |
+| `float64` | 498204 |
+| `float32` | 7.77106 |
+
+The rounding size is 2^-52 for `float64` and 2^-23 for `float32`. Scale is at least 1. It also includes the size of the input and reference result. Bures distance subtracts nearly equal numbers before taking a square root. This can lose about half the digits. Each test uses its own limit, with the same limits as the Rust tests.
 
 ## Release notes
 
 The Go package is not released yet. It is in this repository and in no package registry. These notes list what a Go user can see. The newest entry is first.
 
-- **Unreleased:** the Go package has the same functions as the Rust crate, and more. It has 54 functions. Each works with `float32` and `float64`. It uses no cgo.
-- **Rust 0.1.1 (2026-12-08):** the first release of the Rust crate has 31 functions. The Go package follows the steps of that crate.
+### Unreleased
+
+The first Go package is available from this checkout. It has 54 calculation functions for `float32` and `float64`. The main package uses only the Go standard library. The optional `cgo` package calls the C library.
 
 For the full list, read [CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md).
 
 ## Help
 
-To report a problem or ask a question, open an issue: https://github.com/ricemath/ricemath-qinfo/issues
+To report a problem or ask a question, open the [issues page](https://github.com/ricemath/ricemath-qinfo/issues).
 
 ## Technical notes
 
 These notes are for people who work on the package.
 
 - Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [go/CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/go/CHANGELOG.md).
-- The maintainer guide is [docs/go.md](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/go.md). The install guide is [go/INSTALL.md](https://github.com/ricemath/ricemath-qinfo/blob/main/go/INSTALL.md).
+- The maintainer guide is [docs/go.md](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/go.md). Use the checkout install steps above until the Go module is released.
 - The optional package `ricemath.com/qinfo/cgo` calls the Rust C library through cgo. It needs a C compiler and the Rust static library.
 - The package documentation is at https://pkg.go.dev/ricemath.com/qinfo.
 
