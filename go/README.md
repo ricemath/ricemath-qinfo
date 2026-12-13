@@ -275,7 +275,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 - **Result:** `(T, error)`. One real number, without units. For a normal state it is between -1 and 1.
 
-- **Errors:** `qinfo.ErrInvalidInput`: The list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
+- **Errors:** `qinfo.ErrInvalidInput`: The list of Pauli letters is empty, longer than 6 or contains an unknown Pauli value, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Use `errors.Is` to test the kind. Use `errors.As` with `*qinfo.InvalidInputError` to read `Name` and `Reason`. Correct the argument named by `Name`.
 
 - **Example:** Put this body in `func main()`. Import `fmt` and `qinfo "ricemath.com/qinfo"`.
 
