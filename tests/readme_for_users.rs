@@ -20,8 +20,11 @@ fn readme_starts_with_crate_name_and_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-qinfo"));
     assert_eq!(lines.next(), Some(""));
+    let languages = lines.next().unwrap_or_default();
+    assert!(languages.starts_with("**Languages:**"), "{languages}");
+    assert_eq!(lines.next(), Some(""));
     let intro = lines.next().unwrap_or_default();
-    assert!(intro.contains("calculates"), "{intro}");
+    assert!(intro.contains("ready-made calculations"), "{intro}");
 }
 
 #[test]
