@@ -15,3 +15,4 @@ The no_std test binaries are still compiling. No additional change is needed; I 
 The mandatory no_std build remains in progress without new output or failure. The completed Go documentation and executable checks remain unchanged.
 The no_std host tests, warnings-as-errors rustdoc build, microcontroller core build, and C99 smoke test (898 checks) pass. The gate is now building the remaining target libraries and bindings.
 C documentation examples and WebAssembly replay pass (2584 rows with equal bits). The gate printed pre-existing Python lint findings and continued to the Python extension build; I have left those files outside the Go task unchanged.
+The Python extension build and its 43 package tests pass. The gate is building the wheel for its installation replay, then will reach Go and the remaining bindings.
