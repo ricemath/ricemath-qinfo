@@ -26,18 +26,31 @@ fn readme_starts_with_crate_name_and_description() {
 
 #[test]
 fn readme_user_headings_are_in_order() {
-    // Given the README, when scanned, then Install, Example and Citations come in this order.
+    // Given the README, when scanned, then the sections come in the documented order.
+    let languages = README.find("**Languages:**").expect("Languages line");
+    let mut last = languages;
+    for name in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading(name).unwrap_or_else(|| panic!("{name}"));
+        assert!(at > last, "{name} out of order");
+        last = at;
+    }
     let install = heading("## Install").expect("## Install");
-    let example = heading("## Example").expect("## Example");
-    let citations = heading("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
     let add = README
         .find("cargo add ricemath-qinfo")
         .expect("cargo add line");
-    assert!(install < add && add < example);
-    if let Some(other) = heading("## Other languages") {
-        assert!(example < other);
-    }
+    assert!(languages < install && install < add);
+    assert!(heading("## Other languages").is_none());
+    assert!(README.contains("<!-- user-page -->"));
 }
 
 #[test]
@@ -59,34 +72,13 @@ fn readme_has_no_repository_work_text() {
 }
 
 #[test]
-fn readme_other_languages_have_status_and_link() {
-    // Given the README, when Other languages is read, then each language has a status and a document link.
-    let start = heading("## Other languages").expect("## Other languages");
-    let section = &README[start..];
-    let section = section[3..].split_once("\n## ").map_or(section, |(s, _)| s);
-    let mut last = 0;
-    for (name, doc) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let at = section.find(&format!("{name}\n")).expect(name);
-        assert!(at >= last, "{name} out of order");
-        last = at;
-        let body = section[at + name.len()..]
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
-        assert!(body.contains(&format!("See [{doc}]({doc}).")), "{name}");
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{name}"
-        );
-    }
+fn readme_has_release_notes_footer_and_no_progress_table() {
+    // Given the README, when searched, then it has dated release notes and the footer, and no status table.
+    assert!(README.contains("Rust 0.1.1 (2026-12-08)"));
+    assert!(README.contains("Rust 0.1.0 (2026-12-08)"));
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026"));
+    assert!(README.contains("LICENSE-MIT"));
+    assert!(!README.contains("Status:"));
+    assert!(!README.contains("not yet published"));
 }
