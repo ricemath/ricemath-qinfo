@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page keeps the install and technical text of the XLL add-in. The main Excel page, with a plain-language section for every function, is [docs/excel.md](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md). That page links back here.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows only**. It is not published and is

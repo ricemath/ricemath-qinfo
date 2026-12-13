@@ -1387,7 +1387,7 @@ The library was compared with independent calculations for each function. The re
 
 Newest first. There is no numbered Excel release yet.
 
-- **Unreleased:** the Excel add-ins are in this repository, in no package registry. They give the same functions as the Rust crate, and more (54 worksheet functions). Build them from a checkout. The Office add-in is described here. The XLL add-in is on its [own page](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel-xll.md).
+- **Unreleased:** the Excel add-ins are in this repository, in no package registry. They give 54 worksheet functions that cover the functions of the Rust crate. Build them from a checkout. The Office add-in is described here. The XLL add-in is on its [own page](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel-xll.md).
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md).
 
