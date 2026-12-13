@@ -707,8 +707,8 @@ fn readme_examples_run_and_print_results() {
         let begin = format!("// BEGIN {key}\n");
         let end = format!("// END {key}\n");
         let body = source.split_once(&begin).unwrap().1.split_once(&end).unwrap().0;
-        let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-        let code = code.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        let body = body.trim().lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        let code = code.trim().lines().map(str::trim).collect::<Vec<_>>().join("\n");
         if body != code {
             faults.push(format!("CODE {key}"));
         }
