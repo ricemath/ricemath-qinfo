@@ -235,7 +235,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `r` | `[3]T` | none | three finite real numbers (x, y, z), without units | A normal state has a length of at most 1, but the function does not check this. |
-| `out` | `[]Complex[T]` | none | room for at least 4 complex numbers | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for at least 4 complex numbers. |
 
 - **Result:** `error`. The 4 entries of the 2 by 2 density matrix, written into `out`, row-major.
 
@@ -271,7 +271,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `paulis` | `[]Pauli` | none | a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit | The first letter acts on the first qubit. |
-| `rho` | `[]Complex[T]` | none | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Input state. | The density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. |
 
 - **Result:** `(T, error)`. One real number, without units. For a normal state it is between -1 and 1.
 
@@ -306,9 +306,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 2 to 64 | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units | See the meaning. |
-| `out` | `[]T` | none | room for `d*d-1` real numbers | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 2 to 64. |
+| `rho` | `[]Complex[T]` | none | Input state. | The density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. |
+| `out` | `[]T` | none | Output entries. | Room for `d*d-1` real numbers. |
 
 - **Result:** `error`. `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers.
 
@@ -343,9 +343,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 2 to 64 | See the meaning. |
-| `r` | `[]T` | none | `d*d-1` finite real numbers, without units | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 2 to 64. |
+| `r` | `[]T` | none | State coordinates. | `d*d-1` finite real numbers, without units. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d*d` complex numbers. |
 
 - **Result:** `error`. The density matrix with trace 1, written into `out`, row-major.
 
@@ -380,9 +380,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `channel` | `QubitChannel` | none | the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping) | See the meaning. |
-| `p` | `T` | none | the strength of the noise, without units, from 0 to 1 | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for at least 16 complex numbers | See the meaning. |
+| `channel` | `QubitChannel` | none | Noise on one qubit. | The kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). |
+| `p` | `T` | none | Probability or noise strength. | The strength of the noise, without units, from 0 to 1. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for at least 16 complex numbers. |
 
 - **Result:** `(int, error)`. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major.
 
@@ -420,7 +420,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `px` | `T` | none | Chance of a Pauli X error. | Finite; 0 to 1; `px + py + pz <= 1`. |
 | `py` | `T` | none | Chance of a Pauli Y error. | Finite; 0 to 1; `px + py + pz <= 1`. |
 | `pz` | `T` | none | Chance of a Pauli Z error. | Finite; 0 to 1; `px + py + pz <= 1`. |
-| `out` | `[]Complex[T]` | none | room for 16 complex numbers | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for 16 complex numbers. |
 
 - **Result:** `(int, error)`. The number of operators (4). They are written into `out`, each as 4 numbers.
 
@@ -455,9 +455,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `gamma` | `T` | none | the damping, without units, from 0 to 1 | See the meaning. |
-| `p` | `T` | none | the share of the first level in the final state, without units, from 0 to 1 | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for 16 complex numbers | See the meaning. |
+| `gamma` | `T` | none | Damping strength. | The damping, without units, from 0 to 1. |
+| `p` | `T` | none | Probability or noise strength. | The share of the first level in the final state, without units, from 0 to 1. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for 16 complex numbers. |
 
 - **Result:** `(int, error)`. The number of operators (4). They are written into `out`, each as 4 numbers.
 
@@ -492,11 +492,11 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 64. |
 | `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
-| `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `d*d` entries | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `d*d` entries | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Input state. | The state, `d*d` finite complex numbers. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d*d` entries. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `d*d` entries. |
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 
@@ -533,10 +533,10 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 64. |
 | `p` | `T` | none | the share of noise, without units, from 0 to 1 | 0 keeps the state and 1 gives the fully mixed state. |
-| `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `d*d` entries | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Input state. | The state, `d*d` finite complex numbers. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d*d` entries. |
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 
@@ -688,7 +688,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | --- | --- | --- | --- | --- |
 | `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
 | `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
-| `keep` | `Subsystem` | none | the part to keep (A or B) | See the meaning. |
+| `keep` | `Subsystem` | none | Part to keep. | The part to keep (A or B). |
 | `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. |
 | `out` | `[]Complex[T]` | none | Output table for the part kept. | At least `da*da` entries for A, or `db*db` for B. |
 
@@ -805,8 +805,8 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rho` | `[]Complex[T]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least 64 entries | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Input state. | The density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least 64 entries. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link.
 
@@ -843,8 +843,8 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rho` | `[]Complex[T]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least 64 entries | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Input state. | The density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least 64 entries. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1, in bits.
 
@@ -955,9 +955,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | --- | --- | --- | --- | --- |
 | `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
 | `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
-| `which` | `Subsystem` | none | the part to flip (A or B) | See the meaning. |
+| `which` | `Subsystem` | none | Part to transpose. | The part to flip (A or B). |
 | `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. |
-| `out` | `[]Complex[T]` | none | room for the same number of entries | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for the same number of entries. |
 
 - **Result:** `error`. The flipped table, written into `out`, row-major.
 
@@ -1076,7 +1076,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `da` | `int` | none | Dimension of part A. | 1 to 64; `da*db <= 64`. `da*da <= 64`. |
 | `db` | `int` | none | Dimension of part B. | 1 to 64; `da*db <= 64`. `da*da <= 64`. |
 | `rho` | `[]Complex[T]` | none | Joint table for parts A and B. | Exactly `(da*db)*(da*db)` finite entries. Hermitian. |
-| `out` | `[]Complex[T]` | none | room for `da*da*db*db` entries | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `da*da*db*db` entries. |
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 
@@ -1155,7 +1155,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `d` | `int` | none | Dimension of each table. | 1 to 64. |
 | `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
-| `work` | `[]Complex[T]` | none | work space of at least `4*d*d` entries | See the meaning. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `4*d*d` entries. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1. 1 means that the states are equal.
 
@@ -1195,7 +1195,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `d` | `int` | none | Dimension of each table. | 1 to 64. |
 | `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. |
 | `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. |
-| `work` | `[]Complex[T]` | none | work space of at least `2*d*d` entries | See the meaning. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `2*d*d` entries. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1 for states. 0 means that the states are equal.
 
@@ -1235,7 +1235,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `d` | `int` | none | Dimension of each table. | 1 to 64. |
 | `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
-| `work` | `[]Complex[T]` | none | work space of at least `4*d*d` entries | See the meaning. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `4*d*d` entries. |
 
 - **Result:** `(T, error)`. One real number from 0 to the square root of 2. 0 means that the states are equal.
 
@@ -1313,7 +1313,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `d` | `int` | none | Dimension of each table. | 1 to 64. |
 | `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
-| `work` | `[]Complex[T]` | none | work space of at least `2*d*d` entries | See the meaning. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `2*d*d` entries. |
 
 - **Result:** `(T, error)`. One real number from 0 to 1, in bits.
 
@@ -1350,10 +1350,10 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the size, from 1 to 64 | See the meaning. |
-| `a` | `[]Complex[T]` | none | the Hermitian table, `d*d` finite complex numbers, row-major | See the meaning. |
-| `values` | `[]T` | none | room for `d` real numbers | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `d*d` entries | See the meaning. |
+| `d` | `int` | none | Dimension. | The size, from 1 to 64. |
+| `a` | `[]Complex[T]` | none | Input table. | The Hermitian table, `d*d` finite complex numbers, row-major. |
+| `values` | `[]T` | none | Output eigenvalues. | Room for `d` real numbers. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `d*d` entries. |
 
 - **Result:** `error`. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`.
 
@@ -1389,11 +1389,11 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the size, from 1 to 64 | See the meaning. |
-| `a` | `[]Complex[T]` | none | the Hermitian table, `d*d` finite complex numbers | See the meaning. |
-| `values` | `[]T` | none | room for `d` real numbers | See the meaning. |
-| `vectors` | `[]Complex[T]` | none | room for `d*d` entries | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `d*d` entries | See the meaning. |
+| `d` | `int` | none | Dimension. | The size, from 1 to 64. |
+| `a` | `[]Complex[T]` | none | Input table. | The Hermitian table, `d*d` finite complex numbers. |
+| `values` | `[]T` | none | Output eigenvalues. | Room for `d` real numbers. |
+| `vectors` | `[]Complex[T]` | none | Output eigenvectors. | Room for `d*d` entries. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `d*d` entries. |
 
 - **Result:** `error`. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`.
 
@@ -1430,10 +1430,10 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the size, from 1 to 64 | See the meaning. |
-| `a` | `[]Complex[T]` | none | the Hermitian table, `d*d` finite complex numbers, positive semidefinite | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `d*d` entries | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `2*d*d` entries | See the meaning. |
+| `d` | `int` | none | Dimension. | The size, from 1 to 64. |
+| `a` | `[]Complex[T]` | none | Input table. | The Hermitian table, `d*d` finite complex numbers, positive semidefinite. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d*d` entries. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `2*d*d` entries. |
 
 - **Result:** `error`. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`.
 
@@ -1504,9 +1504,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the size, from 1 to 64 | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `d*d` entries | See the meaning. |
+| `d` | `int` | none | Dimension. | The size, from 1 to 64. |
+| `rho` | `[]Complex[T]` | none | Input state. | The density matrix, `d*d` finite complex numbers, Hermitian, without units. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `d*d` entries. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 
@@ -1542,10 +1542,10 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the size, from 1 to 64 | See the meaning. |
-| `alpha` | `T` | none | the setting, finite and more than 0, without units | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the density matrix, `d*d` finite complex numbers, Hermitian | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of at least `d*d` entries | See the meaning. |
+| `d` | `int` | none | Dimension. | The size, from 1 to 64. |
+| `alpha` | `T` | none | Renyi parameter. | The setting, finite and more than 0, without units. |
+| `rho` | `[]Complex[T]` | none | Input state. | The density matrix, `d*d` finite complex numbers, Hermitian. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `d*d` entries. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy.
 
@@ -1584,7 +1584,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | `d` | `int` | none | Dimension of each table. | 1 to 64. |
 | `rho` | `[]Complex[T]` | none | First state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
 | `sigma` | `[]Complex[T]` | none | Second state. | Exactly `d*d` finite entries; Hermitian. Positive semidefinite for states. |
-| `work` | `[]Complex[T]` | none | work space of at least `3*d*d` entries | See the meaning. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of at least `3*d*d` entries. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits. It returns `qinfo.ErrNoValue` when `rho` has weight where `sigma` has none.
 
@@ -1701,9 +1701,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
-| `normals` | `[]T` | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `d` complex numbers | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 64. |
+| `normals` | `[]T` | none | Caller-supplied normal samples. | Exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d` complex numbers. |
 
 - **Result:** `error`. A ket with `d` entries and squared length 1, written into `out`. The entries have no unit.
 
@@ -1738,9 +1738,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
-| `normals` | `[]T` | none | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 64. |
+| `normals` | `[]T` | none | Caller-supplied normal samples. | Exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d*d` complex numbers. |
 
 - **Result:** `error`. A unitary table, written into `out`, row-major.
 
@@ -1775,9 +1775,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 8 (`d*d` at most 64) | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 8 (`d*d` at most 64). |
 | `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
-| `out` | `[]Complex[T]` | none | room for `d` to the fourth power entries | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d` to the fourth power entries. |
 
 - **Result:** `error`. The Choi matrix, written into `out`, row-major. It is not divided by `d`.
 
@@ -1812,9 +1812,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 8 (`d*d` at most 64) | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 8 (`d*d` at most 64). |
 | `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
-| `out` | `[]Complex[T]` | none | room for `d` to the fourth power entries | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d` to the fourth power entries. |
 
 - **Result:** `error`. The table, written into `out`, row-major. It works on a state that is stored column by column.
 
@@ -1849,10 +1849,10 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `nQubits` | `int` | none | the number of qubits, from 1 to 3 | See the meaning. |
+| `nQubits` | `int` | none | Number of qubits. | The number of qubits, from 1 to 3. |
 | `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. |
-| `out` | `[]T` | none | room for `d` to the fourth power real numbers, with `d` = 2 to the power `nQubits` | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of `3*d*d` entries | See the meaning. |
+| `out` | `[]T` | none | Output entries. | Room for `d` to the fourth power real numbers, with `d` = 2 to the power `nQubits`. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of `3*d*d` entries. |
 
 - **Result:** `error`. The real table, written into `out`, row-major.
 
@@ -1888,10 +1888,10 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 8 (`d*d` at most 64) | See the meaning. |
-| `choi` | `[]Complex[T]` | none | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `d` to the fourth power entries | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of twice that size | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 8 (`d*d` at most 64). |
+| `choi` | `[]Complex[T]` | none | Choi matrix. | The Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d` to the fourth power entries. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of twice that size. |
 
 - **Result:** `(int, error)`. The number of operators, and the operators in `out`. The operators are not unique.
 
@@ -1932,9 +1932,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 8 | See the meaning. |
-| `choi` | `[]Complex[T]` | none | `d` to the fourth power finite complex numbers | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for the same number of entries | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 8. |
+| `choi` | `[]Complex[T]` | none | Choi matrix. | `d` to the fourth power finite complex numbers. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for the same number of entries. |
 
 - **Result:** `error`. The superoperator, written into `out`.
 
@@ -1973,9 +1973,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 8 | See the meaning. |
-| `superop` | `[]Complex[T]` | none | `d` to the fourth power finite complex numbers | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for the same number of entries | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 8. |
+| `superop` | `[]Complex[T]` | none | Superoperator. | `d` to the fourth power finite complex numbers. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for the same number of entries. |
 
 - **Result:** `error`. The Choi matrix, written into `out`.
 
@@ -2014,8 +2014,8 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 8 | See the meaning. |
-| `choi` | `[]Complex[T]` | none | the Choi matrix, `d` to the fourth power finite complex numbers | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 8. |
+| `choi` | `[]Complex[T]` | none | Choi matrix. | The Choi matrix, `d` to the fourth power finite complex numbers. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units.
 
@@ -2054,8 +2054,8 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 8 | See the meaning. |
-| `choi` | `[]Complex[T]` | none | the Choi matrix, `d` to the fourth power finite complex numbers | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 8. |
+| `choi` | `[]Complex[T]` | none | Choi matrix. | The Choi matrix, `d` to the fourth power finite complex numbers. |
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units.
 
@@ -2096,7 +2096,7 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | --- | --- | --- | --- | --- |
 | `d` | `int` | none | System dimension. | 1 to 64. |
 | `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. With `n` operators, `d*n <= 64`. |
-| `out` | `[]Complex[T]` | none | room for one entry for each entry of `kraus` | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for one entry for each entry of `kraus`. |
 
 - **Result:** `(int, error)`. The number of operators, and the tall table in `out`.
 
@@ -2134,8 +2134,8 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | --- | --- | --- | --- | --- |
 | `d` | `int` | none | System dimension. | 1 to 64. |
 | `n` | `int` | none | Number of operators. | At least 1; `d*n <= 64`. |
-| `v` | `[]Complex[T]` | none | the tall table, `n*d` by `d`, finite | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `n*d*d` entries | See the meaning. |
+| `v` | `[]Complex[T]` | none | Stinespring table. | The tall table, `n*d` by `d`, finite. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `n*d*d` entries. |
 
 - **Result:** `error`. The `n` operators, written into `out`.
 
@@ -2172,9 +2172,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 | --- | --- | --- | --- | --- |
 | `d` | `int` | none | System dimension. | 1 to 64. |
 | `kraus` | `[]Complex[T]` | none | Channel operators in consecutive row-major blocks. | Nonempty; a multiple of `d*d` finite entries. With `n` operators, `d*n <= 64`. |
-| `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers | See the meaning. |
-| `out` | `[]Complex[T]` | none | room for `n*n` entries, with `n` the number of operators | See the meaning. |
-| `work` | `[]Complex[T]` | none | work space of `n*d*d` entries | See the meaning. |
+| `rho` | `[]Complex[T]` | none | Input state. | The state, `d*d` finite complex numbers. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `n*n` entries, with `n` the number of operators. |
+| `work` | `[]Complex[T]` | none | Work space. | Work space of `n*d*d` entries. |
 
 - **Result:** `(int, error)`. The number of operators `n`, and the `n` by `n` table in `out`.
 
@@ -2212,9 +2212,9 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 64. |
 | `ket` | `[]Complex[T]` | none | exactly `d` finite complex numbers, without units | Make the squared length 1 first if you want trace 1. |
-| `out` | `[]Complex[T]` | none | room for `d*d` entries | See the meaning. |
+| `out` | `[]Complex[T]` | none | Output entries. | Room for `d*d` entries. |
 
 - **Result:** `error`. The density matrix, written into `out`, row-major.
 
@@ -2249,8 +2249,8 @@ Both `float32` and `float64` use this call. See [Number types](#number-types) fo
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | `int` | none | the dimension, from 1 to 64 | See the meaning. |
-| `rho` | `[]Complex[T]` | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units | See the meaning. |
+| `d` | `int` | none | Dimension. | The dimension, from 1 to 64. |
+| `rho` | `[]Complex[T]` | none | Input state. | The density matrix, `d*d` finite complex numbers, Hermitian, without units. |
 
 - **Result:** `(T, error)`. One real number. For a normal state it is from 1 divided by `d` up to 1.
 

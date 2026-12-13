@@ -6,7 +6,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -54,13 +53,6 @@ func TestDocsReadmeFunctionSections(t *testing.T) {
 	}
 }
 
-func docsGoTool() string {
-	if path, err := exec.LookPath("go"); err == nil {
-		return path
-	}
-	return filepath.Join(runtime.GOROOT(), "bin", "go")
-}
-
 func docsRun(t *testing.T, source string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -69,7 +61,7 @@ func docsRun(t *testing.T, source string) string {
 	mod := "module run\n\ngo 1.24\n\nrequire ricemath.com/qinfo v0.0.0\n\nreplace ricemath.com/qinfo => " + here + "\n"
 	mustOK(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600))
 	mustOK(t, os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600))
-	cmd := exec.Command(docsGoTool(), "run", ".")
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()
