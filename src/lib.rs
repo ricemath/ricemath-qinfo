@@ -115,10 +115,14 @@ mod tests {
             let row = readme
                 .lines()
                 .find(|row| {
-                    row.split('|')
-                        .nth(1)
-                        .map(|cell| cell.trim().trim_matches('`'))
-                        == Some(name)
+                    row.split('|').nth(1).map(|cell| {
+                        cell.trim()
+                            .trim_start_matches('[')
+                            .split(']')
+                            .next()
+                            .unwrap_or_default()
+                            .trim_matches('`')
+                    }) == Some(name)
                 })
                 .ok_or("missing README function")?;
             let mut cells = row.split('|').skip(4).map(str::trim);
@@ -138,7 +142,7 @@ mod tests {
         assert_eq!(
             readme
                 .lines()
-                .filter(|line| line.starts_with("| `"))
+                .filter(|line| line.starts_with("| [`"))
                 .count(),
             31
         );
