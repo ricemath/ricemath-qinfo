@@ -396,7 +396,7 @@ mod examples {
             }};
         }
         // BEGIN shannon_entropy
-        use ricemath_qinfo::{Complex, shannon_entropy};
+        use ricemath_qinfo::{shannon_entropy};
         let h = shannon_entropy(&[0.5_f64, 0.25, 0.25]).unwrap();
         println!("{h} bits");
         // END shannon_entropy
@@ -631,7 +631,7 @@ mod examples {
         captured
     }
 
-    pub const ALL: &[(&str, fn() -> String)] = &[
+    pub(crate) const ALL: &[(&str, fn() -> String)] = &[
         ("quick1", run_quick1),
         ("quick2", run_quick2),
         ("bloch_vector", run_bloch_vector),

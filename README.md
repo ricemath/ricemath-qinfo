@@ -51,7 +51,8 @@ println!("mixed: {mixed_purity}");
 Printed result:
 
 ```text
-
+pure: 1
+mixed: 0.5
 ```
 
 This program shows an error. The input has 3 entries, but a qubit table needs 4.
@@ -68,7 +69,7 @@ match purity(2, &bad) {
 Printed result:
 
 ```text
-
+error: invalid input rho: has the wrong length
 ```
 
 ## Functions
@@ -167,7 +168,7 @@ println!("{r:?}");
 Printed result:
 
 ```text
-
+[1.0, 0.0, 0.0]
 ```
 
 - **Method:** It reads the Pauli X, Y and Z values straight from the entries of the table.
@@ -207,7 +208,7 @@ println!("{:?}", rho.map(|c| c.re));
 Printed result:
 
 ```text
-
+[1.0, 0.0, 0.0, 0.0]
 ```
 
 - **Method:** It adds the identity and x, y and z times the Pauli matrices, and halves the sum.
@@ -249,7 +250,7 @@ println!("{z}");
 Printed result:
 
 ```text
-
+0.5
 ```
 
 - **Method:** It sums the matching entries of `rho` with their signs, and it never builds the big Pauli table.
@@ -301,7 +302,7 @@ println!("{:?}", out.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.0, 0.0, 0.0, 1.0]
 ```
 
 - **Method:** It sums K times `rho` times the conjugate transpose of K, for each operator K.
@@ -349,7 +350,7 @@ println!("{:?}", out.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.75, 0.0, 0.0, 0.25]
 ```
 
 - **Method:** It computes (1 - `p`) times `rho` plus `p` times the trace of `rho` times the identity divided by `d`.
@@ -397,7 +398,8 @@ println!("{:?}", out[..8].iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-
+2 operators
+[0.8660254037844386, 0.0, 0.0, 0.8660254037844386, 0.0, 0.5, 0.5, 0.0]
 ```
 
 - **Method:** It writes the standard operators of the chosen noise, scaled by the square roots of `p` and 1 - `p`.
@@ -448,7 +450,7 @@ println!("{:?}", out.map(|c| c.re));
 Printed result:
 
 ```text
-
+[2.0, 0.0, 0.0, -2.0]
 ```
 
 - **Method:** It multiplies each entry of `a` by the whole table `b`.
@@ -503,7 +505,7 @@ println!("{:?}", out.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.5, 0.0, 0.0, 0.5]
 ```
 
 - **Method:** It sums the entries that have the same position in the part that you drop.
@@ -548,7 +550,7 @@ println!("{c}");
 Printed result:
 
 ```text
-
+0.9999999999999998
 ```
 
 - **Method:** It uses the formula of Wootters, which takes the four square roots of the eigenvalues of a product with the flipped state.
@@ -596,7 +598,7 @@ println!("{e} bits");
 Printed result:
 
 ```text
-
+0.9999999999999997 bits
 ```
 
 - **Method:** It computes the concurrence and puts it into the binary entropy formula of Wootters.
@@ -646,7 +648,7 @@ println!("{b:.6}");
 Printed result:
 
 ```text
-
+0.765367
 ```
 
 - **Method:** It computes the square root of (trace of `rho` + trace of `sigma` - 2 times the square root of the fidelity).
@@ -696,7 +698,7 @@ println!("{f}");
 Printed result:
 
 ```text
-
+0.5000000000000001
 ```
 
 - **Method:** It uses the formula of Uhlmann: the square of the trace of the square root of the product that has the square root of `rho` on both sides of `sigma`.
@@ -746,7 +748,7 @@ println!("{t}");
 Printed result:
 
 ```text
-
+0.5
 ```
 
 - **Method:** It takes half of the sum of the sizes of the eigenvalues of the difference.
@@ -799,7 +801,7 @@ println!("{values:.6?}");
 Printed result:
 
 ```text
-
+[1.000000, 3.000000]
 ```
 
 - **Method:** It uses the Jacobi rotation method and keeps the rotations as the eigenvectors.
@@ -849,7 +851,7 @@ println!("{values:.6?}");
 Printed result:
 
 ```text
-
+[1.000000, 3.000000]
 ```
 
 - **Method:** It uses the Jacobi rotation method on the Hermitian table.
@@ -899,7 +901,7 @@ println!("{:.6?}", out.map(|c| c.re));
 Printed result:
 
 ```text
-
+[2.000000, 0.000000, 0.000000, 3.000000]
 ```
 
 - **Method:** It finds the eigenvalues and eigenvectors, and rebuilds the table with the square roots of the eigenvalues.
@@ -949,7 +951,7 @@ println!("{s:.6} bits");
 Printed result:
 
 ```text
-
+0.188722 bits
 ```
 
 - **Method:** It finds the eigenvalues and eigenvectors of both tables and sums `rho` times the difference of the logarithms.
@@ -998,7 +1000,7 @@ println!("{s:.6} bits");
 Printed result:
 
 ```text
-
+0.678072 bits
 ```
 
 - **Method:** It takes the base-2 logarithm of the sum of the eigenvalues to the power `alpha`, and divides by 1 - `alpha`.
@@ -1028,7 +1030,7 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_qinfo::{Complex, shannon_entropy};
+use ricemath_qinfo::{shannon_entropy};
 let h = shannon_entropy(&[0.5_f64, 0.25, 0.25]).unwrap();
 println!("{h} bits");
 ```
@@ -1036,7 +1038,7 @@ println!("{h} bits");
 Printed result:
 
 ```text
-
+1.5 bits
 ```
 
 - **Method:** It sums minus each chance times the base-2 logarithm of the chance, and skips the zeros.
@@ -1083,7 +1085,7 @@ println!("{s:.6} bits");
 Printed result:
 
 ```text
-
+1.000000 bits
 ```
 
 - **Method:** It finds the eigenvalues and takes their Shannon entropy.
@@ -1126,7 +1128,7 @@ println!("{:?}", ket.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.6, 0.8]
 ```
 
 - **Method:** It uses pairs of numbers as complex numbers and divides them by their total length.
@@ -1173,7 +1175,7 @@ println!("{:.6?}", u.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.707107, 0.707107, 0.707107, -0.707107]
 ```
 
 - **Method:** It makes the columns orthogonal one by one (the Gram-Schmidt method), with a positive real part on the diagonal of R.
@@ -1225,7 +1227,7 @@ println!("{n} bits");
 Printed result:
 
 ```text
-
+1 bits
 ```
 
 - **Method:** It takes the base-2 logarithm of the sum of the sizes of the eigenvalues of the partial transpose.
@@ -1277,7 +1279,7 @@ println!("{n}");
 Printed result:
 
 ```text
-
+0.5
 ```
 
 - **Method:** It sums the sizes of the negative eigenvalues of the partial transpose.
@@ -1330,7 +1332,7 @@ println!("{:?}", out.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5]
 ```
 
 - **Method:** It swaps the row and column positions inside the chosen part.
@@ -1376,7 +1378,7 @@ println!("{:?}", choi.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 ```
 
 - **Method:** It sums, for each operator, the outer product of the operator with its conjugate.
@@ -1428,7 +1430,7 @@ println!("{count} operator");
 Printed result:
 
 ```text
-
+1 operator
 ```
 
 - **Method:** It finds the eigenvalues and eigenvectors of the Choi matrix and scales each eigenvector by the root of its eigenvalue.
@@ -1477,7 +1479,7 @@ println!("{ptm:?}");
 Printed result:
 
 ```text
-
+[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, -1.0]
 ```
 
 - **Method:** It applies the channel to each Pauli string and reads off the part of each Pauli string in the result.
@@ -1523,7 +1525,7 @@ println!("{:?}", s.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
 ```
 
 - **Method:** It sums, for each operator, the product of the conjugate of the operator and the operator.
@@ -1569,7 +1571,7 @@ println!("{:.2?}", rho.map(|c| c.re));
 Printed result:
 
 ```text
-
+[0.36, 0.48, 0.48, 0.64]
 ```
 
 - **Method:** It multiplies the ket by its own conjugate, entry by entry.
@@ -1609,7 +1611,7 @@ println!("{p}");
 Printed result:
 
 ```text
-
+0.625
 ```
 
 - **Method:** It takes the trace of `rho` times `rho`.
