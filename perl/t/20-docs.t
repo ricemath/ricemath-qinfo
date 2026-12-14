@@ -8,6 +8,10 @@ use File::Temp            qw(tempfile);
 use FindBin               ();
 use Math::RiceMath::Qinfo ();
 
+# An unpacked tarball has no repository around it.
+plan( skip_all => 'repository checkout required' )
+    if !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";

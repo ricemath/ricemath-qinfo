@@ -5,6 +5,7 @@ use Test2::V0;
 use File::Find ();
 use File::Spec ();
 use FindBin    ();
+use version    ();
 use Carp       qw(croak);
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
@@ -27,28 +28,36 @@ my %listed;
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
+    next if $line =~ m{^META[.](?:yml|json)\b}msx;
     $listed{$line} = 1;
 }
 close $fh or croak "close: $!";
 
 # Build products of a local make run are not part of the dist.
-my @missing = grep { !$listed{$_} }
-    grep { !m{^(?:blib|pm_to_blib|Makefile(?:\.old)?$|MYMETA)}msx } sort keys %on_disk;
+my $product = qr{^(?:blib|pm_to_blib|Makefile(?:\.old)?$|MYMETA)}msx;
+my $meta    = qr{^META[.](?:yml|json)$}msx;
+my @missing = grep { !$listed{$_} } grep { !m{$product}msx && !m{$meta}msx } sort keys %on_disk;
 is( \@missing, [], 'every file of perl/ is in MANIFEST' );
 
 my @dangling = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
 is( \@dangling, [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
 my $cargo_version;
-while ( my $line = <$cfh> ) {
-    if ( $line =~ m{^version\s*=\s*"([^"]+)"}msx ) { $cargo_version = $1; last; }
+if ( -f $cargo ) {
+    open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
+    while ( my $line = <$cfh> ) {
+        if ( $line =~ m{^version\s*=\s*"([^"]+)"}msx ) { $cargo_version = $1; last; }
+    }
+    close $cfh or croak "close: $!";
 }
-close $cfh or croak "close: $!";
 
-ok( lives { require Math::RiceMath::Qinfo; }, 'module loads' );
-is( $Math::RiceMath::Qinfo::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
+ok( lives { require Math::RiceMath::Qinfo; },            'module loads' );
+ok( version::is_strict($Math::RiceMath::Qinfo::VERSION), 'VERSION is strict' );
+if ( defined $cargo_version ) {
+    ( my $plain = $Math::RiceMath::Qinfo::VERSION ) =~ s/\Av//msx;
+    is( $plain, $cargo_version, 'VERSION equals Cargo.toml' );
+}
 
 done_testing;
 
