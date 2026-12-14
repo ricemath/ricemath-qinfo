@@ -94,7 +94,7 @@ func docsFirstExample(t *testing.T) (code string, output []string) {
 // Given go/README.md, when the headings are read, then the sections are in the required order.
 func TestDocsReadmeSections(t *testing.T) {
 	readme := docsRead(t, "README.md")
-	want := []string{"# qinfo", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## License"}
+	want := []string{"# qinfo, for Go", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"}
 	pos := 0
 	for _, heading := range want {
 		i := strings.Index(readme[pos:], heading+"\n")
@@ -112,7 +112,7 @@ func TestDocsReadmeSections(t *testing.T) {
 func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	readme := docsRead(t, "README.md")
 	code, output := docsFirstExample(t)
-	_, rest, ok := strings.Cut(readme, "```go\n")
+	_, rest, ok := strings.Cut(readme, "```go\npackage main\n")
 	if !ok {
 		t.Fatal("README.md: no go block")
 	}
@@ -160,7 +160,7 @@ func TestDocsLinksResolve(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
