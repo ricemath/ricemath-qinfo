@@ -17,3 +17,4 @@ The wheel checks passed (17 tests), and the gate has moved to Go checks. No furt
 Go build and formatting checks passed. The gate is running Go static analysis before the Perl checks.
 Go static analysis reports zero issues. The gate is running Go race tests and benchmarks; the Perl document work remains unchanged.
 The full gate is still in the Go race-test stage. No failure has been reported; waiting for the authorized gate to complete.
+Go race tests and benchmarks passed. The full gate now runs its cross-platform builds before the remaining language checks.
