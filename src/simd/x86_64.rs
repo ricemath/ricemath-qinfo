@@ -13,6 +13,7 @@ use crate::batch::kernel::{bloch_lane, concurrence_lane, run};
 use crate::complex::Complex;
 use crate::error::{Error, check_hermitian};
 use crate::float::Float;
+use crate::matrix::get;
 
 type Status = [Result<(), Error>];
 
@@ -26,11 +27,6 @@ fn col<T: Copy + Default, const N: usize>(
         *d = f(l);
     }
     a
-}
-
-/// Entry `k` of a lane, or zero.
-fn at<T: Float>(l: &[Complex<T>], k: usize) -> Complex<T> {
-    l.get(k).copied().unwrap_or(Complex::zero())
 }
 
 /// Views `s` as a slice of `U`. The caller has checked that `T` and `U` have the same size.
@@ -73,9 +69,9 @@ macro_rules! kernels {
             #[target_feature(enable = "avx2")]
             fn bloch_group(g: &[Complex<$t>]) -> [[$t; N]; 3] {
                 let two = $set(2.0);
-                let x = $mul(two, ld(col(g, |l| at(l, 2).re)));
-                let y = $mul(two, ld(col(g, |l| at(l, 2).im)));
-                let z = $sub(ld(col(g, |l| at(l, 0).re)), ld(col(g, |l| at(l, 3).re)));
+                let x = $mul(two, ld(col(g, |l| get(l, 2).re)));
+                let y = $mul(two, ld(col(g, |l| get(l, 2).im)));
+                let z = $sub(ld(col(g, |l| get(l, 0).re)), ld(col(g, |l| get(l, 3).re)));
                 [st(x), st(y), st(z)]
             }
 
@@ -84,8 +80,8 @@ macro_rules! kernels {
             /// not positive.
             #[target_feature(enable = "avx2")]
             fn concurrence_group(g: &[Complex<$t>]) -> Option<[$t; N]> {
-                let re = |k: usize| ld(col(g, |l| at(l, k).re));
-                let im = |k: usize| ld(col(g, |l| at(l, k).im));
+                let re = |k: usize| ld(col(g, |l| get(l, k).re));
+                let im = |k: usize| ld(col(g, |l| get(l, k).im));
                 let sq = |k: usize| $add($mul(re(k), re(k)), $mul(im(k), im(k)));
                 let norm = $add($add($add($add($set(0.0), sq(0)), sq(1)), sq(2)), sq(3));
                 let prod = |p: usize, q: usize| {
