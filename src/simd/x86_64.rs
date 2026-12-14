@@ -18,14 +18,19 @@ type Status = [Result<(), Error>];
 
 /// One field of each lane of a group.
 fn col<T: Copy + Default, const N: usize>(
-    g: &[[Complex<T>; 4]],
-    f: impl Fn(&[Complex<T>; 4]) -> T,
+    g: &[Complex<T>],
+    f: impl Fn(&[Complex<T>]) -> T,
 ) -> [T; N] {
     let mut a = [T::default(); N];
-    for (d, l) in a.iter_mut().zip(g) {
+    for (d, l) in a.iter_mut().zip(g.chunks_exact(4)) {
         *d = f(l);
     }
     a
+}
+
+/// Entry `k` of a lane, or zero.
+fn at<T: Float>(l: &[Complex<T>], k: usize) -> Complex<T> {
+    l.get(k).copied().unwrap_or(Complex::zero())
 }
 
 /// Views `s` as a slice of `U`. The caller has checked that `T` and `U` have the same size.
@@ -79,8 +84,8 @@ macro_rules! kernels {
             /// not positive.
             #[target_feature(enable = "avx2")]
             fn concurrence_group(g: &[Complex<$t>]) -> Option<[$t; N]> {
-                let re = |k: usize| ld(col(g, |l| l.get(k).map_or(0.0, |z| z.re)));
-                let im = |k: usize| ld(col(g, |l| l.get(k).map_or(0.0, |z| z.im)));
+                let re = |k: usize| ld(col(g, |l| at(l, k).re));
+                let im = |k: usize| ld(col(g, |l| at(l, k).im));
                 let sq = |k: usize| $add($mul(re(k), re(k)), $mul(im(k), im(k)));
                 let norm = $add($add($add($add($set(0.0), sq(0)), sq(1)), sq(2)), sq(3));
                 let prod = |p: usize, q: usize| {
@@ -137,8 +142,8 @@ macro_rules! kernels {
                 let groups = r.chunks_exact(4 * N).zip(o.chunks_exact_mut(N));
                 for ((rg, og), sg) in groups.zip(s.chunks_exact_mut(N)) {
                     let finite = rg.iter().all(|z| z.is_finite());
-                    // SAFETY: the entry of this module runs only when AVX2 is present.
                     let v = if finite {
+                        // SAFETY: the entry of this module runs only when AVX2 is present.
                         unsafe { concurrence_group(rg) }
                     } else {
                         None
