@@ -145,60 +145,60 @@ Entropies and entanglement of formation are in bits.
 
 | f64 function | f32 function | Arguments in order | Result / effect |
 |---|---|---|---|
-| [`bloch_vector`](#bloch_vector) | `bloch_vector_f32` | `rho` | Three-real array reference. The three Bloch coordinates of a qubit matrix. |
-| [`density_from_bloch`](#density_from_bloch) | `density_from_bloch_f32` | `r, out` | Returns 1. The qubit matrix of the three Bloch coordinates in the array reference `$r`. |
-| [`pauli_expectation`](#pauli_expectation) | `pauli_expectation_f32` | `paulis, rho` | Scalar. The expectation of a Pauli string; the codes are 0 (I), 1 (X), 2 (Y) and 3 (Z). |
-| [`gell_mann_vector`](#gell_mann_vector) | `gell_mann_vector_f32` | `d, rho, out` | Returns 1. The generalized Bloch coordinates of a `$d` by `$d` matrix, `$d * $d - 1` reals. |
-| [`density_from_gell_mann`](#density_from_gell_mann) | `density_from_gell_mann_f32` | `d, r, out` | Returns 1. The matrix of the generalized Bloch coordinates `$r`. |
-| [`pauli_channel_kraus`](#pauli_channel_kraus) | `pauli_channel_kraus_f32` | `px, py, pz, out` | Integer count/dimension. The Kraus operators of a Pauli channel; returns the operator count. |
-| [`generalized_amplitude_damping_kraus`](#generalized_amplitude_damping_kraus) | `generalized_amplitude_damping_kraus_f32` | `gamma, p, out` | Integer count/dimension. The Kraus operators of generalized amplitude damping; returns the operator count. |
-| [`qubit_channel_kraus`](#qubit_channel_kraus) | `qubit_channel_kraus_f32` | `channel, p, out` | Integer count/dimension. The Kraus operators of a named qubit channel (code 0 to 5); returns the operator count. |
-| [`apply_kraus`](#apply_kraus) | `apply_kraus_f32` | `d, kraus, rho, out, work` | Returns 1. The output matrix of a Kraus channel. |
-| [`depolarize`](#depolarize) | `depolarize_f32` | `d, p, rho, out` | Returns 1. The matrix after depolarizing noise. |
-| [`process_fidelity`](#process_fidelity) | `process_fidelity_f32` | `d, kraus, target` | Scalar. The process fidelity of a channel and a target matrix. |
-| [`average_gate_fidelity`](#average_gate_fidelity) | `average_gate_fidelity_f32` | `d, kraus, target` | Scalar. The average gate fidelity of a channel and a target matrix. |
-| [`kron`](#kron) | `kron_f32` | `da, a, db, b, out` | Returns 1. The Kronecker product of two matrices. |
-| [`partial_trace`](#partial_trace) | `partial_trace_f32` | `da, db, keep, rho, out` | Returns 1. The partial trace; `$keep` is 0 (keep A) or 1 (keep B). |
-| [`partial_trace_multi`](#partial_trace_multi) | `partial_trace_multi_f32` | `dims, keep, rho, out` | Integer count/dimension. The partial trace of several subsystems; `$keep` has one 0 or 1 for each subsystem. It returns the dimension of the result. |
-| [`permute_subsystems`](#permute_subsystems) | `permute_subsystems_f32` | `dims, perm, rho, out` | Returns 1. The matrix with its subsystems in a new order. |
-| [`hermitian_eigenvalues`](#hermitian_eigenvalues) | `hermitian_eigenvalues_f32` | `d, a, values, work` | Returns 1. The eigenvalues of a Hermitian matrix, ascending. |
-| [`hermitian_eigen`](#hermitian_eigen) | `hermitian_eigen_f32` | `d, a, values, vectors, work` | Returns 1. The eigenvalues and the eigenvectors (columns) of a Hermitian matrix. |
-| [`psd_sqrt`](#psd_sqrt) | `psd_sqrt_f32` | `d, a, out, work` | Returns 1. The square root of a positive semidefinite matrix. |
-| [`concurrence_pure`](#concurrence_pure) | `concurrence_pure_f32` | `psi` | Scalar. The concurrence of a pure two-qubit state. |
-| [`i_concurrence`](#i_concurrence) | `i_concurrence_f32` | `da, db, psi` | Scalar. The I-concurrence of a pure bipartite state. |
-| [`concurrence`](#concurrence) | `concurrence_f32` | `rho, work` | Scalar. The concurrence of a two-qubit matrix. |
-| [`entanglement_of_formation`](#entanglement_of_formation) | `entanglement_of_formation_f32` | `rho, work` | Scalar. The entanglement of formation of a two-qubit matrix. |
-| [`shannon_entropy`](#shannon_entropy) | `shannon_entropy_f32` | `p` | Scalar. The Shannon entropy of a probability list. |
-| [`von_neumann_entropy`](#von_neumann_entropy) | `von_neumann_entropy_f32` | `d, rho, work` | Scalar. The von Neumann entropy of a matrix. |
-| [`renyi_entropy`](#renyi_entropy) | `renyi_entropy_f32` | `d, alpha, rho, work` | Scalar. The Renyi entropy of a matrix. |
-| [`relative_entropy`](#relative_entropy) | `relative_entropy_f32` | `d, rho, sigma, work` | Scalar. The relative entropy of two matrices. |
-| [`conditional_entropy`](#conditional_entropy) | `conditional_entropy_f32` | `da, db, rho, work` | Scalar. The conditional entropy of a bipartite matrix. |
-| [`mutual_information`](#mutual_information) | `mutual_information_f32` | `da, db, rho, work` | Scalar. The mutual information of a bipartite matrix. |
-| [`fidelity`](#fidelity) | `fidelity_f32` | `d, rho, sigma, work` | Scalar. The squared Uhlmann fidelity of two matrices. |
-| [`trace_distance`](#trace_distance) | `trace_distance_f32` | `d, rho, sigma, work` | Scalar. The trace distance of two matrices. |
-| [`bures_distance`](#bures_distance) | `bures_distance_f32` | `d, rho, sigma, work` | Scalar. The Bures distance of two matrices. |
-| [`hilbert_schmidt_distance`](#hilbert_schmidt_distance) | `hilbert_schmidt_distance_f32` | `d, rho, sigma` | Scalar. The Hilbert-Schmidt distance of two matrices. |
-| [`jensen_shannon_divergence`](#jensen_shannon_divergence) | `jensen_shannon_divergence_f32` | `d, rho, sigma, work` | Scalar. The quantum Jensen-Shannon divergence of two matrices, in bits. |
-| [`haar_state`](#haar_state) | `haar_state_f32` | `d, normals, out` | Returns 1. A Haar random state from `2 * $d` normal samples. |
-| [`haar_unitary`](#haar_unitary) | `haar_unitary_f32` | `d, normals, out` | Returns 1. A Haar random unitary from `2 * $d * $d` normal samples. |
-| [`partial_transpose`](#partial_transpose) | `partial_transpose_f32` | `da, db, which, rho, out` | Returns 1. The partial transpose; `$which` is 0 (A) or 1 (B). |
-| [`negativity`](#negativity) | `negativity_f32` | `da, db, rho, work` | Scalar. The negativity of a bipartite matrix. |
-| [`log_negativity`](#log_negativity) | `log_negativity_f32` | `da, db, rho, work` | Scalar. The logarithmic negativity of a bipartite matrix, in bits. |
-| [`realign`](#realign) | `realign_f32` | `da, db, rho, out` | Returns 1. The realigned matrix of a bipartite matrix. |
-| [`ccnr_norm`](#ccnr_norm) | `ccnr_norm_f32` | `da, db, rho, work` | Scalar. The CCNR norm of a bipartite matrix. |
-| [`superoperator_from_choi`](#superoperator_from_choi) | `superoperator_from_choi_f32` | `d, choi, out` | Returns 1. The superoperator of a Choi matrix. |
-| [`choi_from_superoperator`](#choi_from_superoperator) | `choi_from_superoperator_f32` | `d, superop, out` | Returns 1. The Choi matrix of a superoperator. |
-| [`trace_preserving_defect`](#trace_preserving_defect) | `trace_preserving_defect_f32` | `d, choi` | Scalar. The distance of a Choi matrix from trace preservation. |
-| [`unital_defect`](#unital_defect) | `unital_defect_f32` | `d, choi` | Scalar. The distance of a Choi matrix from unitality. |
-| [`choi_from_kraus`](#choi_from_kraus) | `choi_from_kraus_f32` | `d, kraus, out` | Returns 1. The Choi matrix of Kraus operators. |
-| [`superoperator_from_kraus`](#superoperator_from_kraus) | `superoperator_from_kraus_f32` | `d, kraus, out` | Returns 1. The superoperator of Kraus operators. |
-| [`ptm_from_kraus`](#ptm_from_kraus) | `ptm_from_kraus_f32` | `n_qubits, kraus, out, work` | Returns 1. The Pauli transfer matrix of Kraus operators, as reals. |
-| [`kraus_from_choi`](#kraus_from_choi) | `kraus_from_choi_f32` | `d, choi, out, work` | Integer count/dimension. The Kraus operators of a Choi matrix; returns the operator count. |
-| [`stinespring_from_kraus`](#stinespring_from_kraus) | `stinespring_from_kraus_f32` | `d, kraus, out` | Integer count/dimension. The Stinespring isometry of Kraus operators; returns the operator count. |
-| [`kraus_from_stinespring`](#kraus_from_stinespring) | `kraus_from_stinespring_f32` | `d, n, v, out` | Returns 1. The Kraus operators of a Stinespring isometry of `$n` blocks. |
-| [`complementary_channel`](#complementary_channel) | `complementary_channel_f32` | `d, kraus, rho, out, work` | Integer count/dimension. The output matrix of the complementary channel; returns its dimension. |
-| [`density_from_ket`](#density_from_ket) | `density_from_ket_f32` | `d, ket, out` | Returns 1. The outer product of a ket with its conjugate transpose. |
-| [`purity`](#purity) | `purity_f32` | `d, rho` | Scalar. The purity `tr(rho^2)` of a matrix. |
+| [`bloch_vector`](#bloch_vector) | [`bloch_vector_f32`](#bloch_vector) | `rho` | Three-real array reference. The three Bloch coordinates of a qubit matrix. |
+| [`density_from_bloch`](#density_from_bloch) | [`density_from_bloch_f32`](#density_from_bloch) | `r, out` | Returns 1. The qubit matrix of the three Bloch coordinates in the array reference `$r`. |
+| [`pauli_expectation`](#pauli_expectation) | [`pauli_expectation_f32`](#pauli_expectation) | `paulis, rho` | Scalar. The expectation of a Pauli string; the codes are 0 (I), 1 (X), 2 (Y) and 3 (Z). |
+| [`gell_mann_vector`](#gell_mann_vector) | [`gell_mann_vector_f32`](#gell_mann_vector) | `d, rho, out` | Returns 1. The generalized Bloch coordinates of a `$d` by `$d` matrix, `$d * $d - 1` reals. |
+| [`density_from_gell_mann`](#density_from_gell_mann) | [`density_from_gell_mann_f32`](#density_from_gell_mann) | `d, r, out` | Returns 1. The matrix of the generalized Bloch coordinates `$r`. |
+| [`pauli_channel_kraus`](#pauli_channel_kraus) | [`pauli_channel_kraus_f32`](#pauli_channel_kraus) | `px, py, pz, out` | Integer count/dimension. The Kraus operators of a Pauli channel; returns the operator count. |
+| [`generalized_amplitude_damping_kraus`](#generalized_amplitude_damping_kraus) | [`generalized_amplitude_damping_kraus_f32`](#generalized_amplitude_damping_kraus) | `gamma, p, out` | Integer count/dimension. The Kraus operators of generalized amplitude damping; returns the operator count. |
+| [`qubit_channel_kraus`](#qubit_channel_kraus) | [`qubit_channel_kraus_f32`](#qubit_channel_kraus) | `channel, p, out` | Integer count/dimension. The Kraus operators of a named qubit channel (code 0 to 5); returns the operator count. |
+| [`apply_kraus`](#apply_kraus) | [`apply_kraus_f32`](#apply_kraus) | `d, kraus, rho, out, work` | Returns 1. The output matrix of a Kraus channel. |
+| [`depolarize`](#depolarize) | [`depolarize_f32`](#depolarize) | `d, p, rho, out` | Returns 1. The matrix after depolarizing noise. |
+| [`process_fidelity`](#process_fidelity) | [`process_fidelity_f32`](#process_fidelity) | `d, kraus, target` | Scalar. The process fidelity of a channel and a target matrix. |
+| [`average_gate_fidelity`](#average_gate_fidelity) | [`average_gate_fidelity_f32`](#average_gate_fidelity) | `d, kraus, target` | Scalar. The average gate fidelity of a channel and a target matrix. |
+| [`kron`](#kron) | [`kron_f32`](#kron) | `da, a, db, b, out` | Returns 1. The Kronecker product of two matrices. |
+| [`partial_trace`](#partial_trace) | [`partial_trace_f32`](#partial_trace) | `da, db, keep, rho, out` | Returns 1. The partial trace; `$keep` is 0 (keep A) or 1 (keep B). |
+| [`partial_trace_multi`](#partial_trace_multi) | [`partial_trace_multi_f32`](#partial_trace_multi) | `dims, keep, rho, out` | Integer count/dimension. The partial trace of several subsystems; `$keep` has one 0 or 1 for each subsystem. It returns the dimension of the result. |
+| [`permute_subsystems`](#permute_subsystems) | [`permute_subsystems_f32`](#permute_subsystems) | `dims, perm, rho, out` | Returns 1. The matrix with its subsystems in a new order. |
+| [`hermitian_eigenvalues`](#hermitian_eigenvalues) | [`hermitian_eigenvalues_f32`](#hermitian_eigenvalues) | `d, a, values, work` | Returns 1. The eigenvalues of a Hermitian matrix, ascending. |
+| [`hermitian_eigen`](#hermitian_eigen) | [`hermitian_eigen_f32`](#hermitian_eigen) | `d, a, values, vectors, work` | Returns 1. The eigenvalues and the eigenvectors (columns) of a Hermitian matrix. |
+| [`psd_sqrt`](#psd_sqrt) | [`psd_sqrt_f32`](#psd_sqrt) | `d, a, out, work` | Returns 1. The square root of a positive semidefinite matrix. |
+| [`concurrence_pure`](#concurrence_pure) | [`concurrence_pure_f32`](#concurrence_pure) | `psi` | Scalar. The concurrence of a pure two-qubit state. |
+| [`i_concurrence`](#i_concurrence) | [`i_concurrence_f32`](#i_concurrence) | `da, db, psi` | Scalar. The I-concurrence of a pure bipartite state. |
+| [`concurrence`](#concurrence) | [`concurrence_f32`](#concurrence) | `rho, work` | Scalar. The concurrence of a two-qubit matrix. |
+| [`entanglement_of_formation`](#entanglement_of_formation) | [`entanglement_of_formation_f32`](#entanglement_of_formation) | `rho, work` | Scalar. The entanglement of formation of a two-qubit matrix. |
+| [`shannon_entropy`](#shannon_entropy) | [`shannon_entropy_f32`](#shannon_entropy) | `p` | Scalar. The Shannon entropy of a probability list. |
+| [`von_neumann_entropy`](#von_neumann_entropy) | [`von_neumann_entropy_f32`](#von_neumann_entropy) | `d, rho, work` | Scalar. The von Neumann entropy of a matrix. |
+| [`renyi_entropy`](#renyi_entropy) | [`renyi_entropy_f32`](#renyi_entropy) | `d, alpha, rho, work` | Scalar. The Renyi entropy of a matrix. |
+| [`relative_entropy`](#relative_entropy) | [`relative_entropy_f32`](#relative_entropy) | `d, rho, sigma, work` | Scalar. The relative entropy of two matrices. |
+| [`conditional_entropy`](#conditional_entropy) | [`conditional_entropy_f32`](#conditional_entropy) | `da, db, rho, work` | Scalar. The conditional entropy of a bipartite matrix. |
+| [`mutual_information`](#mutual_information) | [`mutual_information_f32`](#mutual_information) | `da, db, rho, work` | Scalar. The mutual information of a bipartite matrix. |
+| [`fidelity`](#fidelity) | [`fidelity_f32`](#fidelity) | `d, rho, sigma, work` | Scalar. The squared Uhlmann fidelity of two matrices. |
+| [`trace_distance`](#trace_distance) | [`trace_distance_f32`](#trace_distance) | `d, rho, sigma, work` | Scalar. The trace distance of two matrices. |
+| [`bures_distance`](#bures_distance) | [`bures_distance_f32`](#bures_distance) | `d, rho, sigma, work` | Scalar. The Bures distance of two matrices. |
+| [`hilbert_schmidt_distance`](#hilbert_schmidt_distance) | [`hilbert_schmidt_distance_f32`](#hilbert_schmidt_distance) | `d, rho, sigma` | Scalar. The Hilbert-Schmidt distance of two matrices. |
+| [`jensen_shannon_divergence`](#jensen_shannon_divergence) | [`jensen_shannon_divergence_f32`](#jensen_shannon_divergence) | `d, rho, sigma, work` | Scalar. The quantum Jensen-Shannon divergence of two matrices, in bits. |
+| [`haar_state`](#haar_state) | [`haar_state_f32`](#haar_state) | `d, normals, out` | Returns 1. A Haar random state from `2 * $d` normal samples. |
+| [`haar_unitary`](#haar_unitary) | [`haar_unitary_f32`](#haar_unitary) | `d, normals, out` | Returns 1. A Haar random unitary from `2 * $d * $d` normal samples. |
+| [`partial_transpose`](#partial_transpose) | [`partial_transpose_f32`](#partial_transpose) | `da, db, which, rho, out` | Returns 1. The partial transpose; `$which` is 0 (A) or 1 (B). |
+| [`negativity`](#negativity) | [`negativity_f32`](#negativity) | `da, db, rho, work` | Scalar. The negativity of a bipartite matrix. |
+| [`log_negativity`](#log_negativity) | [`log_negativity_f32`](#log_negativity) | `da, db, rho, work` | Scalar. The logarithmic negativity of a bipartite matrix, in bits. |
+| [`realign`](#realign) | [`realign_f32`](#realign) | `da, db, rho, out` | Returns 1. The realigned matrix of a bipartite matrix. |
+| [`ccnr_norm`](#ccnr_norm) | [`ccnr_norm_f32`](#ccnr_norm) | `da, db, rho, work` | Scalar. The CCNR norm of a bipartite matrix. |
+| [`superoperator_from_choi`](#superoperator_from_choi) | [`superoperator_from_choi_f32`](#superoperator_from_choi) | `d, choi, out` | Returns 1. The superoperator of a Choi matrix. |
+| [`choi_from_superoperator`](#choi_from_superoperator) | [`choi_from_superoperator_f32`](#choi_from_superoperator) | `d, superop, out` | Returns 1. The Choi matrix of a superoperator. |
+| [`trace_preserving_defect`](#trace_preserving_defect) | [`trace_preserving_defect_f32`](#trace_preserving_defect) | `d, choi` | Scalar. The distance of a Choi matrix from trace preservation. |
+| [`unital_defect`](#unital_defect) | [`unital_defect_f32`](#unital_defect) | `d, choi` | Scalar. The distance of a Choi matrix from unitality. |
+| [`choi_from_kraus`](#choi_from_kraus) | [`choi_from_kraus_f32`](#choi_from_kraus) | `d, kraus, out` | Returns 1. The Choi matrix of Kraus operators. |
+| [`superoperator_from_kraus`](#superoperator_from_kraus) | [`superoperator_from_kraus_f32`](#superoperator_from_kraus) | `d, kraus, out` | Returns 1. The superoperator of Kraus operators. |
+| [`ptm_from_kraus`](#ptm_from_kraus) | [`ptm_from_kraus_f32`](#ptm_from_kraus) | `n_qubits, kraus, out, work` | Returns 1. The Pauli transfer matrix of Kraus operators, as reals. |
+| [`kraus_from_choi`](#kraus_from_choi) | [`kraus_from_choi_f32`](#kraus_from_choi) | `d, choi, out, work` | Integer count/dimension. The Kraus operators of a Choi matrix; returns the operator count. |
+| [`stinespring_from_kraus`](#stinespring_from_kraus) | [`stinespring_from_kraus_f32`](#stinespring_from_kraus) | `d, kraus, out` | Integer count/dimension. The Stinespring isometry of Kraus operators; returns the operator count. |
+| [`kraus_from_stinespring`](#kraus_from_stinespring) | [`kraus_from_stinespring_f32`](#kraus_from_stinespring) | `d, n, v, out` | Returns 1. The Kraus operators of a Stinespring isometry of `$n` blocks. |
+| [`complementary_channel`](#complementary_channel) | [`complementary_channel_f32`](#complementary_channel) | `d, kraus, rho, out, work` | Integer count/dimension. The output matrix of the complementary channel; returns its dimension. |
+| [`density_from_ket`](#density_from_ket) | [`density_from_ket_f32`](#density_from_ket) | `d, ket, out` | Returns 1. The outer product of a ket with its conjugate transpose. |
+| [`purity`](#purity) | [`purity_f32`](#purity) | `d, rho` | Scalar. The purity `tr(rho^2)` of a matrix. |
 
 For dimensions, `1 <= d <= 64`; bipartite basis index is `i*db + k`.
 Partial trace `keep` is 0 for A or 1 for B; partial transpose `which` uses
@@ -252,6 +252,8 @@ Input descriptions that say complex numbers count pairs of Perl numbers.
 A `d*d` complex input needs exactly `2*d*d` Perl numbers.
 A complex entry uses two Perl numbers.
 `n` is the number of Kraus operators.
+`product(dims)` multiplies all entries of the dimensions array.
+For a Pauli transfer matrix, `d = 2**n_qubits`.
 The `_f32` call in each section has the same arguments and limits.
 It rounds inputs to single precision and returns Perl numbers.
 Each example uses the full function name. Its printed result also holds for its `_f32` call.
@@ -801,7 +803,7 @@ Single precision: `partial_trace_f32` with the same arguments.
 | `$db` | integer | none | Dimension of part B. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
 | `$keep` | integer code | none | Subsystem selection. | 0 selects A; 1 selects B. |
 | `$rho` | array reference (complex) | none | Input state matrix. | the joint table, `(da*db)` squared finite complex numbers. |
-| `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*kept_dimension**2` Perl numbers. |
+| `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*kept_dimension**2` Perl numbers. The kept dimension is `da` for `$keep = 0`, or `db` for `$keep = 1`. |
 
 **Result:** Returns integer `1` on success. The table of the kept part, written into `out`, row-major. Unit: none.
 
@@ -844,7 +846,7 @@ Single precision: `partial_trace_multi_f32` with the same arguments.
 | `$dims` | array reference (integer) | none | Subsystem dimensions. | the size of each part, each at least 1, with a product of at most 64. |
 | `$keep` | array reference (integer code) | none | Subsystem selection. | One 0 or 1 per subsystem; 1 keeps it. |
 | `$rho` | array reference (complex) | none | Input state matrix. | the joint table, finite. |
-| `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*kept_dimension**2` Perl numbers. |
+| `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*kept_dimension**2` Perl numbers. The kept dimension is the product of dimensions whose `keep` entry is 1; it is 1 when none are kept. |
 
 **Result:** Returns an integer count or dimension. The size of the kept table, and the table itself in `out`, row-major. Unit: none.
 

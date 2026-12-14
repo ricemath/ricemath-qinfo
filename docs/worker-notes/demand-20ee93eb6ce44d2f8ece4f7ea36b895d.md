@@ -10,3 +10,4 @@ The page checker passes and all 56 example programs execute. Fixing Perl extende
 The focused document test now passes (774 assertions, 6 seconds). Reviewed dimensions, corrected zero-ket errors to InvalidInput, and made the Stinespring layout explicit from the binding contract.
 Verified that all 54 single precision examples give the same displayed output. Adding that check to the document test, with the existing 50-second limit.
 Final content review completed: all examples cover both precisions; the page explains each exception class, code limits, Rust minimum version, and native matrix conventions. Focused checks pass in 10 seconds.
+Final focused check: 936 assertions pass, including both precisions, all required fields, preserved quick start, and the final footer. The full gate has reached the Python binding build; no task-related failures so far.
