@@ -28,3 +28,4 @@ Perl syntax, POD, perlcritic, perltidy, and existing replay tests passed in the 
 Full Perl suite passed: 6 files, 1485 assertions, 21 seconds. MATLAB style, lint, and metrics passed; the full gate is checking the remaining bindings.
 MATLAB replay passed with zero differences, and all MATLAB tests passed. The full gate has reached Excel type, lint, formatting, and binding checks.
 Excel tests passed (19 tests), and the Windows static library built successfully. The full gate is in its final XLL cross-build and validation stage.
+The second gate passed all checks through XLL lint, then Wine failed because /run/user/1000 is read-only. Testing a writable XDG_RUNTIME_DIR under target without changing repository configuration.
