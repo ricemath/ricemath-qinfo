@@ -34,7 +34,7 @@ fn examples(page: &str) -> Vec<(String, String)> {
 }
 
 /// Returns the static library of the C layer, and builds it when it is missing.
-fn library(root: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
+fn library(root: &Path) -> Result<PathBuf, Box<dyn core::error::Error>> {
     let name = "libricemath_qinfo_capi.a";
     for profile in ["release", "debug"] {
         let path = root.join("target").join(profile).join(name);
@@ -52,7 +52,7 @@ fn library(root: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn std::error::Error>> {
+fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn core::error::Error>> {
     // Given each example of docs/c-api.md, when it is compiled and run, then its output is the block after it.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let page = std::fs::read_to_string(root.join("docs/c-api.md"))?;
