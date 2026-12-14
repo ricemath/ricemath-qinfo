@@ -193,3 +193,11 @@ for my $row (@TABLE) {
 
 1;
 
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Qinfo - quantum information functions; see the Qinfo.pod file
+
+=cut
