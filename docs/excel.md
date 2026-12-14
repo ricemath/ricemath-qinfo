@@ -63,7 +63,7 @@ Numbers print with 12 significant digits. Semicolons separate spilled rows in th
 console table. The invalid dimension produces `#NUM!`. The final row deliberately
 calls an unknown dispatcher function to demonstrate `#VALUE!` through the same mapper;
 it is an engine fault demonstration, not a worksheet formula to enter.
-The output below is captured from the module, not a reference fixture.
+The output below is captured from the module, not an independent reference value.
 
 <!-- expected output of excel/examples/example.ts -->
 

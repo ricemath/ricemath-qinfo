@@ -187,7 +187,7 @@ Report a problem on the [issues page](https://github.com/ricemath/ricemath-qinfo
 
 ## Technical notes
 
-### Build
+#### Build
 
 Run from the repository root on a host with cargo, Python 3, mingw-w64,
 the Rust `x86_64-pc-windows-gnu` target and Wine already installed:
@@ -212,7 +212,7 @@ There is no signing step or certificate placeholder. Missing cross-build
 prerequisites cause the gate to report skipped XLL steps; a green gate with those
 skips does not establish that the XLL was built or tested.
 
-### The declarations
+#### The declarations
 
 `excel-xll/src/xll_abi.h` contains the project's own interface declarations,
 written in its own text from the public reference. No Microsoft SDK file is
@@ -224,7 +224,7 @@ The `_Static_assert` checks pin 64-bit pointers, `sizeof(XLOPER12) == 32` and
 registration through the real DLL. These layout checks target 64-bit Windows;
 they do not establish compatibility with 32-bit Excel.
 
-### Lint and tests
+#### Lint and tests
 
 The gate's GCC flags include C11, `-O2`, `-Wall -Wextra -Wpedantic -Werror`,
 `-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes`,
