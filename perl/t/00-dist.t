@@ -33,8 +33,9 @@ while ( my $line = <$fh> ) {
 close $fh or croak "close: $!";
 
 # Build products of a local make run are not part of the dist.
-my @missing = grep { !$listed{$_} }
-    grep { !m{^(?:blib|pm_to_blib|Makefile(?:\.old)?$|MYMETA|META[.](?:yml|json)$)}msx } sort keys %on_disk;
+my $product = qr{^(?:blib|pm_to_blib|Makefile(?:\.old)?$|MYMETA)}msx;
+my $meta    = qr{^META[.](?:yml|json)$}msx;
+my @missing = grep { !$listed{$_} } grep { !m{$product}msx && !m{$meta}msx } sort keys %on_disk;
 is( \@missing, [], 'every file of perl/ is in MANIFEST' );
 
 my @dangling = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
