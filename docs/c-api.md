@@ -89,6 +89,31 @@ code=257 kind=invalid_input position=0 field=d reason=must be in 1 ..= MAX_DIM
 ```
 
 
+## Prebuilt archives
+
+Prebuilt C archives are on GitHub Releases: https://github.com/ricemath/ricemath-qinfo/releases
+
+Each archive is named `ricemath-qinfo-capi-<version>-<target>.tar.gz`.
+On Windows, the name ends in `.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds `include/ricemath_qinfo.h`, the shared and static libraries in `lib/`, and the license files.
+
+Each release has a `SHA256SUMS.txt` file.
+Download it with the archives.
+Run this command to verify them:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Functions
 
 Each name links to its section. The sections follow the same order.
