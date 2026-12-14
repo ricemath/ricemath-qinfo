@@ -7,6 +7,20 @@ use crate::error::Error;
 pub(crate) const CHUNK: usize = 64;
 
 /// The name of the kernel in use.
+///
+/// # Usage
+///
+/// Call it to see which kernel the batch functions use. It is `"scalar"` in this version.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_qinfo::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// - [`bloch_vector_batch`](crate::batch::bloch_vector_batch): a batch function.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"

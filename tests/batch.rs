@@ -139,9 +139,15 @@ fn fixture_lanes_f32() {
 fn bad_value_in_one_lane_only() {
     // Given 65 lanes with a NaN or an infinity in one lane, when run, then only that lane fails.
     let rows = fixture_rows::<f64>("density_from_bloch", 3);
-    let good = rows.iter().filter(|r| r.iter().all(|v| v.is_finite())).count();
+    let good = rows
+        .iter()
+        .filter(|r| r.iter().all(|v| v.is_finite()))
+        .count();
     assert!(good >= 1);
-    let base: Vec<Vec<f64>> = rows.into_iter().filter(|r| r.iter().all(|v| v.is_finite())).collect();
+    let base: Vec<Vec<f64>> = rows
+        .into_iter()
+        .filter(|r| r.iter().all(|v| v.is_finite()))
+        .collect();
     for bad in [f64::NAN, f64::INFINITY] {
         let mut flat = lanes(&base, 65);
         flat[3 * 30 + 1] = bad;
@@ -168,25 +174,63 @@ fn length_errors_write_nothing() {
     let mut status = vec![Ok(()); 3];
     let rho = common::zeros::<f64>(12);
     let mut out = vec![7.0; 9];
-    let cases = [(11, 9, "rho", 11), (13, 9, "rho", 13), (12, 8, "out", 8), (12, 10, "out", 10)];
+    let cases = [
+        (11, 9, "rho", 11),
+        (13, 9, "rho", 13),
+        (12, 8, "out", 8),
+        (12, 10, "out", 10),
+    ];
     for (rho_len, out_len, name, got) in cases {
         let padded = common::zeros::<f64>(13);
         let mut wide = vec![7.0; 10];
         let r = bloch_vector_batch(&padded[..rho_len], &mut wide[..out_len], &mut status);
-        assert!(matches!(r, Err(BatchError::Length { name: n, got: g, .. }) if n == name && g == got));
+        assert!(
+            matches!(r, Err(BatchError::Length { name: n, got: g, .. }) if n == name && g == got)
+        );
         assert!(wide.iter().all(|v| *v == 7.0));
     }
     let mut dens = common::zeros::<f64>(12);
     let err = density_from_bloch_batch(&[0.0; 8], &mut dens, &mut status);
-    assert_eq!(err, Err(BatchError::Length { name: "r", expected: 9, got: 8 }));
+    assert_eq!(
+        err,
+        Err(BatchError::Length {
+            name: "r",
+            expected: 9,
+            got: 8
+        })
+    );
     let err = density_from_bloch_batch(&[0.0; 9], &mut dens[..11], &mut status);
-    assert_eq!(err, Err(BatchError::Length { name: "out", expected: 12, got: 11 }));
+    assert_eq!(
+        err,
+        Err(BatchError::Length {
+            name: "out",
+            expected: 12,
+            got: 11
+        })
+    );
     let mut one = vec![7.0; 2];
     let err = concurrence_pure_batch(&rho, &mut one, &mut status);
-    assert_eq!(err, Err(BatchError::Length { name: "out", expected: 3, got: 2 }));
+    assert_eq!(
+        err,
+        Err(BatchError::Length {
+            name: "out",
+            expected: 3,
+            got: 2
+        })
+    );
     let err = concurrence_pure_batch(&rho[..8], &mut out[..3], &mut status);
-    assert_eq!(err, Err(BatchError::Length { name: "psi", expected: 12, got: 8 }));
+    assert_eq!(
+        err,
+        Err(BatchError::Length {
+            name: "psi",
+            expected: 12,
+            got: 8
+        })
+    );
     assert!(one.iter().all(|v| *v == 7.0));
-    assert!(dens.iter().all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0));
+    assert!(
+        dens.iter()
+            .all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0)
+    );
     assert_eq!(batch_kernel(), "scalar");
 }

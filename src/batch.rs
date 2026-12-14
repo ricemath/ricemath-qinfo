@@ -41,7 +41,10 @@ impl fmt::Display for BatchError {
             expected,
             got,
         } = self;
-        write!(f, "batch argument {name}: length {got}, expected {expected}")
+        write!(
+            f,
+            "batch argument {name}: length {got}, expected {expected}"
+        )
     }
 }
 
@@ -54,7 +57,7 @@ fn check_len(
     lanes: usize,
     stride: usize,
 ) -> Result<(), BatchError> {
-    let expected = lanes.checked_mul(stride).unwrap_or(usize::MAX);
+    let expected = lanes.saturating_mul(stride);
     if len == expected {
         Ok(())
     } else {
@@ -69,6 +72,10 @@ fn check_len(
 /// [`bloch_vector`] for many qubit matrices.
 ///
 /// `rho` holds 4 entries for each lane, and `out` holds 3 values for each lane.
+///
+/// # Usage
+///
+/// Use it for many qubit matrices in one call. The values have the units and the meaning of the scalar function.
 ///
 /// # Errors
 ///
@@ -87,6 +94,11 @@ fn check_len(
 /// assert!(status[0].is_ok() && out[0] > 0.99);
 /// # Ok::<(), ricemath_qinfo::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`bloch_vector`]: the scalar function, which defines each lane.
+/// - [`batch_kernel`]: the name of the kernel in use.
 pub fn bloch_vector_batch<T: Float>(
     rho: &[Complex<T>],
     out: &mut [T],
@@ -108,6 +120,10 @@ pub fn bloch_vector_batch<T: Float>(
 ///
 /// `r` holds 3 values for each lane, and `out` holds 4 entries for each lane.
 ///
+/// # Usage
+///
+/// Use it for many Bloch vectors in one call. The values have the units and the meaning of the scalar function.
+///
 /// # Errors
 ///
 /// [`BatchError::Length`] when `r` has not `3 * status.len()` values, or `out` has not
@@ -124,6 +140,11 @@ pub fn bloch_vector_batch<T: Float>(
 /// assert!(status[0].is_ok() && out[0].re > 0.99);
 /// # Ok::<(), ricemath_qinfo::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`density_from_bloch`]: the scalar function, which defines each lane.
+/// - [`batch_kernel`]: the name of the kernel in use.
 pub fn density_from_bloch_batch<T: Float>(
     r: &[T],
     out: &mut [Complex<T>],
@@ -144,6 +165,10 @@ pub fn density_from_bloch_batch<T: Float>(
 ///
 /// `psi` holds 4 amplitudes for each lane, and `out` holds 1 value for each lane.
 ///
+/// # Usage
+///
+/// Use it for many two-qubit kets in one call. The values have the units and the meaning of the scalar function.
+///
 /// # Errors
 ///
 /// [`BatchError::Length`] when `psi` has not `4 * status.len()` entries, or `out` has not
@@ -161,6 +186,11 @@ pub fn density_from_bloch_batch<T: Float>(
 /// assert!((out[0] - 1.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_qinfo::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`concurrence_pure`]: the scalar function, which defines each lane.
+/// - [`batch_kernel`]: the name of the kernel in use.
 pub fn concurrence_pure_batch<T: Float>(
     psi: &[Complex<T>],
     out: &mut [T],
