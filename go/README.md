@@ -75,7 +75,7 @@ func main() {
 
 ```text
 true true
-ERRTEXT
+invalid input rho: has the wrong length
 ```
 
 ## Functions
@@ -179,6 +179,8 @@ Bloch: 1 0 0
   | `r` | `[3]T` | none | three finite real numbers (x, y, z), without units. | A normal state has a length of at most 1, but the function does not check this. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `r`: three finite real numbers (x, y, z), without units. A normal state has a length of at most 1, but the function does not check this. `out`: room for at least 4 complex numbers.
+
 - **Result:** `error`. The 4 entries of the 2 by 2 density matrix, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). a number of `r` is not finite, or `out` has fewer than 4 entries. Correct the input that the error names.
 - **Example:**
@@ -239,6 +241,8 @@ Expectation of Z: 0.5
   | `rho` | `[]Complex[T]` | none | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | Finite values only. |
   | `out` | `[]T` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the dimension, from 2 to 64. `rho`: the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. `out`: room for `d*d-1` real numbers.
+
 - **Result:** `error`. `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. Correct the input that the error names.
 - **Example:**
@@ -270,6 +274,8 @@ Vector: [0 0 0.5]
   | `r` | `[]T` | none | `d*d-1` finite real numbers, without units. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the dimension, from 2 to 64. `r`: `d*d-1` finite real numbers, without units. `out`: room for `d*d` complex numbers.
+
 - **Result:** `error`. The density matrix with trace 1, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. Correct the input that the error names.
 - **Example:**
@@ -300,6 +306,8 @@ Density: [{0.75 0} {0 -0} {0 0} {0.25 0}]
   | `p` | `T` | none | the strength of the noise, without units, from 0 to 1. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `channel`: the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). `p`: the strength of the noise, without units, from 0 to 1. `out`: room for at least 16 complex numbers.
+
 - **Result:** `(int, error)`. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the input that the error names.
 - **Example:**
@@ -329,10 +337,12 @@ K1: [{0 0} {0.316228 0} {0.316228 0} {0 0}]
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `px` | `T` | none | See the call. | Finite values only. |
-  | `py` | `T` | none | See the call. | Finite values only. |
+  | `px` | `T` | none | See the input notes below the table. | Finite values only. |
+  | `py` | `T` | none | See the input notes below the table. | Finite values only. |
   | `pz` | `T` | none | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `px`, `py`, `pz`: the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. `out`: room for 16 complex numbers.
 
 - **Result:** `(int, error)`. The number of operators (4). They are written into `out`, each as 4 numbers.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. Correct the input that the error names.
@@ -365,6 +375,8 @@ K0: [{0.921954 0} {0 0} {0 0} {0.921954 0}]
   | `gamma` | `T` | none | the damping, without units, from 0 to 1. | Finite values only. |
   | `p` | `T` | none | the share of the first level in the final state, without units, from 0 to 1. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `gamma`: the damping, without units, from 0 to 1. `p`: the share of the first level in the final state, without units, from 0 to 1. `out`: room for 16 complex numbers.
 
 - **Result:** `(int, error)`. The number of operators (4). They are written into `out`, each as 4 numbers.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the input that the error names.
@@ -399,6 +411,8 @@ K0: [{0.707107 0} {0 0} {0 0} {0.591608 0}]
   | `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension, from 1 to 64. `kraus`: the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. `rho`: the state, `d*d` finite complex numbers. `out`: room for `d*d` entries. `work`: work space of at least `d*d` entries.
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite, or `out` or `work` is too short. Correct the input that the error names.
@@ -438,6 +452,8 @@ State: [{0.9 0} {0 0} {0 0} {0.1 0}]
   | `p` | `T` | none | the share of noise, without units, from 0 to 1. | 0 keeps the state and 1 gives the fully mixed state. |
   | `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension, from 1 to 64. `p`: the share of noise, without units, from 0 to 1. 0 keeps the state and 1 gives the fully mixed state. `rho`: the state, `d*d` finite complex numbers. `out`: room for `d*d` entries.
 
 - **Result:** `error`. The new table, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the input that the error names.
@@ -503,9 +519,11 @@ Process fidelity: 0.9
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `d` | `int` | none | See the call. | Finite values only. |
-  | `kraus` | `[]Complex[T]` | none | See the call. | Finite values only. |
-  | `target` | `[]Complex[T]` | none | See the call. | Finite values only. |
+  | `d` | `int` | none | See the input notes below the table. | Finite values only. |
+  | `kraus` | `[]Complex[T]` | none | See the input notes below the table. | Finite values only. |
+  | `target` | `[]Complex[T]` | none | See the input notes below the table. | Finite values only. |
+
+  Input notes: The same as `process_fidelity`: `d`, `kraus` and `target`.
 
 - **Result:** `(T, error)`. One real number, without units. 1 means a perfect gate.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). the same inputs are wrong as for `process_fidelity`. Correct the input that the error names.
@@ -540,11 +558,13 @@ Average gate fidelity: 0.933333
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `da` | `int` | none | See the call. | Finite values only. |
-  | `a` | `[]Complex[T]` | none | See the call. | Finite values only. |
+  | `da` | `int` | none | See the input notes below the table. | Finite values only. |
+  | `a` | `[]Complex[T]` | none | See the input notes below the table. | Finite values only. |
   | `db` | `int` | none | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. `a`, |
   | `b` | `[]Complex[T]` | none | the two tables, row-major, finite. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `da`, `db`: the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. `a`, `b`: the two tables, row-major, finite. `out`: room for `(da*db)` squared entries.
 
 - **Result:** `error`. The joint table, written into `out`, row-major. The first system is the most significant.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite, or `out` is too short. Correct the input that the error names.
@@ -613,6 +633,8 @@ Kept: [{0.5 0} {0 0} {0 0} {0.5 0}]
   | `rho` | `[]Complex[T]` | none | the joint table, finite. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `dims`: the size of each part, each at least 1, with a product of at most 64. `keep`: one yes or no for each part. `rho`: the joint table, finite. `out`: room for the kept table.
+
 - **Result:** `(int, error)`. The size of the kept table, and the table itself in `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the input that the error names.
 - **Example:**
@@ -648,6 +670,8 @@ Kept: [{0.5 0} {0 0} {0 0} {0.5 0}]
   | `rho` | `[]Complex[T]` | none | the table, finite. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `dims`: the size of each part, each at least 1, with a product of at most 64. `perm`: the new order. Output part `s` is input part `perm[s]`. `rho`: the table, finite. `out`: room for the table.
+
 - **Result:** `error`. The reordered table, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the input that the error names.
 - **Example:**
@@ -678,6 +702,8 @@ Diagonal: 0.5 0 0.5 0
   | --- | --- | --- | --- | --- |
   | `rho` | `[]Complex[T]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Finite values only. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `rho`: the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. `work`: work space of at least 64 entries.
 
 - **Result:** `(T, error)`. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the input that the error names.
@@ -737,9 +763,11 @@ Concurrence: 1
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `da` | `int` | none | See the call. | Finite values only. |
+  | `da` | `int` | none | See the input notes below the table. | Finite values only. |
   | `db` | `int` | none | the sizes of the two parts, at least 1. | Finite values only. |
   | `psi` | `[]Complex[T]` | none | the ket, `da*db` finite complex numbers. | Finite values only. |
+
+  Input notes: `da`, `db`: the sizes of the two parts, at least 1. `psi`: the ket, `da*db` finite complex numbers.
 
 - **Result:** `(T, error)`. One real number, without units.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Correct the input that the error names.
@@ -770,6 +798,8 @@ I-concurrence: 1
   | --- | --- | --- | --- | --- |
   | `rho` | `[]Complex[T]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | Finite values only. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `rho`: the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. `work`: work space of at least 64 entries.
 
 - **Result:** `(T, error)`. One real number from 0 to 1, in bits.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the input that the error names.
@@ -903,8 +933,10 @@ Bures distance: 0.765367
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
   | `d` | `int` | none | the dimension, from 1 to 64. | `rho`, |
-  | `rho` | `[]Complex[T]` | none | See the call. | Finite values only. |
+  | `rho` | `[]Complex[T]` | none | See the input notes below the table. | Finite values only. |
   | `sigma` | `[]Complex[T]` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | Finite values only. |
+
+  Input notes: `d`: the dimension, from 1 to 64. `rho`, `sigma`: two Hermitian tables, `d*d` finite complex numbers each, without units.
 
 - **Result:** `(T, error)`. One real number, 0 or more. 0 means that the tables are equal.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the input that the error names.
@@ -974,6 +1006,8 @@ Jensen-Shannon divergence: 0.600876 bits
   | `vectors` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers. `values`: room for `d` real numbers. `vectors`: room for `d*d` entries. `work`: work space of at least `d*d` entries.
+
 - **Result:** `error`. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. Correct the input that the error names.
 - **Example:**
@@ -1009,6 +1043,8 @@ Vectors: [{0 0} {1 0} {1 0} {0 0}]
   | `values` | `[]T` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers, row-major. `values`: room for `d` real numbers. `work`: work space of at least `d*d` entries.
+
 - **Result:** `error`. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. Correct the input that the error names.
 - **Example:**
@@ -1041,6 +1077,8 @@ Eigenvalues: [0 1]
   | `a` | `[]Complex[T]` | none | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers, positive semidefinite. `out`: room for `d*d` entries. `work`: work space of at least `2*d*d` entries.
 
 - **Result:** `error`. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the input that the error names.
@@ -1102,6 +1140,8 @@ Entropy: 1.5 bits
   | `rho` | `[]Complex[T]` | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | Finite values only. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the size, from 1 to 64. `rho`: the density matrix, `d*d` finite complex numbers, Hermitian, without units. `work`: work space of at least `d*d` entries.
+
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the input that the error names.
 - **Example:**
@@ -1134,6 +1174,8 @@ Entropy: 1 bits
   | `alpha` | `T` | none | the setting, finite and more than 0, without units. | Finite values only. |
   | `rho` | `[]Complex[T]` | none | the density matrix, `d*d` finite complex numbers, Hermitian. | Finite values only. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the size, from 1 to 64. `alpha`: the setting, finite and more than 0, without units. `rho`: the density matrix, `d*d` finite complex numbers, Hermitian. `work`: work space of at least `d*d` entries.
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the input that the error names.
@@ -1231,10 +1273,12 @@ Conditional entropy: -1 bits
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `da` | `int` | none | See the call. | Finite values only. |
-  | `db` | `int` | none | See the call. | Finite values only. |
-  | `rho` | `[]Complex[T]` | none | See the call. | Finite values only. |
+  | `da` | `int` | none | See the input notes below the table. | Finite values only. |
+  | `db` | `int` | none | See the input notes below the table. | Finite values only. |
+  | `rho` | `[]Complex[T]` | none | See the input notes below the table. | Finite values only. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: The same as `conditional_entropy`: `da`, `db`, `rho` and `work`.
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). the same inputs are wrong as for `conditional_entropy`. Correct the input that the error names.
@@ -1269,6 +1313,8 @@ Mutual information: 2 bits
   | `normals` | `[]T` | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the dimension, from 1 to 64. `normals`: exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. `out`: room for `d` complex numbers.
+
 - **Result:** `error`. A ket of length 1, written into `out`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short, or all the numbers are zero. Correct the input that the error names.
 - **Example:**
@@ -1299,6 +1345,8 @@ State: [{0.192847 -0.771389} {0.514259 0.321412}]
   | `d` | `int` | none | the dimension, from 1 to 64. | Finite values only. |
   | `normals` | `[]T` | none | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension, from 1 to 64. `normals`: exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. `out`: room for `d*d` complex numbers.
 
 - **Result:** `error`. A unitary table, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed. Correct the input that the error names.
@@ -1395,10 +1443,12 @@ Negativity: 0.5
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `da` | `int` | none | See the call. | Finite values only. |
-  | `db` | `int` | none | See the call. | Finite values only. |
-  | `rho` | `[]Complex[T]` | none | See the call. | Finite values only. |
+  | `da` | `int` | none | See the input notes below the table. | Finite values only. |
+  | `db` | `int` | none | See the input notes below the table. | Finite values only. |
+  | `rho` | `[]Complex[T]` | none | See the input notes below the table. | Finite values only. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: The same as `negativity`: `da`, `db`, `rho` and `work`.
 
 - **Result:** `(T, error)`. One real number, 0 or more, in bits.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. Correct the input that the error names.
@@ -1462,10 +1512,12 @@ Entries 0, 5, 10, 15: 0.5 0.5 0.5 0.5
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `da` | `int` | none | See the call. | Finite values only. |
-  | `db` | `int` | none | See the call. | Finite values only. |
+  | `da` | `int` | none | See the input notes below the table. | Finite values only. |
+  | `db` | `int` | none | See the input notes below the table. | Finite values only. |
   | `rho` | `[]Complex[T]` | none | as for `realign`. | Finite values only. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `da`, `db`, `rho`: as for `realign`. `work`: work space of at least `da*da*db*db + 2*da` to the fourth power entries.
 
 - **Result:** `(T, error)`. One real number, 0 or more, without units.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. Correct the input that the error names.
@@ -1499,6 +1551,8 @@ CCNR norm: 2
   | `d` | `int` | none | the dimension, from 1 to 8. | Finite values only. |
   | `choi` | `[]Complex[T]` | none | `d` to the fourth power finite complex numbers. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension, from 1 to 8. `choi`: `d` to the fourth power finite complex numbers. `out`: room for the same number of entries.
 
 - **Result:** `error`. The superoperator, written into `out`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. Correct the input that the error names.
@@ -1534,6 +1588,8 @@ Diagonal: 1 1 1 1
   | `d` | `int` | none | the dimension, from 1 to 8. | Finite values only. |
   | `superop` | `[]Complex[T]` | none | `d` to the fourth power finite complex numbers. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension, from 1 to 8. `superop`: `d` to the fourth power finite complex numbers. `out`: room for the same number of entries.
 
 - **Result:** `error`. The Choi matrix, written into `out`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. Correct the input that the error names.
@@ -1642,6 +1698,8 @@ Unital defect: 0.000000
   | `kraus` | `[]Complex[T]` | none | the operators, each `d*d` finite complex numbers, row-major. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the dimension, from 1 to 8 (`d*d` at most 64). `kraus`: the operators, each `d*d` finite complex numbers, row-major. `out`: room for `d` to the fourth power entries.
+
 - **Result:** `error`. The Choi matrix, written into `out`, row-major. It is not divided by `d`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the input that the error names.
 - **Example:**
@@ -1673,6 +1731,8 @@ Entries 0, 3, 12, 15: 1 1 1 1
   | `kraus` | `[]Complex[T]` | none | the operators, each `d*d` finite complex numbers, row-major. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the dimension, from 1 to 8 (`d*d` at most 64). `kraus`: the operators, each `d*d` finite complex numbers, row-major. `out`: room for `d` to the fourth power entries.
+
 - **Result:** `error`. The table, written into `out`, row-major. It works on a state that is stored column by column.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the input that the error names.
 - **Example:**
@@ -1700,10 +1760,12 @@ Diagonal: 1 1 1 1
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `nQubits` | `int` | none | See the call. | Finite values only. |
+  | `nQubits` | `int` | none | See the input notes below the table. | Finite values only. |
   | `kraus` | `[]Complex[T]` | none | the operators, each `2^n` by `2^n` finite complex numbers. | Finite values only. |
   | `out` | `[]T` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `n_qubits`: the number of qubits, from 1 to 3. `kraus`: the operators, each `2^n` by `2^n` finite complex numbers. `out`: room for `d` to the fourth power real numbers, with `d` = 2 to the power `n_qubits`. `work`: work space of `3*d*d` entries.
 
 - **Result:** `error`. The real table, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite, or `out` or `work` is too short. Correct the input that the error names.
@@ -1737,6 +1799,8 @@ Diagonal: 1 1 1 1
   | `choi` | `[]Complex[T]` | none | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension, from 1 to 8 (`d*d` at most 64). `choi`: the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. `out`: room for `d` to the fourth power entries. `work`: work space of twice that size.
 
 - **Result:** `(int, error)`. The number of operators, and the operators in `out`. The operators are not unique.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the input that the error names.
@@ -1774,6 +1838,8 @@ Operators: 1
   | `d` | `int` | none | the dimension. | Finite values only. |
   | `kraus` | `[]Complex[T]` | none | the operators, each `d*d` finite complex numbers. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension. `kraus`: the operators, each `d*d` finite complex numbers. `out`: room for one entry for each entry of `kraus`.
 
 - **Result:** `(int, error)`. The number of operators, and the tall table in `out`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. Correct the input that the error names.
@@ -1814,6 +1880,8 @@ Top block: [{0.948683 0} {0 0} {0 0} {0.316228 0}]
   | `v` | `[]Complex[T]` | none | the tall table, `n*d` by `d`, finite. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
 
+  Input notes: `d`: the dimension. `n`: the number of operators. `v`: the tall table, `n*d` by `d`, finite. `out`: room for `n*d*d` entries.
+
 - **Result:** `error`. The `n` operators, written into `out`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. Correct the input that the error names.
 - **Example:**
@@ -1846,6 +1914,8 @@ Operator: [{1 0} {0 0} {0 0} {1 0}]
   | `rho` | `[]Complex[T]` | none | the state, `d*d` finite complex numbers. | Finite values only. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
   | `work` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension. `kraus`: the operators, finite. `rho`: the state, `d*d` finite complex numbers. `out`: room for `n*n` entries, with `n` the number of operators. `work`: work space of `n*d*d` entries.
 
 - **Result:** `(int, error)`. The number of operators `n`, and the `n` by `n` table in `out`.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). an input is not valid, or `out` or `work` is too short. Correct the input that the error names.
@@ -1886,6 +1956,8 @@ State: [{0.9 0} {0 0} {0 0} {0.1 0}]
   | `d` | `int` | none | the dimension, from 1 to 64. | Finite values only. |
   | `ket` | `[]Complex[T]` | none | exactly `d` finite complex numbers, without units. | Make the length 1 first if you want trace 1. |
   | `out` | `[]Complex[T]` | none | A slice that you give. The function writes its result or its work values here. | Long enough for the result. The error names the slice if it is too short. |
+
+  Input notes: `d`: the dimension, from 1 to 64. `ket`: exactly `d` finite complex numbers, without units. Make the length 1 first if you want trace 1. `out`: room for `d*d` entries.
 
 - **Result:** `error`. The density matrix, written into `out`, row-major.
 - **Errors:** The function returns `ErrInvalidInput` (`*InvalidInputError`) or `ErrNoValue` (`*NoValueError`). `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite, or `out` is too short. Correct the input that the error names.
