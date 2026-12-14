@@ -34,38 +34,37 @@ fn examples(page: &str) -> Vec<(String, String)> {
 }
 
 /// Returns the static library of the C layer, and builds it when it is missing.
-fn library(root: &Path) -> PathBuf {
+fn library(root: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
     let name = "libricemath_qinfo_capi.a";
     for profile in ["release", "debug"] {
         let path = root.join("target").join(profile).join(name);
         if path.is_file() {
-            return path;
+            return Ok(path);
         }
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let status = Command::new(cargo)
         .args(["build", "--offline", "-p", "ricemath-qinfo-capi"])
         .current_dir(root)
-        .status()
-        .expect("run cargo");
+        .status()?;
     assert!(status.success(), "cargo build failed");
-    root.join("target").join("debug").join(name)
+    Ok(root.join("target").join("debug").join(name))
 }
 
 #[test]
-fn page_examples_print_what_the_page_shows() {
+fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn std::error::Error>> {
     // Given each example of docs/c-api.md, when it is compiled and run, then its output is the block after it.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("read docs/c-api.md");
+    let page = std::fs::read_to_string(root.join("docs/c-api.md"))?;
     let list = examples(&page);
     assert!(list.len() >= 56, "found {} examples", list.len());
-    let lib = library(&root);
+    let lib = library(&root)?;
     let dir = std::env::temp_dir().join(format!("rm_qinfo_page_{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp dir");
+    std::fs::create_dir_all(&dir)?;
     for (n, (code, want)) in list.iter().enumerate() {
         let src = dir.join(format!("ex{n}.c"));
         let exe = dir.join(format!("ex{n}"));
-        std::fs::write(&src, format!("{code}\n")).expect("write source");
+        std::fs::write(&src, format!("{code}\n"))?;
         let build = Command::new("cc")
             .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
             .arg(root.join("capi/include"))
@@ -73,18 +72,18 @@ fn page_examples_print_what_the_page_shows() {
             .arg(&lib)
             .args(["-ldl", "-lpthread", "-lm", "-o"])
             .arg(&exe)
-            .output()
-            .expect("run cc");
+            .output()?;
         assert!(
             build.status.success(),
             "example {n} does not compile:\n{code}\n{}",
             String::from_utf8_lossy(&build.stderr)
         );
-        let run = Command::new(&exe).output().expect("run example");
+        let run = Command::new(&exe).output()?;
         let got = String::from_utf8_lossy(&run.stdout);
         assert_eq!(got.trim_end(), want.trim_end(), "example {n}:\n{code}");
     }
     let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
 }
 
 #[test]
