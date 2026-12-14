@@ -19,9 +19,13 @@ sub read_text {
 my $root     = File::Spec->catdir( $FindBin::Bin, '..', '..' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
 ok( -f $doc_path, 'Perl document exists' ) or bail_out('Perl document is missing');
-my $doc      = read_text($doc_path);
-my @examples = $doc      =~ m{^```perl\n(.*?)^```\n\s*(?:<!--[^\n]*-->\n)?```text\n(.*?)^```$}gmsx;
-my $blocks   = () = $doc =~ m{^```perl$}gmsx;
+my $doc        = read_text($doc_path);
+my $perl_block = qr/^```perl\n(.*?)^```\n/msx;
+my $text_block = qr/\s*```text\n(.*?)^```$/msx;
+my @examples   = $doc =~ m{$perl_block$text_block}gmsx;
+my $script     = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+is( $examples[0], read_text($script), 'quick start preserves the example script' );
+my $blocks = () = $doc =~ m{^```perl$}gmsx;
 is( scalar @examples, 2 * $blocks, 'every Perl example has expected output' );
 ok( $blocks >= 56, 'quick starts and all function examples exist' );
 {
@@ -43,7 +47,9 @@ ok( $blocks >= 56, 'quick starts and all function examples exist' );
 for my $name (@Math::RiceMath::Qinfo::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/msx, "document names export $name" );
     next if $name =~ m{_f32\z}msx;
-    my ($section) = $doc =~ m{^###[ ][\x60]?\Q$name\E[\x60]?\n(.*?)(?=^###[ ]|^##[ ]|\z)}gmsx;
+    my $start     = qr/^\#{3}[ ]\Q$name\E\n/msx;
+    my $body      = qr/(.*?)(?=^\#|\z)/msx;
+    my ($section) = $doc =~ m{$start$body}msx;
     ok( defined $section, "section for $name" );
     for my $label ( 'In plain words', qw(Call Inputs Result Errors Example Method) ) {
         like( $section // q{}, qr/\*\*\Q$label\E:\*\*/msx, "$name has $label" );
@@ -61,9 +67,9 @@ for my $heading (
     'Technical notes'
     )
 {
-    like( $doc, qr/^##[ ]\Q$heading\E$/msx, "page has $heading" );
+    like( $doc, qr/^\#{2}[ ]\Q$heading\E$/msx, "page has $heading" );
 }
-like( $doc, qr/<!-- user-page -->\s*\z/msx, 'user footer ends the page' );
+like( $doc, qr/<!--[ ]user-page[ ]-->\s*\z/msx, 'user footer ends the page' );
 
 done_testing;
 

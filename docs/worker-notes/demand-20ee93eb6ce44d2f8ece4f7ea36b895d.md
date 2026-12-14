@@ -6,3 +6,4 @@ Expanded the document test first; it fails on missing sections and examples, as 
 - 2026-12-14T00:15:29Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-20ee93eb6ce44d2f8ece4f7ea36b895d.md, perl/t/20-docs.t.
 Built the page from the shared descriptions and binding signatures, with outputs captured by running the Perl calls rather than typed values. The expanded test covers all 54 function pairs.
 All documented calls run successfully. Correcting section-matching whitespace in the test and clarifying inherited limits and NoValue cases. The full gate is running.
+The page checker passes and all 56 example programs execute. Fixing Perl extended-regex heading escapes and splitting patterns to meet perlcritic without lint exceptions.
