@@ -19,7 +19,9 @@ sub read_text {
 my $root     = File::Spec->catdir( $FindBin::Bin, '..', '..' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
 ok( -f $doc_path, 'Perl document exists' ) or bail_out('Perl document is missing');
-my $doc            = read_text($doc_path);
+my $doc = read_text($doc_path);
+
+# Given page examples, when each runs in both number precisions, then its printed output matches.
 my $perl_block     = qr/^```perl\n(.*?)^```\n/msx;
 my $text_block     = qr/\s*```text\n(.*?)^```$/msx;
 my @examples       = $doc =~ m{$perl_block$text_block}gmsx;
@@ -52,6 +54,8 @@ ok( $blocks >= 56, 'quick starts and all function examples exist' );
     }
     alarm 0;
 }
+
+# Given public exports, when the page is read, then every function has the required user fields.
 for my $name (@Math::RiceMath::Qinfo::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/msx, "document names export $name" );
     next if $name =~ m{_f32\z}msx;

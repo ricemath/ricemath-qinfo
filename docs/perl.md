@@ -10,7 +10,7 @@ The source is in this repository. It is not on CPAN.
 ## Install
 
 Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
-Use Cargo to build the C library on Linux or macOS.
+Use Rust 1.85 or newer and Cargo to build the C library on Linux or macOS.
 On Windows, use the Windows Subsystem for Linux with these Linux steps.
 Test2::V0 is needed only to run tests.
 
@@ -18,7 +18,7 @@ Build the shared C library from the repository root with Cargo, then use the
 source binding directly (FFI::Platypus must already be installed):
 
 ```sh
-cargo build --offline --locked --release -j 2 -p ricemath-qinfo-capi
+cargo build --locked --release -j 2 -p ricemath-qinfo-capi
 export RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so"
 perl -Iperl/lib perl/examples/example.pl
 ```
@@ -123,7 +123,7 @@ Words used below:
 - **Entropy:** a number that measures how mixed or how uncertain a state is. Here it is counted in bits.
 - **Fidelity:** a number that says how much two states look alike. 1 means they are equal.
 - **Haar random:** random in the fairest way. No state or basis is more likely than another.
-- **Work space:** an empty list that you give to a function. The function uses it for its own steps.
+- **Work space:** a sized buffer that you give to a function. The function uses it for its own steps.
 - **f32 and f64:** two sizes of decimal number. f64 is more exact than f32.
 
 Complex arrays are references to flat interleaved reals: `[re, im, re, im, ...]`.
@@ -346,7 +346,7 @@ Single precision: `pauli_expectation_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, without units. For a normal state it is between -1 and 1. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: The list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A Pauli code is outside 0 to 3. The list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input or increase the buffer capacity.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -551,7 +551,7 @@ Single precision: `qubit_channel_kraus_f32` with the same arguments.
 
 **Result:** Returns an integer count or dimension. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: The channel code is outside 0 to 5. `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the named input or increase the buffer capacity.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -805,7 +805,7 @@ Single precision: `partial_trace_f32` with the same arguments.
 
 **Result:** Returns integer `1` on success. The table of the kept part, written into `out`, row-major. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: The `keep` code is outside 0 to 1. `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -848,7 +848,7 @@ Single precision: `partial_trace_multi_f32` with the same arguments.
 
 **Result:** Returns an integer count or dimension. The size of the kept table, and the table itself in `out`, row-major. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A `keep` code is outside 0 to 1. `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -892,7 +892,7 @@ Single precision: `permute_subsystems_f32` with the same arguments.
 
 **Result:** Returns integer `1` on success. The reordered table, written into `out`, row-major. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the indices 0 to `scalar(@$dims)-1`, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -1766,7 +1766,7 @@ Single precision: `partial_transpose_f32` with the same arguments.
 
 **Result:** Returns integer `1` on success. The flipped table, written into `out`, row-major. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: The `which` code is outside 0 to 1. `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. Correct the named input or increase the buffer capacity.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -2512,6 +2512,21 @@ and reason. Numeric detail accessors `expected`, `found`, `index`,
 currently the core leaves it zero, so these values are undef. Library loading
 errors carry `kind_name` and `reason` rather than a native detail record.
 
+Use the subclass to choose how to recover:
+
+| Subclass under `Math::RiceMath::Qinfo::Error::` | Cause | What to do |
+|---|---|---|
+| `InvalidInput` | An argument fails a rule in its function section. | Correct `field` as described by `reason`. |
+| `NoValue` | The method cannot produce a result for these inputs. | Follow the function's advice, such as using new random samples. |
+| `LibraryNotFound` | Neither shared-library path exists. | Build the C library and set `RICEMATH_QINFO_LIB` to its full path. |
+| `NullPointer` | The native call received a null pointer. | Check the library version and report the failed call. |
+| `Panic` | The native library caught an internal panic. | Report the inputs and error fields on the issues page. |
+| `UnknownError` | The native status has no known kind. | Check that the Perl module and C library versions match. |
+
+A wrong argument count raises a plain Perl exception with the expected call.
+A non-array argument where an array reference is required can also raise a plain Perl exception.
+Save `$@` after `eval`. Check that it is an object before calling its methods.
+
 ## Number types
 
 Perl numbers use double precision in the default calls. The `_f32` calls use single precision internally.
@@ -2584,7 +2599,8 @@ prove -I perl/lib -r perl/t
 ```
 
 `perl/t/20-docs.t` extracts every Perl example and compares its output with the next text block.
-It also checks all function sections and all exports.
+It also runs each function example with its `_f32` name and checks the same printed output.
+It checks all function sections and all exports. All example runs have a 50-second limit.
 `perl/t/21-dist.t` copies the distribution into a temporary directory outside
 the checkout, runs `perl Makefile.PL`, `make distcheck`, and `make dist`, and
 checks the archive includes the example and new tests. It skips with a reason
