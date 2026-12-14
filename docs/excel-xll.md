@@ -207,9 +207,8 @@ The gate compiles `excel-xll/src/xll.c` as a shared library with
 `x86_64-w64-mingw32-gcc`, linking the resulting Rust static archive and its
 reported native libraries. The add-in is `target/xll/ricemath_qinfo.xll`.
 It also compiles `excel-xll/tests/harness.c` to `target/xll/harness.exe`.
-There is no signing step or certificate placeholder. Missing cross-build
-prerequisites cause the gate to report skipped XLL steps; a green gate with those
-skips does not establish that the XLL was built or tested.
+There is no signing step or certificate placeholder. The gate stops if a required cross-build tool or target is absent.
+The Wine test also needs a writable runtime directory.
 
 #### The declarations
 

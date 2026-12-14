@@ -1885,8 +1885,7 @@ cell("Engine bad-call mapping (not a worksheet formula)", (): number[][] =>
 ### Status
 
 Nothing is published: no AppSource listing or npm package. The private add-in is
-for owner builds and sideloading. The Excel XLL chain follows; its separate native
-binding is described in [excel-xll.md](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel-xll.md).
+for owner builds and sideloading. The separate native XLL binding is described in [excel-xll.md](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel-xll.md).
 
 | Part | Content | Status |
 | --- | --- | --- |
@@ -1930,8 +1929,8 @@ Run `nice -n 10 tools/gate.sh` from the repository root. Its Excel steps are:
   fixture replay against native bits, build checks, and this checked document.
 - Add-in build to `target/excel/dist`.
 
-The gate reports skipped checks when tools or the wasm target are absent. No Excel
-installation is needed for the Node tests. With the built module, run the focused test:
+The gate requires its declared tools and Rust targets. It stops if a prerequisite
+is absent. No Excel installation is needed for the Node tests. With the built module, run the focused test:
 
 ```sh
 RICEMATH_QINFO_WASM="$PWD/target/wasm/ricemath_qinfo_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
