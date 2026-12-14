@@ -161,6 +161,17 @@ fn length_errors_write_nothing() {
 }
 
 #[cfg(feature = "simd")]
+fn uniform_fixture_lanes<T: Float>() {
+    // Full groups of each valid row exercise vector arithmetic without mixed-lane fallback.
+    for row in fixture_rows::<T>("bloch_vector", 8) {
+        check_bloch(&lanes(&[row], 17), 17);
+    }
+    for row in pure_rows::<T>() {
+        check_concurrence(&lanes(&[row], 17), 17);
+    }
+}
+
+#[cfg(feature = "simd")]
 #[test]
 fn selected_and_forced_kernels_have_scalar_bits() {
     use ricemath_qinfo::batch::force_scalar_kernel;
@@ -170,18 +181,30 @@ fn selected_and_forced_kernels_have_scalar_bits() {
     assert_eq!(batch_kernel(), "scalar");
     fixture_lanes::<f64>();
     fixture_lanes::<f32>();
+    uniform_fixture_lanes::<f64>();
+    uniform_fixture_lanes::<f32>();
     force_scalar_kernel(false);
 
     // Given AVX2 and std, when dispatch is enabled, then it selects AVX2 with scalar bits.
     let expected = if cfg!(all(target_arch = "x86_64", feature = "std")) {
         #[cfg(target_arch = "x86_64")]
-        { if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" } }
+        {
+            if std::is_x86_feature_detected!("avx2") {
+                "avx2"
+            } else {
+                "scalar"
+            }
+        }
         #[cfg(not(target_arch = "x86_64"))]
-        { "scalar" }
+        {
+            "scalar"
+        }
     } else {
         "scalar"
     };
     assert_eq!(batch_kernel(), expected);
     fixture_lanes::<f64>();
     fixture_lanes::<f32>();
+    uniform_fixture_lanes::<f64>();
+    uniform_fixture_lanes::<f32>();
 }

@@ -7,7 +7,7 @@ use crate::complex::Complex;
 use crate::error::Error;
 use crate::float::Float;
 
-#[cfg(target_arch = "x86_64")]
+#[cfg(all(target_arch = "x86_64", feature = "std"))]
 #[expect(
     unsafe_code,
     reason = "AVX2 intrinsics and slice casts; each unsafe block has a SAFETY comment"
