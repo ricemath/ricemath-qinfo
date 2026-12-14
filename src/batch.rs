@@ -9,15 +9,15 @@
 
 use core::fmt;
 
-use crate::bloch::bloch_vector;
 use crate::complex::Complex;
-use crate::concurrence::concurrence_pure;
 use crate::error::Error;
 use crate::float::Float;
 
-mod kernel;
+pub(crate) mod kernel;
 
 pub use kernel::batch_kernel;
+#[cfg(feature = "simd")]
+pub use crate::simd::force_scalar_kernel;
 
 /// A slice of a batch call has the wrong length.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,7 +69,7 @@ fn check_len(
     }
 }
 
-/// [`bloch_vector`] for many qubit matrices.
+/// [`bloch_vector`](crate::bloch::bloch_vector) for many qubit matrices.
 ///
 /// `rho` holds 4 entries for each lane, and `out` holds 3 values for each lane.
 ///
@@ -80,7 +80,7 @@ fn check_len(
 /// # Errors
 ///
 /// [`BatchError::Length`] when `rho` has not `4 * status.len()` entries, or `out` has not
-/// `3 * status.len()`. The error of [`bloch_vector`] for a lane goes to `status`.
+/// `3 * status.len()`. The error of [`bloch_vector`](crate::bloch::bloch_vector) for a lane goes to `status`.
 ///
 /// # Examples
 ///
@@ -97,7 +97,7 @@ fn check_len(
 ///
 /// # See also
 ///
-/// - [`bloch_vector`]: the scalar function, which defines each lane.
+/// - [`bloch_vector`](crate::bloch::bloch_vector): the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
 pub fn bloch_vector_batch<T: Float>(
     rho: &[Complex<T>],
@@ -116,7 +116,7 @@ pub fn bloch_vector_batch<T: Float>(
     Ok(())
 }
 
-/// [`concurrence_pure`] for many two-qubit kets.
+/// [`concurrence_pure`](crate::concurrence::concurrence_pure) for many two-qubit kets.
 ///
 /// `psi` holds 4 amplitudes for each lane, and `out` holds 1 value for each lane.
 ///
@@ -127,7 +127,7 @@ pub fn bloch_vector_batch<T: Float>(
 /// # Errors
 ///
 /// [`BatchError::Length`] when `psi` has not `4 * status.len()` entries, or `out` has not
-/// `status.len()`. The error of [`concurrence_pure`] for a lane goes to `status`.
+/// `status.len()`. The error of [`concurrence_pure`](crate::concurrence::concurrence_pure) for a lane goes to `status`.
 ///
 /// # Examples
 ///
@@ -144,7 +144,7 @@ pub fn bloch_vector_batch<T: Float>(
 ///
 /// # See also
 ///
-/// - [`concurrence_pure`]: the scalar function, which defines each lane.
+/// - [`concurrence_pure`](crate::concurrence::concurrence_pure): the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
 pub fn concurrence_pure_batch<T: Float>(
     psi: &[Complex<T>],

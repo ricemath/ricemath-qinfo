@@ -157,5 +157,24 @@ fn length_errors_write_nothing() {
         );
     }
     assert!(o.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
-    assert_eq!(batch_kernel(), "scalar");
+    assert!(["scalar", "avx2"].contains(&batch_kernel()));
+}
+
+#[cfg(feature = "simd")]
+#[test]
+fn forced_scalar_kernel_gives_the_same_bits() {
+    // Given the forced scalar kernel, when run on the fixture lanes, then the bits are the same.
+    // Other tests pass with either kernel, so the flag may change while they run.
+    ricemath_qinfo::batch::force_scalar_kernel(true);
+    fixture_lanes::<f64>();
+    fixture_lanes::<f32>();
+    ricemath_qinfo::batch::force_scalar_kernel(false);
+}
+
+#[cfg(feature = "simd")]
+#[test]
+fn simd_kernel_has_the_scalar_bits() {
+    // Given AVX2 and the feature, when the lanes run, then each result has the scalar bits.
+    fixture_lanes::<f64>();
+    fixture_lanes::<f32>();
 }

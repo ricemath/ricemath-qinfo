@@ -53,12 +53,15 @@
 //! # Ok::<(), ricemath_qinfo::Error>(())
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod complex;
 mod error;
 mod float;
 mod matrix;
+#[cfg(feature = "simd")]
+mod simd;
 mod types;
 
 pub mod batch;
