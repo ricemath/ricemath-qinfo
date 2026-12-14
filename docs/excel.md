@@ -51,7 +51,7 @@ No minimum Excel build number has been verified. Your Excel client must support 
 
 In an English-locale worksheet, enter the formulas in this table. The first formula gets a result. The formula with dimension 0 shows an error.
 
-Run the example from the repository root after the module build above:
+To replay these formulas outside Excel, run this Node program from the checkout after the build above:
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_qinfo_wasm.wasm
@@ -266,7 +266,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `paulis` | number range | none | One to six dimensionless enum codes: I=0, X=1, Y=2, Z=3. | Use the stated range and length. All numeric cells must be finite. |
-| `rho` | number range | none | Dimensionless finite Hermitian 2^n by 2^n matrix, interleaved real/imaginary entries. | Exactly `2*2*2` cells. All numeric cells must be finite. |
+| `rho` | number range | none | Dimensionless finite Hermitian 2^n by 2^n matrix, interleaved real/imaginary entries. | Exactly `2*(2^n)^2` cells, where `n` is the number of Pauli codes. All numeric cells must be finite. |
 
 **Result:** One number cell. One real number, without units. For a normal state it is between -1 and 1. Unit: none.
 
@@ -1225,7 +1225,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Errors:** `#NUM!` if `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, or all the numbers are zero. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
-**Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
+**Example:** These fixed sample values make the example repeatable. For a random result, supply independent standard normal samples (mean 0 and standard deviation 1). Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
 ```excel
 =QINFO.HAAR_STATE(2,{0.4,-0.3,0.2,0.7})
@@ -1254,7 +1254,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Errors:** `#NUM!` if `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, or two columns depend on each other, so that one has length zero after the other is removed. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
-**Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
+**Example:** These fixed sample values make the example repeatable. For a random result, supply independent standard normal samples (mean 0 and standard deviation 1). Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
 ```excel
 =QINFO.HAAR_UNITARY(2,{0.4,-0.3,0.2,0.7,0.1,0.5,-0.6,0.2})

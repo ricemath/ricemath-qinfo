@@ -122,3 +122,55 @@ await test("Given each function section, when its Excel example is replayed, the
     assert.equal(actual, example[3], id);
   }
 });
+
+await test("Given the Excel pages, when read, then navigation, exact plain words and user sections remain complete", async (): Promise<void> => {
+  const reference = await readFile(
+    new URL("../../docs/pages/functions.md", import.meta.url),
+    "utf8",
+  );
+  const document = await readFile(documentUrl, "utf8");
+  const native = await readFile(new URL("../../docs/excel-xll.md", import.meta.url), "utf8");
+  const languages = reference
+    .split("\n")
+    .find((line: string): boolean => line.startsWith("**Languages:**"));
+  assert.ok(languages);
+  const footer = reference.slice(reference.lastIndexOf("\n---\n")).trim();
+  for (const page of [document, native]) {
+    assert.ok(page.includes(languages));
+    assert.ok(page.trimEnd().endsWith(footer));
+    let previous = 0;
+    for (const title of [
+      "Install",
+      "Quick start",
+      "Functions",
+      "Errors",
+      "Number types",
+      "Accuracy",
+      "Release notes",
+      "Help",
+      "Technical notes",
+    ]) {
+      const position = page.indexOf(`\n## ${title}\n`);
+      assert.ok(position > previous, `${title} must follow the previous section`);
+      previous = position;
+    }
+    for (const match of page.matchAll(/\]\(([^)]+)\)/g))
+      assert.match(match[1] ?? "", /^(?:https:\/\/|#)/, "absolute or local anchor link");
+  }
+  const metadata = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  for (const { id } of metadata.functions) {
+    const name = id.toLowerCase();
+    const section = document.split(`### ${name}\n`)[1]?.split("\n### ")[0];
+    const source = reference.split(`### ${name}\n`)[1]?.split("\n### ")[0];
+    assert.ok(section);
+    assert.ok(source);
+    const plain = (text: string): string | undefined =>
+      /\*\*In plain words:\*\* (.*)/.exec(text)?.[1];
+    assert.equal(plain(section), plain(source), id);
+    assert.ok(section.includes("| Name | Type | Unit | Meaning | Limits |"), id);
+    assert.ok(document.includes(`[QINFO.${id}](#${name})`), id);
+    assert.ok(native.includes(`docs/excel.md#${name})`), id);
+  }
+});
