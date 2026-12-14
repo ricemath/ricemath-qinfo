@@ -9,7 +9,7 @@ For all 54 function descriptions, calls, limits and examples, use the [main Exce
 ## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not published and is
-not signed. Under owner decision D55 it is **never code-signed**.
+not signed. It is **never code-signed**.
 
 The Office.js add-in in `excel/` serves Excel on the web, Mac and Windows where
 Office.js custom functions are available. The XLL serves Windows desktop Excel
@@ -30,7 +30,7 @@ These are **owner steps**, performed on the Windows desktop that will use Excel:
 4. Windows SmartScreen or Excel may warn about an unsigned add-in. Confirm the
    file's origin and follow the organization's policy before enabling it.
 
-The add-in is never signed (D55). Unblocking removes the downloaded-file block;
+The add-in is never signed. Unblocking removes the downloaded-file block;
 it does not sign the add-in or override an organization's security policy.
 
 No import statement is needed. Type a `QINFO` formula after Excel loads the add-in. The ABI targets 64-bit Windows. No minimum Excel build number has been verified.
@@ -71,60 +71,60 @@ units described in the [C library guide](https://github.com/ricemath/ricemath-qi
 
 | Excel name | Arguments (dimensionless) | C function |
 |---|---|---|
-| `QINFO.BLOCH_VECTOR` | `rho` | `rm_qinfo_bloch_vector` |
-| `QINFO.DENSITY_FROM_BLOCH` | `r` | `rm_qinfo_density_from_bloch` |
-| `QINFO.PAULI_EXPECTATION` | `paulis, rho` | `rm_qinfo_pauli_expectation` |
-| `QINFO.GELL_MANN_VECTOR` | `d, rho` | `rm_qinfo_gell_mann_vector` |
-| `QINFO.HERMITIAN_EIGENVALUES` | `d, a` | `rm_qinfo_hermitian_eigenvalues` |
-| `QINFO.HERMITIAN_EIGEN` | `d, a` | `rm_qinfo_hermitian_eigen` |
-| `QINFO.PSD_SQRT` | `d, a` | `rm_qinfo_psd_sqrt` |
-| `QINFO.DENSITY_FROM_KET` | `d, ket` | `rm_qinfo_density_from_ket` |
-| `QINFO.PURITY` | `d, rho` | `rm_qinfo_purity` |
-| `QINFO.KRON` | `da, a, db, b` | `rm_qinfo_kron` |
-| `QINFO.PARTIAL_TRACE` | `da, db, keep, rho` | `rm_qinfo_partial_trace` |
-| `QINFO.PARTIAL_TRANSPOSE` | `da, db, which, rho` | `rm_qinfo_partial_transpose` |
-| `QINFO.NEGATIVITY` | `da, db, rho` | `rm_qinfo_negativity` |
-| `QINFO.LOG_NEGATIVITY` | `da, db, rho` | `rm_qinfo_log_negativity` |
-| `QINFO.SHANNON_ENTROPY` | `weights` | `rm_qinfo_shannon_entropy` |
-| `QINFO.VON_NEUMANN_ENTROPY` | `d, rho` | `rm_qinfo_von_neumann_entropy` |
-| `QINFO.RENYI_ENTROPY` | `d, alpha, rho` | `rm_qinfo_renyi_entropy` |
-| `QINFO.RELATIVE_ENTROPY` | `d, rho, sigma` | `rm_qinfo_relative_entropy` |
-| `QINFO.FIDELITY` | `d, rho, sigma` | `rm_qinfo_fidelity` |
-| `QINFO.TRACE_DISTANCE` | `d, rho, sigma` | `rm_qinfo_trace_distance` |
-| `QINFO.BURES_DISTANCE` | `d, rho, sigma` | `rm_qinfo_bures_distance` |
-| `QINFO.CONCURRENCE` | `rho` | `rm_qinfo_concurrence` |
-| `QINFO.ENTANGLEMENT_OF_FORMATION` | `rho` | `rm_qinfo_entanglement_of_formation` |
-| `QINFO.QUBIT_CHANNEL_KRAUS` | `channel, p` | `rm_qinfo_qubit_channel_kraus` |
-| `QINFO.APPLY_KRAUS` | `d, kraus, rho` | `rm_qinfo_apply_kraus` |
-| `QINFO.DEPOLARIZE` | `d, p, rho` | `rm_qinfo_depolarize` |
-| `QINFO.CHOI_FROM_KRAUS` | `d, kraus` | `rm_qinfo_choi_from_kraus` |
-| `QINFO.SUPEROPERATOR_FROM_KRAUS` | `d, kraus` | `rm_qinfo_superoperator_from_kraus` |
-| `QINFO.PTM_FROM_KRAUS` | `n_qubits, kraus` | `rm_qinfo_ptm_from_kraus` |
-| `QINFO.KRAUS_FROM_CHOI` | `d, choi` | `rm_qinfo_kraus_from_choi` |
-| `QINFO.HAAR_STATE` | `d, normals` | `rm_qinfo_haar_state` |
-| `QINFO.HAAR_UNITARY` | `d, normals` | `rm_qinfo_haar_unitary` |
-| `QINFO.DENSITY_FROM_GELL_MANN` | `d, r` | `rm_qinfo_density_from_gell_mann` |
-| `QINFO.PAULI_CHANNEL_KRAUS` | `px, py, pz` | `rm_qinfo_pauli_channel_kraus` |
-| `QINFO.GENERALIZED_AMPLITUDE_DAMPING_KRAUS` | `gamma, p` | `rm_qinfo_generalized_amplitude_damping_kraus` |
-| `QINFO.PROCESS_FIDELITY` | `d, kraus, target` | `rm_qinfo_process_fidelity` |
-| `QINFO.AVERAGE_GATE_FIDELITY` | `d, kraus, target` | `rm_qinfo_average_gate_fidelity` |
-| `QINFO.PARTIAL_TRACE_MULTI` | `dims, keep, rho` | `rm_qinfo_partial_trace_multi` |
-| `QINFO.PERMUTE_SUBSYSTEMS` | `dims, perm, rho` | `rm_qinfo_permute_subsystems` |
-| `QINFO.CONCURRENCE_PURE` | `psi` | `rm_qinfo_concurrence_pure` |
-| `QINFO.I_CONCURRENCE` | `da, db, psi` | `rm_qinfo_i_concurrence` |
-| `QINFO.CONDITIONAL_ENTROPY` | `da, db, rho` | `rm_qinfo_conditional_entropy` |
-| `QINFO.MUTUAL_INFORMATION` | `da, db, rho` | `rm_qinfo_mutual_information` |
-| `QINFO.HILBERT_SCHMIDT_DISTANCE` | `d, rho, sigma` | `rm_qinfo_hilbert_schmidt_distance` |
-| `QINFO.JENSEN_SHANNON_DIVERGENCE` | `d, rho, sigma` | `rm_qinfo_jensen_shannon_divergence` |
-| `QINFO.REALIGN` | `da, db, rho` | `rm_qinfo_realign` |
-| `QINFO.CCNR_NORM` | `da, db, rho` | `rm_qinfo_ccnr_norm` |
-| `QINFO.SUPEROPERATOR_FROM_CHOI` | `d, choi` | `rm_qinfo_superoperator_from_choi` |
-| `QINFO.CHOI_FROM_SUPEROPERATOR` | `d, superop` | `rm_qinfo_choi_from_superoperator` |
-| `QINFO.TRACE_PRESERVING_DEFECT` | `d, choi` | `rm_qinfo_trace_preserving_defect` |
-| `QINFO.UNITAL_DEFECT` | `d, choi` | `rm_qinfo_unital_defect` |
-| `QINFO.STINESPRING_FROM_KRAUS` | `d, kraus` | `rm_qinfo_stinespring_from_kraus` |
-| `QINFO.KRAUS_FROM_STINESPRING` | `d, n, v` | `rm_qinfo_kraus_from_stinespring` |
-| `QINFO.COMPLEMENTARY_CHANNEL` | `d, kraus, rho` | `rm_qinfo_complementary_channel` |
+| [QINFO.BLOCH_VECTOR](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#bloch_vector) | `rho` | `rm_qinfo_bloch_vector` |
+| [QINFO.DENSITY_FROM_BLOCH](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#density_from_bloch) | `r` | `rm_qinfo_density_from_bloch` |
+| [QINFO.PAULI_EXPECTATION](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#pauli_expectation) | `paulis, rho` | `rm_qinfo_pauli_expectation` |
+| [QINFO.GELL_MANN_VECTOR](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#gell_mann_vector) | `d, rho` | `rm_qinfo_gell_mann_vector` |
+| [QINFO.HERMITIAN_EIGENVALUES](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#hermitian_eigenvalues) | `d, a` | `rm_qinfo_hermitian_eigenvalues` |
+| [QINFO.HERMITIAN_EIGEN](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#hermitian_eigen) | `d, a` | `rm_qinfo_hermitian_eigen` |
+| [QINFO.PSD_SQRT](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#psd_sqrt) | `d, a` | `rm_qinfo_psd_sqrt` |
+| [QINFO.DENSITY_FROM_KET](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#density_from_ket) | `d, ket` | `rm_qinfo_density_from_ket` |
+| [QINFO.PURITY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#purity) | `d, rho` | `rm_qinfo_purity` |
+| [QINFO.KRON](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#kron) | `da, a, db, b` | `rm_qinfo_kron` |
+| [QINFO.PARTIAL_TRACE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#partial_trace) | `da, db, keep, rho` | `rm_qinfo_partial_trace` |
+| [QINFO.PARTIAL_TRANSPOSE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#partial_transpose) | `da, db, which, rho` | `rm_qinfo_partial_transpose` |
+| [QINFO.NEGATIVITY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#negativity) | `da, db, rho` | `rm_qinfo_negativity` |
+| [QINFO.LOG_NEGATIVITY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#log_negativity) | `da, db, rho` | `rm_qinfo_log_negativity` |
+| [QINFO.SHANNON_ENTROPY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#shannon_entropy) | `weights` | `rm_qinfo_shannon_entropy` |
+| [QINFO.VON_NEUMANN_ENTROPY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#von_neumann_entropy) | `d, rho` | `rm_qinfo_von_neumann_entropy` |
+| [QINFO.RENYI_ENTROPY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#renyi_entropy) | `d, alpha, rho` | `rm_qinfo_renyi_entropy` |
+| [QINFO.RELATIVE_ENTROPY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#relative_entropy) | `d, rho, sigma` | `rm_qinfo_relative_entropy` |
+| [QINFO.FIDELITY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#fidelity) | `d, rho, sigma` | `rm_qinfo_fidelity` |
+| [QINFO.TRACE_DISTANCE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#trace_distance) | `d, rho, sigma` | `rm_qinfo_trace_distance` |
+| [QINFO.BURES_DISTANCE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#bures_distance) | `d, rho, sigma` | `rm_qinfo_bures_distance` |
+| [QINFO.CONCURRENCE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#concurrence) | `rho` | `rm_qinfo_concurrence` |
+| [QINFO.ENTANGLEMENT_OF_FORMATION](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#entanglement_of_formation) | `rho` | `rm_qinfo_entanglement_of_formation` |
+| [QINFO.QUBIT_CHANNEL_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#qubit_channel_kraus) | `channel, p` | `rm_qinfo_qubit_channel_kraus` |
+| [QINFO.APPLY_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#apply_kraus) | `d, kraus, rho` | `rm_qinfo_apply_kraus` |
+| [QINFO.DEPOLARIZE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#depolarize) | `d, p, rho` | `rm_qinfo_depolarize` |
+| [QINFO.CHOI_FROM_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#choi_from_kraus) | `d, kraus` | `rm_qinfo_choi_from_kraus` |
+| [QINFO.SUPEROPERATOR_FROM_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#superoperator_from_kraus) | `d, kraus` | `rm_qinfo_superoperator_from_kraus` |
+| [QINFO.PTM_FROM_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#ptm_from_kraus) | `n_qubits, kraus` | `rm_qinfo_ptm_from_kraus` |
+| [QINFO.KRAUS_FROM_CHOI](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#kraus_from_choi) | `d, choi` | `rm_qinfo_kraus_from_choi` |
+| [QINFO.HAAR_STATE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#haar_state) | `d, normals` | `rm_qinfo_haar_state` |
+| [QINFO.HAAR_UNITARY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#haar_unitary) | `d, normals` | `rm_qinfo_haar_unitary` |
+| [QINFO.DENSITY_FROM_GELL_MANN](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#density_from_gell_mann) | `d, r` | `rm_qinfo_density_from_gell_mann` |
+| [QINFO.PAULI_CHANNEL_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#pauli_channel_kraus) | `px, py, pz` | `rm_qinfo_pauli_channel_kraus` |
+| [QINFO.GENERALIZED_AMPLITUDE_DAMPING_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#generalized_amplitude_damping_kraus) | `gamma, p` | `rm_qinfo_generalized_amplitude_damping_kraus` |
+| [QINFO.PROCESS_FIDELITY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#process_fidelity) | `d, kraus, target` | `rm_qinfo_process_fidelity` |
+| [QINFO.AVERAGE_GATE_FIDELITY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#average_gate_fidelity) | `d, kraus, target` | `rm_qinfo_average_gate_fidelity` |
+| [QINFO.PARTIAL_TRACE_MULTI](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#partial_trace_multi) | `dims, keep, rho` | `rm_qinfo_partial_trace_multi` |
+| [QINFO.PERMUTE_SUBSYSTEMS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#permute_subsystems) | `dims, perm, rho` | `rm_qinfo_permute_subsystems` |
+| [QINFO.CONCURRENCE_PURE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#concurrence_pure) | `psi` | `rm_qinfo_concurrence_pure` |
+| [QINFO.I_CONCURRENCE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#i_concurrence) | `da, db, psi` | `rm_qinfo_i_concurrence` |
+| [QINFO.CONDITIONAL_ENTROPY](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#conditional_entropy) | `da, db, rho` | `rm_qinfo_conditional_entropy` |
+| [QINFO.MUTUAL_INFORMATION](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#mutual_information) | `da, db, rho` | `rm_qinfo_mutual_information` |
+| [QINFO.HILBERT_SCHMIDT_DISTANCE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#hilbert_schmidt_distance) | `d, rho, sigma` | `rm_qinfo_hilbert_schmidt_distance` |
+| [QINFO.JENSEN_SHANNON_DIVERGENCE](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#jensen_shannon_divergence) | `d, rho, sigma` | `rm_qinfo_jensen_shannon_divergence` |
+| [QINFO.REALIGN](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#realign) | `da, db, rho` | `rm_qinfo_realign` |
+| [QINFO.CCNR_NORM](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#ccnr_norm) | `da, db, rho` | `rm_qinfo_ccnr_norm` |
+| [QINFO.SUPEROPERATOR_FROM_CHOI](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#superoperator_from_choi) | `d, choi` | `rm_qinfo_superoperator_from_choi` |
+| [QINFO.CHOI_FROM_SUPEROPERATOR](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#choi_from_superoperator) | `d, superop` | `rm_qinfo_choi_from_superoperator` |
+| [QINFO.TRACE_PRESERVING_DEFECT](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#trace_preserving_defect) | `d, choi` | `rm_qinfo_trace_preserving_defect` |
+| [QINFO.UNITAL_DEFECT](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#unital_defect) | `d, choi` | `rm_qinfo_unital_defect` |
+| [QINFO.STINESPRING_FROM_KRAUS](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#stinespring_from_kraus) | `d, kraus` | `rm_qinfo_stinespring_from_kraus` |
+| [QINFO.KRAUS_FROM_STINESPRING](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#kraus_from_stinespring) | `d, n, v` | `rm_qinfo_kraus_from_stinespring` |
+| [QINFO.COMPLEMENTARY_CHANNEL](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#complementary_channel) | `d, kraus, rho` | `rm_qinfo_complementary_channel` |
 
 Ranges flatten in row-major order. Complex entries occupy two numeric cells,
 real then imaginary: a `d × d` matrix uses `2d²` cells. Kets use `2d` cells.
@@ -147,8 +147,7 @@ Dimensions obey `1 ≤ d ≤ 64`, with `da db ≤ 64` for bipartite inputs.
 Choi/superoperator conversions require `d² ≤ 64`; Gell-Mann coordinates require
 `d ≥ 2`. Pauli expectation accepts 1 to 6 qubits, PTM conversion 1 to 3.
 `normals` has `2d` entries for a state or `2d²` for a unitary. Bloch `r` has three
-real entries; Gell-Mann `r` has `d² − 1`. See the C guide and Rust function docs
-for exact buffer sizes and mathematical preconditions. The XLL does not normalize
+real entries; Gell-Mann `r` has `d² − 1`. See the function sections in the main Excel guide for exact cell counts and input limits. The XLL does not normalize
 states or check physical validity beyond the core input rules.
 
 Enum numbers and index conventions:

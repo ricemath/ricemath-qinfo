@@ -37,13 +37,16 @@ static int docs_examples(HMODULE dll, char lines[4][256]) {
 }
 static int docs_scan(FILE *file) {
     unsigned documented[sizeof(names)/sizeof(*names)] = {0};
-    char line[2048]; int found = 0;
+    char line[2048]; int found = 0; fpos_t example_position;
     while (docs_line(file, line, sizeof(line)) != 0) {
         for (size_t i = 0; i < sizeof(names)/sizeof(*names); ++i) {
-            char entry[128]; (void)snprintf(entry, sizeof(entry), "| `%s` |", names[i]);
+            char entry[128]; (void)snprintf(entry, sizeof(entry), "| [%s](", names[i]);
             if (strncmp(line, entry, strlen(entry)) == 0) { ++documented[i]; }
         }
-        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) { found = 1; break; }
+        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
+            if (fgetpos(file, &example_position) != 0) { return 0; }
+            found = 1;
+        }
     }
     for (size_t i = 0; i < sizeof(names)/sizeof(*names); ++i) {
         if (documented[i] != 1 || seen[i] != 1) {
@@ -51,7 +54,7 @@ static int docs_scan(FILE *file) {
         }
     }
     if (found == 0) { (void)puts("XLL docs: missing example marker"); }
-    return found;
+    return found != 0 && fsetpos(file, &example_position) == 0;
 }
 /* Given missing or changed guide output, fail with the first differing line. */
 static int docs_check(HMODULE dll) {

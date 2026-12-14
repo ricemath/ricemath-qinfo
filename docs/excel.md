@@ -78,44 +78,6 @@ Formula | Cell result (spilled rows separated by semicolons)
 Engine bad-call mapping (not a worksheet formula) | #VALUE!: : unknown function
 ```
 
-```ts
-import { readFile } from "node:fs/promises";
-import { load } from "../../wasm/js/qinfo.js";
-import { call, engine, setEngine } from "../src/engine.ts";
-import { bloch_vector, depolarize, fidelity, purity, shannon_entropy } from "../src/functions.ts";
-
-const path = process.argv[2];
-if (!path)
-  throw new Error("Usage: node --experimental-strip-types excel/examples/example.ts <module.wasm>");
-setEngine(await load(await readFile(path)));
-const rho = [[0.5, 0, 0, 0, 0, 0, 0.5, 0]];
-function cell(formula: string, calculate: () => number | number[][]): void {
-  try {
-    const value = calculate();
-    const rows = typeof value === "number" ? [[value]] : value;
-    const text = rows
-      .map((row: number[]): string => row.map((n: number): string => n.toPrecision(12)).join(", "))
-      .join("; ");
-    console.log(`${formula} | ${text}`);
-  } catch (error: unknown) {
-    if (!(error instanceof Error)) throw error;
-    console.log(`${formula} | ${error.message}`);
-  }
-}
-console.log("Formula | Cell result (spilled rows separated by semicolons)");
-cell("=QINFO.PURITY(2,{0.5,0,0,0,0,0,0.5,0})", (): number => purity(2, rho));
-cell("=QINFO.SHANNON_ENTROPY({0.5,0.5})", (): number => shannon_entropy([[0.5, 0.5]]));
-cell("=QINFO.BLOCH_VECTOR({0.5,0,0,0,0,0,0.5,0})", (): number[][] => bloch_vector(rho));
-cell("=QINFO.FIDELITY(2,{0.5,0,0,0,0,0,0.5,0},{0.5,0,0,0,0,0,0.5,0})", (): number =>
-  fidelity(2, rho, rho),
-);
-cell("=QINFO.DEPOLARIZE(2,0.25,{0.5,0,0,0,0,0,0.5,0})", (): number[][] => depolarize(2, 0.25, rho));
-cell("=QINFO.PURITY(0,{0.5,0,0,0,0,0,0.5,0})", (): number => purity(0, rho));
-// Exercise the error mapper with an unknown dispatcher function.
-cell("Engine bad-call mapping (not a worksheet formula)", (): number[][] =>
-  call((): number[][] => [Array.from(engine().f64.call("unknown", [], []))]),
-);
-```
 
 ## Functions
 
@@ -129,7 +91,7 @@ imaginary, including a zero imaginary part for a real entry. A `d` by `d` matrix
 therefore needs `2*d*d` cells. Kets need `2*d` cells. Kraus operators are consecutive
 blocks of `2*d*d` cells. The first subsystem is most significant. A state is not
 normalized automatically unless the function says so; prepare unit-trace density
-matrices for quantum-state interpretations. PSD means positive semidefinite.
+matrices for quantum-state interpretations. PSD means positive semidefinite, as defined below.
 Hermitian inputs use the core tolerance and read the lower triangle and real diagonal.
 
 Array results spill as a single column, with complex matrices in row-major
@@ -251,7 +213,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -279,7 +241,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The 4 entries of the 2 by 2 density matrix, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if a number of `r` is not finite, or `out` has fewer than 4 entries. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if a number of `r` is not finite, or `out` has fewer than 4 entries. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -308,7 +270,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, without units. For a normal state it is between -1 and 1. Unit: none.
 
-**Errors:** `#NUM!` if the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Each Pauli code must be an integer from 0 to 3. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Each Pauli code must be an integer from 0 to 3. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -337,7 +299,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. `d*d-1` real numbers. For `d` = 2 they are the three Bloch numbers. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -366,7 +328,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The density matrix with trace 1, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -397,7 +359,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The number of operators (4). They are, each as 4 numbers. Unit: none. One row: operator count, then consecutive interleaved complex blocks. Remove the count before using the operators as input.
 
-**Errors:** `#NUM!` if a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -426,7 +388,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The number of operators (4). They are, each as 4 numbers. Unit: none. One row: operator count, then consecutive interleaved complex blocks. Remove the count before using the operators as input.
 
-**Errors:** `#NUM!` if `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -455,7 +417,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The number of operators (2 to 4). The operators are, each as 4 numbers, row-major. Unit: none. One row: operator count, then consecutive interleaved complex blocks. Remove the count before using the operators as input.
 
-**Errors:** `#NUM!` if `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -485,7 +447,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The new table, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -515,7 +477,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The new table, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -545,7 +507,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, without units. 1 means the channel is the gate. Unit: none.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -575,7 +537,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, without units. 1 means a perfect gate. Unit: none.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -605,9 +567,9 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 | `db` | number cell | none | Dimensionless integer 1 through 64; dimension products at most 64 | Use the stated range and length. All numeric cells must be finite. |
 | `b` | number range | none | Dimensionless finite row-major interleaved real/imaginary entries. | Exactly `2*db*db` cells. All numeric cells must be finite. |
 
-**Result:** A numeric spill range. The joint table, row-major. The first system is the most significant. Unit: none. Office results form one column. The XLL returns one row. For general matrices, eigenvalues keep the input unit, square roots use its square root, and Kronecker products multiply the input units, respectively.
+**Result:** A numeric spill range. The joint table, row-major. The first system is the most significant. The result unit is the product of the input units. Quantum-state inputs have no unit. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -638,7 +600,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The table of the kept part, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite. The subsystem code must be 0 or 1. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite. The subsystem code must be 0 or 1. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -662,13 +624,13 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dims` | number range | none | Dimensionless positive integer dimensions, product at most 64 | Use the stated range and length. All numeric cells must be finite. |
-| `keep` | number range | none | Dimensionless flags 0=trace out, 1=keep | Use the stated range and length. All numeric cells must be finite. |
+| `dims` | number range | none | Dimensionless positive integer dimensions, product at most 64 | Nonempty; each entry 1 through 64. All numeric cells must be finite. |
+| `keep` | number range | none | Dimensionless flags 0=trace out, 1=keep | Exactly one integer flag per entry of `dims`. All numeric cells must be finite. |
 | `rho` | number range | none | Dimensionless finite row-major interleaved real/imaginary entries. | Exactly `2*product(dims)*product(dims)` cells. All numeric cells must be finite. |
 
-**Result:** A numeric spill range. The size of the kept table, and the table itself in the result, row-major. Unit: none. Office results form one column. The XLL returns one row. The Office result starts with the reduced dimension, followed by interleaved complex entries. The XLL uses the same leading cell. Remove it before using the entries as input.
+**Result:** A numeric spill range. The kept table, row-major. Unit: none. Office results form one column. The XLL returns one row. The Office result contains only the complex entries. The XLL starts with the reduced dimension. Remove that first XLL cell before using the entries as input.
 
-**Errors:** `#NUM!` if `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -692,13 +654,13 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dims` | number range | none | Dimensionless positive integer dimensions, product at most 64 | Use the stated range and length. All numeric cells must be finite. |
-| `perm` | number range | none | Dimensionless permutation of 0 through dims.length-1 | Use the stated range and length. All numeric cells must be finite. |
+| `dims` | number range | none | Dimensionless positive integer dimensions, product at most 64 | Nonempty; each entry 1 through 64. All numeric cells must be finite. |
+| `perm` | number range | none | Integer permutation of 0 through the number of parts minus 1 | Each integer from 0 to the number of parts minus 1, exactly once. All numeric cells must be finite. |
 | `rho` | number range | none | Dimensionless finite row-major interleaved real/imaginary entries. | Exactly `2*product(dims)*product(dims)` cells. All numeric cells must be finite. |
 
 **Result:** A numeric spill range. The reordered table, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -726,7 +688,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 | `d` | number cell | none | Dimensionless integer 1 through 64; dimension products at most 64 | Use the stated range and length. All numeric cells must be finite. |
 | `a` | number range | none | Dimensionless finite Hermitian d by d matrix; trace unchecked. | Exactly `2*d*d` cells. All numeric cells must be finite. |
 
-**Result:** A numeric spill range. The `d` eigenvalues, first, from small to large. They have the same unit as the entries of `a`. Unit: none. Office results form one column. The XLL returns one row. For general matrices, eigenvalues keep the input unit, square roots use its square root, and Kronecker products multiply the input units, respectively.
+**Result:** A numeric spill range of `d` real eigenvalues, from small to large. They have the same unit as `a`. Quantum-state inputs have no unit. Office results form one column. The XLL returns one row.
 
 **Errors:** `#NUM!` if `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, or the steps do not converge. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
@@ -784,7 +746,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 | `d` | number cell | none | Dimensionless integer 1 through 64; dimension products at most 64 | Use the stated range and length. All numeric cells must be finite. |
 | `a` | number range | none | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. | Exactly `2*d*d` cells. All numeric cells must be finite. |
 
-**Result:** A numeric spill range. The square root table, row-major. Multiplied by itself, it gives `a`. Unit: none. Office results form one column. The XLL returns one row. For general matrices, eigenvalues keep the input unit, square roots use its square root, and Kronecker products multiply the input units, respectively.
+**Result:** A numeric spill range with `2*d*d` real/imaginary cells. Multiplied by itself, the matrix gives `a`. Its unit is the square root of the input unit. Quantum-state inputs have no unit. Office results form one column. The XLL returns one row.
 
 **Errors:** `#NUM!` if `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
@@ -815,7 +777,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number from 0 to 1. Unit: none.
 
-**Errors:** `#NUM!` if `psi` does not have 4 entries, has an entry that is not finite, or has length zero. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `psi` does not have 4 entries, has an entry that is not finite, or has length zero. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -845,7 +807,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, without units. Unit: none.
 
-**Errors:** `#NUM!` if a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -929,7 +891,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, 0 or more, in bits. Unit: bits.
 
-**Errors:** `#NUM!` if `p` is empty, has an entry that is not finite, or has a negative entry. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `p` is empty, has an entry that is not finite, or has a negative entry. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1016,7 +978,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 | `rho` | number range | none | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked | Exactly `2*d*d` cells. All numeric cells must be finite. |
 | `sigma` | number range | none | Dimensionless finite Hermitian PSD d by d matrix; trace unchecked. | Exactly `2*d*d` cells. All numeric cells must be finite. |
 
-**Result:** One number cell. One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none. Unit: bits.
+**Result:** One number cell. One real number, 0 or more, in bits. It returns `#NUM!` when `rho` has weight where `sigma` has none. Unit: bits.
 
 **Errors:** `#NUM!` if `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
@@ -1201,7 +1163,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, 0 or more. 0 means that the tables are equal. Unit: none.
 
-**Errors:** `#NUM!` if `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1261,7 +1223,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. A ket of length 1. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, or all the numbers are zero. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, or all the numbers are zero. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1290,7 +1252,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. A unitary table, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, or two columns depend on each other, so that one has length zero after the other is removed. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, or two columns depend on each other, so that one has length zero after the other is removed. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1322,7 +1284,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The flipped table, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite. The subsystem code must be 0 or 1. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite. The subsystem code must be 0 or 1. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1382,7 +1344,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, 0 or more, in bits. Unit: bits.
 
-**Errors:** `#NUM!` if the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1412,7 +1374,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The new table, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1472,7 +1434,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The superoperator. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is not valid, `choi` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is not valid, `choi` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1501,7 +1463,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The Choi matrix. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is not valid, `superop` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is not valid, `superop` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1530,7 +1492,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, 0 or more, without units. Unit: none.
 
-**Errors:** `#NUM!` if `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1559,7 +1521,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number, 0 or more, without units. Unit: none.
 
-**Errors:** `#NUM!` if `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is not valid, or `choi` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1588,7 +1550,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The Choi matrix, row-major. It is not divided by `d`. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1617,7 +1579,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The table, row-major. It works on a state that is stored column by column. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1646,7 +1608,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The real table, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1702,9 +1664,9 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 | `d` | number cell | none | Integer 1..64 | Use the stated range and length. All numeric cells must be finite. |
 | `kraus` | number range | none | n nonempty finite d*d blocks with d*n<=64; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Nonempty complete blocks of `2*d*d` cells; for PTM, `d=2^n_qubits`. All numeric cells must be finite. |
 
-**Result:** A numeric spill range. The number of operators, and the tall table in the result. Unit: none. Office results form one column. The XLL returns one row. The Office result starts with the operator count, followed by interleaved complex entries. The XLL uses the same leading cell. Remove it before using the entries as input.
+**Result:** A numeric spill range. The tall table with `d*n` rows and `d` columns, stored row-major. Unit: none. Office results form one column. The XLL returns one row. The Office result contains only the complex entries. The XLL starts with the operator count. Remove that first XLL cell before using the entries as input.
 
-**Errors:** `#NUM!` if `d` is not valid, `kraus` is empty, incomplete or not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is not valid, `kraus` is empty, incomplete or not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1716,7 +1678,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 1.00000000000; 0.00000000000
 ```
 
-**Method:** It places the operators one above the other in a fixed order.
+**Method:** It uses system-major order: the cell for row `i*n+m`, column `j` holds operator `m` at row `i`, column `j`.
 
 ### kraus_from_stinespring
 
@@ -1728,13 +1690,13 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `d` | number cell | none | Positive integers with d*n<=64 | Use the stated range and length. All numeric cells must be finite. |
-| `n` | number cell | none | Positive integers with d*n<=64 | Use the stated range and length. All numeric cells must be finite. |
+| `d` | number cell | none | Positive integers with d*n<=64 | Integer 1 through 64; `d*n` at most 64. All numeric cells must be finite. |
+| `n` | number cell | none | Positive integers with d*n<=64 | Integer 1 through 64; `d*n` at most 64. All numeric cells must be finite. |
 | `v` | number range | none | Exactly n*d*d finite complex entries; isometry unchecked. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Exactly `2*n*d*d` cells. All numeric cells must be finite. |
 
 **Result:** A numeric spill range. The `n` operators. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1746,7 +1708,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 1.00000000000; 0.00000000000
 ```
 
-**Method:** It cuts the tall table into blocks of `d` rows.
+**Method:** It takes operator `m` from rows `i*n+m` of the system-major tall table.
 
 ### complementary_channel
 
@@ -1762,9 +1724,9 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 | `kraus` | number range | none | n nonempty finite d*d blocks with d*n<=64 | Nonempty complete blocks of `2*d*d` cells; for PTM, `d=2^n_qubits`. All numeric cells must be finite. |
 | `rho` | number range | none | Exactly d*d finite complex entries. Ranges flatten row by row; complex entries interleave real/imaginary parts. | Exactly `2*d*d` cells. All numeric cells must be finite. |
 
-**Result:** A numeric spill range. The number of operators `n`, and the `n` by `n` table in the result. Unit: none. Office results form one column. The XLL returns one row. The Office result starts with the operator count, followed by interleaved complex entries. The XLL uses the same leading cell. Remove it before using the entries as input.
+**Result:** A numeric spill range. The `n` by `n` table, where `n` is the number of operators. Unit: none. Office results form one column. The XLL returns one row. The Office result contains only the complex entries. The XLL starts with the operator count. Remove that first XLL cell before using the entries as input.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, the operators are empty, incomplete or not finite, `d*n` is above 64, or `rho` has the wrong size or is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, the operators are empty, incomplete or not finite, `d*n` is above 64, or `rho` has the wrong size or is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1794,7 +1756,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** A numeric spill range. The density matrix, row-major. Unit: none. Office results form one column. The XLL returns one row.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1823,7 +1785,7 @@ The sections below describe the Office add-in. In the XLL, arrays spill across o
 
 **Result:** One number cell. One real number. For a normal state it is from 1 divided by `d` up to 1. Unit: none.
 
-**Errors:** `#NUM!` if `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. If the eigenvalue steps do not converge, check the matrix and try a better-scaled input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
+**Errors:** `#NUM!` if `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. Correct the named input. `#VALUE!` means another binding failure; reload the add-in and report the call if it continues.
 
 **Example:** Enter this formula in an empty area. Results below use 12 significant digits. Commas separate columns; semicolons separate rows.
 
@@ -1878,6 +1840,47 @@ See the full [release notes](https://github.com/ricemath/ricemath-qinfo/blob/mai
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-qinfo/issues). Include the formula, input values and add-in type.
 
 ## Technical notes
+
+### Console example source
+
+```ts
+import { readFile } from "node:fs/promises";
+import { load } from "../../wasm/js/qinfo.js";
+import { call, engine, setEngine } from "../src/engine.ts";
+import { bloch_vector, depolarize, fidelity, purity, shannon_entropy } from "../src/functions.ts";
+
+const path = process.argv[2];
+if (!path)
+  throw new Error("Usage: node --experimental-strip-types excel/examples/example.ts <module.wasm>");
+setEngine(await load(await readFile(path)));
+const rho = [[0.5, 0, 0, 0, 0, 0, 0.5, 0]];
+function cell(formula: string, calculate: () => number | number[][]): void {
+  try {
+    const value = calculate();
+    const rows = typeof value === "number" ? [[value]] : value;
+    const text = rows
+      .map((row: number[]): string => row.map((n: number): string => n.toPrecision(12)).join(", "))
+      .join("; ");
+    console.log(`${formula} | ${text}`);
+  } catch (error: unknown) {
+    if (!(error instanceof Error)) throw error;
+    console.log(`${formula} | ${error.message}`);
+  }
+}
+console.log("Formula | Cell result (spilled rows separated by semicolons)");
+cell("=QINFO.PURITY(2,{0.5,0,0,0,0,0,0.5,0})", (): number => purity(2, rho));
+cell("=QINFO.SHANNON_ENTROPY({0.5,0.5})", (): number => shannon_entropy([[0.5, 0.5]]));
+cell("=QINFO.BLOCH_VECTOR({0.5,0,0,0,0,0,0.5,0})", (): number[][] => bloch_vector(rho));
+cell("=QINFO.FIDELITY(2,{0.5,0,0,0,0,0,0.5,0},{0.5,0,0,0,0,0,0.5,0})", (): number =>
+  fidelity(2, rho, rho),
+);
+cell("=QINFO.DEPOLARIZE(2,0.25,{0.5,0,0,0,0,0,0.5,0})", (): number[][] => depolarize(2, 0.25, rho));
+cell("=QINFO.PURITY(0,{0.5,0,0,0,0,0,0.5,0})", (): number => purity(0, rho));
+// Exercise the error mapper with an unknown dispatcher function.
+cell("Engine bad-call mapping (not a worksheet formula)", (): number[][] =>
+  call((): number[][] => [Array.from(engine().f64.call("unknown", [], []))]),
+);
+```
 
 ### Status
 

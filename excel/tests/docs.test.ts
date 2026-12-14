@@ -53,11 +53,18 @@ await test("Given metadata, when reading the document, then every function and r
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(document.includes(`QINFO.${id}`), id);
   for (const section of [
-    "Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy",
-    "Release notes", "Help", "Technical notes",
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ])
     assert.ok(document.includes(`## ${section}\n`), section);
-  assert.match(document, /owner steps/i);
+  assert.ok(document.includes("Upload My Add-in"), "sideload instructions");
   assert.ok(!document.includes("TODO"));
 });
 
@@ -80,23 +87,38 @@ await test("Given each function section, when its Excel example is replayed, the
     const name = id.toLowerCase();
     const section = document.split(`### ${name}\n`)[1]?.split("\n### ")[0];
     assert.ok(section, `missing section ${id}`);
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"])
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ])
       assert.ok(section.includes(`**${label}:**`), `${id}: ${label}`);
-    const example = /```excel\n=QINFO\.([A-Z_]+)\(([^\n]*)\)\n```\n\n```text\n([^\n]+)\n```/.exec(section);
+    const example = /```excel\n=QINFO\.([A-Z_]+)\(([^\n]*)\)\n```\n\n```text\n([^\n]+)\n```/.exec(
+      section,
+    );
     assert.ok(example, `missing executable example ${id}`);
     assert.equal(example[1], id);
     const args = example[2] ?? "";
     const tokens = args.match(/\{[^{}]*\}|[^,]+/g) ?? [];
     const values = tokens.map((token: string): number | number[][] => {
       if (token.startsWith("{"))
-        return token.slice(1, -1).split(";").map((row: string): number[] => row.split(",").map(Number));
+        return token
+          .slice(1, -1)
+          .split(";")
+          .map((row: string): number[] => row.split(",").map(Number));
       return Number(token);
     });
     const fn = bound[name];
     assert.ok(fn, id);
     const result = fn(...values);
     const rows = typeof result === "number" ? [[result]] : result;
-    const actual = rows.map((row: number[]): string => row.map((n: number): string => n.toPrecision(12)).join(", ")).join("; ");
+    const actual = rows
+      .map((row: number[]): string => row.map((n: number): string => n.toPrecision(12)).join(", "))
+      .join("; ");
     assert.equal(actual, example[3], id);
   }
 });
