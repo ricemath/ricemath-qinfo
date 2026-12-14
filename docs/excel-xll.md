@@ -47,7 +47,7 @@ Define named ranges with these numeric cells, in the stated order:
 Enter `=QINFO.BLOCH_VECTOR(rho)`, `=QINFO.PURITY(2, rho)` and
 `=QINFO.SHANNON_ENTROPY(weights)`. The vector spills across three cells.
 `=QINFO.SHANNON_ENTROPY(invalid)` returns `#NUM!`. The harness prints the Bloch,
-state and entropy module results with `%.12g` (12 significant digits):
+purity and entropy results with `%.12g` (12 significant digits):
 
 <!-- expected output of the XLL harness example -->
 ```text
@@ -174,7 +174,7 @@ The XLL uses double precision (`f64`) for every number. There is no single-preci
 
 ## Accuracy
 
-The XLL results are checked bit for bit against the native C library. See the [accuracy measurements](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#accuracy) in the main Excel guide.
+The XLL results are checked bit for bit against the native C library. The largest binding difference in these checks is zero bits. The original 31 core functions were also compared with independent 60-digit mpmath calculations. Most were compared with NumPy and SciPy in double precision. The largest reported double-precision error was about `1.11e-10` times the input/output scale, for Bures distance. This is a measured result, not a bound for all inputs. See the [accuracy measurements](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#accuracy) in the main Excel guide.
 
 ## Release notes
 
