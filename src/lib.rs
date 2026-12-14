@@ -61,6 +61,7 @@ mod float;
 mod matrix;
 mod types;
 
+pub mod batch;
 pub mod bloch;
 pub mod channel;
 pub mod composite;
