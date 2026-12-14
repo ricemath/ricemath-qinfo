@@ -98,94 +98,96 @@ It prints `ricemath:qinfo:invalid_input`.
 
 Each name links to its section. `q.` means `ricemath.qinfo.`.
 
-| Function | Call | Result variables |
-|---|---|---|
-| [`apply_kraus`](#apply_kraus) | `q.apply_kraus(d, kraus, rho)` | r (complex C-order column) |
-| [`average_gate_fidelity`](#average_gate_fidelity) | `q.average_gate_fidelity(d, kraus, target)` | r (real scalar) |
-| [`bloch_vector`](#bloch_vector) | `q.bloch_vector(rho)` | r (x, y, z column) |
-| [`bures_distance`](#bures_distance) | `q.bures_distance(rho, sigma)` | r (real scalar) |
-| [`ccnr_norm`](#ccnr_norm) | `q.ccnr_norm(da, db, rho)` | r (real scalar) |
-| [`choi_from_kraus`](#choi_from_kraus) | `q.choi_from_kraus(d, kraus)` | r (complex C-order column) |
-| [`choi_from_superoperator`](#choi_from_superoperator) | `q.choi_from_superoperator(d, superop)` | r (complex C-order column) |
-| [`complementary_channel`](#complementary_channel) | `q.complementary_channel(d, kraus, rho)` | rho (complex C-order column), dimension |
-| [`concurrence`](#concurrence) | `q.concurrence(rho)` | r (real scalar) |
-| [`concurrence_pure`](#concurrence_pure) | `q.concurrence_pure(psi)` | r (real scalar) |
-| [`conditional_entropy`](#conditional_entropy) | `q.conditional_entropy(da, db, rho)` | r (real scalar) |
-| [`density_from_bloch`](#density_from_bloch) | `q.density_from_bloch(r)` | r (complex C-order column) |
-| [`density_from_gell_mann`](#density_from_gell_mann) | `q.density_from_gell_mann(d, r)` | r (complex C-order column) |
-| [`density_from_ket`](#density_from_ket) | `q.density_from_ket(d, ket)` | r (complex C-order column) |
-| [`depolarize`](#depolarize) | `q.depolarize(d, p, rho)` | r (complex C-order column) |
-| [`entanglement_of_formation`](#entanglement_of_formation) | `q.entanglement_of_formation(rho)` | r (real scalar) |
-| `error_kind` | `q.error_kind(code)` | kind (low eight status bits; fixed export, no f32 twin) |
-| [`fidelity`](#fidelity) | `q.fidelity(rho, sigma)` | r (real scalar) |
-| [`gell_mann_vector`](#gell_mann_vector) | `q.gell_mann_vector(d, rho)` | r (real column) |
-| [`generalized_amplitude_damping_kraus`](#generalized_amplitude_damping_kraus) | `q.generalized_amplitude_damping_kraus(gamma, p)` | ops (complex C-order column), count |
-| [`haar_state`](#haar_state) | `q.haar_state(d, normals)` | r (complex C-order column) |
-| [`haar_unitary`](#haar_unitary) | `q.haar_unitary(d, normals)` | r (complex C-order column) |
-| [`hermitian_eigen`](#hermitian_eigen) | `q.hermitian_eigen(d, a)` | values (ascending), vectors (C-order column) |
-| [`hermitian_eigenvalues`](#hermitian_eigenvalues) | `q.hermitian_eigenvalues(a)` | values (ascending real column) |
-| [`hilbert_schmidt_distance`](#hilbert_schmidt_distance) | `q.hilbert_schmidt_distance(rho, sigma)` | r (real scalar) |
-| [`i_concurrence`](#i_concurrence) | `q.i_concurrence(da, db, psi)` | r (real scalar) |
-| [`jensen_shannon_divergence`](#jensen_shannon_divergence) | `q.jensen_shannon_divergence(d, rho, sigma)` | r (real scalar) |
-| [`kraus_from_choi`](#kraus_from_choi) | `q.kraus_from_choi(d, choi)` | ops (complex C-order column), count |
-| [`kraus_from_stinespring`](#kraus_from_stinespring) | `q.kraus_from_stinespring(d, n, v)` | r (complex C-order column) |
-| [`kron`](#kron) | `q.kron(da, a, db, b)` | r (complex C-order column) |
-| [`log_negativity`](#log_negativity) | `q.log_negativity(da, db, rho)` | r (real scalar) |
-| [`mutual_information`](#mutual_information) | `q.mutual_information(da, db, rho)` | r (real scalar) |
-| [`negativity`](#negativity) | `q.negativity(da, db, rho)` | r (real scalar) |
-| [`partial_trace`](#partial_trace) | `q.partial_trace(da, db, keep, rho)` | r (complex C-order column) |
-| [`partial_trace_multi`](#partial_trace_multi) | `q.partial_trace_multi(dims, keep, rho)` | rho (complex C-order column), dimension |
-| [`partial_transpose`](#partial_transpose) | `q.partial_transpose(da, db, which, rho)` | r (complex C-order column) |
-| [`pauli_channel_kraus`](#pauli_channel_kraus) | `q.pauli_channel_kraus(px, py, pz)` | ops (complex C-order column), count |
-| [`pauli_expectation`](#pauli_expectation) | `q.pauli_expectation(paulis, rho)` | r (real scalar) |
-| [`permute_subsystems`](#permute_subsystems) | `q.permute_subsystems(dims, perm, rho)` | r (complex C-order column) |
-| [`process_fidelity`](#process_fidelity) | `q.process_fidelity(d, kraus, target)` | r (real scalar) |
-| [`psd_sqrt`](#psd_sqrt) | `q.psd_sqrt(a)` | r (complex C-order column) |
-| [`ptm_from_kraus`](#ptm_from_kraus) | `q.ptm_from_kraus(n_qubits, kraus)` | r (real C-order column) |
-| [`purity`](#purity) | `q.purity(rho)` | r (real scalar) |
-| [`qubit_channel_kraus`](#qubit_channel_kraus) | `q.qubit_channel_kraus(channel, p)` | ops (complex C-order column), count |
-| [`realign`](#realign) | `q.realign(da, db, rho)` | r (complex C-order column) |
-| [`relative_entropy`](#relative_entropy) | `q.relative_entropy(rho, sigma)` | r (real scalar) |
-| [`renyi_entropy`](#renyi_entropy) | `q.renyi_entropy(rho, alpha)` | r (real scalar) |
-| [`shannon_entropy`](#shannon_entropy) | `q.shannon_entropy(p)` | r (real scalar) |
-| [`stinespring_from_kraus`](#stinespring_from_kraus) | `q.stinespring_from_kraus(d, kraus)` | ops (complex C-order column), count |
-| [`superoperator_from_choi`](#superoperator_from_choi) | `q.superoperator_from_choi(d, choi)` | r (complex C-order column) |
-| [`superoperator_from_kraus`](#superoperator_from_kraus) | `q.superoperator_from_kraus(d, kraus)` | r (complex C-order column) |
-| [`trace_distance`](#trace_distance) | `q.trace_distance(rho, sigma)` | r (real scalar) |
-| [`trace_preserving_defect`](#trace_preserving_defect) | `q.trace_preserving_defect(d, choi)` | r (real scalar) |
-| [`unital_defect`](#unital_defect) | `q.unital_defect(d, choi)` | r (real scalar) |
-| `version` | `q.version()` | version (text; fixed export, no f32 twin) |
-| [`von_neumann_entropy`](#von_neumann_entropy) | `q.von_neumann_entropy(rho)` | r (real scalar) |
+| Function | C export | Call | Result variables |
+|---|---|---|---|
+| [`apply_kraus`](#apply_kraus) | `rm_qinfo_apply_kraus` | `q.apply_kraus(d, kraus, rho)` | r (complex C-order column) |
+| [`average_gate_fidelity`](#average_gate_fidelity) | `rm_qinfo_average_gate_fidelity` | `q.average_gate_fidelity(d, kraus, target)` | r (real scalar) |
+| [`bloch_vector`](#bloch_vector) | `rm_qinfo_bloch_vector` | `q.bloch_vector(rho)` | r (x, y, z column) |
+| [`bures_distance`](#bures_distance) | `rm_qinfo_bures_distance` | `q.bures_distance(rho, sigma)` | r (real scalar) |
+| [`ccnr_norm`](#ccnr_norm) | `rm_qinfo_ccnr_norm` | `q.ccnr_norm(da, db, rho)` | r (real scalar) |
+| [`choi_from_kraus`](#choi_from_kraus) | `rm_qinfo_choi_from_kraus` | `q.choi_from_kraus(d, kraus)` | r (complex C-order column) |
+| [`choi_from_superoperator`](#choi_from_superoperator) | `rm_qinfo_choi_from_superoperator` | `q.choi_from_superoperator(d, superop)` | r (complex C-order column) |
+| [`complementary_channel`](#complementary_channel) | `rm_qinfo_complementary_channel` | `q.complementary_channel(d, kraus, rho)` | rho (complex C-order column), dimension |
+| [`concurrence`](#concurrence) | `rm_qinfo_concurrence` | `q.concurrence(rho)` | r (real scalar) |
+| [`concurrence_pure`](#concurrence_pure) | `rm_qinfo_concurrence_pure` | `q.concurrence_pure(psi)` | r (real scalar) |
+| [`conditional_entropy`](#conditional_entropy) | `rm_qinfo_conditional_entropy` | `q.conditional_entropy(da, db, rho)` | r (real scalar) |
+| [`density_from_bloch`](#density_from_bloch) | `rm_qinfo_density_from_bloch` | `q.density_from_bloch(r)` | r (complex C-order column) |
+| [`density_from_gell_mann`](#density_from_gell_mann) | `rm_qinfo_density_from_gell_mann` | `q.density_from_gell_mann(d, r)` | r (complex C-order column) |
+| [`density_from_ket`](#density_from_ket) | `rm_qinfo_density_from_ket` | `q.density_from_ket(d, ket)` | r (complex C-order column) |
+| [`depolarize`](#depolarize) | `rm_qinfo_depolarize` | `q.depolarize(d, p, rho)` | r (complex C-order column) |
+| [`entanglement_of_formation`](#entanglement_of_formation) | `rm_qinfo_entanglement_of_formation` | `q.entanglement_of_formation(rho)` | r (real scalar) |
+| `error_kind` | `rm_qinfo_error_kind` | `q.error_kind(code)` | kind (low eight status bits; fixed export, no f32 twin) |
+| [`fidelity`](#fidelity) | `rm_qinfo_fidelity` | `q.fidelity(rho, sigma)` | r (real scalar) |
+| [`gell_mann_vector`](#gell_mann_vector) | `rm_qinfo_gell_mann_vector` | `q.gell_mann_vector(d, rho)` | r (real column) |
+| [`generalized_amplitude_damping_kraus`](#generalized_amplitude_damping_kraus) | `rm_qinfo_generalized_amplitude_damping_kraus` | `q.generalized_amplitude_damping_kraus(gamma, p)` | ops (complex C-order column), count |
+| [`haar_state`](#haar_state) | `rm_qinfo_haar_state` | `q.haar_state(d, normals)` | r (complex C-order column) |
+| [`haar_unitary`](#haar_unitary) | `rm_qinfo_haar_unitary` | `q.haar_unitary(d, normals)` | r (complex C-order column) |
+| [`hermitian_eigen`](#hermitian_eigen) | `rm_qinfo_hermitian_eigen` | `q.hermitian_eigen(d, a)` | values (ascending), vectors (C-order column) |
+| [`hermitian_eigenvalues`](#hermitian_eigenvalues) | `rm_qinfo_hermitian_eigenvalues` | `q.hermitian_eigenvalues(a)` | values (ascending real column) |
+| [`hilbert_schmidt_distance`](#hilbert_schmidt_distance) | `rm_qinfo_hilbert_schmidt_distance` | `q.hilbert_schmidt_distance(rho, sigma)` | r (real scalar) |
+| [`i_concurrence`](#i_concurrence) | `rm_qinfo_i_concurrence` | `q.i_concurrence(da, db, psi)` | r (real scalar) |
+| [`jensen_shannon_divergence`](#jensen_shannon_divergence) | `rm_qinfo_jensen_shannon_divergence` | `q.jensen_shannon_divergence(d, rho, sigma)` | r (real scalar) |
+| [`kraus_from_choi`](#kraus_from_choi) | `rm_qinfo_kraus_from_choi` | `q.kraus_from_choi(d, choi)` | ops (complex C-order column), count |
+| [`kraus_from_stinespring`](#kraus_from_stinespring) | `rm_qinfo_kraus_from_stinespring` | `q.kraus_from_stinespring(d, n, v)` | r (complex C-order column) |
+| [`kron`](#kron) | `rm_qinfo_kron` | `q.kron(da, a, db, b)` | r (complex C-order column) |
+| [`log_negativity`](#log_negativity) | `rm_qinfo_log_negativity` | `q.log_negativity(da, db, rho)` | r (real scalar) |
+| [`mutual_information`](#mutual_information) | `rm_qinfo_mutual_information` | `q.mutual_information(da, db, rho)` | r (real scalar) |
+| [`negativity`](#negativity) | `rm_qinfo_negativity` | `q.negativity(da, db, rho)` | r (real scalar) |
+| [`partial_trace`](#partial_trace) | `rm_qinfo_partial_trace` | `q.partial_trace(da, db, keep, rho)` | r (complex C-order column) |
+| [`partial_trace_multi`](#partial_trace_multi) | `rm_qinfo_partial_trace_multi` | `q.partial_trace_multi(dims, keep, rho)` | rho (complex C-order column), dimension |
+| [`partial_transpose`](#partial_transpose) | `rm_qinfo_partial_transpose` | `q.partial_transpose(da, db, which, rho)` | r (complex C-order column) |
+| [`pauli_channel_kraus`](#pauli_channel_kraus) | `rm_qinfo_pauli_channel_kraus` | `q.pauli_channel_kraus(px, py, pz)` | ops (complex C-order column), count |
+| [`pauli_expectation`](#pauli_expectation) | `rm_qinfo_pauli_expectation` | `q.pauli_expectation(paulis, rho)` | r (real scalar) |
+| [`permute_subsystems`](#permute_subsystems) | `rm_qinfo_permute_subsystems` | `q.permute_subsystems(dims, perm, rho)` | r (complex C-order column) |
+| [`process_fidelity`](#process_fidelity) | `rm_qinfo_process_fidelity` | `q.process_fidelity(d, kraus, target)` | r (real scalar) |
+| [`psd_sqrt`](#psd_sqrt) | `rm_qinfo_psd_sqrt` | `q.psd_sqrt(a)` | r (complex C-order column) |
+| [`ptm_from_kraus`](#ptm_from_kraus) | `rm_qinfo_ptm_from_kraus` | `q.ptm_from_kraus(n_qubits, kraus)` | r (real C-order column) |
+| [`purity`](#purity) | `rm_qinfo_purity` | `q.purity(rho)` | r (real scalar) |
+| [`qubit_channel_kraus`](#qubit_channel_kraus) | `rm_qinfo_qubit_channel_kraus` | `q.qubit_channel_kraus(channel, p)` | ops (complex C-order column), count |
+| [`realign`](#realign) | `rm_qinfo_realign` | `q.realign(da, db, rho)` | r (complex C-order column) |
+| [`relative_entropy`](#relative_entropy) | `rm_qinfo_relative_entropy` | `q.relative_entropy(rho, sigma)` | r (real scalar) |
+| [`renyi_entropy`](#renyi_entropy) | `rm_qinfo_renyi_entropy` | `q.renyi_entropy(rho, alpha)` | r (real scalar) |
+| [`shannon_entropy`](#shannon_entropy) | `rm_qinfo_shannon_entropy` | `q.shannon_entropy(p)` | r (real scalar) |
+| [`stinespring_from_kraus`](#stinespring_from_kraus) | `rm_qinfo_stinespring_from_kraus` | `q.stinespring_from_kraus(d, kraus)` | ops (complex C-order column), count |
+| [`superoperator_from_choi`](#superoperator_from_choi) | `rm_qinfo_superoperator_from_choi` | `q.superoperator_from_choi(d, choi)` | r (complex C-order column) |
+| [`superoperator_from_kraus`](#superoperator_from_kraus) | `rm_qinfo_superoperator_from_kraus` | `q.superoperator_from_kraus(d, kraus)` | r (complex C-order column) |
+| [`trace_distance`](#trace_distance) | `rm_qinfo_trace_distance` | `q.trace_distance(rho, sigma)` | r (real scalar) |
+| [`trace_preserving_defect`](#trace_preserving_defect) | `rm_qinfo_trace_preserving_defect` | `q.trace_preserving_defect(d, choi)` | r (real scalar) |
+| [`unital_defect`](#unital_defect) | `rm_qinfo_unital_defect` | `q.unital_defect(d, choi)` | r (real scalar) |
+| `version` | `rm_qinfo_version` | `q.version()` | version (text; fixed export, no f32 twin) |
+| [`von_neumann_entropy`](#von_neumann_entropy) | `rm_qinfo_von_neumann_entropy` | `q.von_neumann_entropy(rho)` | r (real scalar) |
 
 The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_purity` is `q.purity`. Each computing function has a single-precision twin `rm_qinfo_<function>_f32`. You do not call it by name: the class of the input picks the precision (see [Number types](#number-types)). Two helpers have no twin. `q.error_kind(code)` gives the kind number in the low eight bits of a status code. `q.version()` gives the library version as text.
 
 ### `apply_kraus`
 
 - **In plain words:** Applies a channel to a state and gives you the new state. You need it to see what a noise does to a state.
+
 - **Call:** `r = q.apply_kraus(d, kraus, rho)`. To get an error value instead of a thrown error: `[r, err] = q.apply_kraus(d, kraus, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 64. | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the state, `d*d` finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 64. | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the state, `d*d` finite complex numbers. | as in the meaning |
 
-- **Result:** r (complex C-order column). The new table, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The new table, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite, or `out` or `work` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It sums K times `rho` times the conjugate transpose of K, for each operator K.
 
 ### `average_gate_fidelity`
 
 - **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
+
 - **Call:** `r = q.average_gate_fidelity(d, kraus, target)`. To get an error value instead of a thrown error: `[r, err] = q.average_gate_fidelity(d, kraus, target)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | see the plain words above | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | see the plain words above | none stated |
-  | `target` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | see the plain words above | none stated |
+  | `d` | double, whole number | none | see the plain words above | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | see the plain words above | as in the meaning |
+  | `target` | complex or real, d-by-d array (or a vector of d*d entries) | none | see the plain words above | as in the meaning |
 
 - **Result:** r (real scalar). One real number, without units. 1 means a perfect gate. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when the same inputs are wrong as for `process_fidelity`. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -194,12 +196,13 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `bloch_vector`
 
 - **In plain words:** Tells you where the state of one qubit sits in the Bloch ball. You need it when you want to see a qubit state as three simple numbers.
+
 - **Call:** `r = q.bloch_vector(rho)`. To get an error value instead of a thrown error: `[r, err] = q.bloch_vector(rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix of one qubit, 4 complex numbers, row-major, without units. | All numbers must be finite. The table must be Hermitian. |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix of one qubit, 4 complex numbers, row-major, without units. | All numbers must be finite. The table must be Hermitian. |
 
 - **Result:** r (x, y, z column). Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `rho` does not have 4 entries, an entry is not a finite number, or the table is not Hermitian. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -208,13 +211,14 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `bures_distance`
 
 - **In plain words:** Tells you how far apart two states are, as a true distance that comes from the fidelity. You need it when you want a distance that follows how much states look alike.
+
 - **Call:** `r = q.bures_distance(rho, sigma)`. To get an error value instead of a thrown error: `[r, err] = q.bures_distance(rho, sigma)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
-  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | as in the meaning |
+  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number from 0 to the square root of 2. 0 means that the states are equal. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -223,14 +227,15 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `ccnr_norm`
 
 - **In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
+
 - **Call:** `r = q.ccnr_norm(da, db, rho)`. To get an error value instead of a thrown error: `[r, err] = q.ccnr_norm(da, db, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | see the plain words above | none stated |
-  | `db` | double, whole number | see meaning | as for `realign`. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | as for `realign`. | none stated |
+  | `da` | double, whole number | none | see the plain words above | as in the meaning |
+  | `db` | double, whole number | none | as for `realign`. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | as for `realign`. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, without units. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -239,58 +244,62 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `choi_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into one big table, the Choi matrix. You need it to study a channel as one table.
+
 - **Call:** `r = q.choi_from_kraus(d, kraus)`. To get an error value instead of a thrown error: `[r, err] = q.choi_from_kraus(d, kraus)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 8 (`d*d` at most 64). | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | the operators, each `d*d` finite complex numbers, row-major. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 8 (`d*d` at most 64). | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | the operators, each `d*d` finite complex numbers, row-major. | as in the meaning |
 
-- **Result:** r (complex C-order column). The Choi matrix, written into `out`, row-major. It is not divided by `d`. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The Choi matrix, row-major. It is not divided by `d`. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It sums, for each operator, the outer product of the operator with its conjugate.
 
 ### `choi_from_superoperator`
 
 - **In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
+
 - **Call:** `r = q.choi_from_superoperator(d, superop)`. To get an error value instead of a thrown error: `[r, err] = q.choi_from_superoperator(d, superop)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 8. | none stated |
-  | `superop` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | `d` to the fourth power finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 8. | as in the meaning |
+  | `superop` | complex or real, d-by-d array (or a vector of d*d entries) | none | `d` to the fourth power finite complex numbers. | as in the meaning |
 
-- **Result:** r (complex C-order column). The Choi matrix, written into `out`. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The Choi matrix. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It copies each entry to a new place by a fixed rule.
 
 ### `complementary_channel`
 
 - **In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
+
 - **Call:** `[rho, dimension] = q.complementary_channel(d, kraus, rho)`. To get an error value instead of a thrown error: `[rho, dimension, err] = q.complementary_channel(d, kraus, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension. | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | the operators, finite. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the state, `d*d` finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension. | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | the operators, finite. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the state, `d*d` finite complex numbers. | as in the meaning |
 
-- **Result:** rho (complex C-order column), dimension. The number of operators `n`, and the `n` by `n` table in `out`. The class is `double`, or `single` when any input is `single`.
+- **Result:** rho (complex C-order column), dimension. The number of operators `n`, and the `n` by `n` table. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when an input is not valid, or `out` or `work` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It computes the trace of K_m times `rho` times the conjugate transpose of K_l for each pair of operators.
 
 ### `concurrence`
 
 - **In plain words:** Tells you how strongly two qubits are linked. You need it to check whether two qubits are entangled.
+
 - **Call:** `r = q.concurrence(rho)`. To get an error value instead of a thrown error: `[r, err] = q.concurrence(rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -299,12 +308,13 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `concurrence_pure`
 
 - **In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
+
 - **Call:** `r = q.concurrence_pure(psi)`. To get an error value instead of a thrown error: `[r, err] = q.concurrence_pure(psi)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `psi` | complex or real vector | see meaning | the ket of two qubits, 4 finite complex numbers. | They need not be normal. |
+  | `psi` | complex or real vector | none | the ket of two qubits, 4 finite complex numbers. | They need not be normal. |
 
 - **Result:** r (real scalar). One real number from 0 to 1. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `psi` does not have 4 entries, has an entry that is not finite, or has length zero. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -313,14 +323,15 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `conditional_entropy`
 
 - **In plain words:** Tells you how much uncertainty is left in part A when you know part B. The result can be negative for entangled states. This function is in the module `entropy`.
+
 - **Call:** `r = q.conditional_entropy(da, db, rho)`. To get an error value instead of a thrown error: `[r, err] = q.conditional_entropy(da, db, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | the sizes of the two parts, at least 1, with a product of at most 64. | none stated |
-  | `db` | double, whole number | see meaning | the sizes of the two parts, at least 1, with a product of at most 64. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the joint density matrix, finite, Hermitian and positive semidefinite. | none stated |
+  | `da` | double, whole number | none | the sizes of the two parts, at least 1, with a product of at most 64. | as in the meaning |
+  | `db` | double, whole number | none | the sizes of the two parts, at least 1, with a product of at most 64. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the joint density matrix, finite, Hermitian and positive semidefinite. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, in bits. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -329,72 +340,77 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `density_from_bloch`
 
 - **In plain words:** Builds the density matrix of one qubit from its three Bloch numbers. You need it when you start from a point in the Bloch ball.
+
 - **Call:** `r = q.density_from_bloch(r)`. To get an error value instead of a thrown error: `[r, err] = q.density_from_bloch(r)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `r` | real vector | see meaning | three finite real numbers (x, y, z), without units. | A normal state has a length of at most 1, but the function does not check this. |
+  | `r` | real vector | none | three finite real numbers (x, y, z), without units. | A normal state has a length of at most 1, but the function does not check this. |
 
-- **Result:** r (complex C-order column). The 4 entries of the 2 by 2 density matrix, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The 4 entries of the 2 by 2 density matrix, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when a number of `r` is not finite, or `out` has fewer than 4 entries. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It adds the identity and x, y and z times the Pauli matrices, and halves the sum.
 
 ### `density_from_gell_mann`
 
 - **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
+
 - **Call:** `r = q.density_from_gell_mann(d, r)`. To get an error value instead of a thrown error: `[r, err] = q.density_from_gell_mann(d, r)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 2 to 64. | none stated |
-  | `r` | real vector | see meaning | `d*d-1` finite real numbers, without units. | none stated |
+  | `d` | double, whole number | none | the dimension, from 2 to 64. | as in the meaning |
+  | `r` | real vector | none | `d*d-1` finite real numbers, without units. | as in the meaning |
 
-- **Result:** r (complex C-order column). The density matrix with trace 1, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The density matrix with trace 1, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It adds the identity divided by `d` and each coordinate times its Gell-Mann matrix, halved.
 
 ### `density_from_ket`
 
 - **In plain words:** Turns the list of numbers of a pure state into its density matrix. You need it when other functions ask for a density matrix and you have a ket.
+
 - **Call:** `r = q.density_from_ket(d, ket)`. To get an error value instead of a thrown error: `[r, err] = q.density_from_ket(d, ket)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 64. | none stated |
-  | `ket` | complex or real vector | see meaning | exactly `d` finite complex numbers, without units. | Make the length 1 first if you want trace 1. |
+  | `d` | double, whole number | none | the dimension, from 1 to 64. | as in the meaning |
+  | `ket` | complex or real vector | none | exactly `d` finite complex numbers, without units. | Make the length 1 first if you want trace 1. |
 
-- **Result:** r (complex C-order column). The density matrix, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The density matrix, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `ket` does not have `d` entries or has an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It multiplies the ket by its own conjugate, entry by entry.
 
 ### `depolarize`
 
 - **In plain words:** Mixes a state with pure noise. You need it to model white noise on a system of any size.
+
 - **Call:** `r = q.depolarize(d, p, rho)`. To get an error value instead of a thrown error: `[r, err] = q.depolarize(d, p, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 64. | none stated |
-  | `p` | real scalar | see meaning | the share of noise, without units, from 0 to 1. | 0 keeps the state and 1 gives the fully mixed state. |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the state, `d*d` finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 64. | as in the meaning |
+  | `p` | real scalar | none | the share of noise, without units, from 0 to 1. | 0 keeps the state and 1 gives the fully mixed state. |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the state, `d*d` finite complex numbers. | as in the meaning |
 
-- **Result:** r (complex C-order column). The new table, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The new table, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `p` is not finite or is outside 0 to 1, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It computes (1 - `p`) times `rho` plus `p` times the trace of `rho` times the identity divided by `d`.
 
 ### `entanglement_of_formation`
 
 - **In plain words:** Tells you how many bits of entanglement two qubits hold. You need it when you want the link measured in bits.
+
 - **Call:** `r = q.entanglement_of_formation(rho)`. To get an error value instead of a thrown error: `[r, err] = q.entanglement_of_formation(rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number from 0 to 1, in bits. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -403,13 +419,14 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `fidelity`
 
 - **In plain words:** Tells you how much two states look alike. You need it to compare the state that you made with the state that you wanted.
+
 - **Call:** `r = q.fidelity(rho, sigma)`. To get an error value instead of a thrown error: `[r, err] = q.fidelity(rho, sigma)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none stated |
-  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | as in the meaning |
+  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number from 0 to 1. 1 means that the states are equal. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -418,73 +435,78 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `gell_mann_vector`
 
 - **In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
+
 - **Call:** `r = q.gell_mann_vector(d, rho)`. To get an error value instead of a thrown error: `[r, err] = q.gell_mann_vector(d, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 2 to 64. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | none stated |
+  | `d` | double, whole number | none | the dimension, from 2 to 64. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | as in the meaning |
 
-- **Result:** r (real column). `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (real column). `d*d-1` real numbers. For `d` = 2 they are the three Bloch numbers. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It takes the trace of `rho` times each of the Gell-Mann matrices.
 
 ### `generalized_amplitude_damping_kraus`
 
 - **In plain words:** Gives you the Kraus operators of a qubit that loses energy to a warm surrounding. You need it to model a qubit that relaxes toward a mixed state. This function is in the module `channel`.
+
 - **Call:** `[ops, count] = q.generalized_amplitude_damping_kraus(gamma, p)`. To get an error value instead of a thrown error: `[ops, count, err] = q.generalized_amplitude_damping_kraus(gamma, p)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `gamma` | real scalar | see meaning | the damping, without units, from 0 to 1. | none stated |
-  | `p` | real scalar | see meaning | the share of the first level in the final state, without units, from 0 to 1. | none stated |
+  | `gamma` | real scalar | none | the damping, without units, from 0 to 1. | as in the meaning |
+  | `p` | real scalar | none | the share of the first level in the final state, without units, from 0 to 1. | as in the meaning |
 
-- **Result:** ops (complex C-order column), count. The number of operators (4). They are written into `out`, each as 4 numbers. The class is `double`, or `single` when any input is `single`.
+- **Result:** ops (complex C-order column), count. The number of operators (4). They are, each as 4 numbers. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It writes the four standard operators of this noise from `gamma` and `p`.
 
 ### `haar_state`
 
 - **In plain words:** Turns random numbers into a random pure state of a system. You need it to test a method on states that are chosen in the fairest way. The library makes no random numbers, so you give them.
+
 - **Call:** `r = q.haar_state(d, normals)`. To get an error value instead of a thrown error: `[r, err] = q.haar_state(d, normals)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 64. | none stated |
-  | `normals` | real vector | see meaning | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 64. | as in the meaning |
+  | `normals` | real vector | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | as in the meaning |
 
-- **Result:** r (complex C-order column). A ket of length 1, written into `out`. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). A ket of length 1. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short, or all the numbers are zero. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It uses pairs of numbers as complex numbers and divides them by their total length.
 
 ### `haar_unitary`
 
 - **In plain words:** Turns random numbers into a random rotation of a system. A rotation is a table that keeps all lengths. You need it to test a method on rotations that are chosen in the fairest way.
+
 - **Call:** `r = q.haar_unitary(d, normals)`. To get an error value instead of a thrown error: `[r, err] = q.haar_unitary(d, normals)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 64. | none stated |
-  | `normals` | real vector | see meaning | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 64. | as in the meaning |
+  | `normals` | real vector | none | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | as in the meaning |
 
-- **Result:** r (complex C-order column). A unitary table, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). A unitary table, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It makes the columns orthogonal one by one (the Gram-Schmidt method), with a positive real part on the diagonal of R.
 
 ### `hermitian_eigen`
 
 - **In plain words:** Gives you the eigenvalues and the eigenvectors of a Hermitian table. You need it when you also want the special directions.
+
 - **Call:** `[values, vectors] = q.hermitian_eigen(d, a)`. To get an error value instead of a thrown error: `[values, vectors, err] = q.hermitian_eigen(d, a)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the size, from 1 to 64. | none stated |
-  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the Hermitian table, `d*d` finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the size, from 1 to 64. | as in the meaning |
+  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | none | the Hermitian table, `d*d` finite complex numbers. | as in the meaning |
 
 - **Result:** values (ascending), vectors (C-order column). The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -493,12 +515,13 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `hermitian_eigenvalues`
 
 - **In plain words:** Gives you the eigenvalues of a Hermitian table, from small to large. You need it when you want only the numbers and not the directions.
+
 - **Call:** `values = q.hermitian_eigenvalues(a)`. To get an error value instead of a thrown error: `[values, err] = q.hermitian_eigenvalues(a)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the Hermitian table, `d*d` finite complex numbers, row-major. | none stated |
+  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | none | the Hermitian table, `d*d` finite complex numbers, row-major. | as in the meaning |
 
 - **Result:** values (ascending real column). The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -507,13 +530,14 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `hilbert_schmidt_distance`
 
 - **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
+
 - **Call:** `r = q.hilbert_schmidt_distance(rho, sigma)`. To get an error value instead of a thrown error: `[r, err] = q.hilbert_schmidt_distance(rho, sigma)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
-  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | as in the meaning |
+  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more. 0 means that the tables are equal. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -522,14 +546,15 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `i_concurrence`
 
 - **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
+
 - **Call:** `r = q.i_concurrence(da, db, psi)`. To get an error value instead of a thrown error: `[r, err] = q.i_concurrence(da, db, psi)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | the sizes of the two parts, at least 1. | none stated |
-  | `db` | double, whole number | see meaning | the sizes of the two parts, at least 1. | none stated |
-  | `psi` | complex or real vector | see meaning | the ket, `da*db` finite complex numbers. | none stated |
+  | `da` | double, whole number | none | the sizes of the two parts, at least 1. | as in the meaning |
+  | `db` | double, whole number | none | the sizes of the two parts, at least 1. | as in the meaning |
+  | `psi` | complex or real vector | none | the ket, `da*db` finite complex numbers. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, without units. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -538,14 +563,15 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `jensen_shannon_divergence`
 
 - **In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
+
 - **Call:** `r = q.jensen_shannon_divergence(d, rho, sigma)`. To get an error value instead of a thrown error: `[r, err] = q.jensen_shannon_divergence(d, rho, sigma)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 64. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
-  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, finite, Hermitian and positive semidefinite, without units. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 64. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | as in the meaning |
+  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number from 0 to 1, in bits. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -554,62 +580,66 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `kraus_from_choi`
 
 - **In plain words:** Turns the Choi matrix of a channel back into Kraus operators. You need it when you have the big table and want operators.
+
 - **Call:** `[ops, count] = q.kraus_from_choi(d, choi)`. To get an error value instead of a thrown error: `[ops, count, err] = q.kraus_from_choi(d, choi)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 8 (`d*d` at most 64). | none stated |
-  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 8 (`d*d` at most 64). | as in the meaning |
+  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | none | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | as in the meaning |
 
-- **Result:** ops (complex C-order column), count. The number of operators, and the operators in `out`. The operators are not unique. The class is `double`, or `single` when any input is `single`.
+- **Result:** ops (complex C-order column), count. The number of operators, and the operators. The operators are not unique. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It finds the eigenvalues and eigenvectors of the Choi matrix and scales each eigenvector by the root of its eigenvalue.
 
 ### `kraus_from_stinespring`
 
 - **In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
+
 - **Call:** `r = q.kraus_from_stinespring(d, n, v)`. To get an error value instead of a thrown error: `[r, err] = q.kraus_from_stinespring(d, n, v)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension. | none stated |
-  | `n` | double, whole number | see meaning | the number of operators. | none stated |
-  | `v` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the tall table, `n*d` by `d`, finite. | none stated |
+  | `d` | double, whole number | none | the dimension. | as in the meaning |
+  | `n` | double, whole number | none | the number of operators. | as in the meaning |
+  | `v` | complex or real, d-by-d array (or a vector of d*d entries) | none | the tall table, `n*d` by `d`, finite. | as in the meaning |
 
-- **Result:** r (complex C-order column). The `n` operators, written into `out`. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The `n` operators. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It cuts the tall table into blocks of `d` rows.
 
 ### `kron`
 
 - **In plain words:** Joins two systems into one bigger system. You need it to describe two qubits when you know each qubit alone.
+
 - **Call:** `r = q.kron(da, a, db, b)`. To get an error value instead of a thrown error: `[r, err] = q.kron(da, a, db, b)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
-  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the two tables, row-major, finite. | none stated |
-  | `db` | double, whole number | see meaning | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
-  | `b` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the two tables, row-major, finite. | none stated |
+  | `da` | double, whole number | none | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
+  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | none | the two tables, row-major, finite. | as in the meaning |
+  | `db` | double, whole number | none | the sizes of the two tables, at least 1, with `da*db` at most 64. | A qubit has size 2. |
+  | `b` | complex or real, d-by-d array (or a vector of d*d entries) | none | the two tables, row-major, finite. | as in the meaning |
 
-- **Result:** r (complex C-order column). The joint table, written into `out`, row-major. The first system is the most significant. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The joint table, row-major. The first system is the most significant. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `da` or `db` is outside its range, `a` or `b` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It multiplies each entry of `a` by the whole table `b`.
 
 ### `log_negativity`
 
 - **In plain words:** Tells you the entanglement of two parts as a number of bits. You need it when you want a measure that adds up for independent pairs.
+
 - **Call:** `r = q.log_negativity(da, db, rho)`. To get an error value instead of a thrown error: `[r, err] = q.log_negativity(da, db, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | see the plain words above | none stated |
-  | `db` | double, whole number | see meaning | see the plain words above | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | see the plain words above | none stated |
+  | `da` | double, whole number | none | see the plain words above | as in the meaning |
+  | `db` | double, whole number | none | see the plain words above | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | see the plain words above | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, in bits. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when the same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -618,14 +648,15 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `mutual_information`
 
 - **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
+
 - **Call:** `r = q.mutual_information(da, db, rho)`. To get an error value instead of a thrown error: `[r, err] = q.mutual_information(da, db, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | see the plain words above | none stated |
-  | `db` | double, whole number | see meaning | see the plain words above | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | see the plain words above | none stated |
+  | `da` | double, whole number | none | see the plain words above | as in the meaning |
+  | `db` | double, whole number | none | see the plain words above | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | see the plain words above | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, in bits. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when the same inputs are wrong as for `conditional_entropy`. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -634,14 +665,15 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `negativity`
 
 - **In plain words:** Tells you how entangled two parts are, for parts of any size. You need it when the concurrence does not apply, for example for two parts that are larger than a qubit.
+
 - **Call:** `r = q.negativity(da, db, rho)`. To get an error value instead of a thrown error: `[r, err] = q.negativity(da, db, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | the sizes of the two parts, at least 1, with `da*db` at most 64. | none stated |
-  | `db` | double, whole number | see meaning | the sizes of the two parts, at least 1, with `da*db` at most 64. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the joint density matrix, finite and Hermitian, without units. | none stated |
+  | `da` | double, whole number | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | as in the meaning |
+  | `db` | double, whole number | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the joint density matrix, finite and Hermitian, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, without units. 0 means that the test finds no entanglement. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -650,79 +682,84 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `partial_trace`
 
 - **In plain words:** Cuts one part away from a two-part system and keeps the other. You need it to ask what the state of one part is when you ignore the other.
+
 - **Call:** `r = q.partial_trace(da, db, keep, rho)`. To get an error value instead of a thrown error: `[r, err] = q.partial_trace(da, db, keep, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `db` | double, whole number | see meaning | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `keep` | double, whole numbers | see meaning | the part to keep (A or B). | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the joint table, `(da*db)` squared finite complex numbers. | none stated |
+  | `da` | double, whole number | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | as in the meaning |
+  | `db` | double, whole number | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | as in the meaning |
+  | `keep` | double, whole numbers | none | the part to keep (A or B). | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the joint table, `(da*db)` squared finite complex numbers. | as in the meaning |
 
-- **Result:** r (complex C-order column). The table of the kept part, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The table of the kept part, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It sums the entries that have the same position in the part that you drop.
 
 ### `partial_trace_multi`
 
 - **In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
+
 - **Call:** `[rho, dimension] = q.partial_trace_multi(dims, keep, rho)`. To get an error value instead of a thrown error: `[rho, dimension, err] = q.partial_trace_multi(dims, keep, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `dims` | double vector, whole numbers | see meaning | the size of each part, each at least 1, with a product of at most 64. | none stated |
-  | `keep` | double, whole numbers | see meaning | one yes or no for each part. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the joint table, finite. | none stated |
+  | `dims` | double vector, whole numbers | none | the size of each part, each at least 1, with a product of at most 64. | as in the meaning |
+  | `keep` | double, whole numbers | none | one yes or no for each part. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the joint table, finite. | as in the meaning |
 
-- **Result:** rho (complex C-order column), dimension. The size of the kept table, and the table itself in `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** rho (complex C-order column), dimension. The size of the kept table, and the table itself, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It sums over the parts that you drop.
 
 ### `partial_transpose`
 
 - **In plain words:** Flips one part of a two-part state and keeps the other. You need it as the first step of a test for entanglement.
+
 - **Call:** `r = q.partial_transpose(da, db, which, rho)`. To get an error value instead of a thrown error: `[r, err] = q.partial_transpose(da, db, which, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `db` | double, whole number | see meaning | the sizes of part A and part B, at least 1, with `da*db` at most 64. | none stated |
-  | `which` | double, 0 or 1 | see meaning | the part to flip (A or B). | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the joint table, `(da*db)` squared finite complex numbers. | none stated |
+  | `da` | double, whole number | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | as in the meaning |
+  | `db` | double, whole number | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | as in the meaning |
+  | `which` | double, 0 or 1 | none | the part to flip (A or B). | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the joint table, `(da*db)` squared finite complex numbers. | as in the meaning |
 
-- **Result:** r (complex C-order column). The flipped table, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The flipped table, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It swaps the row and column positions inside the chosen part.
 
 ### `pauli_channel_kraus`
 
 - **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
+
 - **Call:** `[ops, count] = q.pauli_channel_kraus(px, py, pz)`. To get an error value instead of a thrown error: `[ops, count, err] = q.pauli_channel_kraus(px, py, pz)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `px` | real scalar | see meaning | see the plain words above | none stated |
-  | `py` | real scalar | see meaning | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
-  | `pz` | real scalar | see meaning | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
+  | `px` | real scalar | none | see the plain words above | as in the meaning |
+  | `py` | real scalar | none | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
+  | `pz` | real scalar | none | the chances of X, Y and Z errors, without units, each from 0 to 1. | Their sum must not be more than 1. |
 
-- **Result:** ops (complex C-order column), count. The number of operators (4). They are written into `out`, each as 4 numbers. The class is `double`, or `single` when any input is `single`.
+- **Result:** ops (complex C-order column), count. The number of operators (4). They are, each as 4 numbers. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It scales the identity and the three Pauli matrices by the square roots of the chances.
 
 ### `pauli_expectation`
 
 - **In plain words:** Tells you the average result of a Pauli measurement on a state. You need it when you measure X, Y or Z on each qubit and want the mean value.
+
 - **Call:** `r = q.pauli_expectation(paulis, rho)`. To get an error value instead of a thrown error: `[r, err] = q.pauli_expectation(paulis, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `paulis` | double vector, whole numbers | see meaning | a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. | The first letter acts on the first qubit. |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | none stated |
+  | `paulis` | double vector, whole numbers | none | a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. | The first letter acts on the first qubit. |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, without units. For a normal state it is between -1 and 1. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when the list of Pauli letters is empty or longer than 6, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -731,30 +768,32 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `permute_subsystems`
 
 - **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
+
 - **Call:** `r = q.permute_subsystems(dims, perm, rho)`. To get an error value instead of a thrown error: `[r, err] = q.permute_subsystems(dims, perm, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `dims` | double vector, whole numbers | see meaning | the size of each part, each at least 1, with a product of at most 64. | none stated |
-  | `perm` | double vector, whole numbers | see meaning | the new order. | Output part `s` is input part `perm[s]`. |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the table, finite. | none stated |
+  | `dims` | double vector, whole numbers | none | the size of each part, each at least 1, with a product of at most 64. | as in the meaning |
+  | `perm` | double vector, whole numbers | none | the new order. | Output part `s` is input part `perm[s]`. |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the table, finite. | as in the meaning |
 
-- **Result:** r (complex C-order column). The reordered table, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The reordered table, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It moves each entry to the place that the new order gives.
 
 ### `process_fidelity`
 
 - **In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
+
 - **Call:** `r = q.process_fidelity(d, kraus, target)`. To get an error value instead of a thrown error: `[r, err] = q.process_fidelity(d, kraus, target)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 64. | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | the operators of the channel, `d` times `d` blocks, finite. | none stated |
-  | `target` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the table of the wanted gate, `d*d` finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 64. | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | the operators of the channel, `d` times `d` blocks, finite. | as in the meaning |
+  | `target` | complex or real, d-by-d array (or a vector of d*d entries) | none | the table of the wanted gate, `d*d` finite complex numbers. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, without units. 1 means the channel is the gate. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -763,41 +802,44 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `psd_sqrt`
 
 - **In plain words:** Gives you the square root of a table that has no negative eigenvalue. You need it for formulas that use the square root of a state.
+
 - **Call:** `r = q.psd_sqrt(a)`. To get an error value instead of a thrown error: `[r, err] = q.psd_sqrt(a)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. | none stated |
+  | `a` | complex or real, d-by-d array (or a vector of d*d entries) | none | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. | as in the meaning |
 
-- **Result:** r (complex C-order column). The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The square root table, row-major. Multiplied by itself, it gives `a`. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It finds the eigenvalues and eigenvectors, and rebuilds the table with the square roots of the eigenvalues.
 
 ### `ptm_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel on qubits into a table of real numbers, the Pauli transfer matrix. You need it to see what a channel does to X, Y and Z.
+
 - **Call:** `r = q.ptm_from_kraus(n_qubits, kraus)`. To get an error value instead of a thrown error: `[r, err] = q.ptm_from_kraus(n_qubits, kraus)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n_qubits` | double, whole number | see meaning | the number of qubits, from 1 to 3. | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | the operators, each `2^n` by `2^n` finite complex numbers. | none stated |
+  | `n_qubits` | double, whole number | none | the number of qubits, from 1 to 3. | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | the operators, each `2^n` by `2^n` finite complex numbers. | as in the meaning |
 
-- **Result:** r (real C-order column). The real table, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (real C-order column). The real table, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `n_qubits` is outside 1 to 3, `kraus` is empty, incomplete or not finite, or `out` or `work` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It applies the channel to each Pauli string and reads off the part of each Pauli string in the result.
 
 ### `purity`
 
 - **In plain words:** Tells you how pure a state is. 1 means that you know the state exactly. You need it as a quick check of how much noise a state has.
+
 - **Call:** `r = q.purity(rho)`. To get an error value instead of a thrown error: `[r, err] = q.purity(rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number. For a normal state it is from 1 divided by `d` up to 1. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -806,44 +848,47 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `qubit_channel_kraus`
 
 - **In plain words:** Gives you the Kraus operators of a common kind of noise on one qubit. You need them when you want to apply that noise to a state.
+
 - **Call:** `[ops, count] = q.qubit_channel_kraus(channel, p)`. To get an error value instead of a thrown error: `[ops, count, err] = q.qubit_channel_kraus(channel, p)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `channel` | double, whole number 0 to 5 | see meaning | the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | none stated |
-  | `p` | real scalar | see meaning | the strength of the noise, without units, from 0 to 1. | none stated |
+  | `channel` | double, whole number 0 to 5 | none | the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | as in the meaning |
+  | `p` | real scalar | none | the strength of the noise, without units, from 0 to 1. | as in the meaning |
 
-- **Result:** ops (complex C-order column), count. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** ops (complex C-order column), count. The number of operators (2 to 4). The operators are, each as 4 numbers, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It writes the standard operators of the chosen noise, scaled by the square roots of `p` and 1 - `p`.
 
 ### `realign`
 
 - **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
+
 - **Call:** `r = q.realign(da, db, rho)`. To get an error value instead of a thrown error: `[r, err] = q.realign(da, db, rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | double, whole number | see meaning | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | none stated |
-  | `db` | double, whole number | see meaning | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | none stated |
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the joint table, finite and Hermitian. | none stated |
+  | `da` | double, whole number | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | as in the meaning |
+  | `db` | double, whole number | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | as in the meaning |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the joint table, finite and Hermitian. | as in the meaning |
 
-- **Result:** r (complex C-order column). The new table, written into `out`, row-major. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The new table, row-major. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It moves each entry to a new row and column by a fixed rule.
 
 ### `relative_entropy`
 
 - **In plain words:** Tells you how bad it is to take one state for another. You need it to compare a real state with a model of it. The order of the two states matters.
+
 - **Call:** `r = q.relative_entropy(rho, sigma)`. To get an error value instead of a thrown error: `[r, err] = q.relative_entropy(rho, sigma)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none stated |
-  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | as in the meaning |
+  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -852,13 +897,14 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `renyi_entropy`
 
 - **In plain words:** Tells you how mixed a state is, with a setting that you choose. A high setting looks at the biggest eigenvalues. A low setting looks at all of them. You need it when one number is not enough.
+
 - **Call:** `r = q.renyi_entropy(rho, alpha)`. To get an error value instead of a thrown error: `[r, err] = q.renyi_entropy(rho, alpha)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix, `d*d` finite complex numbers, Hermitian. | none stated |
-  | `alpha` | real scalar or array | see meaning | the setting, finite and more than 0, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix, `d*d` finite complex numbers, Hermitian. | as in the meaning |
+  | `alpha` | real scalar or array | none | the setting, finite and more than 0, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -867,12 +913,13 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `shannon_entropy`
 
 - **In plain words:** Tells you how uncertain a set of chances is. You need it for ordinary chances, for example the results of a measurement.
+
 - **Call:** `r = q.shannon_entropy(p)`. To get an error value instead of a thrown error: `[r, err] = q.shannon_entropy(p)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `p` | real vector | see meaning | a list of chances, finite, not negative, without units. | The list must not be empty. They should add up to 1, but the function does not check this. |
+  | `p` | real vector | none | a list of chances, finite, not negative, without units. | The list must not be empty. They should add up to 1, but the function does not check this. |
 
 - **Result:** r (real scalar). One real number, 0 or more, in bits. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `p` is empty, has an entry that is not finite, or has a negative entry. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -881,58 +928,62 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `stinespring_from_kraus`
 
 - **In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
+
 - **Call:** `[ops, count] = q.stinespring_from_kraus(d, kraus)`. To get an error value instead of a thrown error: `[ops, count, err] = q.stinespring_from_kraus(d, kraus)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension. | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | the operators, each `d*d` finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension. | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | the operators, each `d*d` finite complex numbers. | as in the meaning |
 
-- **Result:** ops (complex C-order column), count. The number of operators, and the tall table in `out`. The class is `double`, or `single` when any input is `single`.
+- **Result:** ops (complex C-order column), count. The number of operators, and the tall table. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It places the operators one above the other in a fixed order.
 
 ### `superoperator_from_choi`
 
 - **In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
+
 - **Call:** `r = q.superoperator_from_choi(d, choi)`. To get an error value instead of a thrown error: `[r, err] = q.superoperator_from_choi(d, choi)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 8. | none stated |
-  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | `d` to the fourth power finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 8. | as in the meaning |
+  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | none | `d` to the fourth power finite complex numbers. | as in the meaning |
 
-- **Result:** r (complex C-order column). The superoperator, written into `out`. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The superoperator. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It copies each entry to a new place by a fixed rule.
 
 ### `superoperator_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into a table that you can multiply by a state. You need it when you want to apply a channel as one multiplication.
+
 - **Call:** `r = q.superoperator_from_kraus(d, kraus)`. To get an error value instead of a thrown error: `[r, err] = q.superoperator_from_kraus(d, kraus)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 8 (`d*d` at most 64). | none stated |
-  | `kraus` | complex or real array: the operator blocks joined | see meaning | the operators, each `d*d` finite complex numbers, row-major. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 8 (`d*d` at most 64). | as in the meaning |
+  | `kraus` | complex or real array: the operator blocks joined | none | the operators, each `d*d` finite complex numbers, row-major. | as in the meaning |
 
-- **Result:** r (complex C-order column). The table, written into `out`, row-major. It works on a state that is stored column by column. The class is `double`, or `single` when any input is `single`.
+- **Result:** r (complex C-order column). The table, row-major. It works on a state that is stored column by column. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
 - **Method:** It sums, for each operator, the product of the conjugate of the operator and the operator.
 
 ### `trace_distance`
 
 - **In plain words:** Tells you how well an observer can tell two states apart. You need it when you want the best chance to see a difference.
+
 - **Call:** `r = q.trace_distance(rho, sigma)`. To get an error value instead of a thrown error: `[r, err] = q.trace_distance(rho, sigma)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
-  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | two Hermitian tables, `d*d` finite complex numbers each, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | as in the meaning |
+  | `sigma` | complex or real, d-by-d array (or a vector of d*d entries) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number from 0 to 1 for states. 0 means that the states are equal. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -941,13 +992,14 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `trace_preserving_defect`
 
 - **In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
+
 - **Call:** `r = q.trace_preserving_defect(d, choi)`. To get an error value instead of a thrown error: `[r, err] = q.trace_preserving_defect(d, choi)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 8. | none stated |
-  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the Choi matrix, `d` to the fourth power finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 8. | as in the meaning |
+  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | none | the Choi matrix, `d` to the fourth power finite complex numbers. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, without units. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -956,13 +1008,14 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `unital_defect`
 
 - **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
+
 - **Call:** `r = q.unital_defect(d, choi)`. To get an error value instead of a thrown error: `[r, err] = q.unital_defect(d, choi)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | double, whole number | see meaning | the dimension, from 1 to 8. | none stated |
-  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the Choi matrix, `d` to the fourth power finite complex numbers. | none stated |
+  | `d` | double, whole number | none | the dimension, from 1 to 8. | as in the meaning |
+  | `choi` | complex or real, d-by-d array (or a vector of d*d entries) | none | the Choi matrix, `d` to the fourth power finite complex numbers. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, without units. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
@@ -971,12 +1024,13 @@ The C export of each function is `rm_qinfo_<function>`. For example, `rm_qinfo_p
 ### `von_neumann_entropy`
 
 - **In plain words:** Tells you how mixed a quantum state is. 0 means that you know the state exactly. You need it to measure how much information a state lacks.
+
 - **Call:** `r = q.von_neumann_entropy(rho)`. To get an error value instead of a thrown error: `[r, err] = q.von_neumann_entropy(rho)`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | see meaning | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | none stated |
+  | `rho` | complex or real, d-by-d array (or a vector of d*d entries) | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | as in the meaning |
 
 - **Result:** r (real scalar). One real number, 0 or more, in bits. The class is `double`, or `single` when any input is `single`.
 - **Errors:** it fails when `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The cause is a bad input, so the identifier is `ricemath:qinfo:invalid_input`. Correct the input that `err.field` names. A step that does not converge gives `ricemath:qinfo:no_value`. See [Errors](#errors) for how to catch them.
