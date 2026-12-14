@@ -40,18 +40,24 @@ static int docs_scan(FILE *file) {
     char line[2048]; int found = 0;
     while (docs_line(file, line, sizeof(line)) != 0) {
         for (size_t i = 0; i < sizeof(names)/sizeof(*names); ++i) {
-            char entry[128]; (void)snprintf(entry, sizeof(entry), "| `%s` |", names[i]);
+            char entry[128]; (void)snprintf(entry, sizeof(entry), "| [%s](", names[i]);
             if (strncmp(line, entry, strlen(entry)) == 0) { ++documented[i]; }
         }
-        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) { found = 1; break; }
+        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
+            found = 1;
+        }
     }
     for (size_t i = 0; i < sizeof(names)/sizeof(*names); ++i) {
         if (documented[i] != 1 || seen[i] != 1) {
             (void)printf("XLL docs: %s needs one registered function table row (found %u)\n", names[i], documented[i]); return 0;
         }
     }
-    if (found == 0) { (void)puts("XLL docs: missing example marker"); }
-    return found;
+    if (found == 0) { (void)puts("XLL docs: missing example marker"); return 0; }
+    if (fseek(file, 0, SEEK_SET) != 0) { return 0; }
+    while (docs_line(file, line, sizeof(line)) != 0) {
+        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) { return 1; }
+    }
+    return 0;
 }
 /* Given missing or changed guide output, fail with the first differing line. */
 static int docs_check(HMODULE dll) {
