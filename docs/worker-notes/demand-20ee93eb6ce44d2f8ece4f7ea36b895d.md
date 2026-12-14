@@ -21,3 +21,4 @@ Go race tests and benchmarks passed. The full gate now runs its cross-platform b
 Cross-platform gate builds continue without a reported failure. The changed page and test are complete and have passed their focused checks.
 The full gate stopped in the unrelated Go standalone-module copy: tar reported that the input was not a tar archive. Investigating the gate command and local tool path without changing protected project files.
 The default git command is a launcher shim. Retrying the unchanged gate with system tools on PATH so its read-only git archive step can produce a real archive.
+System Git produced the expected Go archive. The second full-gate run is using the unchanged project command with a system-tool PATH; cached build results should shorten the rerun.
