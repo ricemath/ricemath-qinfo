@@ -142,6 +142,7 @@ The `Float`, `Complex`, `Subsystem`, `Pauli`, `QubitChannel`, `MaxDim` and `Vers
 ### `BlochVector`
 
 - **In plain words:** Tells you where the state of one qubit sits in the Bloch ball. You need it when you want to see a qubit state as three simple numbers.
+
 - **Call:** `func BlochVector[T Float](rho []Complex[T]) ([3]T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -171,6 +172,7 @@ Bloch: 1 0 0
 ### `DensityFromBloch`
 
 - **In plain words:** Builds the density matrix of one qubit from its three Bloch numbers. You need it when you start from a point in the Bloch ball.
+
 - **Call:** `func DensityFromBloch[T Float](r [3]T, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -202,6 +204,7 @@ Density: [{0.75 0} {0 -0} {0 0} {0.25 0}]
 ### `PauliExpectation`
 
 - **In plain words:** Tells you the average result of a Pauli measurement on a state. You need it when you measure X, Y or Z on each qubit and want the mean value.
+
 - **Call:** `func PauliExpectation[T Float](paulis []Pauli, rho []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -232,6 +235,7 @@ Expectation of Z: 0.5
 ### `GellMannVector`
 
 - **In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
+
 - **Call:** `func GellMannVector[T Float](d int, rho []Complex[T], out []T) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -265,6 +269,7 @@ Vector: [0 0 0.5]
 ### `DensityFromGellMann`
 
 - **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
+
 - **Call:** `func DensityFromGellMann[T Float](d int, r []T, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -297,6 +302,7 @@ Density: [{0.75 0} {0 -0} {0 0} {0.25 0}]
 ### `QubitChannelKraus`
 
 - **In plain words:** Gives you the Kraus operators of a common kind of noise on one qubit. You need them when you want to apply that noise to a state.
+
 - **Call:** `func QubitChannelKraus[T Float](channel QubitChannel, p T, out []Complex[T]) (int, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -332,6 +338,7 @@ K1: [{0 0} {0.316228 0} {0.316228 0} {0 0}]
 ### `PauliChannelKraus`
 
 - **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
+
 - **Call:** `func PauliChannelKraus[T Float](px, py, pz T, out []Complex[T]) (int, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -367,6 +374,7 @@ K0: [{0.921954 0} {0 0} {0 0} {0.921954 0}]
 ### `GeneralizedAmplitudeDampingKraus`
 
 - **In plain words:** Gives you the Kraus operators of a qubit that loses energy to a warm surrounding. You need it to model a qubit that relaxes toward a mixed state. This function is in the module `channel`.
+
 - **Call:** `func GeneralizedAmplitudeDampingKraus[T Float](gamma, p T, out []Complex[T]) (int, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -401,6 +409,7 @@ K0: [{0.707107 0} {0 0} {0 0} {0.591608 0}]
 ### `ApplyKraus`
 
 - **In plain words:** Applies a channel to a state and gives you the new state. You need it to see what a noise does to a state.
+
 - **Call:** `func ApplyKraus[T Float](d int, kraus, rho, out, work []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -443,6 +452,7 @@ State: [{0.9 0} {0 0} {0 0} {0.1 0}]
 ### `Depolarize`
 
 - **In plain words:** Mixes a state with pure noise. You need it to model white noise on a system of any size.
+
 - **Call:** `func Depolarize[T Float](d int, p T, rho, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -477,6 +487,7 @@ State: [{0.75 0} {0 0} {0 0} {0.25 0}]
 ### `ProcessFidelity`
 
 - **In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
+
 - **Call:** `func ProcessFidelity[T Float](d int, kraus, target []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -514,6 +525,7 @@ Process fidelity: 0.9
 ### `AverageGateFidelity`
 
 - **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
+
 - **Call:** `func AverageGateFidelity[T Float](d int, kraus, target []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -553,6 +565,7 @@ Average gate fidelity: 0.933333
 ### `Kron`
 
 - **In plain words:** Joins two systems into one bigger system. You need it to describe two qubits when you know each qubit alone.
+
 - **Call:** `func Kron[T Float](da int, a []Complex[T], db int, b, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -589,6 +602,7 @@ Diagonal: 0.5 0.5 0 0
 ### `PartialTrace`
 
 - **In plain words:** Cuts one part away from a two-part system and keeps the other. You need it to ask what the state of one part is when you ignore the other.
+
 - **Call:** `func PartialTrace[T Float](da, db int, keep Subsystem, rho, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -623,6 +637,7 @@ Kept: [{0.5 0} {0 0} {0 0} {0.5 0}]
 ### `PartialTraceMulti`
 
 - **In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
+
 - **Call:** `func PartialTraceMulti[T Float](dims []int, keep []bool, rho, out []Complex[T]) (int, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -660,6 +675,7 @@ Kept: [{0.5 0} {0 0} {0 0} {0.5 0}]
 ### `PermuteSubsystems`
 
 - **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
+
 - **Call:** `func PermuteSubsystems[T Float](dims, perm []int, rho, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -695,6 +711,7 @@ Diagonal: 0.5 0 0.5 0
 ### `Concurrence`
 
 - **In plain words:** Tells you how strongly two qubits are linked. You need it to check whether two qubits are entangled.
+
 - **Call:** `func Concurrence[T Float](rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -729,6 +746,7 @@ Concurrence: 1
 ### `ConcurrencePure`
 
 - **In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
+
 - **Call:** `func ConcurrencePure[T Float](psi []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -758,6 +776,7 @@ Concurrence: 1
 ### `IConcurrence`
 
 - **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
+
 - **Call:** `func IConcurrence[T Float](da, db int, psi []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -791,6 +810,7 @@ I-concurrence: 1
 ### `EntanglementOfFormation`
 
 - **In plain words:** Tells you how many bits of entanglement two qubits hold. You need it when you want the link measured in bits.
+
 - **Call:** `func EntanglementOfFormation[T Float](rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -825,6 +845,7 @@ Entanglement of formation: 1 bits
 ### `Fidelity`
 
 - **In plain words:** Tells you how much two states look alike. You need it to compare the state that you made with the state that you wanted.
+
 - **Call:** `func Fidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -859,6 +880,7 @@ Fidelity: 0.5
 ### `TraceDistance`
 
 - **In plain words:** Tells you how well an observer can tell two states apart. You need it when you want the best chance to see a difference.
+
 - **Call:** `func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -893,6 +915,7 @@ Trace distance: 0.707107
 ### `BuresDistance`
 
 - **In plain words:** Tells you how far apart two states are, as a true distance that comes from the fidelity. You need it when you want a distance that follows how much states look alike.
+
 - **Call:** `func BuresDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -927,6 +950,7 @@ Bures distance: 0.765367
 ### `HilbertSchmidtDistance`
 
 - **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
+
 - **Call:** `func HilbertSchmidtDistance[T Float](d int, rho, sigma []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -961,6 +985,7 @@ Hilbert-Schmidt distance: 1
 ### `JensenShannonDivergence`
 
 - **In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
+
 - **Call:** `func JensenShannonDivergence[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -995,6 +1020,7 @@ Jensen-Shannon divergence: 0.600876 bits
 ### `HermitianEigen`
 
 - **In plain words:** Gives you the eigenvalues and the eigenvectors of a Hermitian table. You need it when you also want the special directions.
+
 - **Call:** `func HermitianEigen[T Float](d int, a []Complex[T], values []T, vectors, work []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1033,6 +1059,7 @@ Vectors: [{0 0} {1 0} {1 0} {0 0}]
 ### `HermitianEigenvalues`
 
 - **In plain words:** Gives you the eigenvalues of a Hermitian table, from small to large. You need it when you want only the numbers and not the directions.
+
 - **Call:** `func HermitianEigenvalues[T Float](d int, a []Complex[T], values []T, work []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1068,6 +1095,7 @@ Eigenvalues: [0 1]
 ### `PsdSqrt`
 
 - **In plain words:** Gives you the square root of a table that has no negative eigenvalue. You need it for formulas that use the square root of a state.
+
 - **Call:** `func PsdSqrt[T Float](d int, a, out, work []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1103,6 +1131,7 @@ Square root: [{0.866025 0} {0 0} {0 0} {0.5 0}]
 ### `ShannonEntropy`
 
 - **In plain words:** Tells you how uncertain a set of chances is. You need it for ordinary chances, for example the results of a measurement.
+
 - **Call:** `func ShannonEntropy[T Float](p []T) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1131,6 +1160,7 @@ Entropy: 1.5 bits
 ### `VonNeumannEntropy`
 
 - **In plain words:** Tells you how mixed a quantum state is. 0 means that you know the state exactly. You need it to measure how much information a state lacks.
+
 - **Call:** `func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1165,6 +1195,7 @@ Entropy: 1 bits
 ### `RenyiEntropy`
 
 - **In plain words:** Tells you how mixed a state is, with a setting that you choose. A high setting looks at the biggest eigenvalues. A low setting looks at all of them. You need it when one number is not enough.
+
 - **Call:** `func RenyiEntropy[T Float](d int, alpha T, rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1200,6 +1231,7 @@ Entropy: 0.678072 bits
 ### `RelativeEntropy`
 
 - **In plain words:** Tells you how bad it is to take one state for another. You need it to compare a real state with a model of it. The order of the two states matters.
+
 - **Call:** `func RelativeEntropy[T Float](d int, rho, sigma, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1234,6 +1266,7 @@ Relative entropy: 0.188722 bits
 ### `ConditionalEntropy`
 
 - **In plain words:** Tells you how much uncertainty is left in part A when you know part B. The result can be negative for entangled states. This function is in the module `entropy`.
+
 - **Call:** `func ConditionalEntropy[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1268,6 +1301,7 @@ Conditional entropy: -1 bits
 ### `MutualInformation`
 
 - **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
+
 - **Call:** `func MutualInformation[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1304,6 +1338,7 @@ Mutual information: 2 bits
 ### `HaarState`
 
 - **In plain words:** Turns random numbers into a random pure state of a system. You need it to test a method on states that are chosen in the fairest way. The library makes no random numbers, so you give them.
+
 - **Call:** `func HaarState[T Float](d int, normals []T, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1337,6 +1372,7 @@ State: [{0.192847 -0.771389} {0.514259 0.321412}]
 ### `HaarUnitary`
 
 - **In plain words:** Turns random numbers into a random rotation of a system. A rotation is a table that keeps all lengths. You need it to test a method on rotations that are chosen in the fairest way.
+
 - **Call:** `func HaarUnitary[T Float](d int, normals []T, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1370,6 +1406,7 @@ Unitary: [{0.176166 -0.704664} {0.315936 0.610408} {0.645942 -0.234888} {0.34787
 ### `PartialTranspose`
 
 - **In plain words:** Flips one part of a two-part state and keeps the other. You need it as the first step of a test for entanglement.
+
 - **Call:** `func PartialTranspose[T Float](da, db int, which Subsystem, rho, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1404,6 +1441,7 @@ Entry (1,2): {0.5 0}
 ### `Negativity`
 
 - **In plain words:** Tells you how entangled two parts are, for parts of any size. You need it when the concurrence does not apply, for example for two parts that are larger than a qubit.
+
 - **Call:** `func Negativity[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1438,6 +1476,7 @@ Negativity: 0.5
 ### `LogNegativity`
 
 - **In plain words:** Tells you the entanglement of two parts as a number of bits. You need it when you want a measure that adds up for independent pairs.
+
 - **Call:** `func LogNegativity[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1474,6 +1513,7 @@ Logarithmic negativity: 1 bits
 ### `Realign`
 
 - **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
+
 - **Call:** `func Realign[T Float](da, db int, rho, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1507,6 +1547,7 @@ Entries 0, 5, 10, 15: 0.5 0.5 0.5 0.5
 ### `CcnrNorm`
 
 - **In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
+
 - **Call:** `func CcnrNorm[T Float](da, db int, rho, work []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1543,6 +1584,7 @@ CCNR norm: 2
 ### `SuperoperatorFromChoi`
 
 - **In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
+
 - **Call:** `func SuperoperatorFromChoi[T Float](d int, choi, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1580,6 +1622,7 @@ Diagonal: 1 1 1 1
 ### `ChoiFromSuperoperator`
 
 - **In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
+
 - **Call:** `func ChoiFromSuperoperator[T Float](d int, superop, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1621,6 +1664,7 @@ Entries 0, 3, 12, 15: 1 1 1 1
 ### `TracePreservingDefect`
 
 - **In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
+
 - **Call:** `func TracePreservingDefect[T Float](d int, choi []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1655,6 +1699,7 @@ Trace-preserving defect: 0.000000
 ### `UnitalDefect`
 
 - **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
+
 - **Call:** `func UnitalDefect[T Float](d int, choi []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1689,6 +1734,7 @@ Unital defect: 0.000000
 ### `ChoiFromKraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into one big table, the Choi matrix. You need it to study a channel as one table.
+
 - **Call:** `func ChoiFromKraus[T Float](d int, kraus, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1722,6 +1768,7 @@ Entries 0, 3, 12, 15: 1 1 1 1
 ### `SuperoperatorFromKraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into a table that you can multiply by a state. You need it when you want to apply a channel as one multiplication.
+
 - **Call:** `func SuperoperatorFromKraus[T Float](d int, kraus, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1755,6 +1802,7 @@ Diagonal: 1 1 1 1
 ### `PtmFromKraus`
 
 - **In plain words:** Turns the Kraus operators of a channel on qubits into a table of real numbers, the Pauli transfer matrix. You need it to see what a channel does to X, Y and Z.
+
 - **Call:** `func PtmFromKraus[T Float](nQubits int, kraus []Complex[T], out []T, work []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1790,6 +1838,7 @@ Diagonal: 1 1 1 1
 ### `KrausFromChoi`
 
 - **In plain words:** Turns the Choi matrix of a channel back into Kraus operators. You need it when you have the big table and want operators.
+
 - **Call:** `func KrausFromChoi[T Float](d int, choi, out, work []Complex[T]) (int, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1830,6 +1879,7 @@ Operators: 1
 ### `StinespringFromKraus`
 
 - **In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
+
 - **Call:** `func StinespringFromKraus[T Float](d int, kraus, out []Complex[T]) (int, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1870,6 +1920,7 @@ Top block: [{0.948683 0} {0 0} {0 0} {0.316228 0}]
 ### `KrausFromStinespring`
 
 - **In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
+
 - **Call:** `func KrausFromStinespring[T Float](d, n int, v, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1904,6 +1955,7 @@ Operator: [{1 0} {0 0} {0 0} {1 0}]
 ### `ComplementaryChannel`
 
 - **In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
+
 - **Call:** `func ComplementaryChannel[T Float](d int, kraus, rho, out, work []Complex[T]) (int, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1948,6 +2000,7 @@ State: [{0.9 0} {0 0} {0 0} {0.1 0}]
 ### `DensityFromKet`
 
 - **In plain words:** Turns the list of numbers of a pure state into its density matrix. You need it when other functions ask for a density matrix and you have a ket.
+
 - **Call:** `func DensityFromKet[T Float](d int, ket, out []Complex[T]) error`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
@@ -1981,6 +2034,7 @@ Density: [{0.36 0} {0 -0.48} {0 0.48} {0.64 0}]
 ### `Purity`
 
 - **In plain words:** Tells you how pure a state is. 1 means that you know the state exactly. You need it as a quick check of how much noise a state has.
+
 - **Call:** `func Purity[T Float](d int, rho []Complex[T]) (T, error)`
 - **Inputs:** `T` is `float32` or `float64`. Matrices are `[]qinfo.Complex[T]` in row-major order.
 
