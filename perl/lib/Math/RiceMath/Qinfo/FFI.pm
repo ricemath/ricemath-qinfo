@@ -6,26 +6,87 @@ use File::Basename qw(dirname);
 use File::Spec     ();
 use Math::RiceMath::Qinfo::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 my $HERE     = dirname( File::Spec->rel2abs(__FILE__) );
 my $DETAIL   = 'record(Math::RiceMath::Qinfo::FFI::Detail)*';
 my $platypus = undef;
 
-# The library: RICEMATH_QINFO_LIB, else target/release under the repository root.
+# File names of the C library on this platform, in the order to try.
+sub library_filenames {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_qinfo_capi.dll libricemath_qinfo_capi.dll) if $os eq 'MSWin32';
+    return ('libricemath_qinfo_capi.dylib')                       if $os eq 'darwin';
+    return ('libricemath_qinfo_capi.so');
+}
+
+sub _first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( grep { defined $_ && $_ ne q{} } @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _alien_path {
+    my $found = eval {
+        require Alien::RiceMath;
+        my @libs = Alien::RiceMath->dynamic_libs;
+        $libs[0];
+    };
+    return $found if defined $found && -f $found;
+    return;
+}
+
+sub _share_path {
+    my ($names) = @_;
+    my @dirs = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Qinfo' ) } @INC;
+    return _first_in( \@dirs, $names );
+}
+
+sub _system_path {
+    my ($names) = @_;
+    my $sep      = $^O eq 'MSWin32' ? q{;} : q{:};
+    my $checklib = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_qinfo_capi' );
+    };
+    return $checklib if defined $checklib && -f $checklib;
+    my @dirs;
+    for my $var (qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)) {
+        push @dirs, split m{\Q$sep\E}msx, $ENV{$var} // q{};
+    }
+    push @dirs, split m{\Q$sep\E}msx, $ENV{PATH} // q{} if $^O eq 'MSWin32';
+    push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    return _first_in( \@dirs, $names );
+}
+
+# The library: RICEMATH_QINFO_LIB, Alien::RiceMath, the share directory, the system, target/release.
 sub library_path {
-    my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
+    my @names = library_filenames();
+    my $env   = $ENV{RICEMATH_QINFO_LIB};
+    if ( defined $env && $env ne q{} ) {
+        return $env if -f $env;
+        return Math::RiceMath::Qinfo::Error::LibraryNotFound->throw(
+            kind_name => 'library_not_found',
+            reason    => "RICEMATH_QINFO_LIB is set to $env and that file does not exist",
+        );
+    }
+    my $found = _alien_path() // _share_path( \@names ) // _system_path( \@names );
+    return $found if defined $found;
     my @up      = ( File::Spec->updir ) x 5;
     my $release = File::Spec->catdir( $HERE, @up, 'target', 'release' );
-    my $default = File::Spec->catfile( $release, "libricemath_qinfo_capi.$suffix" );
-    my $env     = $ENV{RICEMATH_QINFO_LIB};
-    for my $path ( grep { defined $_ && $_ ne q{} } ( $env, $default ) ) {
-        return $path if -f $path;
-    }
-    my $named = $env // 'unset';
+    $found = _first_in( [$release], \@names );
+    return $found if defined $found;
+    my $url = 'https://github.com/ricemath/ricemath-qinfo/releases';
     return Math::RiceMath::Qinfo::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason    => "RICEMATH_QINFO_LIB is $named and $default does not exist",
+        reason    => "library $names[0] not found: set RICEMATH_QINFO_LIB to its path "
+            . "or install a prebuilt archive from $url",
     );
 }
 
@@ -91,9 +152,15 @@ record of the C error detail. FFI::Platypus loads at the first call, not at C<us
 
 =item C<library_path>
 
-Gives the path of the library: the file named by C<RICEMATH_QINFO_LIB>, else
-C<target/release/libricemath_qinfo_capi.so> (C<.dylib> on macOS) under the repository root.
-It throws C<Math::RiceMath::Qinfo::Error::LibraryNotFound>, naming both places, when neither exists.
+Gives the path of the library. The order is: the file named by C<RICEMATH_QINFO_LIB>,
+C<Alien::RiceMath>, the share directory, C<FFI::CheckLib> and the system directories, then
+C<target/release> under the repository root. A missing C<RICEMATH_QINFO_LIB> file throws at once.
+It throws C<Math::RiceMath::Qinfo::Error::LibraryNotFound> when no file exists.
+
+=item C<library_filenames>
+
+Gives the file names to try for an operating system name (default C<$^O>): C<.dll> on C<MSWin32>,
+C<.dylib> on C<darwin>, C<.so> else.
 
 =item C<platypus>
 
