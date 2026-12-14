@@ -1,0 +1,1 @@
+- Plan: fix gate failures (perlcritic regex at Qinfo/FFI or Error.pm line 85; cpan.yml test expectations), add cpan.yml, docs, tests; run tools/gate.sh.
