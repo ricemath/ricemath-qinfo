@@ -24,7 +24,7 @@ my $perl_block = qr/^```perl\n(.*?)^```\n/msx;
 my $text_block = qr/\s*```text\n(.*?)^```$/msx;
 my @examples   = $doc =~ m{$perl_block$text_block}gmsx;
 my $script     = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
-is( $examples[0], read_text($script), 'quick start preserves the example script' );
+is( $examples[0], read_text($example_script), 'quick start preserves the example script' );
 my $blocks = () = $doc =~ m{^```perl$}gmsx;
 is( scalar @examples, 2 * $blocks, 'every Perl example has expected output' );
 ok( $blocks >= 56, 'quick starts and all function examples exist' );
@@ -56,7 +56,7 @@ for my $name (@Math::RiceMath::Qinfo::EXPORT_OK) {
     }
     like(
         $section // q{},
-        qr/Name[ ]*\|[ ]*Type[ ]*\|[ ]*Unit[ ]*\|[ ]*Meaning[ ]*\|[ ]*Limits/msx,
+        qr/\Q| Name | Type | Unit | Meaning | Limits |\E/msx,
         "$name has input columns"
     );
     like( $section // q{}, qr/Math::RiceMath::Qinfo::\Q$name\E\(/msx, "$name has qualified call" );
