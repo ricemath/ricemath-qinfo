@@ -12,3 +12,4 @@ Verified that all 54 single precision examples give the same displayed output. A
 Final content review completed: all examples cover both precisions; the page explains each exception class, code limits, Rust minimum version, and native matrix conventions. Focused checks pass in 10 seconds.
 Final focused check: 936 assertions pass, including both precisions, all required fields, preserved quick start, and the final footer. The full gate has reached the Python binding build; no task-related failures so far.
 Diff whitespace, exact Languages/footer text, and link targets pass the final audit. Waiting for the remaining full-gate language checks.
+The full gate passed Python package tests (43 tests) and is building the wheel. All changes remain limited to the Perl page, its existing document test, and this work record.
