@@ -10,10 +10,6 @@ use ricemath_qinfo::{Error, Float};
 
 const COUNTS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
-fn bits<T: Float>(x: T) -> u64 {
-    x.to_f64().to_bits()
-}
-
 /// The argument rows of one function in the fixture, with the wanted length.
 fn fixture_rows<T: Float>(function: &str, len: usize) -> Vec<Vec<T>> {
     let t = common::Table::read::<T>();
@@ -64,7 +60,11 @@ fn check<T: Float, const K: usize>(
             Ok(r) => {
                 assert_eq!(*s, Ok(()));
                 for k in 0..K {
-                    assert_eq!(bits(out[K * i + k]), bits(r[k]), "lane {i}");
+                    assert_eq!(
+                        out[K * i + k].to_f64().to_bits(),
+                        r[k].to_f64().to_bits(),
+                        "lane {i}"
+                    );
                 }
             }
             Err(e) => {
