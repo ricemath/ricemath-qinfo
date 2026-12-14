@@ -4,7 +4,6 @@
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
-
 `Math::RiceMath::Qinfo` 0.1.1 provides 54 functions and their single precision twins.
 The source is in this repository. It is not on CPAN.
 
@@ -32,7 +31,6 @@ For a local installation, run `perl Makefile.PL`, `make`, `make test` and
 `make install` inside `perl/`, with the same library override set. The shared
 library is built separately and is not bundled in the Perl tarball. Tests of repository documents and Rust results need the source checkout.
 The commands are in [Technical notes](#technical-notes).
-
 
 Import selected names with `use Math::RiceMath::Qinfo qw(purity);`.
 Or use `use Math::RiceMath::Qinfo ();` and the full names below.
@@ -95,6 +93,38 @@ invalid_input field=d
 ```
 
 ## Functions
+
+Words used below:
+
+- **Quantum system:** a very small object, such as an atom, that follows the rules of quantum physics.
+- **Qubit:** the smallest quantum system. It is the quantum form of a bit and has two basic states.
+- **State:** the full description of a system at one moment.
+- **Ket:** a list of complex numbers that describes a pure state.
+- **Pure state:** a state that you know exactly. A state that you know only in part is a mixed state.
+- **Density matrix:** a square table of complex numbers that describes any state, pure or mixed.
+- **Complex number:** a number with two parts, a real part and an imaginary part.
+- **Row-major:** a way to store a table in one list. The list holds the first row, then the second row, and so on.
+- **Dimension:** the size of one side of a state table. One qubit has dimension 2. Two qubits have dimension 4.
+- **MAX_DIM:** the largest dimension that the library accepts. It is 64.
+- **Hermitian:** a table that is equal to its own conjugate transpose. All density matrices are Hermitian.
+- **Positive semidefinite:** a Hermitian table with no negative eigenvalue. All density matrices have this property.
+- **Trace:** the sum of the numbers on the main diagonal of a table. A density matrix has trace 1.
+- **Eigenvalue:** a number that a table gives when it acts on one of its special directions. The special direction is the eigenvector.
+- **Cutoff:** a very small limit. An eigenvalue that is smaller than the cutoff counts as zero. This hides rounding errors.
+- **Pauli matrices:** the four basic 2 by 2 tables I, X, Y and Z. A Pauli string is a list of them, one for each qubit.
+- **Bloch vector:** three real numbers that show the state of one qubit as a point in a ball.
+- **Subsystem:** one part of a system that has two or more parts. The parts are called A and B.
+- **Channel:** a process that changes a state. Noise is one kind of channel.
+- **Kraus operators:** a list of small tables that together describe a channel.
+- **Choi matrix:** one big table that holds a whole channel.
+- **Superoperator:** a table that turns the density matrix of the input into the density matrix of the output.
+- **Pauli transfer matrix:** a table of real numbers that shows what a channel does to the Pauli matrices.
+- **Entanglement:** a link between two parts of a system. It is stronger than any link that ordinary physics can make.
+- **Entropy:** a number that measures how mixed or how uncertain a state is. Here it is counted in bits.
+- **Fidelity:** a number that says how much two states look alike. 1 means they are equal.
+- **Haar random:** random in the fairest way. No state or basis is more likely than another.
+- **Work space:** an empty list that you give to a function. The function uses it for its own steps.
+- **f32 and f64:** two sizes of decimal number. f64 is more exact than f32.
 
 Complex arrays are references to flat interleaved reals: `[re, im, re, im, ...]`.
 Matrices use row-major order. A `d` by `d` complex matrix therefore needs
@@ -216,7 +246,6 @@ multiply complex counts by two when sizing Perl arrays. Let `N=da*db`,
 | `complementary_channel` | `out: n²; work: nd²` |
 | `haar_state`, `haar_unitary` | normals: `2d` or `2d²` reals; out: `d` or `d²` |
 
-
 All input values have no physical unit unless the table says otherwise.
 Output and work buffer lengths count Perl numbers in each function table.
 Input descriptions that say complex numbers count pairs of Perl numbers.
@@ -226,37 +255,6 @@ A complex entry uses two Perl numbers.
 The `_f32` call in each section has the same arguments and limits.
 It rounds inputs to single precision and returns Perl numbers.
 Each example uses the full function name. Its printed result also holds for its `_f32` call.
-
-- **Quantum system:** a very small object, such as an atom, that follows the rules of quantum physics.
-- **Qubit:** the smallest quantum system. It is the quantum form of a bit and has two basic states.
-- **State:** the full description of a system at one moment.
-- **Ket:** a list of complex numbers that describes a pure state.
-- **Pure state:** a state that you know exactly. A state that you know only in part is a mixed state.
-- **Density matrix:** a square table of complex numbers that describes any state, pure or mixed.
-- **Complex number:** a number with two parts, a real part and an imaginary part.
-- **Row-major:** a way to store a table in one list. The list holds the first row, then the second row, and so on.
-- **Dimension:** the size of one side of a state table. One qubit has dimension 2. Two qubits have dimension 4.
-- **MAX_DIM:** the largest dimension that the library accepts. It is 64.
-- **Hermitian:** a table that is equal to its own conjugate transpose. All density matrices are Hermitian.
-- **Positive semidefinite:** a Hermitian table with no negative eigenvalue. All density matrices have this property.
-- **Trace:** the sum of the numbers on the main diagonal of a table. A density matrix has trace 1.
-- **Eigenvalue:** a number that a table gives when it acts on one of its special directions. The special direction is the eigenvector.
-- **Cutoff:** a very small limit. An eigenvalue that is smaller than the cutoff counts as zero. This hides rounding errors.
-- **Pauli matrices:** the four basic 2 by 2 tables I, X, Y and Z. A Pauli string is a list of them, one for each qubit.
-- **Bloch vector:** three real numbers that show the state of one qubit as a point in a ball.
-- **Subsystem:** one part of a system that has two or more parts. The parts are called A and B.
-- **Channel:** a process that changes a state. Noise is one kind of channel.
-- **Kraus operators:** a list of small tables that together describe a channel.
-- **Choi matrix:** one big table that holds a whole channel.
-- **Superoperator:** a table that turns the density matrix of the input into the density matrix of the output.
-- **Pauli transfer matrix:** a table of real numbers that shows what a channel does to the Pauli matrices.
-- **Entanglement:** a link between two parts of a system. It is stronger than any link that ordinary physics can make.
-- **Entropy:** a number that measures how mixed or how uncertain a state is. Here it is counted in bits.
-- **Fidelity:** a number that says how much two states look alike. 1 means they are equal.
-- **Haar random:** random in the fairest way. No state or basis is more likely than another.
-- **Work space:** an empty list that you give to a function. The function uses it for its own steps.
-- **f32 and f64:** two sizes of decimal number. f64 is more exact than f32.
-
 
 ### bloch_vector
 
@@ -269,7 +267,7 @@ Single precision: `bloch_vector_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$rho` | array reference (complex) | none | the density matrix of one qubit, 4 complex numbers, row-major, without units. All numbers must be finite. The table must be Hermitian. | the density matrix of one qubit, 4 complex numbers, row-major, without units. All numbers must be finite. The table must be Hermitian. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix of one qubit, 4 complex numbers, row-major, without units. All numbers must be finite. The table must be Hermitian. |
 
 **Result:** Returns an array reference `[x, y, z]` of Perl numbers. Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1. Unit: none.
 
@@ -305,7 +303,7 @@ Single precision: `density_from_bloch_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$r` | array reference (3 real numbers) | none | three finite real numbers (x, y, z), without units. A normal state has a length of at most 1, but the function does not check this. | three finite real numbers (x, y, z), without units. A normal state has a length of at most 1, but the function does not check this. |
+| `$r` | array reference (3 real numbers) | none | State coordinates. | three finite real numbers (x, y, z), without units. A normal state has a length of at most 1, but the function does not check this. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `8` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The 4 entries of the 2 by 2 density matrix, written into `out`, row-major. Unit: none.
@@ -343,8 +341,8 @@ Single precision: `pauli_expectation_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$paulis` | array reference (integer code) | none | a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. The first letter acts on the first qubit. | 1 to 6 codes: 0 I, 1 X, 2 Y, 3 Z. First qubit is most significant. |
-| `$rho` | array reference (complex) | none | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. |
+| `$paulis` | array reference (integer code) | none | One Pauli code per qubit. | 1 to 6 codes: 0 I, 1 X, 2 Y, 3 Z. First qubit is most significant. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. |
 
 **Result:** Returns a Perl number. One real number, without units. For a normal state it is between -1 and 1. Unit: none.
 
@@ -381,8 +379,8 @@ Single precision: `gell_mann_vector_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 2 to 64. | the dimension, from 2 to 64. |
-| `$rho` | array reference (complex) | none | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 2 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix, `d` times `d` complex numbers, row-major, finite and Hermitian, without units. |
 | `$out` | array reference (real, mutable) | none | Output buffer. | At least `d*d-1` Perl numbers. |
 
 **Result:** Returns integer `1` on success. `d*d-1` real numbers, written into `out`. For `d` = 2 they are the three Bloch numbers. Unit: none.
@@ -421,8 +419,8 @@ Single precision: `density_from_gell_mann_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 2 to 64. | the dimension, from 2 to 64. |
-| `$r` | array reference (real) | none | `d*d-1` finite real numbers, without units. | `d*d-1` finite real numbers, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 2 to 64. |
+| `$r` | array reference (real) | none | State coordinates. | `d*d-1` finite real numbers, without units. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d*d` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The density matrix with trace 1, written into `out`, row-major. Unit: none.
@@ -461,9 +459,9 @@ Single precision: `pauli_channel_kraus_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$px` | number | none | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. |
-| `$py` | number | none | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. |
-| `$pz` | number | none | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. |
+| `$px` | number | none | Chance of an X error. | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. |
+| `$py` | number | none | Chance of a Y error. | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. |
+| `$pz` | number | none | Chance of a Z error. | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `32` Perl numbers. |
 
 **Result:** Returns an integer count or dimension. The number of operators (4). They are written into `out`, each as 4 numbers. Unit: none.
@@ -505,8 +503,8 @@ Single precision: `generalized_amplitude_damping_kraus_f32` with the same argume
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$gamma` | number | none | the damping, without units, from 0 to 1. | the damping, without units, from 0 to 1. |
-| `$p` | number | none | the share of the first level in the final state, without units, from 0 to 1. | the share of the first level in the final state, without units, from 0 to 1. |
+| `$gamma` | number | none | Damping strength. | the damping, without units, from 0 to 1. |
+| `$p` | number | none | Probability or noise strength. | the share of the first level in the final state, without units, from 0 to 1. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `32` Perl numbers. |
 
 **Result:** Returns an integer count or dimension. The number of operators (4). They are written into `out`, each as 4 numbers. Unit: none.
@@ -547,8 +545,8 @@ Single precision: `qubit_channel_kraus_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$channel` | integer code | none | the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | 0 bit flip; 1 phase flip; 2 bit-phase flip; 3 depolarizing; 4 amplitude damping; 5 phase damping. |
-| `$p` | number | none | the strength of the noise, without units, from 0 to 1. | the strength of the noise, without units, from 0 to 1. |
+| `$channel` | integer code | none | Noise kind. | 0 bit flip; 1 phase flip; 2 bit-phase flip; 3 depolarizing; 4 amplitude damping; 5 phase damping. |
+| `$p` | number | none | Probability or noise strength. | the strength of the noise, without units, from 0 to 1. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `32` Perl numbers. |
 
 **Result:** Returns an integer count or dimension. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major. Unit: none.
@@ -589,9 +587,9 @@ Single precision: `apply_kraus_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$kraus` | array reference (complex) | none | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. |
-| `$rho` | array reference (complex) | none | the state, `d*d` finite complex numbers. | the state, `d*d` finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the state, `d*d` finite complex numbers. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d*d` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*d*d` Perl numbers. |
 
@@ -633,9 +631,9 @@ Single precision: `depolarize_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$p` | number | none | the share of noise, without units, from 0 to 1. 0 keeps the state and 1 gives the fully mixed state. | the share of noise, without units, from 0 to 1. 0 keeps the state and 1 gives the fully mixed state. |
-| `$rho` | array reference (complex) | none | the state, `d*d` finite complex numbers. | the state, `d*d` finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$p` | number | none | Probability or noise strength. | the share of noise, without units, from 0 to 1. 0 keeps the state and 1 gives the fully mixed state. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the state, `d*d` finite complex numbers. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d*d` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The new table, written into `out`, row-major. Unit: none.
@@ -675,9 +673,9 @@ Single precision: `process_fidelity_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$kraus` | array reference (complex) | none | the operators of the channel, `d` times `d` blocks, finite. | the operators of the channel, `d` times `d` blocks, finite. |
-| `$target` | array reference (complex) | none | the table of the wanted gate, `d*d` finite complex numbers. | the table of the wanted gate, `d*d` finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators of the channel, `d` times `d` blocks, finite. |
+| `$target` | array reference (complex) | none | Wanted gate matrix. | the table of the wanted gate, `d*d` finite complex numbers. |
 
 **Result:** Returns a Perl number. One real number, without units. 1 means the channel is the gate. Unit: none.
 
@@ -715,9 +713,9 @@ Single precision: `average_gate_fidelity_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$kraus` | array reference (complex) | none | the operators of the channel, `d` times `d` blocks, finite. | the operators of the channel, `d` times `d` blocks, finite. |
-| `$target` | array reference (complex) | none | the table of the wanted gate, `d*d` finite complex numbers. | the table of the wanted gate, `d*d` finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators of the channel, `d` times `d` blocks, finite. |
+| `$target` | array reference (complex) | none | Wanted gate matrix. | the table of the wanted gate, `d*d` finite complex numbers. |
 
 **Result:** Returns a Perl number. One real number, without units. 1 means a perfect gate. Unit: none.
 
@@ -755,10 +753,10 @@ Single precision: `kron_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. |
-| `$a` | array reference (complex) | none | the two tables, row-major, finite. | the two tables, row-major, finite. |
-| `$db` | integer | none | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. |
-| `$b` | array reference (complex) | none | the two tables, row-major, finite. | the two tables, row-major, finite. |
+| `$da` | integer | none | Dimension of part A. | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. |
+| `$a` | array reference (complex) | none | Input matrix. | the two tables, row-major, finite. |
+| `$db` | integer | none | Dimension of part B. | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. |
+| `$b` | array reference (complex) | none | Second input matrix. | the two tables, row-major, finite. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*(da*db)**2` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The joint table, written into `out`, row-major. The first system is the most significant. Unit: none.
@@ -799,10 +797,10 @@ Single precision: `partial_trace_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
-| `$db` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
-| `$keep` | integer code | none | the part to keep (A or B). | 0 selects A; 1 selects B. |
-| `$rho` | array reference (complex) | none | the joint table, `(da*db)` squared finite complex numbers. | the joint table, `(da*db)` squared finite complex numbers. |
+| `$da` | integer | none | Dimension of part A. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
+| `$keep` | integer code | none | Subsystem selection. | 0 selects A; 1 selects B. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint table, `(da*db)` squared finite complex numbers. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*kept_dimension**2` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The table of the kept part, written into `out`, row-major. Unit: none.
@@ -843,9 +841,9 @@ Single precision: `partial_trace_multi_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$dims` | array reference (integer) | none | the size of each part, each at least 1, with a product of at most 64. | the size of each part, each at least 1, with a product of at most 64. |
-| `$keep` | array reference (integer code) | none | one yes or no for each part. | One 0 or 1 per subsystem; 1 keeps it. |
-| `$rho` | array reference (complex) | none | the joint table, finite. | the joint table, finite. |
+| `$dims` | array reference (integer) | none | Subsystem dimensions. | the size of each part, each at least 1, with a product of at most 64. |
+| `$keep` | array reference (integer code) | none | Subsystem selection. | One 0 or 1 per subsystem; 1 keeps it. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint table, finite. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*kept_dimension**2` Perl numbers. |
 
 **Result:** Returns an integer count or dimension. The size of the kept table, and the table itself in `out`, row-major. Unit: none.
@@ -887,9 +885,9 @@ Single precision: `permute_subsystems_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$dims` | array reference (integer) | none | the size of each part, each at least 1, with a product of at most 64. | the size of each part, each at least 1, with a product of at most 64. |
-| `$perm` | array reference (integer) | none | the new order. Output part `s` is input part `perm[s]`. | the new order. Output part `s` is input part `perm[s]`. |
-| `$rho` | array reference (complex) | none | the table, finite. | the table, finite. |
+| `$dims` | array reference (integer) | none | Subsystem dimensions. | the size of each part, each at least 1, with a product of at most 64. |
+| `$perm` | array reference (integer) | none | Input subsystem indices in output order. | the new order. Output part `s` is input part `perm[s]`. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the table, finite. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*product(dims)**2` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The reordered table, written into `out`, row-major. Unit: none.
@@ -929,8 +927,8 @@ Single precision: `hermitian_eigenvalues_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the size, from 1 to 64. | the size, from 1 to 64. |
-| `$a` | array reference (complex) | none | the Hermitian table, `d*d` finite complex numbers, row-major. | the Hermitian table, `d*d` finite complex numbers, row-major. |
+| `$d` | integer | none | Matrix dimension. | the size, from 1 to 64. |
+| `$a` | array reference (complex) | none | Input matrix. | the Hermitian table, `d*d` finite complex numbers, row-major. |
 | `$values` | array reference (real, mutable) | none | Eigenvalues in ascending order. | At least `d` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*d*d` Perl numbers. |
 
@@ -972,8 +970,8 @@ Single precision: `hermitian_eigen_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the size, from 1 to 64. | the size, from 1 to 64. |
-| `$a` | array reference (complex) | none | the Hermitian table, `d*d` finite complex numbers. | the Hermitian table, `d*d` finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the size, from 1 to 64. |
+| `$a` | array reference (complex) | none | Input matrix. | the Hermitian table, `d*d` finite complex numbers. |
 | `$values` | array reference (real, mutable) | none | Eigenvalues in ascending order. | At least `d` Perl numbers. |
 | `$vectors` | array reference (complex, mutable) | none | Eigenvectors as matrix columns. | At least `2*d*d` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*d*d` Perl numbers. |
@@ -1019,8 +1017,8 @@ Single precision: `psd_sqrt_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the size, from 1 to 64. | the size, from 1 to 64. |
-| `$a` | array reference (complex) | none | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. |
+| `$d` | integer | none | Matrix dimension. | the size, from 1 to 64. |
+| `$a` | array reference (complex) | none | Input matrix. | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d*d` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*d*d` Perl numbers. |
 
@@ -1062,12 +1060,11 @@ Single precision: `concurrence_pure_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$psi` | array reference (complex) | none | the ket of two qubits, 4 finite complex numbers. They need not be normal. | the ket of two qubits, 4 finite complex numbers. They need not be normal. |
+| `$psi` | array reference (complex) | none | Pure state ket. | the ket of two qubits, 4 finite complex numbers. They need not be normal. |
 
 **Result:** Returns a Perl number. One real number from 0 to 1. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `psi` does not have 4 entries, has an entry that is not finite. Correct the named input or increase the buffer capacity.
-`Math::RiceMath::Qinfo::Error::NoValue`: The ket has zero length. Supply a nonzero ket.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `psi` has the wrong length, a value is not finite, or the ket has zero norm. Correct the dimensions and supply a finite nonzero ket of the required length.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -1099,14 +1096,13 @@ Single precision: `i_concurrence_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two parts, at least 1. | the sizes of the two parts, at least 1. |
-| `$db` | integer | none | the sizes of the two parts, at least 1. | the sizes of the two parts, at least 1. |
-| `$psi` | array reference (complex) | none | the ket, `da*db` finite complex numbers. | the ket, `da*db` finite complex numbers. |
+| `$da` | integer | none | Dimension of part A. | 1 to 64; `da*db <= 64`. |
+| `$db` | integer | none | Dimension of part B. | 1 to 64; `da*db <= 64`. |
+| `$psi` | array reference (complex) | none | Pure state ket. | the ket, `da*db` finite complex numbers. |
 
 **Result:** Returns a Perl number. One real number, without units. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is not valid, or `psi` has the wrong length, has an entry that is not finite. Correct the named input or increase the buffer capacity.
-`Math::RiceMath::Qinfo::Error::NoValue`: The ket has zero length. Supply a nonzero ket.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A dimension is outside 1 to 64, the product `da*db` exceeds 64, or `psi` has the wrong length, a value is not finite, or the ket has zero norm. Correct the dimensions and supply a finite nonzero ket of the required length.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -1140,7 +1136,7 @@ Single precision: `concurrence_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$rho` | array reference (complex) | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `128` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link. Unit: none.
@@ -1179,7 +1175,7 @@ Single precision: `entanglement_of_formation_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$rho` | array reference (complex) | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `128` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number from 0 to 1, in bits. Unit: bits.
@@ -1218,7 +1214,7 @@ Single precision: `shannon_entropy_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$p` | array reference (real) | none | a list of chances, finite, not negative, without units. The list must not be empty. They should add up to 1, but the function does not check this. | a list of chances, finite, not negative, without units. The list must not be empty. They should add up to 1, but the function does not check this. |
+| `$p` | array reference (real) | none | Probability or noise strength. | a list of chances, finite, not negative, without units. The list must not be empty. They should add up to 1, but the function does not check this. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. Unit: bits.
 
@@ -1254,8 +1250,8 @@ Single precision: `von_neumann_entropy_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the size, from 1 to 64. | the size, from 1 to 64. |
-| `$rho` | array reference (complex) | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | the density matrix, `d*d` finite complex numbers, Hermitian, without units. |
+| `$d` | integer | none | Matrix dimension. | the size, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix, `d*d` finite complex numbers, Hermitian, without units. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*d*d` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. Unit: bits.
@@ -1295,9 +1291,9 @@ Single precision: `renyi_entropy_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the size, from 1 to 64. | the size, from 1 to 64. |
-| `$alpha` | number | none | the setting, finite and more than 0, without units. | the setting, finite and more than 0, without units. |
-| `$rho` | array reference (complex) | none | the density matrix, `d*d` finite complex numbers, Hermitian. | the density matrix, `d*d` finite complex numbers, Hermitian. |
+| `$d` | integer | none | Matrix dimension. | the size, from 1 to 64. |
+| `$alpha` | number | none | Entropy order. | the setting, finite and more than 0, without units. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix, `d*d` finite complex numbers, Hermitian. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*d*d` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy. Unit: bits.
@@ -1338,9 +1334,9 @@ Single precision: `relative_entropy_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the size, from 1 to 64. | the size, from 1 to 64. |
-| `$rho` | array reference (complex) | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. |
-| `$sigma` | array reference (complex) | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. |
+| `$d` | integer | none | Matrix dimension. | the size, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. |
+| `$sigma` | array reference (complex) | none | Second state matrix. | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `6*d*d` Perl numbers. |
 
 **Result:** Returns a Perl number in bits. It measures the difference from `rho` to `sigma`. A support mismatch throws `NoValue` instead of returning infinity. Unit: bits.
@@ -1382,9 +1378,9 @@ Single precision: `conditional_entropy_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two parts, at least 1, with a product of at most 64. | the sizes of the two parts, at least 1, with a product of at most 64. |
-| `$db` | integer | none | the sizes of the two parts, at least 1, with a product of at most 64. | the sizes of the two parts, at least 1, with a product of at most 64. |
-| `$rho` | array reference (complex) | none | the joint density matrix, finite, Hermitian and positive semidefinite. | the joint density matrix, finite, Hermitian and positive semidefinite. |
+| `$da` | integer | none | Dimension of part A. | the sizes of the two parts, at least 1, with a product of at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of the two parts, at least 1, with a product of at most 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint density matrix, finite, Hermitian and positive semidefinite. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `6*(da*db)**2` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, in bits. Unit: bits.
@@ -1425,9 +1421,9 @@ Single precision: `mutual_information_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two parts, at least 1, with a product of at most 64. | the sizes of the two parts, at least 1, with a product of at most 64. |
-| `$db` | integer | none | the sizes of the two parts, at least 1, with a product of at most 64. | the sizes of the two parts, at least 1, with a product of at most 64. |
-| `$rho` | array reference (complex) | none | the joint density matrix, finite, Hermitian and positive semidefinite. | the joint density matrix, finite, Hermitian and positive semidefinite. |
+| `$da` | integer | none | Dimension of part A. | the sizes of the two parts, at least 1, with a product of at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of the two parts, at least 1, with a product of at most 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint density matrix, finite, Hermitian and positive semidefinite. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `6*(da*db)**2` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. Unit: bits.
@@ -1468,9 +1464,9 @@ Single precision: `fidelity_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$rho` | array reference (complex) | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. |
-| `$sigma` | array reference (complex) | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. Exactly `d*d` complex entries. |
+| `$sigma` | array reference (complex) | none | Second state matrix. | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. Exactly `d*d` complex entries. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `8*d*d` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number from 0 to 1. 1 means that the states are equal. Unit: none.
@@ -1511,9 +1507,9 @@ Single precision: `trace_distance_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$rho` | array reference (complex) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | two Hermitian tables, `d*d` finite complex numbers each, without units. |
-| `$sigma` | array reference (complex) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | two Hermitian tables, `d*d` finite complex numbers each, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | two Hermitian tables, `d*d` finite complex numbers each, without units. Exactly `d*d` complex entries. |
+| `$sigma` | array reference (complex) | none | Second state matrix. | two Hermitian tables, `d*d` finite complex numbers each, without units. Exactly `d*d` complex entries. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*d*d` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number from 0 to 1 for states. 0 means that the states are equal. Unit: none.
@@ -1554,9 +1550,9 @@ Single precision: `bures_distance_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$rho` | array reference (complex) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | two density matrices, finite, Hermitian and positive semidefinite, without units. |
-| `$sigma` | array reference (complex) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | two density matrices, finite, Hermitian and positive semidefinite, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | two density matrices, finite, Hermitian and positive semidefinite, without units. Exactly `d*d` complex entries. |
+| `$sigma` | array reference (complex) | none | Second state matrix. | two density matrices, finite, Hermitian and positive semidefinite, without units. Exactly `d*d` complex entries. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `8*d*d` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number from 0 to the square root of 2. 0 means that the states are equal. Unit: none.
@@ -1597,9 +1593,9 @@ Single precision: `hilbert_schmidt_distance_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$rho` | array reference (complex) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | two Hermitian tables, `d*d` finite complex numbers each, without units. |
-| `$sigma` | array reference (complex) | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | two Hermitian tables, `d*d` finite complex numbers each, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | two Hermitian tables, `d*d` finite complex numbers each, without units. Exactly `d*d` complex entries. |
+| `$sigma` | array reference (complex) | none | Second state matrix. | two Hermitian tables, `d*d` finite complex numbers each, without units. Exactly `d*d` complex entries. |
 
 **Result:** Returns a Perl number. One real number, 0 or more. 0 means that the tables are equal. Unit: none.
 
@@ -1637,9 +1633,9 @@ Single precision: `jensen_shannon_divergence_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$rho` | array reference (complex) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | two density matrices, finite, Hermitian and positive semidefinite, without units. |
-| `$sigma` | array reference (complex) | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | two density matrices, finite, Hermitian and positive semidefinite, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | two density matrices, finite, Hermitian and positive semidefinite, without units. Exactly `d*d` complex entries. |
+| `$sigma` | array reference (complex) | none | Second state matrix. | two density matrices, finite, Hermitian and positive semidefinite, without units. Exactly `d*d` complex entries. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*d*d` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number from 0 to 1, in bits. Unit: bits.
@@ -1680,8 +1676,8 @@ Single precision: `haar_state_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$normals` | array reference (real) | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$normals` | array reference (real) | none | Caller-supplied standard normal samples. | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d` Perl numbers. |
 
 **Result:** Returns integer `1` on success. A ket of length 1, written into `out`. Unit: none.
@@ -1721,8 +1717,8 @@ Single precision: `haar_unitary_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$normals` | array reference (real) | none | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$normals` | array reference (real) | none | Caller-supplied standard normal samples. | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d*d` Perl numbers. |
 
 **Result:** Returns integer `1` on success. A unitary table, written into `out`, row-major. Unit: none.
@@ -1762,10 +1758,10 @@ Single precision: `partial_transpose_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
-| `$db` | integer | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
-| `$which` | integer code | none | the part to flip (A or B). | 0 selects A; 1 selects B. |
-| `$rho` | array reference (complex) | none | the joint table, `(da*db)` squared finite complex numbers. | the joint table, `(da*db)` squared finite complex numbers. |
+| `$da` | integer | none | Dimension of part A. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of part A and part B, at least 1, with `da*db` at most 64. |
+| `$which` | integer code | none | Subsystem to transpose. | 0 selects A; 1 selects B. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint table, `(da*db)` squared finite complex numbers. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*(da*db)**2` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The flipped table, written into `out`, row-major. Unit: none.
@@ -1806,9 +1802,9 @@ Single precision: `negativity_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
-| `$db` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
-| `$rho` | array reference (complex) | none | the joint density matrix, finite and Hermitian, without units. | the joint density matrix, finite and Hermitian, without units. |
+| `$da` | integer | none | Dimension of part A. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint density matrix, finite and Hermitian, without units. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*(da*db)**2` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, without units. 0 means that the test finds no entanglement. Unit: none.
@@ -1849,9 +1845,9 @@ Single precision: `log_negativity_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
-| `$db` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
-| `$rho` | array reference (complex) | none | the joint density matrix, finite and Hermitian, without units. | the joint density matrix, finite and Hermitian, without units. |
+| `$da` | integer | none | Dimension of part A. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint density matrix, finite and Hermitian, without units. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*(da*db)**2` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. Unit: bits.
@@ -1892,9 +1888,9 @@ Single precision: `realign_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
-| `$db` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
-| `$rho` | array reference (complex) | none | the joint table, finite and Hermitian. | the joint table, finite and Hermitian. |
+| `$da` | integer | none | Dimension of part A. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint table, finite and Hermitian. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*(da*db)**2` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The new table, written into `out`, row-major. Unit: none.
@@ -1934,14 +1930,14 @@ Single precision: `ccnr_norm_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
-| `$db` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
-| `$rho` | array reference (complex) | none | the joint table, finite and Hermitian. | the joint table, finite and Hermitian. |
+| `$da` | integer | none | Dimension of part A. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
+| `$db` | integer | none | Dimension of part B. | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the joint table, finite and Hermitian. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*(da*db)**2+4*da**4` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, without units. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size or `rho` is not valid, `work` is too short. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A dimension is outside its limits, `rho` has the wrong size, a value is not finite, the matrix is not Hermitian, `work` is too short, or a computed Gram eigenvalue is below the negative cutoff. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1977,8 +1973,8 @@ Single precision: `superoperator_from_choi_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 8. | the dimension, from 1 to 8. |
-| `$choi` | array reference (complex) | none | `d` to the fourth power finite complex numbers. | `d` to the fourth power finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 8. |
+| `$choi` | array reference (complex) | none | Choi matrix. | `d` to the fourth power finite complex numbers. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d**4` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The superoperator, written into `out`. Unit: none.
@@ -2017,8 +2013,8 @@ Single precision: `choi_from_superoperator_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 8. | the dimension, from 1 to 8. |
-| `$superop` | array reference (complex) | none | `d` to the fourth power finite complex numbers. | `d` to the fourth power finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 8. |
+| `$superop` | array reference (complex) | none | Superoperator matrix. | `d` to the fourth power finite complex numbers. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d**4` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The Choi matrix, written into `out`. Unit: none.
@@ -2057,8 +2053,8 @@ Single precision: `trace_preserving_defect_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 8. | the dimension, from 1 to 8. |
-| `$choi` | array reference (complex) | none | the Choi matrix, `d` to the fourth power finite complex numbers. | the Choi matrix, `d` to the fourth power finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 8. |
+| `$choi` | array reference (complex) | none | Choi matrix. | the Choi matrix, `d` to the fourth power finite complex numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, without units. Unit: none.
 
@@ -2095,8 +2091,8 @@ Single precision: `unital_defect_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 8. | the dimension, from 1 to 8. |
-| `$choi` | array reference (complex) | none | the Choi matrix, `d` to the fourth power finite complex numbers. | the Choi matrix, `d` to the fourth power finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 8. |
+| `$choi` | array reference (complex) | none | Choi matrix. | the Choi matrix, `d` to the fourth power finite complex numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, without units. Unit: none.
 
@@ -2133,8 +2129,8 @@ Single precision: `choi_from_kraus_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 8 (`d*d` at most 64). | the dimension, from 1 to 8 (`d*d` at most 64). |
-| `$kraus` | array reference (complex) | none | the operators, each `d*d` finite complex numbers, row-major. | the operators, each `d*d` finite complex numbers, row-major. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 8 (`d*d` at most 64). |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators, each `d*d` finite complex numbers, row-major. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d**4` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The Choi matrix, written into `out`, row-major. It is not divided by `d`. Unit: none.
@@ -2173,8 +2169,8 @@ Single precision: `superoperator_from_kraus_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 8 (`d*d` at most 64). | the dimension, from 1 to 8 (`d*d` at most 64). |
-| `$kraus` | array reference (complex) | none | the operators, each `d*d` finite complex numbers, row-major. | the operators, each `d*d` finite complex numbers, row-major. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 8 (`d*d` at most 64). |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators, each `d*d` finite complex numbers, row-major. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d**4` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The table, written into `out`, row-major. It works on a state that is stored column by column. Unit: none.
@@ -2213,8 +2209,8 @@ Single precision: `ptm_from_kraus_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$n_qubits` | integer | none | the number of qubits, from 1 to 3. | the number of qubits, from 1 to 3. |
-| `$kraus` | array reference (complex) | none | the operators, each `2^n` by `2^n` finite complex numbers. | the operators, each `2^n` by `2^n` finite complex numbers. |
+| `$n_qubits` | integer | none | Number of qubits. | the number of qubits, from 1 to 3. |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators, each `2^n` by `2^n` finite complex numbers. |
 | `$out` | array reference (real, mutable) | none | Output buffer. | At least `d**4` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `6*d*d` Perl numbers. |
 
@@ -2255,8 +2251,8 @@ Single precision: `kraus_from_choi_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 8 (`d*d` at most 64). | the dimension, from 1 to 8 (`d*d` at most 64). |
-| `$choi` | array reference (complex) | none | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 8 (`d*d` at most 64). |
+| `$choi` | array reference (complex) | none | Choi matrix. | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d**4` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*d**4` Perl numbers. |
 
@@ -2300,8 +2296,8 @@ Single precision: `stinespring_from_kraus_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension. | 1 to 64; `d*n <= 64`. |
-| `$kraus` | array reference (complex) | none | the operators, each `d*d` finite complex numbers. | the operators, each `d*d` finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | 1 to 64; `d*n <= 64`. |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators, each `d*d` finite complex numbers. Nonempty; exactly `n*d*d` finite complex entries; `d*n <= 64`. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*n*d*d` Perl numbers. |
 
 **Result:** Returns an integer count or dimension. The number of operators, and the tall table in `out`. Unit: none.
@@ -2329,7 +2325,7 @@ print join(" ", map { sprintf "%.6g", $_ } @{$out}), "\n";
 1 0 0 0 0 0 1 0
 ```
 
-**Method:** It places the operators one above the other in a fixed order.
+**Method:** It stores each entry as `V[(i*n+m)*d+j] = K_m[i*d+j]`, with the environment index `m` inside each system row.
 
 ### kraus_from_stinespring
 
@@ -2342,9 +2338,9 @@ Single precision: `kraus_from_stinespring_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension. | 1 to 64; `d*n <= 64`. |
-| `$n` | integer | none | the number of operators. | At least 1; `d*n <= 64`. |
-| `$v` | array reference (complex) | none | the tall table, `n*d` by `d`, finite. | the tall table, `n*d` by `d`, finite. |
+| `$d` | integer | none | Matrix dimension. | 1 to 64; `d*n <= 64`. |
+| `$n` | integer | none | Number of Kraus operators. | At least 1; `d*n <= 64`. |
+| `$v` | array reference (complex) | none | Dilation matrix in system-major order. | the tall table, `n*d` by `d`, finite. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*n*d*d` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The `n` operators, written into `out`. Unit: none.
@@ -2371,7 +2367,7 @@ print join(" ", map { sprintf "%.6g", $_ } @{$out}), "\n";
 1 0 0 0 0 0 1 0
 ```
 
-**Method:** It cuts the tall table into blocks of `d` rows.
+**Method:** It reads `K_m[i*d+j] = V[(i*n+m)*d+j]` from the system-major dilation.
 
 ### complementary_channel
 
@@ -2384,15 +2380,15 @@ Single precision: `complementary_channel_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension. | 1 to 64; `d*n <= 64`. |
-| `$kraus` | array reference (complex) | none | the operators, finite. | the operators, finite. |
-| `$rho` | array reference (complex) | none | the state, `d*d` finite complex numbers. | the state, `d*d` finite complex numbers. |
+| `$d` | integer | none | Matrix dimension. | 1 to 64; `d*n <= 64`. |
+| `$kraus` | array reference (complex) | none | Channel operators in consecutive row-major blocks. | the operators, finite. Nonempty; exactly `n*d*d` finite complex entries; `d*n <= 64`. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the state, `d*d` finite complex numbers. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*n*n` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*n*d*d` Perl numbers. |
 
 **Result:** Returns an integer count or dimension. The number of operators `n`, and the `n` by `n` table in `out`. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: An input is not valid, or `out` or `work` is too short. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` or `d*n` is outside 1 to 64, `kraus` is empty or incomplete, `rho` has the wrong size, an input value is not finite, or `out` or `work` is too short. Correct the named input or increase the buffer capacity.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -2430,8 +2426,8 @@ Single precision: `density_from_ket_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$ket` | array reference (complex) | none | exactly `d` finite complex numbers, without units. Make the length 1 first if you want trace 1. | exactly `d` finite complex numbers, without units. Make the length 1 first if you want trace 1. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$ket` | array reference (complex) | none | Pure state ket. | exactly `d` finite complex numbers, without units. Make the length 1 first if you want trace 1. |
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d*d` Perl numbers. |
 
 **Result:** Returns integer `1` on success. The density matrix, written into `out`, row-major. Unit: none.
@@ -2470,8 +2466,8 @@ Single precision: `purity_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$d` | integer | none | the dimension, from 1 to 64. | the dimension, from 1 to 64. |
-| `$rho` | array reference (complex) | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | the density matrix, `d*d` finite complex numbers, Hermitian, without units. |
+| `$d` | integer | none | Matrix dimension. | the dimension, from 1 to 64. |
+| `$rho` | array reference (complex) | none | Input state matrix. | the density matrix, `d*d` finite complex numbers, Hermitian, without units. |
 
 **Result:** Returns a Perl number. One real number. For a normal state it is from 1 divided by `d` up to 1. Unit: none.
 
@@ -2515,7 +2511,6 @@ and reason. Numeric detail accessors `expected`, `found`, `index`,
 `expected_value`, and `found_value` exist only when marked by the `set` mask;
 currently the core leaves it zero, so these values are undef. Library loading
 errors carry `kind_name` and `reason` rather than a native detail record.
-
 
 ## Number types
 
@@ -2570,7 +2565,6 @@ Rust core, including its input checks and libm operations. The fixture replay
 checks both precisions against the Rust result bits, error codes and fields.
 See [the C library](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) for native storage and status conventions.
 
-
 Run `tools/gate.sh` from the repository root. Its Perl steps syntax-check
 all modules, scripts and tests with `perl -c`; check module POD with
 `podchecker -warnings -warnings`; run perlcritic at severity 3 using
@@ -2596,7 +2590,6 @@ the checkout, runs `perl Makefile.PL`, `make distcheck`, and `make dist`, and
 checks the archive includes the example and new tests. It skips with a reason
 when make is absent, limits command execution to 50 seconds, and cleans its
 temporary directory. It leaves no build products in the checkout.
-
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
