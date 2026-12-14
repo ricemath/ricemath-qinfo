@@ -162,19 +162,26 @@ fn length_errors_write_nothing() {
 
 #[cfg(feature = "simd")]
 #[test]
-fn forced_scalar_kernel_gives_the_same_bits() {
-    // Given the forced scalar kernel, when run on the fixture lanes, then the bits are the same.
-    // Other tests pass with either kernel, so the flag may change while they run.
-    ricemath_qinfo::batch::force_scalar_kernel(true);
+fn selected_and_forced_kernels_have_scalar_bits() {
+    use ricemath_qinfo::batch::force_scalar_kernel;
+
+    // Given the forced scalar kernel, when the fixtures run, then dispatch and bits agree.
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
     fixture_lanes::<f64>();
     fixture_lanes::<f32>();
-    ricemath_qinfo::batch::force_scalar_kernel(false);
-}
+    force_scalar_kernel(false);
 
-#[cfg(feature = "simd")]
-#[test]
-fn simd_kernel_has_the_scalar_bits() {
-    // Given AVX2 and the feature, when the lanes run, then each result has the scalar bits.
+    // Given AVX2 and std, when dispatch is enabled, then it selects AVX2 with scalar bits.
+    let expected = if cfg!(all(target_arch = "x86_64", feature = "std")) {
+        #[cfg(target_arch = "x86_64")]
+        { if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" } }
+        #[cfg(not(target_arch = "x86_64"))]
+        { "scalar" }
+    } else {
+        "scalar"
+    };
+    assert_eq!(batch_kernel(), expected);
     fixture_lanes::<f64>();
     fixture_lanes::<f32>();
 }
