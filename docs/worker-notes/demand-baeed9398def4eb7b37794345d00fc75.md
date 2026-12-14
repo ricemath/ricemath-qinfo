@@ -13,3 +13,4 @@ Fixed the prealloc lint finding in go/docs_readme_test.go (preallocated `out`). 
 - 2026-12-14T01:24:51Z launcher: no commit for 60 s; 946 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-baeed9398def4eb7b37794345d00fc75.md, go/README.md, go/docs_readme_test.go, perl/t/20-docs.t.
 - 2026-12-14T01:25:52Z launcher: no commit for 60 s; 1007 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-baeed9398def4eb7b37794345d00fc75.md, go/README.md, go/docs_readme_test.go, perl/t/20-docs.t.
 - 2026-12-14T01:26:52Z launcher: no commit for 60 s; 1067 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-baeed9398def4eb7b37794345d00fc75.md, go/README.md, go/docs_readme_test.go, perl/t/20-docs.t.
+- 2026-12-14T01:27:53Z launcher: no commit for 60 s; 1128 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-baeed9398def4eb7b37794345d00fc75.md, go/README.md, go/docs_readme_test.go, perl/t/20-docs.t.
