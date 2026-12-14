@@ -81,9 +81,11 @@ SKIP: {
         'workflow checks MetaCPAN for duplicates'
     );
     my ($publish_guard) = $workflow_text =~ m{^\s+if:\s*(.*?)$}msx;
-    like( $publish_guard // q{},
-        qr/github[.]event_name\s*==\s*'push'.*startsWith\(github[.]ref,\s*'refs\/tags\/v'.*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/msx,
-        'publish runs only on supported tag pushes' );
+    my $guard = $publish_guard // q{};
+    like( $guard, qr/github[.]event_name\s*==\s*'push'/msx, 'publish requires a push event' );
+    like( $guard, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/msx, 'publish accepts v tags' );
+    like( $guard, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/msx,
+        'publish accepts perl-v tags' );
     like(
         $workflow_text,
         qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx,
