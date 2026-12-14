@@ -193,7 +193,6 @@ for my $row (@TABLE) {
 
 1;
 
-
 __END__
 
 =head1 NAME
