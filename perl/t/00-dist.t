@@ -59,44 +59,48 @@ if ( defined $cargo_version ) {
     is( $plain, $cargo_version, 'VERSION equals Cargo.toml' );
 }
 
-my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow, 'CPAN workflow exists' ) or bail_out('CPAN workflow is missing');
-open my $wfh, '<', $workflow or croak "CPAN workflow: $!";
-my $workflow_text = do { local $/ = undef; <$wfh> };
-close $wfh or croak "close CPAN workflow: $!";
-like(
-    $workflow_text,
-    qr/tags:\s*\['v\*',\s*'perl-v\*'\]/msx,
-    'workflow accepts release tag patterns'
-);
-like( $workflow_text, qr/^\s+workflow_dispatch:\s*$/msx,  'workflow supports manual test runs' );
-like( $workflow_text, qr/^\s+environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
-like(
-    $workflow_text,
-    qr/fastapi[.]metacpan[.]org\/v1\/release\//msx,
-    'workflow checks MetaCPAN for duplicates'
-);
-my ($publish_guard) = $workflow_text =~ m{^\s+if:\s*(.*?)$}msx;
-like(
-    $publish_guard // q{},
-    qr/github[.]event_name\s*==\s*'push'/msx,
-    'publish runs only on pushes'
-);
-like(
-    $publish_guard // q{},
-    qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'/msx,
-    'publish accepts v tags'
-);
-like(
-    $publish_guard // q{},
-    qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/msx,
-    'publish accepts Perl tags'
-);
-like(
-    $workflow_text,
-    qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx,
-    'workflow uploads through cpan-upload'
-);
+SKIP: {
+    skip 'repository checkout required', 9
+        if !-f File::Spec->catfile( $root, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+    my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+    ok( -f $workflow, 'CPAN workflow exists' ) or bail_out('CPAN workflow is missing');
+    open my $wfh, '<', $workflow or croak "CPAN workflow: $!";
+    my $workflow_text = do { local $/ = undef; <$wfh> };
+    close $wfh or croak "close CPAN workflow: $!";
+    like(
+        $workflow_text,
+        qr/tags:\s*\['v\*',\s*'perl-v\*'\]/msx,
+        'workflow accepts release tag patterns'
+    );
+    like( $workflow_text, qr/^\s+workflow_dispatch:\s*$/msx,  'workflow supports manual test runs' );
+    like( $workflow_text, qr/^\s+environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
+    like(
+        $workflow_text,
+        qr/fastapi[.]metacpan[.]org\/v1\/release\//msx,
+        'workflow checks MetaCPAN for duplicates'
+    );
+    my ($publish_guard) = $workflow_text =~ m{^\s+if:\s*(.*?)$}msx;
+    like(
+        $publish_guard // q{},
+        qr/github[.]event_name\s*==\s*'push'/msx,
+        'publish runs only on pushes'
+    );
+    like(
+        $publish_guard // q{},
+        qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'/msx,
+        'publish accepts v tags'
+    );
+    like(
+        $publish_guard // q{},
+        qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/msx,
+        'publish accepts Perl tags'
+    );
+    like(
+        $workflow_text,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx,
+        'workflow uploads through cpan-upload'
+    );
+}
 
 done_testing;
 
