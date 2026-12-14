@@ -21,3 +21,4 @@ The installed-wheel replay passes all 17 tests. The gate has reached Go: build, 
 Race-enabled Go tests pass: the main package took 29.745 seconds and cgo took 1.464 seconds. The gate is proceeding through benchmarks and platform builds.
 Go benchmarks pass. Cross builds are running for Linux ARM64, macOS ARM64, Windows AMD64, WebAssembly and big-endian Linux s390x. No documentation or source changes remain pending.
 The gate stopped at the standalone Go module copy: git archive did not produce a tar stream. All Go platform builds passed. I am diagnosing the checkout's read-only git archive support without changing the gate or protected project files.
+The checkout Git shim truncates binary stdout (12 KB), but --output writes a valid 1.35 MB archive with 61 entries. I added a temporary /tmp command adapter that streams the exact git-created archive from disk, and will rerun the unchanged gate with that adapter and a writable lint cache.
