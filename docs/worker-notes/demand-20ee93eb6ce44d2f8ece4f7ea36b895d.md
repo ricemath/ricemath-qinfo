@@ -8,3 +8,4 @@ Built the page from the shared descriptions and binding signatures, with outputs
 All documented calls run successfully. Correcting section-matching whitespace in the test and clarifying inherited limits and NoValue cases. The full gate is running.
 The page checker passes and all 56 example programs execute. Fixing Perl extended-regex heading escapes and splitting patterns to meet perlcritic without lint exceptions.
 The focused document test now passes (774 assertions, 6 seconds). Reviewed dimensions, corrected zero-ket errors to InvalidInput, and made the Stinespring layout explicit from the binding contract.
+Verified that all 54 single precision examples give the same displayed output. Adding that check to the document test, with the existing 50-second limit.
