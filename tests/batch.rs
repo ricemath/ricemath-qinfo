@@ -6,7 +6,7 @@ mod common;
 use ricemath_qinfo::batch::{BatchError, batch_kernel, bloch_vector_batch, concurrence_pure_batch};
 use ricemath_qinfo::bloch::bloch_vector;
 use ricemath_qinfo::concurrence::concurrence_pure;
-use ricemath_qinfo::{Complex, Error, Float};
+use ricemath_qinfo::{Error, Float};
 
 const COUNTS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
