@@ -1823,7 +1823,7 @@ Both add-ins use double precision (`f64`), about 15 to 16 decimal digits. There 
 
 ## Accuracy
 
-The core calculations were compared with independent 60-digit calculations in mpmath. Most were also compared with NumPy and SciPy in double precision. The original 31-function report measures error divided by the number spacing and an input/output scale. Its largest double-precision value is 498203.962 for Bures distance, about `1.11e-10` times that scale. This is a measured result, not a bound for all inputs. Bures distance can lose about half the digits near equal states.
+The core calculations were compared with independent 60-digit calculations in mpmath. Most were also compared with NumPy and SciPy in double precision. The original 31-function report measures error divided by double-precision epsilon (`2^-52`) and an input/output scale. Its largest double-precision value is 498203.962 for Bures distance, about `1.11e-10` times that scale. This is a measured result, not a bound for all inputs. Bures distance can lose about half the digits near equal states.
 
 The Office binding and XLL are also checked against native results bit for bit. The [validation report](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/validation-report.json) gives the original measurements.
 
