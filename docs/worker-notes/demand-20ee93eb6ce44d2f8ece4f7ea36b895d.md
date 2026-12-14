@@ -14,3 +14,4 @@ Final focused check: 936 assertions pass, including both precisions, all require
 Diff whitespace, exact Languages/footer text, and link targets pass the final audit. Waiting for the remaining full-gate language checks.
 The full gate passed Python package tests (43 tests) and is building the wheel. All changes remain limited to the Perl page, its existing document test, and this work record.
 The wheel checks passed (17 tests), and the gate has moved to Go checks. No further edits are needed unless the gate finds a task-related failure.
+Go build and formatting checks passed. The gate is running Go static analysis before the Perl checks.
