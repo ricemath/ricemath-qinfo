@@ -14,6 +14,9 @@ The crate has these features:
 
 ## Install
 
+Perl users can install `Math::RiceMath::Qinfo` with `cpanm Math::RiceMath::Qinfo`.
+See the [Perl install guide](docs/perl.md) for the required C library.
+
 Run this command in your project:
 
 ```sh
