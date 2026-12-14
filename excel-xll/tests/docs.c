@@ -52,8 +52,7 @@ static int docs_scan(FILE *file) {
             (void)printf("XLL docs: %s needs one registered function table row (found %u)\n", names[i], documented[i]); return 0;
         }
     }
-    if (found == 0) { (void)puts("XLL docs: missing example marker"); }
-    if (found == 0) { return 0; }
+    if (found == 0) { (void)puts("XLL docs: missing example marker"); return 0; }
     if (fseek(file, 0, SEEK_SET) != 0) { return 0; }
     while (docs_line(file, line, sizeof(line)) != 0) {
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) { return 1; }
