@@ -2,7 +2,7 @@
 use strict;
 use warnings;
 use Test2::V0;
-use version ();
+use version               ();
 use Math::RiceMath::Qinfo ();
 use Math::RiceMath::Qinfo::FFI;
 
@@ -12,9 +12,13 @@ is( [ Math::RiceMath::Qinfo::FFI::library_filenames('MSWin32') ],
     'Windows names'
 );
 is( [ Math::RiceMath::Qinfo::FFI::library_filenames('darwin') ],
-    ['libricemath_qinfo_capi.dylib'], 'macOS name' );
+    ['libricemath_qinfo_capi.dylib'],
+    'macOS name'
+);
 is( [ Math::RiceMath::Qinfo::FFI::library_filenames('linux') ],
-    ['libricemath_qinfo_capi.so'], 'Linux name' );
+    ['libricemath_qinfo_capi.so'],
+    'Linux name'
+);
 ok( version::is_strict($Math::RiceMath::Qinfo::VERSION), 'VERSION is strict' );
 
 # Given RICEMATH_QINFO_LIB names a missing file, when the path is asked, then it throws at once.
@@ -31,7 +35,11 @@ ok( version::is_strict($Math::RiceMath::Qinfo::VERSION), 'VERSION is strict' );
     delete $ENV{RICEMATH_QINFO_LIB};
     my $path = eval { Math::RiceMath::Qinfo::FFI::library_path() };
     if ( !defined $path ) {
-        like( "$@", qr{https://github[.]com/ricemath/ricemath-qinfo/releases}msx, 'message names URL' );
+        like(
+            "$@",
+            qr{https://github[.]com/ricemath/ricemath-qinfo/releases}msx,
+            'message names URL'
+        );
     }
 }
 

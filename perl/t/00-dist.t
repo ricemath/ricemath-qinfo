@@ -51,7 +51,7 @@ if ( -f $cargo ) {
     close $cfh or croak "close: $!";
 }
 
-ok( lives { require Math::RiceMath::Qinfo; }, 'module loads' );
+ok( lives { require Math::RiceMath::Qinfo; },            'module loads' );
 ok( version::is_strict($Math::RiceMath::Qinfo::VERSION), 'VERSION is strict' );
 if ( defined $cargo_version ) {
     ( my $plain = $Math::RiceMath::Qinfo::VERSION ) =~ s/\Av//msx;
