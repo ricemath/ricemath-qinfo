@@ -153,6 +153,7 @@ Each name links to its section. The sections follow the same order.
 ### `bloch_vector`
 
 - **In plain words:** Tells you where the state of one qubit sits in the Bloch ball. You need it when you want to see a qubit state as three simple numbers.
+
 - **Call:** `int32_t rm_qinfo_bloch_vector(const rm_qinfo_complex *rho, size_t rho_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_bloch_vector_f32(const rm_qinfo_complex_f32 *rho, size_t rho_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -197,6 +198,7 @@ code 0
 ### `density_from_bloch`
 
 - **In plain words:** Builds the density matrix of one qubit from its three Bloch numbers. You need it when you start from a point in the Bloch ball.
+
 - **Call:** `int32_t rm_qinfo_density_from_bloch(const double *r, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_density_from_bloch_f32(const float *r, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -240,6 +242,7 @@ code 0
 ### `pauli_expectation`
 
 - **In plain words:** Tells you the average result of a Pauli measurement on a state. You need it when you measure X, Y or Z on each qubit and want the mean value.
+
 - **Call:** `int32_t rm_qinfo_pauli_expectation(const int32_t *paulis, size_t paulis_len, const rm_qinfo_complex *rho, size_t rho_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_pauli_expectation_f32(const int32_t *paulis, size_t paulis_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -284,6 +287,7 @@ code 0, result 1
 ### `gell_mann_vector`
 
 - **In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
+
 - **Call:** `int32_t rm_qinfo_gell_mann_vector(size_t d, const rm_qinfo_complex *rho, size_t rho_len, double *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_gell_mann_vector_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, float *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -329,6 +333,7 @@ code 0
 ### `density_from_gell_mann`
 
 - **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
+
 - **Call:** `int32_t rm_qinfo_density_from_gell_mann(size_t d, const double *r, size_t r_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_density_from_gell_mann_f32(size_t d, const float *r, size_t r_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -374,6 +379,7 @@ code 0
 ### `qubit_channel_kraus`
 
 - **In plain words:** Gives you the Kraus operators of a common kind of noise on one qubit. You need them when you want to apply that noise to a state.
+
 - **Call:** `int32_t rm_qinfo_qubit_channel_kraus(int32_t channel, double p, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_qubit_channel_kraus_f32(int32_t channel, float p, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -418,6 +424,7 @@ code 0, count 4
 ### `pauli_channel_kraus`
 
 - **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
+
 - **Call:** `int32_t rm_qinfo_pauli_channel_kraus(double px, double py, double pz, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_pauli_channel_kraus_f32(float px, float py, float pz, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -425,8 +432,8 @@ code 0, count 4
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `px` | `double` | none | See the Inputs rules of the call. | see meaning |
-  | `py` | `double` | none | See the Inputs rules of the call. | see meaning |
+  | `px` | `double` | none | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. | see meaning |
+  | `py` | `double` | none | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. | see meaning |
   | `pz` | `double` | none | the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1. | see meaning |
   | `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail. | May be null |
 
@@ -463,6 +470,7 @@ code 0, count 4
 ### `generalized_amplitude_damping_kraus`
 
 - **In plain words:** Gives you the Kraus operators of a qubit that loses energy to a warm surrounding. You need it to model a qubit that relaxes toward a mixed state. This function is in the module `channel`.
+
 - **Call:** `int32_t rm_qinfo_generalized_amplitude_damping_kraus(double gamma, double p, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_generalized_amplitude_damping_kraus_f32(float gamma, float p, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -507,6 +515,7 @@ code 0, count 4
 ### `apply_kraus`
 
 - **In plain words:** Applies a channel to a state and gives you the new state. You need it to see what a noise does to a state.
+
 - **Call:** `int32_t rm_qinfo_apply_kraus(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_complex *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_apply_kraus_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_complex_f32 *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -558,6 +567,7 @@ code 0
 ### `depolarize`
 
 - **In plain words:** Mixes a state with pure noise. You need it to model white noise on a system of any size.
+
 - **Call:** `int32_t rm_qinfo_depolarize(size_t d, double p, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_depolarize_f32(size_t d, float p, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -604,6 +614,7 @@ code 0
 ### `process_fidelity`
 
 - **In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
+
 - **Call:** `int32_t rm_qinfo_process_fidelity(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, const rm_qinfo_complex *target, size_t target_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_process_fidelity_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, const rm_qinfo_complex_f32 *target, size_t target_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -649,6 +660,7 @@ code 0, result 1
 ### `average_gate_fidelity`
 
 - **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
+
 - **Call:** `int32_t rm_qinfo_average_gate_fidelity(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, const rm_qinfo_complex *target, size_t target_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_average_gate_fidelity_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, const rm_qinfo_complex_f32 *target, size_t target_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -694,6 +706,7 @@ code 0, result 0.333333
 ### `kron`
 
 - **In plain words:** Joins two systems into one bigger system. You need it to describe two qubits when you know each qubit alone.
+
 - **Call:** `int32_t rm_qinfo_kron(size_t da, const rm_qinfo_complex *a, size_t a_len, size_t db, const rm_qinfo_complex *b, size_t b_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_kron_f32(size_t da, const rm_qinfo_complex_f32 *a, size_t a_len, size_t db, const rm_qinfo_complex_f32 *b, size_t b_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -701,10 +714,10 @@ code 0, result 0.333333
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
-  | `a` | `const rm_qinfo_complex *` | none | See the Inputs rules of the call. | da² entries; `a_len` gives the length; not null |
+  | `da` | `size_t` | none | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. | 1 to 64 |
+  | `a` | `const rm_qinfo_complex *` | none | the two tables, row-major, finite. | da² entries; `a_len` gives the length; not null |
   | `a_len` | `size_t` | entries | Number of entries of `a`, not bytes. | Exact for inputs; at least the size for scratch |
-  | `db` | `size_t` | none | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. `a`, | 1 to 64 |
+  | `db` | `size_t` | none | the sizes of the two tables, at least 1, with `da*db` at most 64. A qubit has size 2. | 1 to 64 |
   | `b` | `const rm_qinfo_complex *` | none | the two tables, row-major, finite. | db² entries; `b_len` gives the length; not null |
   | `b_len` | `size_t` | entries | Number of entries of `b`, not bytes. | Exact for inputs; at least the size for scratch |
   | `detail` | `rm_qinfo_error_detail *` | none | Caller-owned error detail. | May be null |
@@ -743,6 +756,7 @@ code 0
 ### `partial_trace`
 
 - **In plain words:** Cuts one part away from a two-part system and keeps the other. You need it to ask what the state of one part is when you ignore the other.
+
 - **Call:** `int32_t rm_qinfo_partial_trace(size_t da, size_t db, int32_t keep, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_partial_trace_f32(size_t da, size_t db, int32_t keep, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -750,7 +764,7 @@ code 0
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
+  | `da` | `size_t` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | 1 to 64 |
   | `db` | `size_t` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | 1 to 64 |
   | `keep` | `int32_t` | none | the part to keep (A or B). | see meaning |
   | `rho` | `const rm_qinfo_complex *` | none | the joint table, `(da*db)` squared finite complex numbers. | n² entries; `rho_len` gives the length; not null |
@@ -790,6 +804,7 @@ code 0
 ### `partial_trace_multi`
 
 - **In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
+
 - **Call:** `int32_t rm_qinfo_partial_trace_multi(const size_t *dims, size_t dims_len, const int32_t *keep, size_t keep_len, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_partial_trace_multi_f32(const size_t *dims, size_t dims_len, const int32_t *keep, size_t keep_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -841,6 +856,7 @@ code 0, count 2
 ### `permute_subsystems`
 
 - **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
+
 - **Call:** `int32_t rm_qinfo_permute_subsystems(const size_t *dims, size_t dims_len, const size_t *perm, size_t perm_len, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_permute_subsystems_f32(const size_t *dims, size_t dims_len, const size_t *perm, size_t perm_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -891,6 +907,7 @@ code 0
 ### `concurrence`
 
 - **In plain words:** Tells you how strongly two qubits are linked. You need it to check whether two qubits are entangled.
+
 - **Call:** `int32_t rm_qinfo_concurrence(const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_concurrence_f32(const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -935,6 +952,7 @@ code 0, result 1
 ### `entanglement_of_formation`
 
 - **In plain words:** Tells you how many bits of entanglement two qubits hold. You need it when you want the link measured in bits.
+
 - **Call:** `int32_t rm_qinfo_entanglement_of_formation(const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_entanglement_of_formation_f32(const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -979,6 +997,7 @@ code 0, result 1
 ### `concurrence_pure`
 
 - **In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
+
 - **Call:** `int32_t rm_qinfo_concurrence_pure(const rm_qinfo_complex *psi, size_t psi_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_concurrence_pure_f32(const rm_qinfo_complex_f32 *psi, size_t psi_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1020,6 +1039,7 @@ code 0, result 1
 ### `i_concurrence`
 
 - **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
+
 - **Call:** `int32_t rm_qinfo_i_concurrence(size_t da, size_t db, const rm_qinfo_complex *psi, size_t psi_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_i_concurrence_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *psi, size_t psi_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1027,7 +1047,7 @@ code 0, result 1
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
+  | `da` | `size_t` | none | the sizes of the two parts, at least 1. | 1 to 64 |
   | `db` | `size_t` | none | the sizes of the two parts, at least 1. | 1 to 64 |
   | `psi` | `const rm_qinfo_complex *` | none | the ket, `da*db` finite complex numbers. | da db entries; `psi_len` gives the length; not null |
   | `psi_len` | `size_t` | entries | Number of entries of `psi`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1063,6 +1083,7 @@ code 0, result 1
 ### `partial_transpose`
 
 - **In plain words:** Flips one part of a two-part state and keeps the other. You need it as the first step of a test for entanglement.
+
 - **Call:** `int32_t rm_qinfo_partial_transpose(size_t da, size_t db, int32_t which, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_partial_transpose_f32(size_t da, size_t db, int32_t which, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1070,7 +1091,7 @@ code 0, result 1
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
+  | `da` | `size_t` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | 1 to 64 |
   | `db` | `size_t` | none | the sizes of part A and part B, at least 1, with `da*db` at most 64. | 1 to 64 |
   | `which` | `int32_t` | none | the part to flip (A or B). | see meaning |
   | `rho` | `const rm_qinfo_complex *` | none | the joint table, `(da*db)` squared finite complex numbers. | n² entries; `rho_len` gives the length; not null |
@@ -1110,6 +1131,7 @@ code 0
 ### `negativity`
 
 - **In plain words:** Tells you how entangled two parts are, for parts of any size. You need it when the concurrence does not apply, for example for two parts that are larger than a qubit.
+
 - **Call:** `int32_t rm_qinfo_negativity(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_negativity_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1117,7 +1139,7 @@ code 0
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
+  | `da` | `size_t` | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | 1 to 64 |
   | `db` | `size_t` | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | 1 to 64 |
   | `rho` | `const rm_qinfo_complex *` | none | the joint density matrix, finite and Hermitian, without units. | n² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1156,6 +1178,7 @@ code 0, result 0.5
 ### `log_negativity`
 
 - **In plain words:** Tells you the entanglement of two parts as a number of bits. You need it when you want a measure that adds up for independent pairs.
+
 - **Call:** `int32_t rm_qinfo_log_negativity(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_log_negativity_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1202,6 +1225,7 @@ code 0, result 1
 ### `realign`
 
 - **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
+
 - **Call:** `int32_t rm_qinfo_realign(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_realign_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1209,7 +1233,7 @@ code 0, result 1
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
+  | `da` | `size_t` | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | 1 to 64 |
   | `db` | `size_t` | none | the sizes of the two parts, at least 1, with `da*db` at most 64 and `da*da` at most 64. | 1 to 64 |
   | `rho` | `const rm_qinfo_complex *` | none | the joint table, finite and Hermitian. | n² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1248,6 +1272,7 @@ code 0
 ### `ccnr_norm`
 
 - **In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
+
 - **Call:** `int32_t rm_qinfo_ccnr_norm(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_ccnr_norm_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1255,8 +1280,8 @@ code 0
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
-  | `db` | `size_t` | none | Dimension of part B. | 1 to 64 |
+  | `da` | `size_t` | none | as for `realign`. | 1 to 64 |
+  | `db` | `size_t` | none | as for `realign`. | 1 to 64 |
   | `rho` | `const rm_qinfo_complex *` | none | as for `realign`. | n² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
   | `work` | `rm_qinfo_complex *` | none | Scratch storage. The function overwrites it. | 3n² entries; `work_len` gives the length; not null |
@@ -1294,6 +1319,7 @@ code 0, result 2
 ### `fidelity`
 
 - **In plain words:** Tells you how much two states look alike. You need it to compare the state that you made with the state that you wanted.
+
 - **Call:** `int32_t rm_qinfo_fidelity(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_fidelity_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1301,8 +1327,8 @@ code 0, result 2
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `size_t` | none | the dimension, from 1 to 64. `rho`, | 1 to 64 |
-  | `rho` | `const rm_qinfo_complex *` | none | See the Inputs rules of the call. | d² entries; `rho_len` gives the length; not null |
+  | `d` | `size_t` | none | the dimension, from 1 to 64. | 1 to 64 |
+  | `rho` | `const rm_qinfo_complex *` | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | d² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
   | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | d² entries; `sigma_len` gives the length; not null |
   | `sigma_len` | `size_t` | entries | Number of entries of `sigma`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1342,6 +1368,7 @@ code 0, result 0.5
 ### `trace_distance`
 
 - **In plain words:** Tells you how well an observer can tell two states apart. You need it when you want the best chance to see a difference.
+
 - **Call:** `int32_t rm_qinfo_trace_distance(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_trace_distance_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1349,8 +1376,8 @@ code 0, result 0.5
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `size_t` | none | the dimension, from 1 to 64. `rho`, | 1 to 64 |
-  | `rho` | `const rm_qinfo_complex *` | none | See the Inputs rules of the call. | d² entries; `rho_len` gives the length; not null |
+  | `d` | `size_t` | none | the dimension, from 1 to 64. | 1 to 64 |
+  | `rho` | `const rm_qinfo_complex *` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | d² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
   | `sigma` | `const rm_qinfo_complex *` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | d² entries; `sigma_len` gives the length; not null |
   | `sigma_len` | `size_t` | entries | Number of entries of `sigma`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1390,6 +1417,7 @@ code 0, result 0.5
 ### `bures_distance`
 
 - **In plain words:** Tells you how far apart two states are, as a true distance that comes from the fidelity. You need it when you want a distance that follows how much states look alike.
+
 - **Call:** `int32_t rm_qinfo_bures_distance(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_bures_distance_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1397,8 +1425,8 @@ code 0, result 0.5
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `size_t` | none | the dimension, from 1 to 64. `rho`, | 1 to 64 |
-  | `rho` | `const rm_qinfo_complex *` | none | See the Inputs rules of the call. | d² entries; `rho_len` gives the length; not null |
+  | `d` | `size_t` | none | the dimension, from 1 to 64. | 1 to 64 |
+  | `rho` | `const rm_qinfo_complex *` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | d² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
   | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | d² entries; `sigma_len` gives the length; not null |
   | `sigma_len` | `size_t` | entries | Number of entries of `sigma`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1438,6 +1466,7 @@ code 0, result 0.765367
 ### `hilbert_schmidt_distance`
 
 - **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
+
 - **Call:** `int32_t rm_qinfo_hilbert_schmidt_distance(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_hilbert_schmidt_distance_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1445,8 +1474,8 @@ code 0, result 0.765367
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `size_t` | none | the dimension, from 1 to 64. `rho`, | 1 to 64 |
-  | `rho` | `const rm_qinfo_complex *` | none | See the Inputs rules of the call. | d² entries; `rho_len` gives the length; not null |
+  | `d` | `size_t` | none | the dimension, from 1 to 64. | 1 to 64 |
+  | `rho` | `const rm_qinfo_complex *` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | d² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
   | `sigma` | `const rm_qinfo_complex *` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | d² entries; `sigma_len` gives the length; not null |
   | `sigma_len` | `size_t` | entries | Number of entries of `sigma`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1483,6 +1512,7 @@ code 0, result 0.707107
 ### `jensen_shannon_divergence`
 
 - **In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
+
 - **Call:** `int32_t rm_qinfo_jensen_shannon_divergence(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_jensen_shannon_divergence_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1490,8 +1520,8 @@ code 0, result 0.707107
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `size_t` | none | the dimension, from 1 to 64. `rho`, | 1 to 64 |
-  | `rho` | `const rm_qinfo_complex *` | none | See the Inputs rules of the call. | d² entries; `rho_len` gives the length; not null |
+  | `d` | `size_t` | none | the dimension, from 1 to 64. | 1 to 64 |
+  | `rho` | `const rm_qinfo_complex *` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | d² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
   | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | d² entries; `sigma_len` gives the length; not null |
   | `sigma_len` | `size_t` | entries | Number of entries of `sigma`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1531,6 +1561,7 @@ code 0, result 0.311278
 ### `hermitian_eigenvalues`
 
 - **In plain words:** Gives you the eigenvalues of a Hermitian table, from small to large. You need it when you want only the numbers and not the directions.
+
 - **Call:** `int32_t rm_qinfo_hermitian_eigenvalues(size_t d, const rm_qinfo_complex *a, size_t a_len, double *values, size_t values_len, rm_qinfo_complex *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_hermitian_eigenvalues_f32(size_t d, const rm_qinfo_complex_f32 *a, size_t a_len, float *values, size_t values_len, rm_qinfo_complex_f32 *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1579,6 +1610,7 @@ code 0
 ### `hermitian_eigen`
 
 - **In plain words:** Gives you the eigenvalues and the eigenvectors of a Hermitian table. You need it when you also want the special directions.
+
 - **Call:** `int32_t rm_qinfo_hermitian_eigen(size_t d, const rm_qinfo_complex *a, size_t a_len, double *values, size_t values_len, rm_qinfo_complex *vectors, size_t vectors_len, rm_qinfo_complex *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_hermitian_eigen_f32(size_t d, const rm_qinfo_complex_f32 *a, size_t a_len, float *values, size_t values_len, rm_qinfo_complex_f32 *vectors, size_t vectors_len, rm_qinfo_complex_f32 *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1631,6 +1663,7 @@ code 0
 ### `psd_sqrt`
 
 - **In plain words:** Gives you the square root of a table that has no negative eigenvalue. You need it for formulas that use the square root of a state.
+
 - **Call:** `int32_t rm_qinfo_psd_sqrt(size_t d, const rm_qinfo_complex *a, size_t a_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_complex *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_psd_sqrt_f32(size_t d, const rm_qinfo_complex_f32 *a, size_t a_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_complex_f32 *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1679,6 +1712,7 @@ code 0
 ### `shannon_entropy`
 
 - **In plain words:** Tells you how uncertain a set of chances is. You need it for ordinary chances, for example the results of a measurement.
+
 - **Call:** `int32_t rm_qinfo_shannon_entropy(const double *p, size_t p_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_shannon_entropy_f32(const float *p, size_t p_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1720,6 +1754,7 @@ code 0, result 1.5
 ### `von_neumann_entropy`
 
 - **In plain words:** Tells you how mixed a quantum state is. 0 means that you know the state exactly. You need it to measure how much information a state lacks.
+
 - **Call:** `int32_t rm_qinfo_von_neumann_entropy(size_t d, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_von_neumann_entropy_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1765,6 +1800,7 @@ code 0, result 1
 ### `renyi_entropy`
 
 - **In plain words:** Tells you how mixed a state is, with a setting that you choose. A high setting looks at the biggest eigenvalues. A low setting looks at all of them. You need it when one number is not enough.
+
 - **Call:** `int32_t rm_qinfo_renyi_entropy(size_t d, double alpha, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_renyi_entropy_f32(size_t d, float alpha, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1811,6 +1847,7 @@ code 0, result 1
 ### `relative_entropy`
 
 - **In plain words:** Tells you how bad it is to take one state for another. You need it to compare a real state with a model of it. The order of the two states matters.
+
 - **Call:** `int32_t rm_qinfo_relative_entropy(size_t d, const rm_qinfo_complex *rho, size_t rho_len, const rm_qinfo_complex *sigma, size_t sigma_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_relative_entropy_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, const rm_qinfo_complex_f32 *sigma, size_t sigma_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1818,8 +1855,8 @@ code 0, result 1
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `size_t` | none | the size, from 1 to 64. `rho`, | 1 to 64 |
-  | `rho` | `const rm_qinfo_complex *` | none | See the Inputs rules of the call. | d² entries; `rho_len` gives the length; not null |
+  | `d` | `size_t` | none | the size, from 1 to 64. | 1 to 64 |
+  | `rho` | `const rm_qinfo_complex *` | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | d² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
   | `sigma` | `const rm_qinfo_complex *` | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | d² entries; `sigma_len` gives the length; not null |
   | `sigma_len` | `size_t` | entries | Number of entries of `sigma`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1859,6 +1896,7 @@ code 0, result 0.207519
 ### `conditional_entropy`
 
 - **In plain words:** Tells you how much uncertainty is left in part A when you know part B. The result can be negative for entangled states. This function is in the module `entropy`.
+
 - **Call:** `int32_t rm_qinfo_conditional_entropy(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_conditional_entropy_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1866,7 +1904,7 @@ code 0, result 0.207519
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `da` | `size_t` | none | Dimension of part A. | 1 to 64 |
+  | `da` | `size_t` | none | the sizes of the two parts, at least 1, with a product of at most 64. | 1 to 64 |
   | `db` | `size_t` | none | the sizes of the two parts, at least 1, with a product of at most 64. | 1 to 64 |
   | `rho` | `const rm_qinfo_complex *` | none | the joint density matrix, finite, Hermitian and positive semidefinite. | n² entries; `rho_len` gives the length; not null |
   | `rho_len` | `size_t` | entries | Number of entries of `rho`, not bytes. | Exact for inputs; at least the size for scratch |
@@ -1905,6 +1943,7 @@ code 0, result -1
 ### `mutual_information`
 
 - **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
+
 - **Call:** `int32_t rm_qinfo_mutual_information(size_t da, size_t db, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *work, size_t work_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_mutual_information_f32(size_t da, size_t db, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *work, size_t work_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1951,6 +1990,7 @@ code 0, result 2
 ### `haar_state`
 
 - **In plain words:** Turns random numbers into a random pure state of a system. You need it to test a method on states that are chosen in the fairest way. The library makes no random numbers, so you give them.
+
 - **Call:** `int32_t rm_qinfo_haar_state(size_t d, const double *normals, size_t normals_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_haar_state_f32(size_t d, const float *normals, size_t normals_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -1996,6 +2036,7 @@ code 0
 ### `haar_unitary`
 
 - **In plain words:** Turns random numbers into a random rotation of a system. A rotation is a table that keeps all lengths. You need it to test a method on rotations that are chosen in the fairest way.
+
 - **Call:** `int32_t rm_qinfo_haar_unitary(size_t d, const double *normals, size_t normals_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_haar_unitary_f32(size_t d, const float *normals, size_t normals_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2041,6 +2082,7 @@ code 0
 ### `choi_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into one big table, the Choi matrix. You need it to study a channel as one table.
+
 - **Call:** `int32_t rm_qinfo_choi_from_kraus(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_choi_from_kraus_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2086,6 +2128,7 @@ code 0
 ### `superoperator_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel into a table that you can multiply by a state. You need it when you want to apply a channel as one multiplication.
+
 - **Call:** `int32_t rm_qinfo_superoperator_from_kraus(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_superoperator_from_kraus_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2131,6 +2174,7 @@ code 0
 ### `ptm_from_kraus`
 
 - **In plain words:** Turns the Kraus operators of a channel on qubits into a table of real numbers, the Pauli transfer matrix. You need it to see what a channel does to X, Y and Z.
+
 - **Call:** `int32_t rm_qinfo_ptm_from_kraus(size_t n_qubits, const rm_qinfo_complex *kraus, size_t kraus_len, double *out, size_t out_len, rm_qinfo_complex *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_ptm_from_kraus_f32(size_t n_qubits, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, float *out, size_t out_len, rm_qinfo_complex_f32 *work, size_t work_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2179,6 +2223,7 @@ code 0
 ### `kraus_from_choi`
 
 - **In plain words:** Turns the Choi matrix of a channel back into Kraus operators. You need it when you have the big table and want operators.
+
 - **Call:** `int32_t rm_qinfo_kraus_from_choi(size_t d, const rm_qinfo_complex *choi, size_t choi_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_complex *work, size_t work_len, size_t *count, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_kraus_from_choi_f32(size_t d, const rm_qinfo_complex_f32 *choi, size_t choi_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_complex_f32 *work, size_t work_len, size_t *count, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2228,6 +2273,7 @@ code 0, count 1
 ### `superoperator_from_choi`
 
 - **In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
+
 - **Call:** `int32_t rm_qinfo_superoperator_from_choi(size_t d, const rm_qinfo_complex *choi, size_t choi_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_superoperator_from_choi_f32(size_t d, const rm_qinfo_complex_f32 *choi, size_t choi_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2273,6 +2319,7 @@ code 0
 ### `choi_from_superoperator`
 
 - **In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
+
 - **Call:** `int32_t rm_qinfo_choi_from_superoperator(size_t d, const rm_qinfo_complex *superop, size_t superop_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_choi_from_superoperator_f32(size_t d, const rm_qinfo_complex_f32 *superop, size_t superop_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2318,6 +2365,7 @@ code 0
 ### `trace_preserving_defect`
 
 - **In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
+
 - **Call:** `int32_t rm_qinfo_trace_preserving_defect(size_t d, const rm_qinfo_complex *choi, size_t choi_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_trace_preserving_defect_f32(size_t d, const rm_qinfo_complex_f32 *choi, size_t choi_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2360,6 +2408,7 @@ code 0, result 0
 ### `unital_defect`
 
 - **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
+
 - **Call:** `int32_t rm_qinfo_unital_defect(size_t d, const rm_qinfo_complex *choi, size_t choi_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_unital_defect_f32(size_t d, const rm_qinfo_complex_f32 *choi, size_t choi_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2402,6 +2451,7 @@ code 0, result 0
 ### `stinespring_from_kraus`
 
 - **In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
+
 - **Call:** `int32_t rm_qinfo_stinespring_from_kraus(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, rm_qinfo_complex *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_stinespring_from_kraus_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, rm_qinfo_complex_f32 *out, size_t out_len, size_t *count, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2448,6 +2498,7 @@ code 0, count 1
 ### `kraus_from_stinespring`
 
 - **In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
+
 - **Call:** `int32_t rm_qinfo_kraus_from_stinespring(size_t d, size_t n, const rm_qinfo_complex *v, size_t v_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_kraus_from_stinespring_f32(size_t d, size_t n, const rm_qinfo_complex_f32 *v, size_t v_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2494,6 +2545,7 @@ code 0
 ### `complementary_channel`
 
 - **In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
+
 - **Call:** `int32_t rm_qinfo_complementary_channel(size_t d, const rm_qinfo_complex *kraus, size_t kraus_len, const rm_qinfo_complex *rho, size_t rho_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_complex *work, size_t work_len, size_t *count, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_complementary_channel_f32(size_t d, const rm_qinfo_complex_f32 *kraus, size_t kraus_len, const rm_qinfo_complex_f32 *rho, size_t rho_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_complex_f32 *work, size_t work_len, size_t *count, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2546,6 +2598,7 @@ code 0, count 1
 ### `density_from_ket`
 
 - **In plain words:** Turns the list of numbers of a pure state into its density matrix. You need it when other functions ask for a density matrix and you have a ket.
+
 - **Call:** `int32_t rm_qinfo_density_from_ket(size_t d, const rm_qinfo_complex *ket, size_t ket_len, rm_qinfo_complex *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_density_from_ket_f32(size_t d, const rm_qinfo_complex_f32 *ket, size_t ket_len, rm_qinfo_complex_f32 *out, size_t out_len, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
@@ -2591,6 +2644,7 @@ code 0
 ### `purity`
 
 - **In plain words:** Tells you how pure a state is. 1 means that you know the state exactly. You need it as a quick check of how much noise a state has.
+
 - **Call:** `int32_t rm_qinfo_purity(size_t d, const rm_qinfo_complex *rho, size_t rho_len, double *result, rm_qinfo_error_detail *detail);`
   Single precision: `int32_t rm_qinfo_purity_f32(size_t d, const rm_qinfo_complex_f32 *rho, size_t rho_len, float *result, rm_qinfo_error_detail *detail);`
   Both precisions have the same arguments and the same entry counts.
