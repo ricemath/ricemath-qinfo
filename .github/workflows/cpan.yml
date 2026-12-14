@@ -1,50 +1,56 @@
 name: CPAN
+
 on:
   push:
     tags: ['v*', 'perl-v*']
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build C library
+      - name: Build the C library
         run: cargo build --locked --release -p ricemath-qinfo-capi
-      - name: Install Perl test modules
+      - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
-      - name: Build distribution
-        working-directory: perl
-        run: perl Makefile.PL && make distcheck && make dist
-      - name: Test unpacked distribution
+      - name: Build distribution and test unpacked tarball
         shell: bash
         run: |
-          tarball=$(find perl -maxdepth 1 -name 'Math-RiceMath-Qinfo-*.tar.gz' -print -quit)
+          set -euo pipefail
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+          tarball=$(find . -maxdepth 1 -name 'Math-RiceMath-Qinfo-*.tar.gz' -print -quit)
           test -n "$tarball"
-          unpack="$RUNNER_TEMP/cpan-test"
-          mkdir -p "$unpack"
-          tar -xzf "$tarball" -C "$unpack"
-          source_dir=$(find "$unpack" -mindepth 1 -maxdepth 1 -type d -print -quit)
-          cd "$source_dir"
-          perl Makefile.PL && RICEMATH_QINFO_LIB="$GITHUB_WORKSPACE/target/release/libricemath_qinfo_capi.so" make test
+          mkdir -p "$RUNNER_TEMP/cpan-unpack"
+          tar -xzf "$tarball" -C "$RUNNER_TEMP/cpan-unpack"
+          cd "$RUNNER_TEMP/cpan-unpack/$(basename "$tarball" .tar.gz)"
+          perl Makefile.PL
+          RICEMATH_QINFO_LIB="$GITHUB_WORKSPACE/target/release/libricemath_qinfo_capi.so" make test
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$GITHUB_WORKSPACE/perl/$tarball" "$GITHUB_WORKSPACE/dist/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cpan-dist
-          path: perl/Math-RiceMath-Qinfo-*.tar.gz
+          path: dist/Math-RiceMath-Qinfo-*.tar.gz
           if-no-files-found: error
+
   publish:
     needs: test
-    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
     runs-on: ubuntu-24.04
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
     environment: cpan
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cpan-dist
           path: dist
-      - name: Check tag version and duplicate release
-        id: release
+      - name: Verify tag and distribution versions
         shell: bash
         env:
           TAG: ${{ github.ref_name }}
@@ -54,28 +60,44 @@ jobs:
           version=${version#v}
           tarball=$(find dist -maxdepth 1 -name 'Math-RiceMath-Qinfo-*.tar.gz' -print -quit)
           test -n "$tarball"
-          archive_version=$(basename "$tarball" .tar.gz | sed 's/^Math-RiceMath-Qinfo-//')
-          if [ "$version" != "$archive_version" ]; then
-            echo "tag version '$version' differs from tarball version '$archive_version'" >&2
+          dist_version=${tarball##*Math-RiceMath-Qinfo-}
+          dist_version=${dist_version%.tar.gz}
+          if [ "$version" != "$dist_version" ]; then
+            echo "tag version '$version' differs from distribution version '$dist_version'" >&2
             exit 1
           fi
-          code=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Qinfo-$version")
-          if [ "$code" = 200 ]; then
-            echo 'already_published=true' >> "$GITHUB_OUTPUT"
-            echo "Math::RiceMath::Qinfo $version is already on MetaCPAN; skipping upload."
-          elif [ "$code" = 404 ]; then
-            echo 'already_published=false' >> "$GITHUB_OUTPUT"
-          else
-            echo "MetaCPAN returned HTTP $code" >&2
-            exit 1
-          fi
-      - name: Install uploader
-        if: steps.release.outputs.already_published != 'true'
-        run: cpanm --notest CPAN::Uploader
-      - name: Upload to CPAN
-        if: steps.release.outputs.already_published != 'true'
-        working-directory: dist
+      - name: Check MetaCPAN and upload
+        shell: bash
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
-        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" Math-RiceMath-Qinfo-*.tar.gz
+        run: |
+          set -euo pipefail
+          tarball=$(find dist -maxdepth 1 -name 'Math-RiceMath-Qinfo-*.tar.gz' -print -quit)
+          version=${tarball##*Math-RiceMath-Qinfo-}
+          version=${version%.tar.gz}
+          release_state=$(python3 - "$version" <<'PY'
+          import sys
+          import urllib.error
+          import urllib.request
+
+          url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Qinfo-" + sys.argv[1]
+          try:
+              with urllib.request.urlopen(url, timeout=20) as response:
+                  if response.status == 200:
+                      print("exists")
+                      sys.exit(0)
+                  raise SystemExit(f"Unexpected MetaCPAN status: {response.status}")
+          except urllib.error.HTTPError as error:
+              if error.code == 404:
+                  print("absent")
+              else:
+                  raise SystemExit(f"MetaCPAN returned HTTP {error.code}") from error
+          PY
+          )
+          if [ "$release_state" = exists ]; then
+            echo "Release already exists on MetaCPAN; skipping upload."
+            exit 0
+          fi
+          cpanm --notest CPAN::Uploader
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$tarball"
