@@ -164,7 +164,6 @@ fn bad_value_in_one_lane_only() {
     let mut status = vec![Ok(()); 65];
     concurrence_pure_batch(&psi, &mut out, &mut status).unwrap();
     assert!(status[7].is_err());
-    assert_eq!(status.iter().filter(|s| s.is_err()).count() >= 1, true);
     same_status(&status[8..9], &[concurrence_pure(&psi[32..36]).map(|_| ())]);
 }
 
@@ -173,7 +172,7 @@ fn length_errors_write_nothing() {
     // Given each wrong length, when run, then the length error comes and nothing is written.
     let mut status = vec![Ok(()); 3];
     let rho = common::zeros::<f64>(12);
-    let mut out = vec![7.0; 9];
+    let mut out = [7.0_f64; 9];
     let cases = [
         (11, 9, "rho", 11),
         (13, 9, "rho", 13),
@@ -182,12 +181,12 @@ fn length_errors_write_nothing() {
     ];
     for (rho_len, out_len, name, got) in cases {
         let padded = common::zeros::<f64>(13);
-        let mut wide = vec![7.0; 10];
+        let mut wide = [7.0_f64; 10];
         let r = bloch_vector_batch(&padded[..rho_len], &mut wide[..out_len], &mut status);
         assert!(
             matches!(r, Err(BatchError::Length { name: n, got: g, .. }) if n == name && g == got)
         );
-        assert!(wide.iter().all(|v| *v == 7.0));
+        assert!(wide.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
     }
     let mut dens = common::zeros::<f64>(12);
     let err = density_from_bloch_batch(&[0.0; 8], &mut dens, &mut status);
@@ -227,7 +226,7 @@ fn length_errors_write_nothing() {
             got: 8
         })
     );
-    assert!(one.iter().all(|v| *v == 7.0));
+    assert!(one.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
     assert!(
         dens.iter()
             .all(|z| z.re.to_bits() == 0 && z.im.to_bits() == 0)
