@@ -18,8 +18,9 @@ func TestDocsReadmeExamples(t *testing.T) {
 	}
 	for _, m := range found {
 		code := strings.ReplaceAll("\n"+strings.TrimSuffix(m[2], "\n"), "\n\t", "\n")[1:]
-		var out []string
-		for _, line := range strings.Split(strings.TrimSuffix(m[3], "\n"), "\n") {
+		lines := strings.Split(strings.TrimSuffix(m[3], "\n"), "\n")
+		out := make([]string, 0, len(lines))
+		for _, line := range lines {
 			out = append(out, strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(line, "\t"), "//"), " "))
 		}
 		block := "```go\n" + code + "\n```\n\n```text\n" + strings.Join(out, "\n") + "\n```\n"
