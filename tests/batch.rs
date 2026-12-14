@@ -55,43 +55,34 @@ fn lanes<T: Float>(rows: &[Vec<T>], n: usize) -> Vec<T> {
     rows.iter().cycle().take(n).flatten().copied().collect()
 }
 
-fn check_bloch<T: Float>(flat: &[T], n: usize) {
-    let rho = common::cm(flat);
-    let mut out = vec![T::NAN; 3 * n];
-    let mut status = vec![Ok(()); n];
-    bloch_vector_batch(&rho, &mut out, &mut status).unwrap();
+/// Checks the status and the bits of each lane against the scalar result `want(i)`.
+fn check<T: Float, const K: usize>(
+    out: &[T],
+    status: &[Result<(), Error>],
+    want: impl Fn(usize) -> Result<[T; K], Error>,
+) {
     for (i, s) in status.iter().enumerate() {
-        match bloch_vector(&rho[4 * i..4 * i + 4]) {
+        match want(i) {
             Ok(r) => {
                 assert_eq!(*s, Ok(()));
-                for k in 0..3 {
-                    assert_eq!(bits(out[3 * i + k]), bits(r[k]), "lane {i}");
+                for k in 0..K {
+                    assert_eq!(bits(out[K * i + k]), bits(r[k]), "lane {i}");
                 }
             }
             Err(e) => {
                 assert_eq!(*s, Err(e));
-                assert!(out[3 * i..3 * i + 3].iter().all(|v| v.is_nan()));
+                assert!(out[K * i..K * i + K].iter().all(|v| v.is_nan()));
             }
         }
     }
 }
 
-fn check_density<T: Float>(flat: &[T], n: usize) {
-    let mut out = common::zeros::<T>(4 * n);
+fn check_bloch<T: Float>(flat: &[T], n: usize) {
+    let rho = common::cm(flat);
+    let mut out = vec![T::NAN; 3 * n];
     let mut status = vec![Ok(()); n];
-    density_from_bloch_batch(flat, &mut out, &mut status).unwrap();
-    for (i, s) in status.iter().enumerate() {
-        let mut one = common::zeros::<T>(4);
-        let r = [flat[3 * i], flat[3 * i + 1], flat[3 * i + 2]];
-        let want = density_from_bloch(r, &mut one);
-        assert_eq!(*s, want, "lane {i}");
-        if want.is_ok() {
-            for k in 0..4 {
-                assert_eq!(bits(out[4 * i + k].re), bits(one[k].re));
-                assert_eq!(bits(out[4 * i + k].im), bits(one[k].im));
-            }
-        }
-    }
+    bloch_vector_batch(&rho, &mut out, &mut status).unwrap();
+    check(&out, &status, |i| bloch_vector(&rho[4 * i..4 * i + 4]));
 }
 
 fn check_concurrence<T: Float>(flat: &[T], n: usize) {
@@ -99,15 +90,9 @@ fn check_concurrence<T: Float>(flat: &[T], n: usize) {
     let mut out = vec![T::NAN; n];
     let mut status = vec![Ok(()); n];
     concurrence_pure_batch(&psi, &mut out, &mut status).unwrap();
-    for (i, s) in status.iter().enumerate() {
-        match concurrence_pure(&psi[4 * i..4 * i + 4]) {
-            Ok(c) => {
-                assert_eq!(*s, Ok(()));
-                assert_eq!(bits(out[i]), bits(c), "lane {i}");
-            }
-            Err(e) => assert_eq!((*s, out[i].is_nan()), (Err(e), true)),
-        }
-    }
+    check(&out, &status, |i| {
+        concurrence_pure(&psi[4 * i..4 * i + 4]).map(|c| [c])
+    });
 }
 
 fn fixture_lanes<T: Float>() {
@@ -122,39 +107,25 @@ fn fixture_lanes<T: Float>() {
 }
 
 #[test]
-fn fixture_lanes_f64() {
+fn fixture_lanes_f64_f32() {
     fixture_lanes::<f64>();
-}
-
-#[test]
-fn fixture_lanes_f32() {
     fixture_lanes::<f32>();
 }
 
 #[test]
 fn bad_value_in_one_lane_only() {
     // Given 65 lanes with a NaN or an infinity in one lane, when run, then only that lane fails.
-    let rows = fixture_rows::<f64>("density_from_bloch", 3);
-    let base: Vec<Vec<f64>> = rows
-        .into_iter()
-        .filter(|r| r.iter().all(|v| v.is_finite()))
-        .collect();
     for bad in [f64::NAN, f64::INFINITY] {
-        let mut flat = lanes(&base, 65);
-        flat[3 * 30 + 1] = bad;
-        let mut out = common::zeros::<f64>(4 * 65);
+        let mut flat = lanes(&pure_rows::<f64>(), 65);
+        flat[2 * (4 * 7 + 2)] = bad;
+        check_concurrence(&flat, 65);
+        let psi = common::cm(&flat);
+        let mut out = vec![0.0; 65];
         let mut status = vec![Ok(()); 65];
-        density_from_bloch_batch(&flat, &mut out, &mut status).unwrap();
-        let failed: Vec<usize> = (0..65).filter(|&i| status[i].is_err()).collect();
-        assert_eq!(failed, vec![30]);
+        concurrence_pure_batch(&psi, &mut out, &mut status).unwrap();
+        assert_eq!(status.iter().filter(|s| s.is_err()).count(), 1);
+        assert!(status[7].is_err());
     }
-    let mut psi = common::cm(&lanes(&pure_rows::<f64>(), 65));
-    psi[4 * 7 + 2] = Complex::new(f64::NAN, 0.0);
-    let mut out = vec![0.0; 65];
-    let mut status = vec![Ok(()); 65];
-    concurrence_pure_batch(&psi, &mut out, &mut status).unwrap();
-    assert!(status[7].is_err());
-    assert_eq!(status[8], concurrence_pure(&psi[32..36]).map(|_| ()));
 }
 
 #[test]

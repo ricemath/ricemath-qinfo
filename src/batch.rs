@@ -9,7 +9,7 @@
 
 use core::fmt;
 
-use crate::bloch::{bloch_vector, density_from_bloch};
+use crate::bloch::bloch_vector;
 use crate::complex::Complex;
 use crate::concurrence::concurrence_pure;
 use crate::error::Error;
@@ -112,51 +112,6 @@ pub fn bloch_vector_batch<T: Float>(
             *slot = v;
         }
         Ok(())
-    });
-    Ok(())
-}
-
-/// [`density_from_bloch`] for many Bloch vectors.
-///
-/// `r` holds 3 values for each lane, and `out` holds 4 entries for each lane.
-///
-/// # Usage
-///
-/// Use it for many Bloch vectors in one call. The values have the units and the meaning of the scalar function.
-///
-/// # Errors
-///
-/// [`BatchError::Length`] when `r` has not `3 * status.len()` values, or `out` has not
-/// `4 * status.len()` entries. The error of [`density_from_bloch`] for a lane goes to `status`.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_qinfo::{Complex, Error};
-/// use ricemath_qinfo::batch::density_from_bloch_batch;
-/// let mut out = [Complex::zero(); 4];
-/// let mut status = [Ok::<(), Error>(()); 1];
-/// density_from_bloch_batch(&[0.0_f64, 0.0, 1.0], &mut out, &mut status)?;
-/// assert!(status[0].is_ok() && out[0].re > 0.99);
-/// # Ok::<(), ricemath_qinfo::batch::BatchError>(())
-/// ```
-///
-/// # See also
-///
-/// - [`density_from_bloch`]: the scalar function, which defines each lane.
-/// - [`batch_kernel`]: the name of the kernel in use.
-pub fn density_from_bloch_batch<T: Float>(
-    r: &[T],
-    out: &mut [Complex<T>],
-    status: &mut [Result<(), Error>],
-) -> Result<(), BatchError> {
-    check_len("r", r.len(), status.len(), 3)?;
-    check_len("out", out.len(), status.len(), 4)?;
-    kernel::run(r, 3, out, 4, status, |x, y| {
-        let v = <[T; 3]>::try_from(x).map_err(|_| Error::NoValue {
-            reason: "lane of the wrong size",
-        })?;
-        density_from_bloch(v, y)
     });
     Ok(())
 }
