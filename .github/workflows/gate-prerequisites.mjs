@@ -280,14 +280,14 @@ for (const failure of [undefined, 'rustup']) {
     }
     for (const target of targets) assert.ok(result.stdout.includes(target), target);
     assert.match(result.stdout, /sudo apt-get install -y .*libffi-platypus-perl.*libtest2-suite-perl.*wine64/);
-    assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 miss_hit==0\.9\.44/);
+    assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 maturin==1\.9\.6 miss_hit==0\.9\.44/);
     assert.match(result.stdout, /sudo npm install --global typescript@5\.9\.3/);
     assert.match(result.stdout, /go install mvdan\.cc\/gofumpt@v0\.8\.0/);
     assert.match(result.stdout, /go install golang\.org\/x\/tools\/cmd\/goimports@v0\.31\.0/);
     assert.match(result.stdout, /go install honnef\.co\/go\/tools\/cmd\/staticcheck@v0\.8\.2/);
     assert.match(result.stdout, /go install github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v2\.15\.0/);
     assert.match(result.stdout, /npm install --prefix .*eslint@9 prettier@3 typescript-eslint@8 @types\/node@22/);
-    assert.match(result.stdout, /cargo fetch --locked\ncargo fetch --locked --manifest-path capi\/Cargo\.toml\n$/);
+    assert.match(result.stdout, /cargo fetch --locked\ncargo fetch --locked --manifest-path capi\/Cargo\.toml\ncargo fetch --locked --manifest-path python\/pyo3\/Cargo\.toml\n$/);
   });
 }
 
@@ -361,4 +361,24 @@ test('release workflow publishes on a version tag through trusted publishing onl
   }
   const result = workflowCheck(workflow);
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+// Each tool that the gate needs and the runner image lacks must be named in the setup.
+const setupText = () => readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+const installed = { maturin: 'maturin==', ruff: 'ruff==', pytest: 'pytest==', tsc: 'typescript@', gofumpt: 'gofumpt@', goimports: 'goimports@', staticcheck: 'staticcheck@', 'golangci-lint': 'golangci-lint@', mh_lint: 'miss_hit==', 'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', wine: 'wine', octave: 'octave', perltidy: 'perltidy', perlcritic: 'libperl-critic-perl', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', eslint: 'eslint@', prettier: 'prettier@' };
+
+for (const [tool, marker] of Object.entries(installed)) {
+  test(`setup installs ${tool}`, () => {
+    assert.ok(setupText().includes(marker), `gate-setup.sh does not install ${tool}`);
+  });
+}
+
+test('setup fetches every Cargo.lock of the repository', () => {
+  const list = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' });
+  assert.equal(list.status, 0, list.stderr);
+  for (const lock of list.stdout.split('\n').filter(Boolean)) {
+    const dir = lock.replace(/Cargo\.lock$/, '');
+    const wanted = dir === '' ? 'cargo fetch --locked\n' : `--manifest-path ${dir}Cargo.toml`;
+    assert.ok(setupText().includes(wanted), `gate-setup.sh does not fetch ${lock}`);
+  }
 });
