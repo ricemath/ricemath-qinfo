@@ -61,7 +61,7 @@ if ( defined $cargo_version ) {
 
 SKIP: {
     skip 'repository checkout required', 9
-        if !-f File::Spec->catfile( $root, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+        if !defined $cargo_version;
     my $workflow
         = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
     ok( -f $workflow, 'CPAN workflow exists' ) or bail_out('CPAN workflow is missing');
