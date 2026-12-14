@@ -413,6 +413,16 @@ cargo build --offline --locked $J --release -p ricemath-qinfo-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+cpan_lib="$PWD/target/release/libricemath_qinfo_capi.so"
+[ "$(uname -s)" = Darwin ] && cpan_lib="$PWD/target/release/libricemath_qinfo_capi.dylib"
+cpan_src=$(mktemp -d)
+cpan_out=$(mktemp -d)
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist) || fail "CPAN tarball build failed"
+tar -xzf "$cpan_src/Math-RiceMath-Qinfo-v0.1.1.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Qinfo-v0.1.1" && perl Makefile.PL && RICEMATH_QINFO_LIB="$cpan_lib" make test) \
+  || fail "standalone CPAN tarball test failed"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

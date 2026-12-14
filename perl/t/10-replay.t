@@ -2,11 +2,17 @@
 use strict;
 use warnings;
 use Test2::V0;
+use File::Spec ();
 use FindBin ();
 use lib "$FindBin::Bin/lib";
 use Replay qw(read_results call_row names);
 
 eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
+
+# Outside a repository checkout with no results file, there is nothing to replay.
+plan( skip_all => 'repository checkout required: RICEMATH_QINFO_RESULTS is not set' )
+    if !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'Cargo.toml' )
+    && !( defined $ENV{RICEMATH_QINFO_RESULTS} && $ENV{RICEMATH_QINFO_RESULTS} ne q{} );
 
 # Given RICEMATH_QINFO_RESULTS is unset, this file dies with a message naming the variable.
 my $path = $ENV{RICEMATH_QINFO_RESULTS};
