@@ -28,6 +28,7 @@ my %listed;
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
+    next if $line =~ m{^META[.](?:yml|json)\b}msx;
     $listed{$line} = 1;
 }
 close $fh or croak "close: $!";
