@@ -23,3 +23,4 @@ The full gate stopped in the unrelated Go standalone-module copy: tar reported t
 The default git command is a launcher shim. Retrying the unchanged gate with system tools on PATH so its read-only git archive step can produce a real archive.
 System Git produced the expected Go archive. The second full-gate run is using the unchanged project command with a system-tool PATH; cached build results should shorten the rerun.
 The gate rerun passed its page and Rust checks with the final files. Cached builds are in use, and the run is approaching the Go archive check that failed under the launcher shim.
+The second gate passed the standalone Go archive check using system Git. Perl syntax checks passed, and the gate is now checking Perl lint, formatting, and tests.
