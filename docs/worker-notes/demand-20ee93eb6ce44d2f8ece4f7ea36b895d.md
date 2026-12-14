@@ -4,3 +4,4 @@ I will add executable document checks under perl/t and run the focused checks an
 Only the Perl page, its tests, any required existing page-text test, and this work record will change.
 Expanded the document test first; it fails on missing sections and examples, as expected. Checking local Perl tool paths before generating example output.
 - 2026-12-14T00:15:29Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-20ee93eb6ce44d2f8ece4f7ea36b895d.md, perl/t/20-docs.t.
+Built the page from the shared descriptions and binding signatures, with outputs captured by running the Perl calls rather than typed values. The expanded test covers all 54 function pairs.
