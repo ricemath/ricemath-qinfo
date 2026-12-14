@@ -15,8 +15,8 @@ const jsDir = join(root, 'wasm', 'js');
 const readme = readFileSync(join(jsDir, 'README.md'), 'utf8');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-const SECTIONS = ['# @ricemath/qinfo', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/qinfo, for JavaScript and TypeScript', '## Install', '## Quick start', '## Words to know',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 /** Heading lines of levels 1 and 2, outside code blocks. */
 function headings(text) {
@@ -51,12 +51,13 @@ function builtModule() {
 
 test('the sections are in the order of the npm page', () => {
   assert.deepEqual(headings(readme), SECTIONS);
+  assert.ok(readme.trimEnd().endsWith('<!-- user-page -->'), 'the page ends with the footer line');
 });
 
-test('every link starts with https://', () => {
+test('every link is absolute or a # link', () => {
   const found = links(readme);
   assert.ok(found.length > 0, 'the README has a link');
-  for (const target of found) assert.ok(target.startsWith('https://'), `link must start with https://: ${target}`);
+  for (const target of found) assert.ok(target.startsWith('https://') || target.startsWith('#'), `link must be absolute or a # link: ${target}`);
 });
 
 test('no line names ricemath-qinfo-rust', () => {
@@ -68,18 +69,16 @@ test('a line that names ricemath-qinfo-rust fails and is named', () => {
   assert.throws(() => noOldName(sample), /line 2: See https:\/\/github\.com\/ricemath\/ricemath-qinfo-rust now\./);
 });
 
-test('the first Node example runs on the built package and prints the output of its comments', async () => {
-  const section = readme.split(/^## Example \(Node\)$/m)[1]?.split(/^## /m)[0] ?? '';
-  const code = section.match(/^```js\n([\s\S]*?)^```$/m)?.[1];
-  assert.ok(code, 'a js block under ## Example (Node)');
-  assert.match(code, /\bload\(\)/, 'the example calls load() with no argument');
-  const expected = code.split('\n').filter(line => line.includes('console.log(')).map(line => {
-    const comment = line.match(/;\s*\/\/ (.*)$/);
-    assert.ok(comment, `console.log line without an expected output comment: ${line}`);
-    return comment[1];
-  });
-  assert.ok(expected.length > 0, 'the example prints something');
+/** Each js block that the next block, a text block, follows: its code and the printed text. */
+function examples(text) {
+  const blocks = Array.from(text.matchAll(/^```(\w*)\n([\s\S]*?)^```$/gm), m => ({ lang: m[1], body: m[2] }));
+  return blocks.flatMap((block, n) => (block.lang === 'js' && blocks[n + 1]?.lang === 'text'
+    ? [{ code: block.body, expected: blocks[n + 1].body.trimEnd().split('\n') }] : []));
+}
 
+test('each example runs on the built package and prints the text after it', async () => {
+  const found = examples(readme);
+  assert.ok(found.length >= 52, `the page has an example for each function (found ${found.length})`);
   // Pack a staged copy of the package, so the source tree does not change.
   const work = await mkdtemp(join(tmpdir(), 'qinfo-readme-'));
   const stage = join(work, 'stage');
@@ -95,7 +94,9 @@ test('the first Node example runs on the built package and prints the output of 
   await writeFile(join(app, 'package.json'), JSON.stringify({ name: 'qinfo-readme-test', private: true, type: 'module' }));
   execFileSync(npm, ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', ...cache, join(work, packed[0].filename)],
     { ...options, cwd: app });
-  await writeFile(join(app, 'example.mjs'), code);
-  const output = execFileSync(process.execPath, ['example.mjs'], { ...options, cwd: app });
-  assert.deepEqual(output.trimEnd().split('\n'), expected);
+  for (const [n, { code, expected }] of found.entries()) {
+    await writeFile(join(app, 'example.mjs'), code);
+    const output = execFileSync(process.execPath, ['example.mjs'], { ...options, cwd: app });
+    assert.deepEqual(output.trimEnd().split('\n'), expected, `example ${n + 1}:\n${code}`);
+  }
 });
