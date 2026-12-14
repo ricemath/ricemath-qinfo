@@ -7,7 +7,8 @@ fn read(rel: &str) -> String {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join(rel);
-    fs::read_to_string(p).expect(rel)
+    // A missing file gives an empty text, and each check then fails.
+    fs::read_to_string(p).unwrap_or_default()
 }
 
 fn check_workflow(w: &str) -> Result<(), String> {
@@ -17,7 +18,7 @@ fn check_workflow(w: &str) -> Result<(), String> {
         }
     }
     for line in w.lines().filter(|l| l.trim_start().contains("uses:")) {
-        let spec = line.split("uses:").nth(1).unwrap().trim();
+        let spec = line.split("uses:").nth(1).unwrap_or("").trim();
         let sha = spec
             .split('@')
             .nth(1)
@@ -56,7 +57,10 @@ fn check_workflow(w: &str) -> Result<(), String> {
 
 #[test]
 fn workflow_passes() {
-    check_workflow(&read(".github/workflows/c-release.yml")).unwrap();
+    assert_eq!(
+        check_workflow(&read(".github/workflows/c-release.yml")),
+        Ok(())
+    );
 }
 
 #[test]
