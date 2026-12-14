@@ -7,6 +7,7 @@ These notes list what is new for a user of each release. The newest release is f
 Changes after the last release. These parts are in this repository and in no package registry yet. Build them from a checkout.
 
 - C library: a static and a shared library with a header file. Each function is there for `f64` and for `f32`. Errors come back in a struct that you own.
+- Rust batch functions (module batch): bloch_vector_batch, density_from_bloch_batch and concurrence_pure_batch, with scalar lane kernels. They are in the Rust library only.
 - Go package, Perl module, MATLAB and Octave files, and Excel add-in: the same 31 functions as the Rust crate.
 - WebAssembly module with a JavaScript wrapper, built from the C library.
 
