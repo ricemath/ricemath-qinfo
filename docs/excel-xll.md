@@ -1,17 +1,61 @@
-# Excel XLL
+# ricemath-qinfo XLL, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#vb)
+
+ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
+
+For all 54 function descriptions, calls, limits and examples, use the [main Excel guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#functions). This page gives the native Windows install steps and spill layout.
+
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not published and is
 not signed. Under owner decision D55 it is **never code-signed**.
-
-## Which route
 
 The Office.js add-in in `excel/` serves Excel on the web, Mac and Windows where
 Office.js custom functions are available. The XLL serves Windows desktop Excel
 without a web server. Its native calls are intended to be faster on large sheets;
 no comparative speed benchmark is supplied. Both routes use the same names,
 `QINFO.<ID>`, so load only one route in an Excel session.
+
+Build from the repository root with `nice -n 10 tools/gate.sh`. The tools below must be installed: Cargo, Python 3, mingw-w64, the Rust Windows GNU target and Wine. The output is `target/xll/ricemath_qinfo.xll`. See [build details](#technical-notes).
+
+These are **owner steps**, performed on the Windows desktop that will use Excel:
+
+1. Copy `ricemath_qinfo.xll` to a trusted folder you control.
+2. Right-click the downloaded file, choose **Properties**, tick **Unblock** if
+   Windows shows it, then select **Apply** and **OK**. Do this before adding it
+   to Excel. A file without a download block may have no Unblock checkbox.
+3. In 64-bit Excel, use **File > Options > Add-ins**. Select **Excel Add-ins**
+   in Manage, select **Go**, then **Browse** and choose the XLL. Enable its entry.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Confirm the
+   file's origin and follow the organization's policy before enabling it.
+
+The add-in is never signed (D55). Unblocking removes the downloaded-file block;
+it does not sign the add-in or override an organization's security policy.
+
+No import statement is needed. Type a `QINFO` formula after Excel loads the add-in. The ABI targets 64-bit Windows. No minimum Excel build number has been verified.
+
+## Quick start
+
+Define named ranges with these numeric cells, in the stated order:
+
+- `rho`: `0.75, 0, 0.125, -0.25, 0.125, 0.25, 0.25, 0`, representing the
+  Hermitian matrix with rows `(0.75, 0.125 − 0.25i)` and `(0.125 + 0.25i, 0.25)`.
+- `weights`: `0.25, 0.75`.
+- `invalid`: `-0.25, 0.75` (a negative entropy weight).
+
+Enter `=QINFO.BLOCH_VECTOR(rho)`, `=QINFO.PURITY(2, rho)` and
+`=QINFO.SHANNON_ENTROPY(weights)`. The vector spills across three cells.
+`=QINFO.SHANNON_ENTROPY(invalid)` returns `#NUM!`. The harness prints the Bloch,
+state and entropy module results with `%.12g` (12 significant digits):
+
+<!-- expected output of the XLL harness example -->
+```text
+QINFO.BLOCH_VECTOR(rho) = [0.25, 0.5, 0.5]
+QINFO.PURITY(2, rho) = 0.78125
+QINFO.SHANNON_ENTROPY(weights) = 0.811278124459
+QINFO.SHANNON_ENTROPY(invalid) = #NUM!
+```
 
 ## Functions
 
@@ -23,7 +67,7 @@ parameters are probabilities, `alpha` is the Rényi order, and `normals` contain
 caller-supplied standard normal samples. Entropies and divergences are in bits,
 including logarithmic negativity and entanglement of formation. Other results
 are dimensionless for quantum states; general matrix operations preserve the
-units described in the [C library guide](c-api.md).
+units described in the [C library guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md).
 
 | Excel name | Arguments (dimensionless) | C function |
 |---|---|---|
@@ -125,7 +169,25 @@ non-Hermitian inputs where required, and unsupported dimensions. `#VALUE!` maps
 other C-library failures, including a panic or unknown error. The XLL returns
 Excel errors rather than the C error-detail struct.
 
-## Build
+## Number types
+
+The XLL uses double precision (`f64`) for every number. There is no single-precision worksheet mode. Integer inputs must have no fractional part.
+
+## Accuracy
+
+The XLL results are checked bit for bit against the native C library. See the [accuracy measurements](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#accuracy) in the main Excel guide.
+
+## Release notes
+
+The XLL is unreleased. Build it from a checkout. It has no registry package. See the full [release notes](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem on the [issues page](https://github.com/ricemath/ricemath-qinfo/issues).
+
+## Technical notes
+
+### Build
 
 Run from the repository root on a host with cargo, Python 3, mingw-w64,
 the Rust `x86_64-pc-windows-gnu` target and Wine already installed:
@@ -150,23 +212,7 @@ There is no signing step or certificate placeholder. Missing cross-build
 prerequisites cause the gate to report skipped XLL steps; a green gate with those
 skips does not establish that the XLL was built or tested.
 
-## Install and unblock
-
-These are **owner steps**, performed on the Windows desktop that will use Excel:
-
-1. Copy `ricemath_qinfo.xll` to a trusted folder you control.
-2. Right-click the downloaded file, choose **Properties**, tick **Unblock** if
-   Windows shows it, then select **Apply** and **OK**. Do this before adding it
-   to Excel. A file without a download block may have no Unblock checkbox.
-3. In 64-bit Excel, use **File > Options > Add-ins**. Select **Excel Add-ins**
-   in Manage, select **Go**, then **Browse** and choose the XLL. Enable its entry.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Confirm the
-   file's origin and follow the organization's policy before enabling it.
-
-The add-in is never signed (D55). Unblocking removes the downloaded-file block;
-it does not sign the add-in or override an organization's security policy.
-
-## The declarations
+### The declarations
 
 `excel-xll/src/xll_abi.h` contains the project's own interface declarations,
 written in its own text from the public reference. No Microsoft SDK file is
@@ -178,7 +224,7 @@ The `_Static_assert` checks pin 64-bit pointers, `sizeof(XLOPER12) == 32` and
 registration through the real DLL. These layout checks target 64-bit Windows;
 they do not establish compatibility with 32-bit Excel.
 
-## Lint and tests
+### Lint and tests
 
 The gate's GCC flags include C11, `-O2`, `-Wall -Wextra -Wpedantic -Werror`,
 `-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes`,
@@ -209,24 +255,9 @@ The Wine prefix is local to `target/xll/wine`; the DLL overrides disable `mscore
 and `mshtml`. The gate does not run an Excel installation and cannot prove the
 interactive installation steps. Its final success line is `GATE GREEN`.
 
-## Example
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Define named ranges with these numeric cells, in the stated order:
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-qinfo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-qinfo/blob/main/LICENSE-APACHE), at your option.
 
-- `rho`: `0.75, 0, 0.125, -0.25, 0.125, 0.25, 0.25, 0`, representing the
-  Hermitian matrix with rows `(0.75, 0.125 − 0.25i)` and `(0.125 + 0.25i, 0.25)`.
-- `weights`: `0.25, 0.75`.
-- `invalid`: `-0.25, 0.75` (a negative entropy weight).
-
-Enter `=QINFO.BLOCH_VECTOR(rho)`, `=QINFO.PURITY(2, rho)` and
-`=QINFO.SHANNON_ENTROPY(weights)`. The vector spills across three cells.
-`=QINFO.SHANNON_ENTROPY(invalid)` returns `#NUM!`. The harness prints the Bloch,
-state and entropy module results with `%.12g` (12 significant digits):
-
-<!-- expected output of the XLL harness example -->
-```text
-QINFO.BLOCH_VECTOR(rho) = [0.25, 0.5, 0.5]
-QINFO.PURITY(2, rho) = 0.78125
-QINFO.SHANNON_ENTROPY(weights) = 0.811278124459
-QINFO.SHANNON_ENTROPY(invalid) = #NUM!
-```
+<!-- user-page -->
