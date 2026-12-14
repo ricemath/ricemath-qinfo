@@ -15,9 +15,9 @@ use crate::float::Float;
 
 pub(crate) mod kernel;
 
-pub use kernel::batch_kernel;
 #[cfg(feature = "simd")]
 pub use crate::simd::force_scalar_kernel;
+pub use kernel::batch_kernel;
 
 /// A slice of a batch call has the wrong length.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -106,13 +106,7 @@ pub fn bloch_vector_batch<T: Float>(
 ) -> Result<(), BatchError> {
     check_len("rho", rho.len(), status.len(), 4)?;
     check_len("out", out.len(), status.len(), 3)?;
-    kernel::run(rho, 4, out, 3, status, |x, y| {
-        let r = bloch_vector(x)?;
-        for (slot, v) in y.iter_mut().zip(r) {
-            *slot = v;
-        }
-        Ok(())
-    });
+    kernel::bloch(rho, out, status);
     Ok(())
 }
 
@@ -153,12 +147,6 @@ pub fn concurrence_pure_batch<T: Float>(
 ) -> Result<(), BatchError> {
     check_len("psi", psi.len(), status.len(), 4)?;
     check_len("out", out.len(), status.len(), 1)?;
-    kernel::run(psi, 4, out, 1, status, |x, y| {
-        let c = concurrence_pure(x)?;
-        for slot in y {
-            *slot = c;
-        }
-        Ok(())
-    });
+    kernel::concurrence(psi, out, status);
     Ok(())
 }

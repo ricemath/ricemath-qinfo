@@ -66,11 +66,11 @@ macro_rules! kernels {
 
             /// `(2 re rho_10, 2 im rho_10, re rho_00 - re rho_11)` for `N` valid lanes.
             #[target_feature(enable = "avx2")]
-            fn bloch_group(g: &[[Complex<$t>; 4]]) -> [[$t; N]; 3] {
+            fn bloch_group(g: &[Complex<$t>]) -> [[$t; N]; 3] {
                 let two = $set(2.0);
-                let x = $mul(two, ld(col(g, |l| l[2].re)));
-                let y = $mul(two, ld(col(g, |l| l[2].im)));
-                let z = $sub(ld(col(g, |l| l[0].re)), ld(col(g, |l| l[3].re)));
+                let x = $mul(two, ld(col(g, |l| at(l, 2).re)));
+                let y = $mul(two, ld(col(g, |l| at(l, 2).im)));
+                let z = $sub(ld(col(g, |l| at(l, 0).re)), ld(col(g, |l| at(l, 3).re)));
                 [st(x), st(y), st(z)]
             }
 
@@ -78,14 +78,17 @@ macro_rules! kernels {
             /// scalar code; `hypot` is the scalar `libm` one. It gives `None` for a norm that is
             /// not positive.
             #[target_feature(enable = "avx2")]
-            fn concurrence_group(g: &[[Complex<$t>; 4]]) -> Option<[$t; N]> {
+            fn concurrence_group(g: &[Complex<$t>]) -> Option<[$t; N]> {
                 let re = |k: usize| ld(col(g, |l| l.get(k).map_or(0.0, |z| z.re)));
                 let im = |k: usize| ld(col(g, |l| l.get(k).map_or(0.0, |z| z.im)));
                 let sq = |k: usize| $add($mul(re(k), re(k)), $mul(im(k), im(k)));
                 let norm = $add($add($add($add($set(0.0), sq(0)), sq(1)), sq(2)), sq(3));
                 let prod = |p: usize, q: usize| {
                     let (pr, pi, qr, qi) = (re(p), im(p), re(q), im(q));
-                    ($sub($mul(pr, qr), $mul(pi, qi)), $add($mul(pr, qi), $mul(pi, qr)))
+                    (
+                        $sub($mul(pr, qr), $mul(pi, qi)),
+                        $add($mul(pr, qi), $mul(pi, qr)),
+                    )
                 };
                 let (ar, ai) = prod(0, 3);
                 let (br, bi) = prod(1, 2);
@@ -108,9 +111,12 @@ macro_rules! kernels {
                 let (s, st_) = status.split_at_mut(done);
                 let groups = r.chunks_exact(4 * N).zip(o.chunks_exact_mut(3 * N));
                 for ((rg, og), sg) in groups.zip(s.chunks_exact_mut(N)) {
-                    if rg.chunks_exact(4).all(|l| check_hermitian("rho", 2, l).is_ok()) {
+                    if rg
+                        .chunks_exact(4)
+                        .all(|l| check_hermitian("rho", 2, l).is_ok())
+                    {
                         // SAFETY: the entry of this module runs only when AVX2 is present.
-                        let [x, y, z] = unsafe { bloch_group(rg.as_chunks::<4>().0) };
+                        let [x, y, z] = unsafe { bloch_group(rg) };
                         let lanes = og.chunks_exact_mut(3).zip(sg.iter_mut());
                         for (((o, s), x), (y, z)) in lanes.zip(x).zip(y.into_iter().zip(z)) {
                             o.copy_from_slice(&[x, y, z]);
@@ -133,7 +139,7 @@ macro_rules! kernels {
                     let finite = rg.iter().all(|z| z.is_finite());
                     // SAFETY: the entry of this module runs only when AVX2 is present.
                     let v = if finite {
-                        unsafe { concurrence_group(rg.as_chunks::<4>().0) }
+                        unsafe { concurrence_group(rg) }
                     } else {
                         None
                     };
@@ -153,12 +159,30 @@ macro_rules! kernels {
 }
 
 kernels!(
-    k64, f64, 4, core::arch::x86_64::__m256d, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_add_pd,
-    _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_set1_pd
+    k64,
+    f64,
+    4,
+    core::arch::x86_64::__m256d,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_set1_pd
 );
 kernels!(
-    k32, f32, 8, core::arch::x86_64::__m256, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_add_ps,
-    _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_set1_ps
+    k32,
+    f32,
+    8,
+    core::arch::x86_64::__m256,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_set1_ps
 );
 
 /// Runs the kernel `$f` of the precision of `$t`. It gives `false` for another type.
