@@ -25,3 +25,4 @@ System Git produced the expected Go archive. The second full-gate run is using t
 The gate rerun passed its page and Rust checks with the final files. Cached builds are in use, and the run is approaching the Go archive check that failed under the launcher shim.
 The second gate passed the standalone Go archive check using system Git. Perl syntax checks passed, and the gate is now checking Perl lint, formatting, and tests.
 Perl syntax, POD, perlcritic, perltidy, and existing replay tests passed in the full gate. The gate is finishing the document and distribution tests before its final language checks.
+Full Perl suite passed: 6 files, 1485 assertions, 21 seconds. MATLAB style, lint, and metrics passed; the full gate is checking the remaining bindings.
