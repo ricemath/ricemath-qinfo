@@ -218,7 +218,9 @@ multiply complex counts by two when sizing Perl arrays. Let `N=da*db`,
 
 
 All input values have no physical unit unless the table says otherwise.
-Buffer lengths count Perl numbers in each function table.
+Output and work buffer lengths count Perl numbers in each function table.
+Input descriptions that say complex numbers count pairs of Perl numbers.
+A `d*d` complex input needs exactly `2*d*d` Perl numbers.
 A complex entry uses two Perl numbers.
 `n` is the number of Kraus operators.
 The `_f32` call in each section has the same arguments and limits.
@@ -932,9 +934,9 @@ Single precision: `hermitian_eigenvalues_f32` with the same arguments.
 | `$values` | array reference (real, mutable) | none | Eigenvalues in ascending order. | At least `d` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*d*d` Perl numbers. |
 
-**Result:** Returns integer `1` on success. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`. Unit: none.
+**Result:** Returns integer `1` on success. The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`. Eigenvalues have the unit of `a`; eigenvectors have no unit.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -976,9 +978,9 @@ Single precision: `hermitian_eigen_f32` with the same arguments.
 | `$vectors` | array reference (complex, mutable) | none | Eigenvectors as matrix columns. | At least `2*d*d` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `2*d*d` Perl numbers. |
 
-**Result:** Returns integer `1` on success. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`. Unit: none.
+**Result:** Returns integer `1` on success. The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`. Eigenvalues have the unit of `a`; eigenvectors have no unit.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1022,9 +1024,9 @@ Single precision: `psd_sqrt_f32` with the same arguments.
 | `$out` | array reference (complex, mutable) | none | Output buffer. | At least `2*d*d` Perl numbers. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*d*d` Perl numbers. |
 
-**Result:** Returns integer `1` on success. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`. Unit: none.
+**Result:** Returns integer `1` on success. The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`. The output unit is the square root of the unit of `a`.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1064,7 +1066,7 @@ Single precision: `concurrence_pure_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number from 0 to 1. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `psi` does not have 4 entries, has an entry that is not finite, or has length zero. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `psi` does not have 4 entries, has an entry that is not finite. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The ket has zero length. Supply a nonzero ket.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1103,7 +1105,7 @@ Single precision: `i_concurrence_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, without units. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is not valid, or `psi` has the wrong length, has an entry that is not finite. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The ket has zero length. Supply a nonzero ket.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1143,7 +1145,7 @@ Single precision: `concurrence_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1182,7 +1184,7 @@ Single precision: `entanglement_of_formation_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number from 0 to 1, in bits. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1258,7 +1260,7 @@ Single precision: `von_neumann_entropy_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1300,7 +1302,7 @@ Single precision: `renyi_entropy_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1343,7 +1345,7 @@ Single precision: `relative_entropy_f32` with the same arguments.
 
 **Result:** Returns a Perl number in bits. It measures the difference from `rho` to `sigma`. A support mismatch throws `NoValue` instead of returning infinity. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 `Math::RiceMath::Qinfo::Error::NoValue` also means that `rho` has weight outside the support of `sigma`. Use a model state that covers that weight.
 Library loading and call errors are described in [Errors](#errors).
@@ -1387,7 +1389,7 @@ Single precision: `conditional_entropy_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, in bits. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1430,7 +1432,7 @@ Single precision: `mutual_information_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1473,7 +1475,7 @@ Single precision: `fidelity_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number from 0 to 1. 1 means that the states are equal. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1516,7 +1518,7 @@ Single precision: `trace_distance_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number from 0 to 1 for states. 0 means that the states are equal. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1559,7 +1561,7 @@ Single precision: `bures_distance_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number from 0 to the square root of 2. 0 means that the states are equal. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1642,7 +1644,7 @@ Single precision: `jensen_shannon_divergence_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number from 0 to 1, in bits. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1684,7 +1686,7 @@ Single precision: `haar_state_f32` with the same arguments.
 
 **Result:** Returns integer `1` on success. A ket of length 1, written into `out`. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short, or all the numbers are zero. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short,. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: All normal samples are zero. Supply a new set of samples.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1725,7 +1727,7 @@ Single precision: `haar_unitary_f32` with the same arguments.
 
 **Result:** Returns integer `1` on success. A unitary table, written into `out`, row-major. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: A column has zero length after projection. Supply independent normal samples.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1811,7 +1813,7 @@ Single precision: `negativity_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, 0 or more, without units. 0 means that the test finds no entanglement. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -1847,14 +1849,15 @@ Single precision: `log_negativity_f32` with the same arguments.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$da` | integer | none | See the input requirements below. | See the input requirements below. |
-| `$db` | integer | none | See the input requirements below. | See the input requirements below. |
-| `$rho` | array reference (complex) | none | See the input requirements below. | See the input requirements below. |
+| `$da` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
+| `$db` | integer | none | the sizes of the two parts, at least 1, with `da*db` at most 64. | the sizes of the two parts, at least 1, with `da*db` at most 64. |
+| `$rho` | array reference (complex) | none | the joint density matrix, finite and Hermitian, without units. | the joint density matrix, finite and Hermitian, without units. |
 | `$work` | array reference (complex, mutable) | none | Work space. Its contents have no result meaning. | At least `4*(da*db)**2` Perl numbers. |
 
 **Result:** Returns a Perl number. One real number, 0 or more, in bits. Unit: bits.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: The same inputs are wrong as for `negativity`, or when the total size of all eigenvalues is zero. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A dimension is outside its range, `rho` has the wrong size, a value is not finite, the matrix is not Hermitian, or `work` is too short. Correct the named input or increase the buffer capacity.
+`Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge, or the sum of the absolute eigenvalues is zero. Use a nonzero state or try better scaled input.
 Library loading and call errors are described in [Errors](#errors).
 
 **Example:**
@@ -1938,7 +1941,7 @@ Single precision: `ccnr_norm_f32` with the same arguments.
 
 **Result:** Returns a Perl number. One real number, 0 or more, without units. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: A size or `rho` is not valid, `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
@@ -2259,7 +2262,7 @@ Single precision: `kraus_from_choi_f32` with the same arguments.
 
 **Result:** Returns an integer count or dimension. The number of operators, and the operators in `out`. The operators are not unique. Unit: none.
 
-**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge. Correct the named input or increase the buffer capacity.
+**Errors:** `Math::RiceMath::Qinfo::Error::InvalidInput`: `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short. Correct the named input or increase the buffer capacity.
 `Math::RiceMath::Qinfo::Error::NoValue`: The eigenvalue steps do not converge. Try better scaled input or a different state.
 Library loading and call errors are described in [Errors](#errors).
 
