@@ -27,3 +27,4 @@ The second gate passed the standalone Go archive check using system Git. Perl sy
 Perl syntax, POD, perlcritic, perltidy, and existing replay tests passed in the full gate. The gate is finishing the document and distribution tests before its final language checks.
 Full Perl suite passed: 6 files, 1485 assertions, 21 seconds. MATLAB style, lint, and metrics passed; the full gate is checking the remaining bindings.
 MATLAB replay passed with zero differences, and all MATLAB tests passed. The full gate has reached Excel type, lint, formatting, and binding checks.
+Excel tests passed (19 tests), and the Windows static library built successfully. The full gate is in its final XLL cross-build and validation stage.
