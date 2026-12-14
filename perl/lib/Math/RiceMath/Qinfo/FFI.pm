@@ -44,12 +44,13 @@ sub _alien_path {
 
 sub _share_path {
     my ($names) = @_;
-    my @dirs = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Qinfo' ) } @INC;
+    my @dirs
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Qinfo' ) } @INC;
     return _first_in( \@dirs, $names );
 }
 
 sub _system_path {
-    my ($names) = @_;
+    my ($names)  = @_;
     my $sep      = $^O eq 'MSWin32' ? q{;} : q{:};
     my $checklib = eval {
         require FFI::CheckLib;
