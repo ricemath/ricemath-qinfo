@@ -29,3 +29,4 @@ Full Perl suite passed: 6 files, 1485 assertions, 21 seconds. MATLAB style, lint
 MATLAB replay passed with zero differences, and all MATLAB tests passed. The full gate has reached Excel type, lint, formatting, and binding checks.
 Excel tests passed (19 tests), and the Windows static library built successfully. The full gate is in its final XLL cross-build and validation stage.
 The second gate passed all checks through XLL lint, then Wine failed because /run/user/1000 is read-only. Testing a writable XDG_RUNTIME_DIR under target without changing repository configuration.
+Finished: all requested Perl page content and executable example checks are written. The full Perl suite passed 1485 assertions; the full gate passed through XLL lint, then its final Wine harness was blocked by read-only /run/user/1000 even with a writable runtime override. No GATE GREEN was obtained in this sandbox.
