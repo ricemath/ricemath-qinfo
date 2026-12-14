@@ -65,7 +65,7 @@ open my $wfh, '<', $workflow or croak "CPAN workflow: $!";
 my $workflow_text = do { local $/ = undef; <$wfh> };
 close $wfh or croak "close CPAN workflow: $!";
 like( $workflow_text, qr/tags:\s*\['v\*',\s*'perl-v\*'\]/msx, 'workflow accepts release tag patterns' );
-like( $workflow_text, qr/^\s+workflow_dispatch\s*$/msx, 'workflow supports manual test runs' );
+like( $workflow_text, qr/^\s+workflow_dispatch:\s*$/msx, 'workflow supports manual test runs' );
 like( $workflow_text, qr/^\s+environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
 like( $workflow_text, qr/fastapi[.]metacpan[.]org\/v1\/release\//msx, 'workflow checks MetaCPAN for duplicates' );
 like(
