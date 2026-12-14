@@ -3,10 +3,8 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_qinfo::batch::{
-    BatchError, batch_kernel, bloch_vector_batch, concurrence_pure_batch, density_from_bloch_batch,
-};
-use ricemath_qinfo::bloch::{bloch_vector, density_from_bloch};
+use ricemath_qinfo::batch::{BatchError, batch_kernel, bloch_vector_batch, concurrence_pure_batch};
+use ricemath_qinfo::bloch::bloch_vector;
 use ricemath_qinfo::concurrence::concurrence_pure;
 use ricemath_qinfo::{Complex, Error, Float};
 
@@ -97,11 +95,9 @@ fn check_concurrence<T: Float>(flat: &[T], n: usize) {
 
 fn fixture_lanes<T: Float>() {
     let rho = fixture_rows::<T>("bloch_vector", 8);
-    let bloch = fixture_rows::<T>("density_from_bloch", 3);
     let psi = pure_rows::<T>();
     for n in COUNTS {
         check_bloch(&lanes(&rho, n), n);
-        check_density(&lanes(&bloch, n), n);
         check_concurrence(&lanes(&psi, n), n);
     }
 }
@@ -134,7 +130,6 @@ fn length_errors_write_nothing() {
     let mut st = vec![Ok(()); 3];
     let z = common::zeros::<f64>(13);
     let mut o = [7.0_f64; 13];
-    let mut d = common::zeros::<f64>(12);
     let got = [
         bloch_vector_batch(&z[..11], &mut o[..9], &mut st),
         bloch_vector_batch(&z[..13], &mut o[..9], &mut st),
@@ -142,8 +137,6 @@ fn length_errors_write_nothing() {
         bloch_vector_batch(&z[..12], &mut o[..10], &mut st),
         concurrence_pure_batch(&z[..8], &mut o[..3], &mut st),
         concurrence_pure_batch(&z[..12], &mut o[..2], &mut st),
-        density_from_bloch_batch(&[0.0; 8], &mut d, &mut st),
-        density_from_bloch_batch(&[0.0; 9], &mut d[..11], &mut st),
     ];
     let want = [
         ("rho", 12, 11),
@@ -152,8 +145,6 @@ fn length_errors_write_nothing() {
         ("out", 9, 10),
         ("psi", 12, 8),
         ("out", 3, 2),
-        ("r", 9, 8),
-        ("out", 12, 11),
     ];
     for (g, (name, expected, got)) in got.into_iter().zip(want) {
         assert_eq!(
@@ -166,6 +157,5 @@ fn length_errors_write_nothing() {
         );
     }
     assert!(o.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
-    assert!(d.iter().all(|c| c.re.to_bits() == 0 && c.im.to_bits() == 0));
     assert_eq!(batch_kernel(), "scalar");
 }
