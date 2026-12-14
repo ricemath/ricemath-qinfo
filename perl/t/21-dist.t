@@ -13,6 +13,10 @@ use File::Temp         qw(tempdir);
 use ExtUtils::Manifest qw(fullcheck);
 use FindBin            ();
 
+# An unpacked tarball has no repository around it.
+plan( skip_all => 'repository checkout required' )
+    if !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+
 my $make       = 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all('make is not installed') if !grep { -f $_ && -x $_ } @candidates;
