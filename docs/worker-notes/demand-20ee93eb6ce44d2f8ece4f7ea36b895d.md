@@ -24,3 +24,4 @@ The default git command is a launcher shim. Retrying the unchanged gate with sys
 System Git produced the expected Go archive. The second full-gate run is using the unchanged project command with a system-tool PATH; cached build results should shorten the rerun.
 The gate rerun passed its page and Rust checks with the final files. Cached builds are in use, and the run is approaching the Go archive check that failed under the launcher shim.
 The second gate passed the standalone Go archive check using system Git. Perl syntax checks passed, and the gate is now checking Perl lint, formatting, and tests.
+Perl syntax, POD, perlcritic, perltidy, and existing replay tests passed in the full gate. The gate is finishing the document and distribution tests before its final language checks.
