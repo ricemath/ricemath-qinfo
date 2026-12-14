@@ -104,7 +104,7 @@ for my $case (@cases) {
 
 like( dies { Math::RiceMath::Qinfo::purity() }, qr/usage:[ ]purity/msx, 'wrong count' );
 
-my $path = $INC{'Math/RiceMath/Qinfo.pm'};
+my $path = $INC{'Math/RiceMath/Qinfo.pm'} =~ s/[.]pm\z/.pod/rmsx;
 open my $fh, '<', $path or croak "$path: $!";
 my $source = do { local $/ = undef; <$fh> };
 close $fh or croak "close: $!";
