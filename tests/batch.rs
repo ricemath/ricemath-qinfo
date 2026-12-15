@@ -157,7 +157,6 @@ fn length_errors_write_nothing() {
         );
     }
     assert!(o.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
-
 }
 
 /// Given the feature and CPU, when dispatch runs, then its name matches the selected kernel.
@@ -169,6 +168,8 @@ fn selected_kernel() {
         && std::env::var_os("RICEMATH_QINFO_FORCE_SCALAR").is_none()
     {
         "avx2"
-    } else { expected };
+    } else {
+        expected
+    };
     assert_eq!(batch_kernel(), expected);
 }

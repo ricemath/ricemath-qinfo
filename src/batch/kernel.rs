@@ -1,8 +1,8 @@
 //! The lane kernels of the batch functions. This kernel is scalar: each lane calls the scalar
 //! function, so the bits and the errors are those of the scalar function.
 
-use crate::{Complex, Float};
 use crate::error::Error;
+use crate::{Complex, Float};
 
 /// The most lanes that one chunk holds.
 pub(crate) const CHUNK: usize = 64;
@@ -26,7 +26,9 @@ pub(crate) const CHUNK: usize = 64;
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
-    if crate::simd::available() { return "avx2"; }
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }
 
