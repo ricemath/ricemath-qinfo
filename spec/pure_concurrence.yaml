@@ -24,4 +24,7 @@ validation:
   - route: P
     what: "two-qubit equality, product and Bell kets, phase and subsystem swap invariance"
     test: tests/pure_concurrence.rs
+  - route: P
+    what: "Batch AVX2 and forced scalar lanes have scalar bits and errors, including tails and finite extremes. Given std and simd on AVX2, dispatch selects avx2. Given no_std or the scalar test hook, dispatch selects scalar."
+    test: tests/batch.rs (fixture_lanes_f64_f32, extremes_and_invalid_parts, selected_kernel)
 types: [f32, f64]
