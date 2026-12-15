@@ -20,3 +20,4 @@ An unpacked CPAN tarball passes make test, including t/22-pod.t (673 checks). Th
 - 2026-12-15T00:54:00Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/worker-notes/demand-0a6b59f69a6b426e8b0bc4210b39bddf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Qinfo.pm, perl/t/22-pod.t.
 The gate is running with an exported shell function that uses /usr/bin/git for archive only; all other git calls use the original command. This preserves the gate checks and changes no repository file or Git metadata.
 The environment workaround passed the formerly failing Go archive step. The unchanged gate has reached Perl syntax, POD, lint, formatting and distribution validation.
+The gate passed all Perl syntax, POD, perlcritic, perltidy, 1,628 repository tests and 673 standalone tarball checks. MATLAB validation is now running. The only open scope decision remains the shadow Qinfo.pod file.
