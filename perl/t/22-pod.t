@@ -27,7 +27,7 @@ alarm 50;
 my $standalone = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Qinfo.pod' );
 my @modules    = ($standalone);
 File::Find::find( sub { push @modules, $File::Find::name if -f $_ && m{[.]pm\z}msx; }, $lib );
-ok( scalar @modules, 'module files found' );
+ok( @modules > 1, 'module files found' );
 for my $path ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
     $checker->parse_from_file($path);
@@ -67,11 +67,10 @@ unlike( $program, qr/\$VERSION/msx, 'SYNOPSIS does not just print VERSION' );
 SKIP: {
     my $have  = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
     my $error = $@;
+    croak $error if !$have && defined $ENV{RICEMATH_QINFO_LIB};
     croak $error
         if !$have
-        && ( defined $ENV{RICEMATH_QINFO_LIB}
-        || !ref $error
-        || !$error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
+        && ( !ref $error || !$error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
     skip 'no native library on this machine', 2 if !$have;
     open my $run, '-|', $^X, '-I' . $lib, '-e', $program or croak "run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$run> };
