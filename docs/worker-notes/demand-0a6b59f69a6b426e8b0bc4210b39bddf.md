@@ -12,3 +12,4 @@ The gate passed Rust tests, documentation tests, no_std builds, C smoke tests an
 - 2026-12-15T00:48:27Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/worker-notes/demand-0a6b59f69a6b426e8b0bc4210b39bddf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Qinfo.pm, perl/t/22-pod.t.
 WebAssembly checks passed. The gate reported existing Python lint findings but continued; Python package tests passed. No Python files were changed. Waiting for Perl distribution checks and the final gate result.
 Python wheel tests and Go lint, race tests and benchmark checks passed. The gate is doing Go cross builds before the Perl steps. The new POD test remains green with the native library.
+The full gate exited 2 in the existing standalone Go copy step: tar reported an invalid archive. This occurred before the Perl steps. Investigating the command without changing protected gate or Go files, then running the Perl checks directly.
