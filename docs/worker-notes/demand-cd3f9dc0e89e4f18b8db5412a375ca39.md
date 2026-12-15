@@ -1,3 +1,4 @@
 - Plan: fix gate failures (perlcritic regex at Qinfo/FFI or Error.pm line 85; cpan.yml test expectations), add cpan.yml, docs, tests; run tools/gate.sh.
 - 2026-12-14T23:58:47Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md.
 - 2026-12-14T23:59:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md.
+- Perl deps live in ~/perl5 (use PERL5LIB). 00-dist.t passes with it. Perlcritic run unavailable without PERL5LIB check.
