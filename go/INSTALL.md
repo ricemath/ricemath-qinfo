@@ -11,7 +11,7 @@
 go get ricemath.com/qinfo@latest
 ```
 
-Use a fixed version with `go get ricemath.com/qinfo@v0.1.1`.
+Use a fixed version with `go get ricemath.com/qinfo@v0.1.2`.
 
 Import the package:
 

@@ -61,6 +61,7 @@ mod float;
 mod matrix;
 mod types;
 
+pub mod batch;
 pub mod bloch;
 pub mod channel;
 pub mod composite;
@@ -99,13 +100,12 @@ mod tests {
     #[test]
     fn version_is_set() -> Result<(), &'static str> {
         // Given release inputs, when built, then metadata and the README agree with the report.
-        assert_eq!(super::VERSION, "0.1.1");
-        assert!(include_str!("../Cargo.toml").contains("publish = false"));
+        assert_eq!(super::VERSION, "0.1.2");
         assert!(
             include_str!("../Cargo.lock")
-                .contains("name = \"ricemath-qinfo\"\nversion = \"0.1.1\"")
+                .contains("name = \"ricemath-qinfo\"\nversion = \"0.1.2\"")
         );
-        assert!(include_str!("../CITATION.cff").contains("version: 0.1.1"));
+        assert!(include_str!("../CITATION.cff").contains("version: 0.1.2"));
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
         let mut count = 0;
@@ -115,10 +115,14 @@ mod tests {
             let row = readme
                 .lines()
                 .find(|row| {
-                    row.split('|')
-                        .nth(1)
-                        .map(|cell| cell.trim().trim_matches('`'))
-                        == Some(name)
+                    row.split('|').nth(1).map(|cell| {
+                        cell.trim()
+                            .trim_start_matches('[')
+                            .split(']')
+                            .next()
+                            .unwrap_or_default()
+                            .trim_matches('`')
+                    }) == Some(name)
                 })
                 .ok_or("missing README function")?;
             let mut cells = row.split('|').skip(4).map(str::trim);
@@ -138,7 +142,7 @@ mod tests {
         assert_eq!(
             readme
                 .lines()
-                .filter(|line| line.starts_with("| `"))
+                .filter(|line| line.starts_with("| [`"))
                 .count(),
             31
         );

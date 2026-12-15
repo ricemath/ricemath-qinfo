@@ -1,30 +1,58 @@
-# Changelog
+# Release notes
+
+These notes list what is new for a user of each release. The newest release is first.
 
 ## Unreleased
 
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_qinfo.h`, every function in f64 and f32, error details in a caller struct, not published); `Complex` is `#[repr(C)]`.
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/qinfo`, private, not published) for the 31 functions of the C library; every fixture row replays under Node with the bits of the native build.
+Changes after the last release. These parts are in this repository and in no package registry yet. Build them from a checkout.
 
-## 0.1.0
+- C library: a static and a shared library with a header file. Each function is there for `f64` and for `f32`. Errors come back in a struct that you own.
+- Go package, Perl module, MATLAB and Octave files, and Excel add-in: the same 31 functions as the Rust crate.
+- WebAssembly module with a JavaScript wrapper, built from the C library.
 
-- Initial release prepared for the owner; publication remains disabled.
-- Shared API: sealed `Float` for f32 and f64, `Complex`, `Error`, `Subsystem`, `Pauli`,
-  `QubitChannel`, `MAX_DIM` and `VERSION`; no allocation or unsafe code, optional `std`.
-- Implemented functions, available by module and at the crate root:
-  - `bloch`: `bloch_vector`, `density_from_bloch`, `pauli_expectation`.
-  - `channel`: `qubit_channel_kraus`, `apply_kraus`, `depolarize`.
-  - `composite`: `kron`, `partial_trace`.
-  - `concurrence`: `concurrence`, `entanglement_of_formation`.
-  - `distance`: `fidelity`, `trace_distance`, `bures_distance`.
-  - `eigen`: `hermitian_eigenvalues`, `hermitian_eigen`, `psd_sqrt`.
-  - `entropy`: `shannon_entropy`, `von_neumann_entropy`, `renyi_entropy`, `relative_entropy`.
-  - `haar`: `haar_state`, `haar_unitary`.
-  - `ppt`: `partial_transpose`, `negativity`, `log_negativity`.
-  - `represent`: `choi_from_kraus`, `superoperator_from_kraus`, `ptm_from_kraus`, `kraus_from_choi`.
-  - `state`: `density_from_ket`, `purity`.
-- All transcendental math uses the only dependency, `libm`.
-- Generated fixtures for all 31 functions: mpmath at 60 digits with an independent route,
-  numpy/scipy comparisons where available, property tests, f64 and f32 replays.
-- README function ranges and measured agreement; deterministic validation report, fixture/spec
-  checks, lint standard v1, documentation and default/no_std checks in the offline gate.
-- MIT OR Apache-2.0 licences, provenance, citation metadata and owner release checklist.
+## Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+## Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `bloch_vector_batch` and `concurrence_pure_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Errors of the slice lengths are of the type `BatchError`. The batch functions are in the Rust library only.
+- No change to the other functions or their results.
+
+## JavaScript 0.1.1 (2026-12-10)
+
+First release of `@ricemath/qinfo` on npm.
+
+- All 31 functions of the Rust crate, for JavaScript and TypeScript, with type definitions.
+- The results are bit-for-bit the same as the Rust results.
+
+## Python 0.1.1 (2026-12-12)
+
+First release of `pyrmathqinfo` on PyPI.
+
+- All 31 functions of the Rust crate, for Python.
+- Wheels that you can install with `pip`.
+
+## Rust 0.1.1 (2026-12-08)
+
+- A new README that explains the library for users: install, example, function index, input rules and accuracy.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of `ricemath-qinfo` on crates.io.
+
+- Works with `f32` and `f64`. Uses no unsafe code and no allocation. An optional `std` feature is available.
+- States: `density_from_ket`, `purity`.
+- Qubit pictures: `bloch_vector`, `density_from_bloch`, `pauli_expectation`.
+- Noise: `qubit_channel_kraus`, `apply_kraus`, `depolarize`.
+- Joining and cutting systems: `kron`, `partial_trace`.
+- Entanglement: `concurrence`, `entanglement_of_formation`, `partial_transpose`, `negativity`, `log_negativity`.
+- Closeness of states: `fidelity`, `trace_distance`, `bures_distance`.
+- Eigenvalues: `hermitian_eigenvalues`, `hermitian_eigen`, `psd_sqrt`.
+- Entropy: `shannon_entropy`, `von_neumann_entropy`, `renyi_entropy`, `relative_entropy`.
+- Random states: `haar_state`, `haar_unitary`.
+- Channel forms: `choi_from_kraus`, `superoperator_from_kraus`, `ptm_from_kraus`, `kraus_from_choi`.
+- Licence: MIT or Apache 2.0, at your option.
+- Accuracy: each function was compared with a high-precision calculation of a different kind.

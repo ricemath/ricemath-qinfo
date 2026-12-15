@@ -178,6 +178,10 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -310,8 +314,8 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
     --target-dir ../target/maturin -o ../target/wheels) \
     || fail "maturin could not build the wheel"
   find python/pyrmathqinfo/_lib -maxdepth 1 -type f -delete
-  WHEELS=(target/wheels/pyrmathqinfo-0.1.1-cp311-abi3-*.whl)
-  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathqinfo-0.1.1-cp311-abi3-*.whl"
+  WHEELS=(target/wheels/pyrmathqinfo-0.1.2-cp311-abi3-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathqinfo-0.1.2-cp311-abi3-*.whl"
   WHEEL="${WHEELS[0]}"
   python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmathqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
     || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmathqinfo/_lib/"
@@ -409,6 +413,16 @@ cargo build --offline --locked $J --release -p ricemath-qinfo-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" RICEMATH_QINFO_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+cpan_lib="$PWD/target/release/libricemath_qinfo_capi.so"
+[ "$(uname -s)" = Darwin ] && cpan_lib="$PWD/target/release/libricemath_qinfo_capi.dylib"
+cpan_src=$(mktemp -d)
+cpan_out=$(mktemp -d)
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist) || fail "CPAN tarball build failed"
+tar -xzf "$cpan_src/Math-RiceMath-Qinfo-v0.1.2.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Qinfo-v0.1.2" && perl Makefile.PL && RICEMATH_QINFO_LIB="$cpan_lib" make test) \
+  || fail "standalone CPAN tarball test failed"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

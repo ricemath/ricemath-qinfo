@@ -5,8 +5,9 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathqinfo"
-version = "0.1.1"
-description = "Quantum information math for Python: density matrices, entropy, fidelity, entanglement and Kraus channels."
+version = "0.1.2"
+description = "Calculate entropy, fidelity, entanglement and noise for small quantum systems, with no dependency."
+keywords = ["quantum", "quantum-information", "density-matrix", "entropy", "fidelity", "entanglement", "kraus", "qubit"]
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -14,13 +15,20 @@ readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]

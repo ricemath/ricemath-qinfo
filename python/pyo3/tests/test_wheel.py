@@ -43,7 +43,10 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     module = sys.modules.get("pyrmathqinfo._native_pyo3")
     ensure(module is not None, "pyrmathqinfo._native_pyo3 is not imported")
     ensure(q.NATIVE_PYO3 is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module")
-    ensure(is_abi3_module(Path(str(module.__file__)).name), f"not an abi3 module: {module.__file__}")
+    ensure(
+        is_abi3_module(Path(str(module.__file__)).name),
+        f"not an abi3 module: {module.__file__}",
+    )
     venv = Path(sys.prefix).resolve()
     ensure(venv in Path(str(module.__file__)).resolve().parents, "module not from the venv")
     names = [name for name in q.__all__ if hasattr(module, name) and callable(getattr(q, name))]
@@ -80,7 +83,10 @@ def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     names = wheel_names()
     ensure(
-        any(n.startswith("pyrmathqinfo/_native_pyo3.") and is_abi3_module(Path(n).name) for n in names),
+        any(
+            n.startswith("pyrmathqinfo/_native_pyo3.") and is_abi3_module(Path(n).name)
+            for n in names
+        ),
         f"no abi3 module in the wheel: {names}",
     )
     library = [n for n in names if n.startswith("pyrmathqinfo/_lib/") and "qinfo_capi" in n]

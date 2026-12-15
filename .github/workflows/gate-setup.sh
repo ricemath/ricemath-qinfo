@@ -8,7 +8,7 @@ sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64
   octave perltidy wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
-python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
+python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 maturin==1.9.6 miss_hit==0.9.44
 export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0
@@ -20,3 +20,4 @@ npm install --prefix "$JS_TOOLS" --no-package-lock --no-save \
   eslint@9 prettier@3 typescript-eslint@8 @types/node@22 typescript@5.9.3
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+cargo fetch --locked --manifest-path python/pyo3/Cargo.toml

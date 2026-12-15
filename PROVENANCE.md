@@ -28,3 +28,22 @@ may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
 of Numerical Recipes, of toqito, of Qiskit or of QuTiP while writing this repository. Nothing was
 downloaded.
+
+## Citations
+
+Each row is a citation in a spec file. `read: none` means that no source text was read and that no
+locator was written (`locator: missing`).
+
+| Source | Used for | Read |
+|---|---|---|
+| Nielsen and Chuang, *Quantum Computation and Quantum Information* | state and quantum-information definitions | none |
+| Watrous, *The Theory of Quantum Information* | entropies and channel representations | none |
+| Golub and Van Loan, *Matrix Computations* | Jacobi eigen decomposition | none |
+| Peres (1996), *Separability criterion for density matrices* | partial transpose | none |
+| Vidal and Werner (2002), *Computable measure of entanglement* | negativity | none |
+| Uhlmann (1976), *The transition probability in the state space of a \*-algebra* | fidelity | none |
+| Wootters (1998), *Entanglement of formation of an arbitrary state of two qubits* | concurrence | none |
+| Mezzadri (2007), *How to generate random matrices from the classical compact groups* | Haar sampling | none |
+| mpmath 1.4.1 (BSD-3-Clause) | generator routes O and S (documentation only) | none |
+| numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) | route X values; called for values, source not read | none |
+| toqito (MIT) | named as a reference; not installed, not read, not called | none |

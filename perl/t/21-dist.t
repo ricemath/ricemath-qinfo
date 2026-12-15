@@ -13,6 +13,10 @@ use File::Temp         qw(tempdir);
 use ExtUtils::Manifest qw(fullcheck);
 use FindBin            ();
 
+# An unpacked tarball has no repository around it.
+plan( skip_all => 'repository checkout required' )
+    if !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+
 my $make       = 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all('make is not installed') if !grep { -f $_ && -x $_ } @candidates;
@@ -50,7 +54,7 @@ is( $extra,   [], 'every copied file is in the manifest' );
     }
     alarm 0;
 }
-my @archives = glob 'Math-RiceMath-Qinfo-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Qinfo-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was made' );
 if (@archives) {
     my $tar   = Archive::Tar->new( $archives[0], 1 );
