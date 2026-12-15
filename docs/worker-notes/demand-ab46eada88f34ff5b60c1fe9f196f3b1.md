@@ -34,3 +34,4 @@ The rerun passed standalone Go, Perl and MATLAB checks, but /usr/bin first selec
 The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
 The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
 The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
+The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
