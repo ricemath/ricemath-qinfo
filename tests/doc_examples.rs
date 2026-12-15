@@ -169,6 +169,8 @@ mod examples {
         captured
     }
 
+    // The README breaks a line at 72 columns; the copy here keeps that layout.
+    #[rustfmt::skip]
     fn run_qubit_channel_kraus() -> String {
         let mut captured = String::new();
         macro_rules! println {
@@ -181,7 +183,12 @@ mod examples {
             // BEGIN qubit_channel_kraus
             use ricemath_qinfo::{Complex, QubitChannel, qubit_channel_kraus};
             let mut out = [Complex::zero(); 16];
-            let count = qubit_channel_kraus(QubitChannel::BitFlip, 0.25_f64, &mut out).unwrap();
+            let count = qubit_channel_kraus(
+                QubitChannel::BitFlip,
+                0.25_f64,
+                &mut out,
+            )
+            .unwrap();
             println!("{count} operators");
             println!("{:?}", out[..8].iter().map(|c| c.re).collect::<Vec<_>>());
             // END qubit_channel_kraus
@@ -939,15 +946,17 @@ fn readme_index_covers_root_function_exports() {
                 if !name.starts_with(char::is_lowercase) {
                     continue;
                 }
-                let prefix = format!("| [`{name}`](#{name}) |");
+                let prefix = format!("- [`{name}`](#{name}): returns ");
                 let row = readme.lines().find(|row| row.starts_with(&prefix)).unwrap();
-                let cells: Vec<_> = row.split(" | ").collect();
+                let row = row.strip_prefix(&prefix).unwrap();
+                let (returns, inputs) = row.split_once("; inputs ").unwrap();
                 assert!(
-                    cells[1].contains("units")
-                        || cells[1].contains("unitless")
-                        || cells[1].contains("bits")
+                    returns.contains("units")
+                        || returns.contains("unitless")
+                        || returns.contains("bits")
                 );
-                assert_ne!(cells[2].trim(), "");
+                let (inputs, _) = inputs.split_once(" f64 error ").unwrap();
+                assert_ne!(inputs.trim_end_matches('.').trim(), "");
                 let heading = format!("\n### `{name}`\n");
                 assert!(readme.contains(&heading), "{name}");
                 for label in [
@@ -970,7 +979,7 @@ fn readme_index_covers_root_function_exports() {
     }
     assert_eq!(count, 31);
     assert_eq!(
-        readme.lines().filter(|row| row.starts_with("| [`")).count(),
+        readme.lines().filter(|row| row.starts_with("- [`")).count(),
         count
     );
 }
@@ -1158,7 +1167,7 @@ fn guide_index_covers_readme_tasks_and_question_map() {
     let (_, questions) = index.split_once("## Which function do I need?").unwrap();
     let readme = include_str!("../README.md");
     let tasks = readme.split_once("Task guides:").unwrap().1;
-    let tasks = tasks.split_once("\n## ").unwrap().0;
+    let tasks = tasks.split_once("\nAll 31 free functions").unwrap().0;
     for task in tasks.lines().filter(|line| line.starts_with("- [")) {
         let (_, tail) = task
             .split_once("](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/guide/")
