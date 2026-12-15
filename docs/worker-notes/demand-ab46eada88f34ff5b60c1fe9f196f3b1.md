@@ -53,3 +53,4 @@ The final gate remains active in binding validation; all implementation tests pa
 The final gate remains active in binding validation; all implementation tests passed and Wine runtime storage is writable for the last check.
 The final rerun again passed MATLAB and reached Excel. Running the already-built Wine harness directly as well to verify the runtime fix before the session deadline.
 Direct Wine verification is blocked by sandbox bwrap mount setup (cannot remount /newroot/tmp/.git). Implementation, ARM64 clippy and QEMU SIMD/forced-scalar/no_std tests are complete; full GATE GREEN remains unverified because of the Wine environment.
+- 2026-12-15T04:47:29Z launcher: about 60 s to the time limit of 40 minutes; 2363 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-ab46eada88f34ff5b60c1fe9f196f3b1.md, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tests/gate-neon.mjs, tools/gate.sh.
