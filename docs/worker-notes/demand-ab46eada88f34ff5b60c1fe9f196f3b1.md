@@ -45,3 +45,4 @@ Rerunning the full gate with a writable XDG_RUNTIME_DIR for Wine, the installed 
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
+The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
