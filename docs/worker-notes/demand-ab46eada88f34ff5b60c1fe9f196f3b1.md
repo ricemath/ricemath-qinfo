@@ -7,3 +7,4 @@ ARM64 dispatch test failed with scalar as expected; implemented two f64 and four
 QEMU batch tests passed for f64 and f32, including scalar-bit comparisons, invalid lanes, extremes and tails; full gate is running.
 ARM64 clippy passed with warnings denied; new missing-tool and missing-target tests passed, and existing prerequisite tests remain unchanged.
 All 100 gate prerequisite regression tests passed; format, fixture integrity, spec and rustdoc checks passed. Waiting for the remaining gate steps.
+The gate passed lint standard v1 without added exceptions, C lint, JavaScript lint, Python lint and shell syntax checks; workspace tests are running.
