@@ -8,3 +8,4 @@ QEMU batch tests passed for f64 and f32, including scalar-bit comparisons, inval
 ARM64 clippy passed with warnings denied; new missing-tool and missing-target tests passed, and existing prerequisite tests remain unchanged.
 All 100 gate prerequisite regression tests passed; format, fixture integrity, spec and rustdoc checks passed. Waiting for the remaining gate steps.
 The gate passed lint standard v1 without added exceptions, C lint, JavaScript lint, Python lint and shell syntax checks; workspace tests are running.
+Workspace test compilation is still active with the gate CPU limit; no failures have been reported. ARM64 focused tests and clippy already passed.
