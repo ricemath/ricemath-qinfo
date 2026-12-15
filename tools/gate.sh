@@ -40,8 +40,16 @@ for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing"
 done
 
+# ARM64 tools are mandatory, including for hosts that run the tests through QEMU.
+for tool in aarch64-linux-gnu-gcc qemu-aarch64; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/gate-neon.mjs
 
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'WORKFLOW_PINS'
@@ -222,6 +230,22 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "SIMD: AVX2 and forced scalar, plus no_std fallback"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+RICEMATH_QINFO_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "SIMD: ARM64 NEON clippy and batch tests under QEMU"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+NEON_LIBC=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
+NEON_SYSROOT=$(dirname "$(dirname "$NEON_LIBC")")
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $NEON_SYSROOT"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+RICEMATH_QINFO_FORCE_SCALAR=1 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json

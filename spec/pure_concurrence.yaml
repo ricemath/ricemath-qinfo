@@ -22,6 +22,6 @@ validation:
     what: "numpy float64 normalized reduced density matrix purity"
     test: tests/pure_concurrence.rs
   - route: P
-    what: "two-qubit equality, product and Bell kets, phase and subsystem swap invariance"
+    what: "two-qubit equality, product and Bell kets, phase and subsystem swap invariance; tests/batch.rs checks AVX2 and forced scalar bits, invalid inputs and tails with fixture_lanes_f64_f32, extremes_and_invalid_parts and selected_kernel"
     test: tests/pure_concurrence.rs
 types: [f32, f64]
