@@ -4,3 +4,4 @@ Run focused Perl checks, tarball validation, and the repository gate.
 
 Reduced function notes and examples; preserved executable module code. Next: check POD and diff budget.
 Focused POD test passed (125 checks); perlcritic and perltidy passed. Reduced repeated prose and example output.
+Coverage regex hit the complexity lint; split it into named heading and section patterns. Full gate is running.
