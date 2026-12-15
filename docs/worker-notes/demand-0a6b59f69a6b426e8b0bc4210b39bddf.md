@@ -3,3 +3,4 @@ Read the repository plan and Perl implementation before making documentation cha
 Add a standalone POD quality test first, then document the public API without executable changes.
 Verify the test in the repository and an unpacked distribution, then run the declared gate.
 The new standalone test fails against the original POD as expected (missing sections and 108 export entries). The guide contains complete domains, errors and tested examples; use those as the documentation source.
+Main-module POD now covers all functions and the standard sections; the new test passes, perlcritic passes, and podchecker reports valid syntax. Building the native library before live SYNOPSIS execution and the full gate.
