@@ -20,3 +20,4 @@ ARM64 gate checks and all Rust modes passed. The full gate continues through bin
 ARM64 gate checks and all Rust modes passed. The full gate continues through bindings; Python lint printed existing out-of-scope findings without stopping the gate.
 ARM64 gate checks and all Rust modes passed. The full gate continues through bindings; Python lint printed existing out-of-scope findings without stopping the gate.
 ARM64 gate checks and all Rust modes passed. The full gate continues through bindings; Python lint printed existing out-of-scope findings without stopping the gate.
+ARM64 gate checks and all Rust modes passed. The full gate continues through bindings; Python lint printed existing out-of-scope findings without stopping the gate.
