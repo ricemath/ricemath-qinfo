@@ -6,3 +6,4 @@ Existing AVX2 kernels and cross tools are present; added ARM64 dispatch expectat
 ARM64 dispatch test failed with scalar as expected; implemented two f64 and four f32 lanes with separate NEON arithmetic and mandatory gate checks.
 QEMU batch tests passed for f64 and f32, including scalar-bit comparisons, invalid lanes, extremes and tails; full gate is running.
 ARM64 clippy passed with warnings denied; new missing-tool and missing-target tests passed, and existing prerequisite tests remain unchanged.
+All 100 gate prerequisite regression tests passed; format, fixture integrity, spec and rustdoc checks passed. Waiting for the remaining gate steps.
