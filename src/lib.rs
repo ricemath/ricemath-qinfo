@@ -124,20 +124,14 @@ mod tests {
         for line in report.lines().filter(|line| line.starts_with("  \"")) {
             let (name, values) = line.trim().split_once("\": ").ok_or("report name")?;
             let name = name.trim_start_matches('"');
+            let prefix = format!("- [`{name}`](#{name}): returns ");
             let row = readme
                 .lines()
-                .find(|row| {
-                    row.split('|').nth(1).map(|cell| {
-                        cell.trim()
-                            .trim_start_matches('[')
-                            .split(']')
-                            .next()
-                            .unwrap_or_default()
-                            .trim_matches('`')
-                    }) == Some(name)
-                })
+                .find(|row| row.starts_with(&prefix))
                 .ok_or("missing README function")?;
-            let mut cells = row.split('|').skip(4).map(str::trim);
+            let (_, numbers) = row.split_once(" f64 error ").ok_or("README numbers")?;
+            let numbers = numbers.strip_suffix('.').ok_or("README full stop")?;
+            let mut cells = numbers.split("; ").filter_map(|part| part.rsplit(' ').next());
             let (narrow, wide) = values.split_once("\"f64\": ").ok_or("report precision")?;
             for precision in [wide, narrow] {
                 for key in ["\"worst\": ", "\"k\": "] {
@@ -154,7 +148,7 @@ mod tests {
         assert_eq!(
             readme
                 .lines()
-                .filter(|line| line.starts_with("| [`"))
+                .filter(|line| line.starts_with("- [`"))
                 .count(),
             31
         );
