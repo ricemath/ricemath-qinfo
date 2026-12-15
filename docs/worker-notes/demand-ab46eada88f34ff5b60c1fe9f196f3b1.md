@@ -30,3 +30,4 @@ The full gate rerun is active with the installed Git binary for read-only archiv
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
 The installed Git binary fixed archive validation without a code change. Standalone Go and Perl checks passed; the gate continues through MATLAB and Excel bindings.
+The rerun passed standalone Go, Perl and MATLAB checks, but /usr/bin first selected Node 22 without TypeScript support. Retry with only Git overridden, preserving the original Node toolchain.
