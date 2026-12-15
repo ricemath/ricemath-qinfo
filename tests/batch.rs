@@ -8,7 +8,7 @@ use ricemath_qinfo::bloch::bloch_vector;
 use ricemath_qinfo::concurrence::concurrence_pure;
 use ricemath_qinfo::{Error, Float};
 
-const COUNTS: [usize; 11] = [0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 200];
+const COUNTS: [usize; 13] = [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200];
 
 fn bits<T: Float>(x: T) -> u64 {
     x.to_f64().to_bits()
@@ -168,6 +168,12 @@ fn selected_kernel() {
         && option_env!("RICEMATH_QINFO_FORCE_SCALAR").is_none()
     {
         "avx2"
+    } else {
+        expected
+    };
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let expected = if option_env!("RICEMATH_QINFO_FORCE_SCALAR").is_none() {
+        "neon"
     } else {
         expected
     };
