@@ -25,7 +25,8 @@ local $SIG{ALRM} = sub { croak 'POD checks exceeded 50 seconds' };
 alarm 50;
 
 # Given the module files, when checked, then POD has no errors or warnings.
-my @modules;
+my $standalone = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Qinfo.pod' );
+my @modules    = ($standalone);
 File::Find::find(
     {   no_chdir => 1,
         wanted   => sub {
@@ -46,12 +47,7 @@ my ($pod) = $source =~ m{^__END__\s*\n(.*)\z}msx;
 $pod //= q{};
 
 # Given the separate POD, when compared, then perldoc gets the same documentation.
-my $standalone = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Qinfo.pod' );
 is( read_text($standalone), $pod, 'standalone POD matches the module POD' );
-my $standalone_checker = Pod::Checker->new( -warnings => 2 );
-$standalone_checker->parse_from_file($standalone);
-is( $standalone_checker->num_errors,   0, 'standalone POD has no errors' );
-is( $standalone_checker->num_warnings, 0, 'standalone POD has no warnings' );
 
 # Given the main POD, when sections and exports are read, then all are documented.
 my @required = (
@@ -80,10 +76,11 @@ unlike( $program, qr/\$VERSION/msx, 'SYNOPSIS does not just print VERSION' );
 SKIP: {
     my $have  = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
     my $error = $@;
-    croak $error if !$have && defined $ENV{RICEMATH_QINFO_LIB};
     croak $error
         if !$have
-        && ( !ref $error || !$error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
+        && ( defined $ENV{RICEMATH_QINFO_LIB}
+        || !ref $error
+        || !$error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
     skip 'no native library on this machine', 2 if !$have;
     my ( $fh, $script ) = tempfile( 'qinfo-pod-XXXXXXXX', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $program or croak "write SYNOPSIS: $!";
