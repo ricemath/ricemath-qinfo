@@ -6,3 +6,4 @@ Reduced function notes and examples; preserved executable module code. Next: che
 Focused POD test passed (125 checks); perlcritic and perltidy passed. Reduced repeated prose and example output.
 Coverage regex hit the complexity lint; split it into named heading and section patterns. Full gate is running.
 POD syntax and revised coverage test pass; module executable code is byte-for-byte unchanged from the base.
+Full gate stopped at the unrelated Go archive check: git archive output was not a tar archive. Running Perl gate steps directly.
