@@ -37,3 +37,4 @@ The final gate rerun uses the original Node build and the installed Git archive 
 The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
 The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
 The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
+The final rerun passed standalone Go, Perl and MATLAB, including 1010 replay rows with zero differences. Excel checks are running with TypeScript-capable Node.
