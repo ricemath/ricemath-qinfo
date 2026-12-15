@@ -27,14 +27,7 @@ alarm 50;
 # Given the module files, when checked, then POD has no errors or warnings.
 my $standalone = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Qinfo.pod' );
 my @modules    = ($standalone);
-File::Find::find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            push @modules, $File::Find::name if -f $_ && m{[.]pm\z}msx;
-        },
-    },
-    $lib
-);
+File::Find::find( sub { push @modules, $File::Find::name if -f $_ && m{[.]pm\z}msx; }, $lib );
 ok( scalar @modules, 'module files found' );
 for my $path ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
@@ -59,16 +52,13 @@ my @headings = $pod =~ m{^=head1[ ]([^\n]+)}gmsx;
 is( \@headings, \@required, 'standard sections appear in order' );
 like( $pod, qr{https://justanyone[.]com}msx, 'copyright holder site is present' );
 for my $name (@Math::RiceMath::Qinfo::EXPORT_OK) {
-    my $heading = qr/^=head2[^\n]*\b\Q$name\E\b[^\n]*\n/msx;
-    my $section = qr/(.*?)(?=^=head[12]|^=cut|\z)/msx;
-    my ($body)  = $pod =~ m{$heading$section}msx;
+    my ($body) = $pod =~ m{^=head2[^\n]*\b\Q$name\E\b[^\n]*\n(.*?)(?=^=head[12]|^=cut|\z)}msx;
     like( $body // q{}, qr/\S/msx, "$name has non-empty head2 documentation" );
 }
 
 # Given the SYNOPSIS, when run as Perl, then it prints calculated results.
 my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)}msx;
-my @code       = ( $synopsis // q{} ) =~ m{^[ ]{4}([^\n]*)}gmsx;
-my $program    = join "\n", @code;
+my $program = join "\n", ( $synopsis // q{} ) =~ m{^[ ]{4}([^\n]*)}gmsx;
 like( $program, qr/use[ ]strict;/msx,                      'SYNOPSIS enables strict' );
 like( $program, qr/use[ ]warnings;/msx,                    'SYNOPSIS enables warnings' );
 like( $program, qr/use[ ]Math::RiceMath::Qinfo[ ]qw\(/msx, 'SYNOPSIS imports functions' );
