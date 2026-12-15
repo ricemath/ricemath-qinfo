@@ -131,7 +131,9 @@ mod tests {
                 .ok_or("missing README function")?;
             let (_, numbers) = row.split_once(" f64 error ").ok_or("README numbers")?;
             let numbers = numbers.strip_suffix('.').ok_or("README full stop")?;
-            let mut cells = numbers.split("; ").filter_map(|part| part.rsplit(' ').next());
+            let mut cells = numbers
+                .split("; ")
+                .filter_map(|part| part.rsplit(' ').next());
             let (narrow, wide) = values.split_once("\"f64\": ").ok_or("report precision")?;
             for precision in [wide, narrow] {
                 for key in ["\"worst\": ", "\"k\": "] {

@@ -1167,7 +1167,7 @@ fn guide_index_covers_readme_tasks_and_question_map() {
     let (_, questions) = index.split_once("## Which function do I need?").unwrap();
     let readme = include_str!("../README.md");
     let tasks = readme.split_once("Task guides:").unwrap().1;
-    let tasks = tasks.split_once("\n## ").unwrap().0;
+    let tasks = tasks.split_once("\nAll 31 free functions").unwrap().0;
     for task in tasks.lines().filter(|line| line.starts_with("- [")) {
         let (_, tail) = task
             .split_once("](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/guide/")
