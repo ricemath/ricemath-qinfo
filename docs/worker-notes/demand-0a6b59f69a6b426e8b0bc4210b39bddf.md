@@ -7,3 +7,4 @@ Focused POD test passed (125 checks); perlcritic and perltidy passed. Reduced re
 Coverage regex hit the complexity lint; split it into named heading and section patterns. Full gate is running.
 POD syntax and revised coverage test pass; module executable code is byte-for-byte unchanged from the base.
 Full gate stopped at the unrelated Go archive check: git archive output was not a tar archive. Running Perl gate steps directly.
+All 1628 repository Perl checks and 673 standalone tarball checks passed; all Perl syntax, POD, critic, and tidy checks passed. Retrying the gate after git archive succeeded independently.
