@@ -8,7 +8,7 @@ use ricemath_qinfo::bloch::bloch_vector;
 use ricemath_qinfo::concurrence::concurrence_pure;
 use ricemath_qinfo::{Error, Float};
 
-const COUNTS: [usize; 6] = [0, 1, 63, 64, 65, 200];
+const COUNTS: [usize; 11] = [0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 200];
 
 fn bits<T: Float>(x: T) -> u64 {
     x.to_f64().to_bits()
@@ -157,5 +157,53 @@ fn length_errors_write_nothing() {
         );
     }
     assert!(o.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
-    assert_eq!(batch_kernel(), "scalar");
+}
+
+/// Given the feature and CPU, when dispatch runs, then its name matches the selected kernel.
+#[test]
+fn selected_kernel() {
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let expected = if std::is_x86_feature_detected!("avx2")
+        && option_env!("RICEMATH_QINFO_FORCE_SCALAR").is_none()
+    {
+        "avx2"
+    } else {
+        expected
+    };
+    assert_eq!(batch_kernel(), expected);
+}
+
+fn edge_lanes<T: Float>() {
+    // Given finite extremes and varied mantissas, when batched, then scalar bits and errors hold.
+    let mut flat: Vec<T> = (0..1024_u32)
+        .map(|i| T::from_u32((i * 7919) % 1009) / T::from_f64(503.0) - T::ONE)
+        .collect();
+    check_concurrence(&flat, 128);
+    for scale in [
+        T::ZERO,
+        -T::ZERO,
+        T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::EPSILON,
+        T::MAX,
+    ] {
+        flat.fill(scale);
+        check_concurrence(&flat, 128);
+    }
+    for bad in [T::NAN, T::INFINITY] {
+        for part in 0..8 {
+            let mut psi = lanes(&pure_rows::<T>(), 17);
+            psi[8 * 7 + part] = bad;
+            check_concurrence(&psi, 17);
+            let mut rho = lanes(&fixture_rows::<T>("bloch_vector", 8), 17);
+            rho[8 * 7 + part] = bad;
+            check_bloch(&rho, 17);
+        }
+    }
+}
+
+#[test]
+fn extremes_and_invalid_parts() {
+    edge_lanes::<f64>();
+    edge_lanes::<f32>();
 }
