@@ -40,3 +40,4 @@ The final gate rerun uses the original Node build and the installed Git archive 
 The final rerun passed standalone Go, Perl and MATLAB, including 1010 replay rows with zero differences. Excel checks are running with TypeScript-capable Node.
 Excel type, lint, formatting and manifest checks passed; Node tests now execute successfully with the original toolchain. Waiting for final XLL checks.
 All 21 Excel tests passed, including native-bit fixture replay; the XLL cross build passed and its C lint is active.
+Final gate reached XLL after all earlier tests passed; Wine failed to create its server directory under read-only /run/user/1000. Checking a writable runtime directory without changing source.
