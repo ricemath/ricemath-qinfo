@@ -24,3 +24,4 @@ ARM64 gate checks and all Rust modes passed. The full gate continues through bin
 Full gate exited 2 at the existing standalone Go-module tar copy after Go cross builds passed. SIMD checks all passed; investigating that gate failure without changing unrelated files.
 The launcher Git shim returned invalid archive data; the same read-only archive command passed with /usr/bin/git. Rerunning the unchanged gate with /usr/bin before the shim on PATH.
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
+The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
