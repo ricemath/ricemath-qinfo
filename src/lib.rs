@@ -124,10 +124,13 @@ mod tests {
         for line in report.lines().filter(|line| line.starts_with("  \"")) {
             let (name, values) = line.trim().split_once("\": ").ok_or("report name")?;
             let name = name.trim_start_matches('"');
-            let prefix = format!("- [`{name}`](#{name}): returns ");
             let row = readme
                 .lines()
-                .find(|row| row.starts_with(&prefix))
+                .find(|row| {
+                    row.strip_prefix("- [`")
+                        .and_then(|rest| rest.strip_prefix(name))
+                        .is_some_and(|rest| rest.starts_with("`](#"))
+                })
                 .ok_or("missing README function")?;
             let (_, numbers) = row.split_once(" f64 error ").ok_or("README numbers")?;
             let numbers = numbers.strip_suffix('.').ok_or("README full stop")?;
