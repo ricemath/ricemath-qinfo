@@ -165,7 +165,7 @@ fn selected_kernel() {
     let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let expected = if std::is_x86_feature_detected!("avx2")
-        && std::env::var_os("RICEMATH_QINFO_FORCE_SCALAR").is_none()
+        && option_env!("RICEMATH_QINFO_FORCE_SCALAR").is_none()
     {
         "avx2"
     } else {

@@ -1,5 +1,4 @@
-//! The lane kernels of the batch functions. This kernel is scalar: each lane calls the scalar
-//! function, so the bits and the errors are those of the scalar function.
+//! Batch kernel dispatch and scalar tails. Each lane keeps the scalar bits and errors.
 
 use crate::error::Error;
 use crate::{Complex, Float};
@@ -12,7 +11,7 @@ pub(crate) const CHUNK: usize = 64;
 /// # Usage
 ///
 /// Call it to see which kernel the batch functions use. It is `"avx2"` with AVX2, `std` and `simd`; otherwise it is `"scalar"`.
-/// Set `RICEMATH_QINFO_FORCE_SCALAR` to force the scalar kernel for tests.
+/// Set `RICEMATH_QINFO_FORCE_SCALAR` at build time to force the scalar kernel for tests.
 ///
 /// # Examples
 ///

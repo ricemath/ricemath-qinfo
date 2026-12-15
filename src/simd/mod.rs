@@ -8,7 +8,7 @@ pub(crate) fn available() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
         std::is_x86_feature_detected!("avx2")
-            && std::env::var_os("RICEMATH_QINFO_FORCE_SCALAR").is_none()
+            && option_env!("RICEMATH_QINFO_FORCE_SCALAR").is_none()
     }
     #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
     false
