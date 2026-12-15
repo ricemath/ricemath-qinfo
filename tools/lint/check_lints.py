@@ -106,12 +106,7 @@ UNSAFE_POLICY = (
     '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
     '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
 )
-SIMD_MODULE = (
-    '#[cfg(feature = "simd")]\n'
-    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
-    'scalar kernels are the reference"))]\nmod simd;'
-)
+SIMD_MODULE = '#[cfg(feature = "simd")]\n#[cfg_attr(\n    any(target_arch = "x86_64", target_arch = "aarch64"),\n    expect(\n        unsafe_code,\n        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"\n    )\n)]\nmod simd;'
 ATTR = re.compile(r"#!?\[\s*(allow|expect|cfg_attr)\s*\(")
 LINT_ATTR = re.compile(r"\b(allow|expect)\s*\(")
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')
@@ -160,9 +155,14 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
             faults.append(f"{rel}: needs [lints] with workspace = true only")
         if re.search(r"^\[lints\.", text, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
+    check_unsafe_policy(root, faults)
+
+
+def check_unsafe_policy(root: pathlib.Path, faults: list[str]) -> None:
+    """Permit only the feature-gated SIMD module exception."""
     lib = root / "src" / "lib.rs"
     text = lib.read_text(encoding="utf-8")
-    if UNSAFE_POLICY not in text or '#![deny(unsafe_code)]' in text:
+    if UNSAFE_POLICY not in text or "#![deny(unsafe_code)]" in text:
         faults.append("src/lib.rs: needs the exact feature-gated unsafe policy")
     if text.count(SIMD_MODULE) != 1:
         faults.append("src/lib.rs: needs the sole feature-gated SIMD exception")
@@ -350,11 +350,11 @@ def self_test() -> list[str]:
             out.append("self-test: the copy of the repository does not pass")
         lib, cargo = copy / "src" / "lib.rs", copy / "Cargo.toml"
         changes = [
-            (lib, lambda t: t.replace(UNSAFE_POLICY, '#![deny(unsafe_code)]'),
+            (lib, lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]"),
              "the old unconditional deny"),
-            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n', ''),
+            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n', ""),
              "a missing SIMD feature gate"),
-            (lib, lambda t: t.replace(UNSAFE_POLICY.splitlines()[1], ''),
+            (lib, lambda t: t.replace(UNSAFE_POLICY.splitlines()[1], ""),
              "a missing unsafe deny"),
             (copy / "src" / "batch.rs", lambda t: t +
              '\n#[expect(unsafe_code, reason = "test")]\nconst _BAD: u8 = 0;\n',

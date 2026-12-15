@@ -9,6 +9,28 @@ use crate::error::{check_hermitian, check_values, invalid};
 use crate::matrix::{get, get_real, set_real};
 use crate::{Complex, Error, Float};
 
+/// Validates a lane before writing its values. Magnitudes use scalar libm.
+fn write_lane<T: Float>(
+    ket: &[Complex<T>],
+    out: &mut [T],
+    [x, y, z]: [T; 3],
+    stride: usize,
+) -> Result<(), Error> {
+    if stride == 3 {
+        check_hermitian("rho", 2, ket)?;
+        for (slot, value) in out.iter_mut().zip([x, y, z]) {
+            *slot = value;
+        }
+    } else {
+        check_values("psi", ket, 4)?;
+        if z <= T::ZERO {
+            return Err(invalid("psi", "norm must be positive"));
+        }
+        set_real(out, 0, T::TWO * x.hypot(y) / z);
+    }
+    Ok(())
+}
+
 // Each intrinsic has one unsafe operation. Arrays are copied through unaligned loads/stores.
 macro_rules! kernels {
     ($name:ident, $ty:ty, $n:literal, $load:ident, $store:ident,
@@ -85,28 +107,11 @@ macro_rules! kernels {
                         T::from_f64(get_real(&y, lane).to_f64()),
                         T::from_f64(get_real(&z, lane).to_f64()),
                     );
-                    let result = if stride == 3 {
-                        check_hermitian("rho", 2, ket)
-                    } else {
-                        check_values("psi", ket, 4).and_then(|()| {
-                            if z <= T::ZERO {
-                                Err(invalid("psi", "norm must be positive"))
-                            } else {
-                                Ok(())
-                            }
-                        })
-                    };
-                    if result.is_ok() {
-                        if stride == 3 {
-                            for (j, value) in [x, y, z].into_iter().enumerate() {
-                                set_real(out, 3 * i + j, value);
-                            }
-                        } else {
-                            set_real(out, i, T::TWO * x.hypot(y) / z);
-                        }
-                    }
                     if let Some(s) = status.get_mut(i) {
-                        *s = result;
+                        let output = out
+                            .get_mut(stride * i..stride * (i + 1))
+                            .unwrap_or_default();
+                        *s = write_lane(ket, output, [x, y, z], stride);
                     }
                 }
             }
