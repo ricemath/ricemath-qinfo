@@ -47,3 +47,4 @@ The gate rerun is active with Wine runtime storage inside target/xll/runtime; no
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
 About five minutes remain. The final gate again passed all SIMD, no_std, documentation and C checks; waiting for bindings and Wine with the writable runtime directory.
+The final gate remains active in binding validation; all implementation tests passed and Wine runtime storage is writable for the last check.
