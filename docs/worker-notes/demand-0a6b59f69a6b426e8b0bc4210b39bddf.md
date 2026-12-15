@@ -6,3 +6,5 @@ The new standalone test fails against the original POD as expected (missing sect
 Main-module POD now covers all functions and the standard sections; the new test passes, perlcritic passes, and podchecker reports valid syntax. Building the native library before live SYNOPSIS execution and the full gate.
 Native SYNOPSIS execution passes and prints the expected purity results. All 54 function examples execute successfully. Pod::Find confirms the existing Qinfo.pod shadows Qinfo.pm; its removal or synchronization is outside the named file set, so this needs an owner scope decision after authorized checks finish.
 The full gate has passed prerequisite, metadata, fixture, specification and lint checks. Rust tests are running. No executable Perl code or dependency declaration has changed.
+Rust core and C binding test suites pass so far. The remaining gate covers other bindings and the standalone Perl tarball; the POD lookup conflict remains isolated to the excluded Qinfo.pod file.
+Verified the executable portion of Qinfo.pm is byte-for-byte identical to the task base. The standalone POD test has 125 passing checks and takes about one second.
