@@ -21,3 +21,4 @@ An unpacked CPAN tarball passes make test, including t/22-pod.t (673 checks). Th
 The gate is running with an exported shell function that uses /usr/bin/git for archive only; all other git calls use the original command. This preserves the gate checks and changes no repository file or Git metadata.
 The environment workaround passed the formerly failing Go archive step. The unchanged gate has reached Perl syntax, POD, lint, formatting and distribution validation.
 The gate passed all Perl syntax, POD, perlcritic, perltidy, 1,628 repository tests and 673 standalone tarball checks. MATLAB validation is now running. The only open scope decision remains the shadow Qinfo.pod file.
+MATLAB and Excel checks passed. The gate is finishing the XLL build and lint checks. No repository changes were needed for the Git archive workaround.
