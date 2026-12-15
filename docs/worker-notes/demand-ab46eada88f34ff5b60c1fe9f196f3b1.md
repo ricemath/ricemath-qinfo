@@ -43,3 +43,4 @@ All 21 Excel tests passed, including native-bit fixture replay; the XLL cross bu
 Final gate reached XLL after all earlier tests passed; Wine failed to create its server directory under read-only /run/user/1000. Checking a writable runtime directory without changing source.
 Rerunning the full gate with a writable XDG_RUNTIME_DIR for Wine, the installed Git archive command and the original Node build. The session has about eight minutes left.
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
+The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
