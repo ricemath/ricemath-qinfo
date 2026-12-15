@@ -10,9 +10,8 @@ Version v0.1.1.
 
     use strict;
     use warnings;
-    use Math::RiceMath::Qinfo qw(density_from_ket purity depolarize);
-    my $rho = [ (0) x 8 ];
-    density_from_ket( 2, [ 1, 0, 0, 0 ], $rho );
+    use Math::RiceMath::Qinfo qw(purity depolarize);
+    my $rho = [ 1, 0, (0) x 6 ];
     print "pure: ", purity( 2, $rho ), "\n";
     my $mixed = [ (0) x 8 ];
     depolarize( 2, 1, $rho, $mixed );
