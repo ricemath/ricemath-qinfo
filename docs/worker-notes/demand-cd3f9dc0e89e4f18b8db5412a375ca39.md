@@ -5,3 +5,4 @@
 - 00-dist.t tidied; full prove passes (1503 tests). Next: run tools/gate.sh with PERL5LIB in background.
 - 2026-12-15T00:02:56Z launcher: no commit for 62 s; 340 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md, perl/t/00-dist.t.
 - 2026-12-15T00:04:04Z launcher: no commit for 61 s; 408 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md, perl/t/00-dist.t.
+- 2026-12-15T00:05:11Z launcher: no commit for 61 s; 474 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md, perl/t/00-dist.t.
