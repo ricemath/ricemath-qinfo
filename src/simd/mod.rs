@@ -1,6 +1,6 @@
 //! Feature-gated SIMD kernels. Scalar functions define each lane.
 
-#[cfg(all(target_arch = "x86_64", feature = "std"))]
+#[cfg(target_arch = "x86_64")]
 mod x86_64;
 
 /// True when the runtime supports AVX2 and the scalar test hook is unset.
@@ -21,7 +21,7 @@ pub(crate) fn run<T: crate::Float>(
     status: &mut [Result<(), crate::Error>],
     stride: usize,
 ) -> usize {
-    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    #[cfg(target_arch = "x86_64")]
     if available() {
         // SAFETY: available checks AVX2; the batch caller checked all slice lengths.
         return unsafe { x86_64::run(input, out, status, stride) };

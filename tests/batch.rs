@@ -187,9 +187,7 @@ fn edge_lanes<T: Float>() {
         T::MIN_POSITIVE * T::EPSILON,
         T::MAX,
     ] {
-        for x in &mut flat {
-            *x = scale;
-        }
+        flat.fill(scale);
         check_concurrence(&flat, 128);
     }
     for bad in [T::NAN, T::INFINITY] {
