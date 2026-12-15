@@ -231,6 +231,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "SIMD: AVX2 and forced scalar, plus no_std fallback"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
@@ -404,7 +407,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+git archive --format=tar HEAD go > "$go_tmp/go.tar"
+tar -xf "$go_tmp/go.tar" -C "$go_tmp"
 (
   cd "$go_tmp/go"
   unset RICEMATH_REPO_TESTS

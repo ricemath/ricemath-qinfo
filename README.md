@@ -8,7 +8,7 @@ The crate has these features:
 
 - `no_std`: the default feature is `std`, and you can disable it.
 - No allocation: you give the output and work slices.
-- No unsafe code.
+- No unsafe code with the default features.
 - Generic over `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
 
@@ -33,6 +33,20 @@ ricemath-qinfo = "0.1"
 - Platforms: all platforms that Rust supports. The results have the same bits on each platform.
 - For `no_std`, set `default-features = false` on the dependency.
 - Import the functions that you need. For example: `use ricemath_qinfo::{Complex, density_from_ket, purity};`
+
+## SIMD batches
+
+The optional `simd` feature is off by default. To turn it on, use:
+
+```toml
+ricemath-qinfo = { version = "0.1", features = ["simd"] }
+```
+
+It uses AVX2 on supported x86-64 processors with `std`, and NEON on ARM64.
+Other targets use the scalar kernel. The batch functions process many inputs
+in one call. Their results have the same bits as the scalar functions.
+The SIMD kernels use unsafe intrinsics inside the crate.
+See the [measured batch timings](docs/benchmarks.md) for speed and test commands.
 
 ## Quick start
 
