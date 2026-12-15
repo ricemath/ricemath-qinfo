@@ -588,7 +588,7 @@ Errors: C<< Math::RiceMath::Qinfo::Error::InvalidInput >>: C<< d >> is not valid
 Turns random numbers into a random pure state of a system. Call: C<< Math::RiceMath::Qinfo::haar_state($d, $normals, $out) >>.
 Inputs: C<< $d >> (integer): the dimension, from 1 to 64. C<< $normals >> (array reference (real)): exactly C<< 2*d >> finite random numbers from the standard normal distribution (mean 0, spread 1), without units. C<< $out >> (array reference (complex, mutable)): At least C<< 2*d >> Perl numbers.
 Result: Returns integer C<< 1 >> on success. A ket of length 1, written into C<< out >>. Unit: none.
-Errors: C<< Math::RiceMath::Qinfo::Error::InvalidInput >>: C<< d >> is outside 1 to 64, C<< normals >> does not have exactly C<< 2*d >> finite numbers, C<< out >> is too short,. Correct the named input or increase the buffer capacity. C<< Math::RiceMath::Qinfo::Error::NoValue >>: All normal samples are zero. Supply a new set of samples.
+Errors: C<< Math::RiceMath::Qinfo::Error::InvalidInput >>: C<< d >> is outside 1 to 64, C<< normals >> does not have exactly C<< 2*d >> finite numbers, C<< out >> is too short. Correct the named input or increase the buffer capacity. C<< Math::RiceMath::Qinfo::Error::NoValue >>: All normal samples are zero. Supply a new set of samples.
 
     my $d = 2; my $normals = [1, 0, 0, 1]; my $out = [(0) x 4]; Math::RiceMath::Qinfo::haar_state($d, $normals, $out); print join(" ", map { sprintf "%.6g", $_ } @{$out}), "\n";
 
