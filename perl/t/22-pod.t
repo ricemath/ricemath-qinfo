@@ -11,7 +11,7 @@ use Pod::Checker          ();
 use Math::RiceMath::Qinfo ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, '..' );
-my $lib  = File::Spec->catdir( $root, 'lib' );
+my $lib  = File::Spec->catdir( $root,         'lib' );
 
 sub read_text {
     my ($path) = @_;
@@ -48,7 +48,8 @@ $pod //= q{};
 # Given the main POD, when sections and exports are read, then all are documented.
 my @required = (
     qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATION EXPORTS FUNCTIONS ERRORS),
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE'
+    'NUMBER TYPES AND ACCURACY',
+    'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE'
 );
 my @headings = $pod =~ m{^=head1[ ]([^\n]+)}gmsx;
 is( \@headings, \@required, 'standard sections appear in order' );
@@ -66,22 +67,23 @@ for my $name (@Math::RiceMath::Qinfo::EXPORT_OK) {
 
 # Given the SYNOPSIS, when run as Perl, then it prints calculated results.
 my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)}msx;
-my @code = ( $synopsis // q{} ) =~ m{^[ ]{4}([^\n]*)}gmsx;
-my $program = join "\n", @code;
-like( $program, qr/use[ ]strict;/msx, 'SYNOPSIS enables strict' );
-like( $program, qr/use[ ]warnings;/msx, 'SYNOPSIS enables warnings' );
+my @code       = ( $synopsis // q{} ) =~ m{^[ ]{4}([^\n]*)}gmsx;
+my $program    = join "\n", @code;
+like( $program, qr/use[ ]strict;/msx,                      'SYNOPSIS enables strict' );
+like( $program, qr/use[ ]warnings;/msx,                    'SYNOPSIS enables warnings' );
 like( $program, qr/use[ ]Math::RiceMath::Qinfo[ ]qw\(/msx, 'SYNOPSIS imports functions' );
 unlike( $program, qr/\$VERSION/msx, 'SYNOPSIS does not just print VERSION' );
 SKIP: {
-    my $have = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
+    my $have  = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
     my $error = $@;
     croak $error if !$have && defined $ENV{RICEMATH_QINFO_LIB};
     croak $error
-        if !$have && ( !ref $error || !$error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
+        if !$have
+        && ( !ref $error || !$error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
     skip 'no native library on this machine', 2 if !$have;
     my ( $fh, $script ) = tempfile( 'qinfo-pod-XXXXXXXX', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $program or croak "write SYNOPSIS: $!";
-    close $fh or croak "close SYNOPSIS: $!";
+    close $fh            or croak "close SYNOPSIS: $!";
     open my $run, '-|', $^X, '-I' . $lib, $script or croak "run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$run> };
     ok( close($run), 'SYNOPSIS exits successfully' );
