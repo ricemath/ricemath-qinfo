@@ -3,3 +3,4 @@ Reduce the authored diff to the 400-line budget while preserving documented beha
 Run focused Perl checks, tarball validation, and the repository gate.
 
 Reduced function notes and examples; preserved executable module code. Next: check POD and diff budget.
+Focused POD test passed (125 checks); perlcritic and perltidy passed. Reduced repeated prose and example output.

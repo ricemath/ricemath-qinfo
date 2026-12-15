@@ -54,15 +54,9 @@ my @required = (
 my @headings = $pod =~ m{^=head1[ ]([^\n]+)}gmsx;
 is( \@headings, \@required, 'standard sections appear in order' );
 like( $pod, qr{https://justanyone[.]com}msx, 'copyright holder site is present' );
-my %coverage;
-while ( $pod =~ m{^=head2[ ]([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)}gmsx ) {
-    my ( $heading, $body ) = ( $1, $2 );
-    for my $name ( $heading =~ m{\b([a-z][a-z0-9_]+)\b}gmsx ) {
-        $coverage{$name} = $body;
-    }
-}
 for my $name (@Math::RiceMath::Qinfo::EXPORT_OK) {
-    like( $coverage{$name} // q{}, qr/\S/msx, "$name has non-empty head2 documentation" );
+    my ($body) = $pod =~ m{^=head2[^\n]*\b\Q$name\E\b[^\n]*\n(.*?)(?=^=head[12]|^=cut|\z)}msx;
+    like( $body // q{}, qr/\S/msx, "$name has non-empty head2 documentation" );
 }
 
 # Given the SYNOPSIS, when run as Perl, then it prints calculated results.

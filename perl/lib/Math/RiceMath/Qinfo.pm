@@ -215,8 +215,6 @@ Version v0.1.1.
     depolarize( 2, 1, $rho, $mixed );
     print "mixed: ", purity( 2, $mixed ), "\n";
 
-This prints C<pure: 1> and C<mixed: 0.5> on separate lines.
-
 =head1 DESCRIPTION
 
 This library calculates quantum states, entropies, distances and entanglement. It also applies noise channels and converts channel representations. It calls the verified Rust core through the C<ricemath-qinfo-capi> C shared library. L<FFI::Platypus> connects Perl to that library. Loading occurs on the first call. The 54 functions each have a single precision twin with the suffix C<_f32>. Entropies and entanglement of formation are in bits.
@@ -229,19 +227,11 @@ Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer. Install the prebuilt 
 
     cpanm Math::RiceMath::Qinfo
 
-For a source installation, build the C library from the repository root:
-
-    cargo build --locked --release -j 2 -p ricemath-qinfo-capi
-
 Use C<libricemath_qinfo_capi.so> on Linux, C<libricemath_qinfo_capi.dylib> on macOS, or C<ricemath_qinfo_capi.dll> on Windows. The loader checks C<RICEMATH_QINFO_LIB>, C<Alien::RiceMath>, the distribution share folder, system locations, then the repository C<target/release> folder. A set override that names a missing file fails immediately. Tests need L<Test2::V0>. Builds and tests do not download the native library.
 
 =head1 EXPORTS
 
-Nothing is exported by default. Select names from C<@EXPORT_OK>:
-
-    use Math::RiceMath::Qinfo qw(purity purity_f32);
-
-Or use C<use Math::RiceMath::Qinfo ();> and fully qualified function names. Each name below, including every C<_f32> twin, is in C<@EXPORT_OK>.
+Nothing is exported by default. Select names from C<@EXPORT_OK> with C<use Math::RiceMath::Qinfo qw(purity purity_f32);>. Or use C<use Math::RiceMath::Qinfo ();> and fully qualified function names. Each name below, including every C<_f32> twin, is in C<@EXPORT_OK>.
 
 =head1 FUNCTIONS
 
@@ -469,13 +459,7 @@ Failed native calls throw subclasses of L<Math::RiceMath::Qinfo::Error>. All cla
 
 Native objects provide C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position> and C<set>. C<kind> is 1 through 5 for the native classes in the order above. C<kind_name> is C<invalid_input>, C<no_value>, C<null_pointer>, C<panic> or C<unknown_error>. C<position> is the zero-based C argument position, counting pointers and lengths, or undef. For a named argument, C<status = kind + 256*(position+1)>. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are numeric accessors. Only fields marked by C<set> have values. The core currently leaves C<set> zero. Thus those numeric values are undef. Loading errors supply C<kind_name> and C<reason>. C<message> and stringification give the kind, field and reason. The base class also provides C<new>, C<throw> and C<from_detail> for constructing errors.
 
-A wrong argument count croaks with the expected usage. A non-array input where an array reference is needed can raise a plain Perl exception. Save C<$@> after C<eval>. Check that it is an object before calling methods:
-
-    eval { Math::RiceMath::Qinfo::purity(0, []); 1 } or do {
-        my $error = $@;
-        die $error unless ref($error) && $error->isa('Math::RiceMath::Qinfo::Error');
-        print $error->kind_name, " field=", $error->field, "\n";
-    };
+A wrong argument count croaks with the expected usage. A non-array input where an array reference is needed can raise a plain Perl exception. Save C<$@> after C<eval>. Check that it is an object before calling methods.
 
 =head1 NUMBER TYPES AND ACCURACY
 
