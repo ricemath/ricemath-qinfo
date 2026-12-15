@@ -231,6 +231,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "SIMD: AVX2 and forced scalar, plus no_std fallback"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
