@@ -6,14 +6,6 @@ use crate::error::{check_hermitian, check_values, invalid};
 use crate::matrix::{get, get_real, set_real};
 use crate::{Complex, Error, Float};
 
-            macro_rules! v {
-                ($op:ident($($arg:expr),*)) => {{
-                    // SAFETY: the enclosing function requires AVX2. Pointer arguments
-                    // refer to local arrays of exactly one full vector.
-                    unsafe { $op($($arg),*) }
-                }};
-            }
-
 // Each intrinsic has one unsafe operation. Arrays are copied through unaligned loads/stores.
 macro_rules! kernels {
     ($name:ident, $ty:ty, $n:literal, $load:ident, $store:ident,
@@ -30,11 +22,13 @@ macro_rules! kernels {
                         let z = get(input, 4 * (base + lane) + entry);
                         <$ty as Float>::from_f64(if imag { z.im } else { z.re }.to_f64())
                     });
-                    v!($load(a.as_ptr()))
+                    // SAFETY: a holds one full vector; unaligned loads accept its alignment.
+                    unsafe { $load(a.as_ptr()) }
                 };
                 let save = |value| {
-                    let mut a = [0.0 as $ty; $n];
-                    v!($store(a.as_mut_ptr(), value));
+                    let mut a = [<$ty as Float>::ZERO; $n];
+                    // SAFETY: a has space for one full vector.
+                    unsafe { $store(a.as_mut_ptr(), value) };
                     a
                 };
                 let (a, b, c, d) = (gather(0, false), gather(1, false),
@@ -42,29 +36,30 @@ macro_rules! kernels {
                 let (ai, bi, ci, di) = (gather(0, true), gather(1, true),
                                        gather(2, true), gather(3, true));
                 let (x, y, z) = if stride == 3 {
-                    (v!($add(c, c)), v!($add(ci, ci)), v!($sub(a, d)))
+                    ($add(c, c), $add(ci, ci), $sub(a, d))
                 } else {
-                    let ad = v!($mul(a, d));
-                    let aidi = v!($mul(ai, di));
-                    let bc = v!($mul(b, c));
-                    let bici = v!($mul(bi, ci));
-                    let re1 = v!($sub(ad, aidi));
-                    let re2 = v!($sub(bc, bici));
-                    let re = v!($sub(re1, re2));
-                    let adi = v!($mul(a, di));
-                    let aid = v!($mul(ai, d));
-                    let bci = v!($mul(b, ci));
-                    let bic = v!($mul(bi, c));
-                    let im1 = v!($add(adi, aid));
-                    let im2 = v!($add(bci, bic));
-                    let im = v!($sub(im1, im2));
-                    let zero = [0.0 as $ty; $n];
-                    let mut norm = v!($load(zero.as_ptr()));
+                    let ad = $mul(a, d);
+                    let aidi = $mul(ai, di);
+                    let bc = $mul(b, c);
+                    let bici = $mul(bi, ci);
+                    let re1 = $sub(ad, aidi);
+                    let re2 = $sub(bc, bici);
+                    let re = $sub(re1, re2);
+                    let adi = $mul(a, di);
+                    let aid = $mul(ai, d);
+                    let bci = $mul(b, ci);
+                    let bic = $mul(bi, c);
+                    let im1 = $add(adi, aid);
+                    let im2 = $add(bci, bic);
+                    let im = $sub(im1, im2);
+                    let zero = [<$ty as Float>::ZERO; $n];
+                    // SAFETY: zero holds one full vector.
+                    let mut norm = unsafe { $load(zero.as_ptr()) };
                     for (r, i) in [(a, ai), (b, bi), (c, ci), (d, di)] {
-                        let rr = v!($mul(r, r));
-                        let ii = v!($mul(i, i));
-                        let sq = v!($add(rr, ii));
-                        norm = v!($add(norm, sq));
+                        let rr = $mul(r, r);
+                        let ii = $mul(i, i);
+                        let sq = $add(rr, ii);
+                        norm = $add(norm, sq);
                     }
                     (re, im, norm)
                 };
