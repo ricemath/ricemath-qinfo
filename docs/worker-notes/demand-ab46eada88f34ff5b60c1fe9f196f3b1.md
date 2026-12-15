@@ -51,3 +51,5 @@ The final gate remains active in binding validation; all implementation tests pa
 The final gate remains active in binding validation; all implementation tests passed and Wine runtime storage is writable for the last check.
 The final gate remains active in binding validation; all implementation tests passed and Wine runtime storage is writable for the last check.
 The final gate remains active in binding validation; all implementation tests passed and Wine runtime storage is writable for the last check.
+The final rerun again passed MATLAB and reached Excel. Running the already-built Wine harness directly as well to verify the runtime fix before the session deadline.
+Direct Wine verification is blocked by sandbox bwrap mount setup (cannot remount /newroot/tmp/.git). Implementation, ARM64 clippy and QEMU SIMD/forced-scalar/no_std tests are complete; full GATE GREEN remains unverified because of the Wine environment.
