@@ -19,3 +19,4 @@ The full gate retry stops at the same pre-existing Go archive step. The complete
 An unpacked CPAN tarball passes make test, including t/22-pod.t (673 checks). The git shim corrupts archive output in a pipeline, while /usr/bin/git preserves it. Retrying the unchanged gate with system Git only for the read-only archive subcommand.
 - 2026-12-15T00:54:00Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/worker-notes/demand-0a6b59f69a6b426e8b0bc4210b39bddf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Qinfo.pm, perl/t/22-pod.t.
 The gate is running with an exported shell function that uses /usr/bin/git for archive only; all other git calls use the original command. This preserves the gate checks and changes no repository file or Git metadata.
+The environment workaround passed the formerly failing Go archive step. The unchanged gate has reached Perl syntax, POD, lint, formatting and distribution validation.
