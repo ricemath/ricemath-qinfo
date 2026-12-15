@@ -23,3 +23,4 @@ The environment workaround passed the formerly failing Go archive step. The unch
 The gate passed all Perl syntax, POD, perlcritic, perltidy, 1,628 repository tests and 673 standalone tarball checks. MATLAB validation is now running. The only open scope decision remains the shadow Qinfo.pod file.
 MATLAB and Excel checks passed. The gate is finishing the XLL build and lint checks. No repository changes were needed for the Git archive workaround.
 The gate passed through XLL build and lint, then Wine failed because its runtime directory is under read-only /run/user/1000. Preparing a writable temporary XDG_RUNTIME_DIR for the unchanged harness and gate.
+Final: all authorized POD and test changes are written; Perl suite (1,628 checks), standalone tarball (673 checks), lint, formatting and POD checks pass. Full gate reaches XLL but Wine cannot write /run/user/1000 despite temporary runtime settings. NEEDS_OWNER.json records the excluded shadow-POD scope decision.
