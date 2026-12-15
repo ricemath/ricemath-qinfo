@@ -29,3 +29,4 @@ The full gate rerun is active with the installed Git binary for read-only archiv
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
+The installed Git binary fixed archive validation without a code change. Standalone Go and Perl checks passed; the gate continues through MATLAB and Excel bindings.
