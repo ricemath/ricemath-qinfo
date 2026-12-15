@@ -3,14 +3,21 @@
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
-/// True when the runtime supports AVX2 and the scalar test hook is unset.
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
+
+/// True when the architecture supports its kernel and the scalar test hook is unset.
 pub(crate) fn available() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
         std::is_x86_feature_detected!("avx2")
             && option_env!("RICEMATH_QINFO_FORCE_SCALAR").is_none()
     }
-    #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+    #[cfg(target_arch = "aarch64")]
+    {
+        option_env!("RICEMATH_QINFO_FORCE_SCALAR").is_none()
+    }
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
     false
 }
 
@@ -25,6 +32,11 @@ pub(crate) fn run<T: crate::Float>(
     if available() {
         // SAFETY: available checks AVX2; the batch caller checked all slice lengths.
         return unsafe { x86_64::run(input, out, status, stride) };
+    }
+    #[cfg(target_arch = "aarch64")]
+    if available() {
+        // SAFETY: ARM64 has NEON; the batch caller checked all slice lengths.
+        return unsafe { aarch64::run(input, out, status, stride) };
     }
     let _ = (input, out, status, stride);
     0
