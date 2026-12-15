@@ -39,3 +39,4 @@ The final gate rerun uses the original Node build and the installed Git archive 
 The final gate rerun uses the original Node build and the installed Git archive command; monitoring its progress without further source changes.
 The final rerun passed standalone Go, Perl and MATLAB, including 1010 replay rows with zero differences. Excel checks are running with TypeScript-capable Node.
 Excel type, lint, formatting and manifest checks passed; Node tests now execute successfully with the original toolchain. Waiting for final XLL checks.
+All 21 Excel tests passed, including native-bit fixture replay; the XLL cross build passed and its C lint is active.
