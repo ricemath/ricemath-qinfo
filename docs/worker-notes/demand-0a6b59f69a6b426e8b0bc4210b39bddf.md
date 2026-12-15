@@ -17,3 +17,4 @@ Direct git archive output is a valid tar archive, so retrying the unchanged full
 Retrying the unchanged full gate and the complete Perl suite with both required environment paths set. The POD lookup decision is the only implementation scope issue; no executable changes are needed.
 The full gate retry stops at the same pre-existing Go archive step. The complete Perl suite passes 1,628 checks. Checking whether the gate PATH selects a different git command; all gate and Go sources remain unchanged.
 An unpacked CPAN tarball passes make test, including t/22-pod.t (673 checks). The git shim corrupts archive output in a pipeline, while /usr/bin/git preserves it. Retrying the unchanged gate with system Git only for the read-only archive subcommand.
+- 2026-12-15T00:54:00Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/worker-notes/demand-0a6b59f69a6b426e8b0bc4210b39bddf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Qinfo.pm, perl/t/22-pod.t.
