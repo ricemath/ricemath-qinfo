@@ -5,7 +5,6 @@ use Test2::V0;
 use Carp                  qw(croak);
 use File::Find            ();
 use File::Spec            ();
-use File::Temp            qw(tempfile);
 use FindBin               ();
 use Pod::Checker          ();
 use Math::RiceMath::Qinfo ();
@@ -52,7 +51,9 @@ my @headings = $pod =~ m{^=head1[ ]([^\n]+)}gmsx;
 is( \@headings, \@required, 'standard sections appear in order' );
 like( $pod, qr{https://justanyone[.]com}msx, 'copyright holder site is present' );
 for my $name (@Math::RiceMath::Qinfo::EXPORT_OK) {
-    my ($body) = $pod =~ m{^=head2[^\n]*\b\Q$name\E\b[^\n]*\n(.*?)(?=^=head[12]|^=cut|\z)}msx;
+    my $heading = qr/^=head2[^\n]*\b\Q$name\E\b[^\n]*\n/msx;
+    my $section = qr/(.*?)(?=^=head[12]|^=cut|\z)/msx;
+    my ($body)  = $pod =~ m{$heading$section}msx;
     like( $body // q{}, qr/\S/msx, "$name has non-empty head2 documentation" );
 }
 
@@ -72,10 +73,7 @@ SKIP: {
         || !ref $error
         || !$error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
     skip 'no native library on this machine', 2 if !$have;
-    my ( $fh, $script ) = tempfile( 'qinfo-pod-XXXXXXXX', TMPDIR => 1, UNLINK => 1 );
-    print {$fh} $program or croak "write SYNOPSIS: $!";
-    close $fh            or croak "close SYNOPSIS: $!";
-    open my $run, '-|', $^X, '-I' . $lib, $script or croak "run SYNOPSIS: $!";
+    open my $run, '-|', $^X, '-I' . $lib, '-e', $program or croak "run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$run> };
     ok( close($run), 'SYNOPSIS exits successfully' );
     is( $output, "pure: 1\nmixed: 0.5\n", 'SYNOPSIS prints calculated results' );

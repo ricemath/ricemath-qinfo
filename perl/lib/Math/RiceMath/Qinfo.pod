@@ -32,11 +32,9 @@ Use C<libricemath_qinfo_capi.so> on Linux, C<libricemath_qinfo_capi.dylib> on ma
 
 =head1 EXPORTS
 
-Nothing is exported by default. Select names from C<@EXPORT_OK> with C<use Math::RiceMath::Qinfo qw(purity purity_f32);>. Or use C<use Math::RiceMath::Qinfo ();> and fully qualified function names. Each name below, including every C<_f32> twin, is in C<@EXPORT_OK>.
+Nothing is exported by default. Select names from C<@EXPORT_OK> with C<use Math::RiceMath::Qinfo qw(purity purity_f32);>. Or use C<use Math::RiceMath::Qinfo ();> and fully qualified function names. Each name below, including every C<_f32> twin, is in C<@EXPORT_OK>. Import the names used in each example with C<use Math::RiceMath::Qinfo qw(...);>. The single precision twins have the same arguments, domains, errors and return types. They pack inputs as f32 and widen results to Perl numbers. Every function can raise the loading and call errors in L</ERRORS>. Input lengths in complex entries require twice as many Perl numbers. The buffer capacities below are in Perl numbers.
 
 =head1 FUNCTIONS
-
-Import the names used in each example with C<use Math::RiceMath::Qinfo qw(...);>. The single precision twins have the same arguments, domains, errors and return types. They pack inputs as f32 and widen results to Perl numbers. Every function can raise the loading and call errors in L</ERRORS>. Input lengths in complex entries require twice as many Perl numbers. The buffer capacities below are in Perl numbers.
 
 =head2 bloch_vector($rho), bloch_vector_f32($rho)
 
