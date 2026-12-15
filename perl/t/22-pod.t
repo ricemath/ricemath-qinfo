@@ -45,6 +45,14 @@ my $source = read_text( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Qinfo.pm
 my ($pod) = $source =~ m{^__END__\s*\n(.*)\z}msx;
 $pod //= q{};
 
+# Given the separate POD, when compared, then perldoc gets the same documentation.
+my $standalone = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Qinfo.pod' );
+is( read_text($standalone), $pod, 'standalone POD matches the module POD' );
+my $standalone_checker = Pod::Checker->new( -warnings => 2 );
+$standalone_checker->parse_from_file($standalone);
+is( $standalone_checker->num_errors,   0, 'standalone POD has no errors' );
+is( $standalone_checker->num_warnings, 0, 'standalone POD has no warnings' );
+
 # Given the main POD, when sections and exports are read, then all are documented.
 my @required = (
     qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATION EXPORTS FUNCTIONS ERRORS),
