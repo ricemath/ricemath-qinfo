@@ -12,3 +12,4 @@ Workspace test compilation is still active with the gate CPU limit; no failures 
 - 2026-12-15T04:14:12Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-ab46eada88f34ff5b60c1fe9f196f3b1.md, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tests/gate-neon.mjs, tools/gate.sh.
 The full gate remains active with no stopping failure; monitoring the SIMD, cross-target and binding checks.
 The full gate remains active with no stopping failure; monitoring the SIMD, cross-target and binding checks.
+The full gate remains active with no stopping failure; monitoring the SIMD, cross-target and binding checks.
