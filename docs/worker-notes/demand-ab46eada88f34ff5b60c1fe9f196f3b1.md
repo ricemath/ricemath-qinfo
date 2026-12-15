@@ -21,3 +21,4 @@ ARM64 gate checks and all Rust modes passed. The full gate continues through bin
 ARM64 gate checks and all Rust modes passed. The full gate continues through bindings; Python lint printed existing out-of-scope findings without stopping the gate.
 ARM64 gate checks and all Rust modes passed. The full gate continues through bindings; Python lint printed existing out-of-scope findings without stopping the gate.
 ARM64 gate checks and all Rust modes passed. The full gate continues through bindings; Python lint printed existing out-of-scope findings without stopping the gate.
+Full gate exited 2 at the existing standalone Go-module tar copy after Go cross builds passed. SIMD checks all passed; investigating that gate failure without changing unrelated files.
