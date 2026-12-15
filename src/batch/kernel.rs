@@ -10,13 +10,13 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// # Usage
 ///
-/// Call it to see which kernel the batch functions use. It is `"avx2"` with AVX2, `std` and `simd`; otherwise it is `"scalar"`.
+/// Call it to see which kernel the batch functions use. It is `"avx2"` with AVX2, `std` and `simd`; it is `"neon"` on ARM64 with `simd`; otherwise it is `"scalar"`.
 /// Set `RICEMATH_QINFO_FORCE_SCALAR` at build time to force the scalar kernel for tests.
 ///
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_qinfo::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_qinfo::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -26,7 +26,11 @@ pub(crate) const CHUNK: usize = 64;
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }
