@@ -44,3 +44,4 @@ Final gate reached XLL after all earlier tests passed; Wine failed to create its
 Rerunning the full gate with a writable XDG_RUNTIME_DIR for Wine, the installed Git archive command and the original Node build. The session has about eight minutes left.
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
 The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
+The gate rerun is active with Wine runtime storage inside target/xll/runtime; no source changes followed the passing SIMD checks.
