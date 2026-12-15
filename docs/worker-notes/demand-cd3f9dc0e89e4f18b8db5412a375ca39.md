@@ -11,3 +11,4 @@
 - 2026-12-15T00:08:21Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md, perl/t/00-dist.t.
 - 2026-12-15T00:09:23Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md, perl/t/00-dist.t.
 - 2026-12-15T00:10:25Z launcher: no commit for 60 s; 788 s elapsed. Files changed so far: docs/worker-notes/demand-cd3f9dc0e89e4f18b8db5412a375ca39.md, perl/t/00-dist.t.
+- Stopping: gate still at Excel step; Perl steps passed (perlcritic, tidy, prove 1503 tests). Gate final result unverified.
