@@ -75,7 +75,7 @@ SKIP: {
     open my $run, '-|', $^X, '-I' . $lib, '-e', $program or croak "run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$run> };
     ok( close($run), 'SYNOPSIS exits successfully' );
-    is( $output, "pure: 1\nmixed: 0.5\n", 'SYNOPSIS prints calculated results' );
+    is( $output, "pure: 1\nentropy: 1\n", 'SYNOPSIS prints calculated results' );
 }
 
 # Given Changes, when its version is read, then it includes the current release.

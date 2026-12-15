@@ -207,12 +207,9 @@ Version v0.1.1.
 
     use strict;
     use warnings;
-    use Math::RiceMath::Qinfo qw(purity depolarize);
-    my $rho = [ 1, 0, (0) x 6 ];
-    print "pure: ", purity( 2, $rho ), "\n";
-    my $mixed = [ (0) x 8 ];
-    depolarize( 2, 1, $rho, $mixed );
-    print "mixed: ", purity( 2, $mixed ), "\n";
+    use Math::RiceMath::Qinfo qw(purity shannon_entropy);
+    print "pure: ", purity( 2, [ 1, 0, (0) x 6 ] ), "\n";
+    print "entropy: ", shannon_entropy( [ 0.5, 0.5 ] ), "\n";
 
 =head1 DESCRIPTION
 
