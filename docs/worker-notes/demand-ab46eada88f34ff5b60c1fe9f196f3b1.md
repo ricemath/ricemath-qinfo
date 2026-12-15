@@ -26,3 +26,4 @@ The launcher Git shim returned invalid archive data; the same read-only archive 
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
 The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
+The full gate rerun is active with the installed Git binary for read-only archive support; monitoring the final binding checks.
