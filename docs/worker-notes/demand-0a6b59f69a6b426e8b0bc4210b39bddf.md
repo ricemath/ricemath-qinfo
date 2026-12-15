@@ -13,3 +13,4 @@ The gate passed Rust tests, documentation tests, no_std builds, C smoke tests an
 WebAssembly checks passed. The gate reported existing Python lint findings but continued; Python package tests passed. No Python files were changed. Waiting for Perl distribution checks and the final gate result.
 Python wheel tests and Go lint, race tests and benchmark checks passed. The gate is doing Go cross builds before the Perl steps. The new POD test remains green with the native library.
 The full gate exited 2 in the existing standalone Go copy step: tar reported an invalid archive. This occurred before the Perl steps. Investigating the command without changing protected gate or Go files, then running the Perl checks directly.
+Direct git archive output is a valid tar archive, so retrying the unchanged full gate. The first direct Perl suite run lacked its required results path; preparing the gate-generated results file before retrying those tests.
