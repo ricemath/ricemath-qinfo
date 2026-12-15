@@ -106,7 +106,17 @@ UNSAFE_POLICY = (
     '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
     '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
 )
-SIMD_MODULE = '#[cfg(feature = "simd")]\n#[cfg_attr(\n    any(target_arch = "x86_64", target_arch = "aarch64"),\n    expect(\n        unsafe_code,\n        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"\n    )\n)]\nmod simd;'
+SIMD_MODULE = (
+    '#[cfg(feature = "simd")]\n'
+    '#[cfg_attr(\n'
+    '    any(target_arch = "x86_64", target_arch = "aarch64"),\n'
+    '    expect(\n'
+    '        unsafe_code,\n'
+    '        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"\n'
+    '    )\n'
+    ')]\n'
+    'mod simd;'
+)
 ATTR = re.compile(r"#!?\[\s*(allow|expect|cfg_attr)\s*\(")
 LINT_ATTR = re.compile(r"\b(allow|expect)\s*\(")
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')
