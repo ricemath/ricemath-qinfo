@@ -1,4 +1,4 @@
-"""Check python/README.md, the PyPI page of the package: examples, links, sections and banned text."""
+"""Check python/README.md, the PyPI page: examples, links, sections and banned text."""
 
 import contextlib
 import io
@@ -14,7 +14,9 @@ ROOT = PYTHON_DIR.parent
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 FENCE = re.compile(r"```(\w+)\n(.*?)```", re.DOTALL)
 PAIR = re.compile(
-    r"```python\n((?:(?!```).)*)```\n\nThe program prints:\n\n```text\n((?:(?!```).)*)```", re.DOTALL
+    r"```python\n((?:(?!```).)*)```\n\nThe program prints:\n\n"
+    r"```text\n((?:(?!```).)*)```",
+    re.DOTALL,
 )
 FOOT = "<!-- user-page -->"
 
