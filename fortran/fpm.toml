@@ -1,0 +1,11 @@
+name = "ricemath-qinfo"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding of the ricemath-qinfo C library (iso_c_binding)"
+homepage = "https://github.com/ricemath/ricemath-qinfo/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
