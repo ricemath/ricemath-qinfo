@@ -12,8 +12,8 @@ lib="$root/target/release"
 out="$root/target/cobol"
 mkdir -p "$out"
 python3 -I cobol/tests/flatten.py tests/fixtures/values.tsv "$out/values.flat"
-cobc -x -I cobol/copy -o "$out/replay" cobol/tests/replay.cob -L"$lib" -lricemath_qinfo_capi -Q "-Wl,-rpath,$lib" -fstatic-call
+cobc -x -free -I cobol/copy -o "$out/replay" cobol/tests/replay.cob -L"$lib" -lricemath_qinfo_capi -Q "-Wl,-rpath,$lib" -fstatic-call
 "$out/replay" "$out/values.flat"
-cobc -x -I cobol/copy -o "$out/example" cobol/examples/example.cob -L"$lib" -lricemath_qinfo_capi -Q "-Wl,-rpath,$lib" -fstatic-call
+cobc -x -free -I cobol/copy -o "$out/example" cobol/examples/example.cob -L"$lib" -lricemath_qinfo_capi -Q "-Wl,-rpath,$lib" -fstatic-call
 "$out/example" > "$out/example.actual"
 diff -u cobol/examples/example.expected "$out/example.actual"

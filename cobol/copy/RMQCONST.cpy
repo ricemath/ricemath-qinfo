@@ -1,5 +1,5 @@
-      * Status codes, subsystem, Pauli and channel numbers, and the
-      * largest dimension of ricemath_qinfo.h.
+      *> Status codes, subsystem, Pauli and channel numbers, and the
+      *> largest dimension of ricemath_qinfo.h.
        78  RM-QINFO-OK                       VALUE 0.
        78  RM-QINFO-INVALID-INPUT            VALUE 1.
        78  RM-QINFO-NO-VALUE                 VALUE 2.

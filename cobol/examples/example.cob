@@ -1,4 +1,4 @@
-      * Purity of the maximally mixed qubit, and one rejected input.
+      *> Purity of the maximally mixed qubit, and one rejected input.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXAMPLE.
        DATA DIVISION.

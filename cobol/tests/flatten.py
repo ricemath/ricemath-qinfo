@@ -25,8 +25,7 @@ def main(src: str, dst: str) -> None:
                 str(len(args)), str(len(vals)), row["scale"], row["k"],
             ]
             out.write("|".join(head) + "\n")
-            for item in ints + args + vals:
-                out.write(item + "\n")
+            out.writelines(item + "\n" for item in ints + args + vals)
             count += 1
     print(f"flattened {count} rows")
 

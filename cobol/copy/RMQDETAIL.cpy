@@ -1,5 +1,5 @@
-      * rm_qinfo_error_detail (208 bytes). Pass it BY REFERENCE as the
-      * last argument, or pass NULL when you do not want the detail.
+      *> rm_qinfo_error_detail (208 bytes). Pass it BY REFERENCE as the
+      *> last argument, or pass NULL when you do not want the detail.
        01  RM-QINFO-ERROR-DETAIL.
            05  RM-DETAIL-CODE            USAGE BINARY-LONG.
            05  RM-DETAIL-SET             USAGE BINARY-LONG UNSIGNED.
