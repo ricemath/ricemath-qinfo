@@ -624,7 +624,7 @@ module ricemath_qinfo
       import :: c_ptr, c_size_t, c_int32_t, c_double, c_float
       complex(c_double), intent(in) :: rho(*)
       integer(c_size_t), value :: rho_len
-      real(c_double), intent(out) :: result
+      real(c_double), intent(inout) :: result(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: rm_qinfo_bloch_vector
     end function rm_qinfo_bloch_vector
@@ -633,7 +633,7 @@ module ricemath_qinfo
       import :: c_ptr, c_size_t, c_int32_t, c_double, c_float
       complex(c_float), intent(in) :: rho(*)
       integer(c_size_t), value :: rho_len
-      real(c_float), intent(out) :: result
+      real(c_float), intent(inout) :: result(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: rm_qinfo_bloch_vector_f32
     end function rm_qinfo_bloch_vector_f32
