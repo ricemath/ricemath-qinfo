@@ -1,4 +1,24 @@
 /* Given the guide, registered names and exported example results must agree. */
+#ifndef XLL_TEST_SOURCE
+/* Standalone build for lint: harness.c defines XLL_TEST_SOURCE and supplies these helpers itself. */
+#include <stddef.h>
+#include "xll_abi.h"
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+static unsigned seen[54];
+static const char *const names[] = {
+#define UDF(fn, id, shape, help) "QINFO." #id,
+#include "udf_list.h"
+#undef UDF
+};
+static XLOPER12 cells(const double *values, size_t n, XLOPER12 *storage) {
+    for (size_t i = 0; i < n; ++i) { storage[i].xltype = xltypeNum; storage[i].val.num = values[i]; }
+    XLOPER12 array = {0}; array.xltype = xltypeMulti;
+    array.val.array.lparray = storage; array.val.array.rows = 1; array.val.array.columns = (int)n; return array;
+}
+static XLOPER12 *invoke(HMODULE dll, const char *name, const double *b, XLOPER12 *q) { (void)dll; (void)name; (void)b; (void)q; return NULL; }
+#endif
 static int docs_line(FILE *file, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
     line[strcspn(line, "\r\n")] = '\0'; return 1;
