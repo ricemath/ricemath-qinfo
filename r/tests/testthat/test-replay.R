@@ -16,7 +16,7 @@ test_that("every f64 line of the Rust fixture results replays with the same stat
   path <- Sys.getenv("RICEMATH_QINFO_RESULTS", "")
   skip_if(path == "", "RICEMATH_QINFO_RESULTS is not set: no fixture results to replay")
   lines <- readLines(path)
-  end <- grep("^END\t", lines)
+  end <- grep("^END ", lines)
   expect_length(end, 1L)
   count <- as.integer(sub("^END\\s+", "", lines[end]))
   rows <- strsplit(lines[seq_len(end - 1L)], "\t", fixed = TRUE)
