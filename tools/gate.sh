@@ -34,6 +34,13 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+if ! Rscript -e 'library(testthat)' >/dev/null 2>&1 && [ -x "$HOME/.local/rlang/bin/Rscript" ]; then
+  # the R in $HOME/.local/rlang has testthat: put only R and Rscript first, not its compilers
+  R_SHIM="$(mktemp -d)"
+  ln -s "$HOME/.local/rlang/bin/R" "$R_SHIM/R"
+  ln -s "$HOME/.local/rlang/bin/Rscript" "$R_SHIM/Rscript"
+  export PATH="$R_SHIM:$PATH"
+fi
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
