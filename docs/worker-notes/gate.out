@@ -648,3 +648,576 @@ function documentation sections: ok
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.22s
 
 == lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.45s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running unittests src/lib.rs (target/debug/build/ricemath-qinfo/b8bc3f85c344d501/out/ricemath_qinfo-b8bc3f85c344d501)
+
+running 22 tests
+test complex::tests::arithmetic ... ok
+test complex::tests::modulus_and_flags ... ok
+test eigen::tests::cutoff_is_eight_d_eps_top ... ok
+test eigen::tests::input_checks ... ok
+test eigen::tests::iterate_tolerance_scales_with_a_small_matrix ... ok
+test eigen::tests::sqrt_and_cutoff ... ok
+test eigen::tests::two_by_two ... ok
+test eigen::tests::iterate_stops_after_max_sweeps ... ok
+test error::tests::checks ... ok
+test eigen::tests::zero_diagonal_and_one_by_one ... ok
+test error::tests::hermitian_check ... ok
+test error::tests::hermitian_tolerance_scales_with_the_largest_part ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::exponent_and_scaling_are_exact ... ok
+test float::tests::libm_functions_are_used ... ok
+test matrix::tests::access ... ok
+test matrix::tests::hermitian_view ... ok
+test state::tests::input_checks ... ok
+test state::tests::pure_state_has_purity_one ... ok
+test types::tests::types ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-qinfo/eaac491d4ec5473b/out/batch-eaac491d4ec5473b)
+
+running 6 tests
+test length_errors_write_nothing ... ok
+test selected_kernel ... ok
+test bad_value_in_one_lane_only ... ok
+test common::common_helpers_are_used ... ok
+test fixture_lanes_f64_f32 ... ok
+test extremes_and_invalid_parts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/bipartite_entropy.rs (target/debug/build/ricemath-qinfo/fe70e8b95876e192/out/bipartite_entropy-fe70e8b95876e192)
+
+running 3 tests
+test bell_and_product ... ok
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/bloch.rs (target/debug/build/ricemath-qinfo/dbdf153bce32d669/out/bloch-dbdf153bce32d669)
+
+running 10 tests
+test bell_state_correlations ... ok
+test checks_name_the_first_bad_argument ... ok
+test f32_agrees_with_f64 ... ok
+test pauli_letters_match_the_bloch_vector ... ok
+test seven_paulis_are_invalid ... ok
+test round_trip_is_the_vector ... ok
+test identity_string_is_the_trace ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/channel.rs (target/debug/build/ricemath-qinfo/32d7e18bf14bcc41/out/channel-32d7e18bf14bcc41)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/choi_superop.rs (target/debug/build/ricemath-qinfo/09d6331563917d87/out/choi_superop-09d6331563917d87)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test oracle_replay_and_route_p ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/composite.rs (target/debug/build/ricemath-qinfo/fcb9a6379509de1e/out/composite-fcb9a6379509de1e)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test kron_of_identities_is_the_identity ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/concurrence.rs (target/debug/build/ricemath-qinfo/682c104627d0ed5c/out/concurrence-682c104627d0ed5c)
+
+running 7 tests
+test input_errors_and_order ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test precision_agreement ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/distance.rs (target/debug/build/ricemath-qinfo/8d84aedca3573051/out/distance-8d84aedca3573051)
+
+running 10 tests
+test checks_name_the_first_bad_argument ... ok
+test distances_are_symmetric ... ok
+test f32_agrees_with_f64 ... ok
+test fidelity_of_a_matrix_with_itself ... ok
+test negative_eigenvalue_names_rho ... ok
+test orthogonal_pure_states ... ok
+test trace_distance_bounds_fidelity ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-qinfo/894ada698f7c4a7e/out/doc_examples-894ada698f7c4a7e)
+
+running 16 tests
+test bloch_vectors_and_pauli_expectations_block_1 ... ok
+test density_matrices_and_hermitian_eigenvalues_block_1 ... ok
+test fidelity_trace_distance_and_bures_distance_block_1 ... ok
+test haar_random_states_and_unitaries_block_1 ... ok
+test guide_index_covers_readme_tasks_and_question_map ... ok
+test kronecker_products_and_partial_traces_block_1 ... ok
+test package_metadata_respects_discovery_limits ... ok
+test qubit_channels_and_kraus_choi_representations_block_1 ... ok
+test partial_transpose_negativity_and_concurrence_block_1 ... ok
+test shannon_von_neumann_renyi_relative_entropy_block_1 ... ok
+test readme_sections_follow_task_order ... ok
+test guide_pages_match_runnable_examples ... ok
+test readme_and_guide_links_resolve_inside_repository ... ok
+test readme_examples_run_and_print_results ... ok
+test common::common_helpers_are_used ... ok
+test readme_index_covers_root_function_exports ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/eigen.rs (target/debug/build/ricemath-qinfo/73e2728777a72a7d/out/eigen-73e2728777a72a7d)
+
+running 7 tests
+test square_root_squares_back ... ok
+test common::common_helpers_are_used ... ok
+test vectors_are_eigenvectors_f32 ... ok
+test vectors_are_eigenvectors_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test checks_and_the_largest_dimension ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/entropy.rs (target/debug/build/ricemath-qinfo/c525220d6c1475e7/out/entropy-c525220d6c1475e7)
+
+running 6 tests
+test precision_agrees ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-qinfo/1198c0777b826fa7/out/fixtures-1198c0777b826fa7)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-qinfo/ad61358c1554debd/out/fn_docs-ad61358c1554debd)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test crate_public_functions_have_required_sections ... ok
+test missing_sections_fail_and_complete_docs_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+     Running tests/gate_fidelity.rs (target/debug/build/ricemath-qinfo/d1504684b928d870/out/gate_fidelity-d1504684b928d870)
+
+running 3 tests
+test channel_properties ... ok
+test replay_references ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gell_mann.rs (target/debug/build/ricemath-qinfo/04bc47f095b175a9/out/gell_mann-04bc47f095b175a9)
+
+running 3 tests
+test replay_both_precisions ... ok
+test round_trip_purity_and_qubit_convention ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/haar.rs (target/debug/build/ricemath-qinfo/98b582e2816d5dd7/out/haar-98b582e2816d5dd7)
+
+running 8 tests
+test checks_name_the_first_bad_argument ... ok
+test phase_rule_both_types ... ok
+test state_has_unit_norm_both_types ... ok
+test f32_agrees_with_f64 ... ok
+test zero_and_dependent_samples_both_types ... ok
+test unitary_is_orthonormal_both_types ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_types ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/hs_jensen_shannon.rs (target/debug/build/ricemath-qinfo/b9090743e2883eac/out/hs_jensen_shannon-b9090743e2883eac)
+
+running 4 tests
+test boundaries ... ok
+test route_p ... ok
+test common::common_helpers_are_used ... ok
+test replay_all ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/multipartite.rs (target/debug/build/ricemath-qinfo/9be9da8abb0fd3ca/out/multipartite-9be9da8abb0fd3ca)
+
+running 3 tests
+test route_p ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_11_bloch_channel.rs (target/debug/build/ricemath-qinfo/fe6066d548edec96/out/mutants_11_bloch_channel-fe6066d548edec96)
+
+running 3 tests
+test process_fidelity_of_identity_sums_both_diagonal_terms ... ok
+test process_fidelity_of_two_kraus_operators_adds_their_terms ... ok
+test relative_entropy_of_equal_non_diagonal_states_is_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_entropy_represent.rs (target/debug/build/ricemath-qinfo/b2b0e60e9b8aa910/out/mutants_1_entropy_represent-b2b0e60e9b8aa910)
+
+running 12 tests
+test eigen_equal_values_keep_their_order ... ok
+test eigen_reads_the_whole_lower_triangle ... ok
+test eigen_vector_signs_for_equal_diagonal ... ok
+test kraus_length_must_be_a_multiple_of_d_squared ... ok
+test entropy_workspace_limits ... ok
+test eigen_workspace_limits ... ok
+test psd_sqrt_drops_an_eigenvalue_equal_to_the_cutoff ... ok
+test relative_entropy_support_weight_at_the_cutoff_is_not_an_error ... ok
+test relative_entropy_uses_signed_overlaps ... ok
+test represent_workspace_limits ... ok
+test zero_matrices_are_valid_with_a_zero_cutoff ... ok
+test bipartite_dimension_exactly_at_the_limit ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_2_ppt_channel.rs (target/debug/build/ricemath-qinfo/8d9d993da8513b94/out/mutants_2_ppt_channel-8d9d993da8513b94)
+
+running 6 tests
+test bloch_lengths_are_exact_and_output_is_cleared ... ok
+test channel_and_composite_output_lengths_are_exact ... ok
+test eigenvalue_exactly_at_cutoff_counts_as_zero ... ok
+test hilbert_schmidt_scale_uses_the_difference ... ok
+test ppt_work_and_out_length_are_exact ... ok
+test eof_of_a_tiny_concurrence_is_finite ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_concurrence_entropy.rs (target/debug/build/ricemath-qinfo/68e1af457d05edf4/out/mutants_3_concurrence_entropy-68e1af457d05edf4)
+
+running 4 tests
+test kraus_from_choi_rejects_short_work ... ok
+test entanglement_of_formation_with_underflowing_square ... ok
+test mutual_information_rejects_short_work ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_4_ppt_complex.rs (target/debug/build/ricemath-qinfo/2db44b535089b109/out/mutants_4_ppt_complex-2db44b535089b109)
+
+running 2 tests
+test haar_unitary_out_needs_d_times_d_entries ... ok
+test ccnr_norm_drops_an_eigenvalue_exactly_at_the_cutoff ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_concurrence_channel.rs (target/debug/build/ricemath-qinfo/3c446507acdd13f2/out/mutants_5_concurrence_channel-3c446507acdd13f2)
+
+running 4 tests
+test i_concurrence_large_product_state_column ... ok
+test i_concurrence_large_product_state_row ... ok
+test i_concurrence_small_reference_states ... ok
+test concurrence_eigenvalue_at_the_cutoff_counts_as_zero ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_complex_ppt.rs (target/debug/build/ricemath-qinfo/d191bdd7be9ba741/out/mutants_6_complex_ppt-d191bdd7be9ba741)
+
+running 3 tests
+test zero_has_positive_zero_bits ... ok
+test negativity_with_zero_eigenvalues_is_positive_zero ... ok
+test negativity_ignores_zero_next_to_negative_eigenvalue ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_channel_represent.rs (target/debug/build/ricemath-qinfo/572e01ee8fa907fc/out/mutants_7_channel_represent-572e01ee8fa907fc)
+
+running 2 tests
+test apply_kraus_leaves_last_operator_times_rho_in_work ... ok
+test ptm_from_kraus_leaves_last_operator_product_in_work ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_eigen_ppt.rs (target/debug/build/ricemath-qinfo/86343eb2c536efe7/out/mutants_8_eigen_ppt-86343eb2c536efe7)
+
+running 2 tests
+test negativity_without_negative_eigenvalues_is_positive_zero ... ok
+test one_rotation_gives_exact_eigenvalues ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_bloch_channel.rs (target/debug/build/ricemath-qinfo/46ff0eb78d0fd4d5/out/mutants_9_bloch_channel-46ff0eb78d0fd4d5)
+
+running 2 tests
+test gell_mann_zero_vector_gives_maximally_mixed_state_over_dirty_buffer ... ok
+test identity_channel_has_unit_process_fidelity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pauli_channels.rs (target/debug/build/ricemath-qinfo/704b05b38b6bc200/out/pauli_channels-704b05b38b6bc200)
+
+running 2 tests
+test replay_and_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ppt.rs (target/debug/build/ricemath-qinfo/447ab385226af7dd/out/ppt-447ab385226af7dd)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/pure_concurrence.rs (target/debug/build/ricemath-qinfo/484e75adbc90cbce/out/pure_concurrence-484e75adbc90cbce)
+
+running 3 tests
+test identities_and_edges ... ok
+test replay_fixtures ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-qinfo/d8a2c7d373937c09/out/readme_for_users-d8a2c7d373937c09)
+
+running 6 tests
+test readme_rust_code_lines_fit_a_narrow_column ... ok
+test readme_starts_with_crate_name_and_description ... ok
+test readme_tables_have_at_most_three_columns ... ok
+test readme_has_release_notes_footer_and_no_progress_table ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_user_headings_are_in_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/realignment.rs (target/debug/build/ricemath-qinfo/8de501f3bee86a01/out/realignment-8de501f3bee86a01)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test replay_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-qinfo/498f6f45fa405cf5/out/replay_guard-498f6f45fa405cf5)
+
+running 11 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test f32_arguments_are_f32_values ... ok
+test replay_rejects_the_square_root_without_the_cutoff - should panic ... ok
+test variants_parse ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test common::common_helpers_are_used ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/represent.rs (target/debug/build/ricemath-qinfo/5bebcbf49254c41b/out/represent-5bebcbf49254c41b)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test superoperator_of_identity_is_identity_by_bits ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/state.rs (target/debug/build/ricemath-qinfo/57169ad56536842a/out/state-57169ad56536842a)
+
+running 5 tests
+test errors_name_the_first_bad_argument ... ok
+test purity_and_trace ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/stinespring.rs (target/debug/build/ricemath-qinfo/93d85cb1784536d2/out/stinespring-93d85cb1784536d2)
+
+running 2 tests
+test references_and_properties_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-qinfo/1fca4e8730565dba/out/sverif-1fca4e8730565dba)
+
+running 46 tests
+test d1_8_core_items_exist ... ok
+test branch_switches_both_sides ... ok
+test cutoff_rejects_below_and_zeroes_inside ... ok
+test d1_9_spec_modules_exist ... ok
+test d4_13_to_18_bloch_pauli_channels ... ok
+test d4_1_eigenvalues ... ok
+test d5_report_holds_replay_counts ... ok
+test d4_19_20_haar_and_invariance ... ok
+test d4_10_to_12_entanglement ... ok
+test d4_6_to_8_distances ... ok
+test d6_2_functions_without_a_read_citation_are_reported ... ok
+test d6_3_functions_without_an_f32_statement_are_reported ... ok
+test d6_6_spec_summary_is_compared_with_the_docs ... ok
+test d6_4_every_public_function_has_an_example ... ok
+test depolarize_p_edges ... ok
+test dimension_edges ... ok
+test first_bad_argument_is_named ... ok
+test d7_2_oracle_does_not_import_the_crate ... ok
+test fresh_file_covers_skipped_functions ... ok
+test common::common_helpers_are_used ... ok
+test fresh_points_route_x ... ok
+test haar_outputs_are_normalised ... ok
+test hermitian_tolerance_edges ... ok
+test kron_then_partial_trace_returns_factor ... ok
+test no_value_is_reachable ... ok
+test non_finite_inputs_name_the_argument ... ok
+test out_slice_lengths ... ok
+test partial_trace_keeps_trace ... ok
+test plan_lists_implemented_extensions ... ok
+test qubit_kraus_are_complete ... ok
+test d4_2_to_5_purity_and_entropies ... ok
+test d7_5_fixtures_cover_every_spec_function ... ok
+test renyi_alpha_errors ... ok
+test renyi_accuracy_documentation ... ok
+test renyi_alpha_one_is_continuous ... ok
+test renyi_f32_order_rounds_to_one ... ok
+test shannon_errors ... ok
+test d7_4_no_ignored_or_skipped_test ... ok
+test renyi_near_one_f64 ... ok
+test zero_and_negative_zero_inputs ... ok
+test renyi_near_one_f32 ... ok
+test slice_lengths_and_counts ... ok
+test d5_binding_names_listed_in_report ... ok
+test d5_named_probes_reduce_entries ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-qinfo-capi/307d67755254ddda/out/ricemath_qinfo_capi-307d67755254ddda)
+
+running 26 tests
+test mutant_regressions::byte_length_limit_is_inclusive_and_multiplication_is_checked ... ok
+test mutant_regressions::copied_text_reserves_exactly_one_nul ... ok
+test mutant_regressions::copied_text_truncates_at_utf8_boundary ... ok
+test mutant_regressions::detail_text_preserves_utf8_at_both_capacity_boundaries ... ok
+test mutant_regressions::detail_text_uses_exact_field_and_reason_capacities ... ok
+test mutant_regressions::empty_interior_ranges_do_not_overlap ... ok
+test mutant_regressions::entry_sizes_match_pointer_types ... ok
+test tests::composite_f32::composite_errors ... ok
+test tests::converters ... ok
+test tests::composite_f64::composite_errors ... ok
+test tests::detail_layout ... ok
+test tests::exported_signatures ... ok
+test tests::f32s::bits_equal_core ... ok
+test tests::f32s::codes ... ok
+test tests::composite_f32::composite_bits ... ok
+test tests::f32s::details ... ok
+test tests::f64s::bits_equal_core ... ok
+test tests::f64s::codes ... ok
+test tests::composite_f64::composite_bits ... ok
+test tests::f64s::details ... ok
+test tests::fault_codes ... ok
+test tests::kinds_and_names ... ok
+test tests::layout ... ok
+test tests::panic_fills_detail ... ok
+test tests::text_copy ... ok
+test tests::threads_have_own_details ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-qinfo-capi/4da8ca5024e06886/out/c_release_workflow-4da8ca5024e06886)
+
+running 4 tests
+test workflow_fails_with_unpinned_action ... ok
+test docs_have_prebuilt_section ... ok
+test workflow_fails_without_push_gate ... ok
+test workflow_passes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_precheck_error.rs (target/debug/build/ricemath-qinfo-capi/130329772b99c61b/out/mutants_1_precheck_error-130329772b99c61b)
+
+running 8 tests
+test kind_is_code_masked_to_low_byte ... ok
+test detail_text_is_nul_terminated ... ok
+test real_overlap_is_found ... ok
+test adjacent_buffers_match_core_output_bits ... ok
+test kind_names_are_exact ... ok
+test zero_length_input_inside_out_is_no_overlap ... ok
+test zero_length_f32_buffers_preserve_output_bits ... ok
+test zero_length_out_inside_other_buffer_is_no_overlap ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-qinfo-capi/3b1b20e5c31e588c/out/page_examples-3b1b20e5c31e588c)
+
+running 2 tests
+test page_example_reader_finds_pairs ... ok
