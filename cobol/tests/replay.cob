@@ -1,5 +1,5 @@
-      * Replays the rows of the fixture file (flattened by flatten.py)
-      * through the C library. The file name is the first argument.
+      *> Replays the rows of the fixture file (flattened by flatten.py)
+      *> through the C library. The file name is the first argument.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REPLAY.
        ENVIRONMENT DIVISION.
@@ -174,17 +174,13 @@
                " status " STATUS-CODE " row " ROWS.
 
        NULL-DETAIL-CHECK.
-      * An error with no detail record: the caller gets a status.
+      *> An error with no detail record: the caller gets a status.
            SET NULLP TO NULL
            MOVE 1 TO D
            MOVE 99 TO LA
            MOVE 0 TO ARGS(1)
            MOVE 0 TO ARGS(2)
-           CALL "rm_qinfo_purity" USING BY VALUE D
-               BY REFERENCE ARGS(1) BY VALUE LA
-               BY REFERENCE RES BY VALUE NULLP
-               RETURNING STATUS-CODE
-           END-CALL
+           CALL "rm_qinfo_purity" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE RES BY VALUE NULLP RETURNING STATUS-CODE END-CALL
            IF STATUS-CODE = 0
                DISPLAY "FAIL expected an error status"
                ADD 1 TO BAD
@@ -197,49 +193,20 @@
            EVALUATE FUNCTION TRIM(FN)
            WHEN "hermitian_eigenvalues"
                COMPUTE LW = D * D
-               CALL "rm_qinfo_hermitian_eigenvalues" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE D
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_hermitian_eigenvalues" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE D BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "hermitian_eigen"
                COMPUTE LW = D * D
                COMPUTE T1 = D + 1
-               CALL "rm_qinfo_hermitian_eigen" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE D
-                   BY REFERENCE OUTV(T1) BY VALUE LW
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_hermitian_eigen" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE D BY REFERENCE OUTV(T1) BY VALUE LW BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "psd_sqrt"
                COMPUTE LW = D * D
                COMPUTE LB = 2 * D * D
-               CALL "rm_qinfo_psd_sqrt" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE WORKV(1) BY VALUE LB
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_psd_sqrt" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE WORKV(1) BY VALUE LB BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "density_from_ket"
                COMPUTE LW = D * D
-               CALL "rm_qinfo_density_from_ket" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_density_from_ket" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "purity"
-               CALL "rm_qinfo_purity" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_purity" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "kron"
                MOVE INTS(1) TO DA
                MOVE INTS(2) TO DB
@@ -247,13 +214,7 @@
                COMPUTE LC = DB * DB
                COMPUTE T1 = 2 * LB + 1
                COMPUTE LW = DA * DB * DA * DB
-               CALL "rm_qinfo_kron" USING
-                   BY VALUE DA BY REFERENCE ARGS(1) BY VALUE LB
-                   BY VALUE DB BY REFERENCE ARGS(T1) BY VALUE LC
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_kron" USING BY VALUE DA BY REFERENCE ARGS(1) BY VALUE LB BY VALUE DB BY REFERENCE ARGS(T1) BY VALUE LC BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "partial_trace"
                MOVE INTS(1) TO DA
                MOVE INTS(2) TO DB
@@ -263,175 +224,69 @@
                ELSE
                    COMPUTE LW = DB * DB
                END-IF
-               CALL "rm_qinfo_partial_trace" USING
-                   BY VALUE DA BY VALUE DB BY VALUE SEL
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_partial_trace" USING BY VALUE DA BY VALUE DB BY VALUE SEL BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "partial_transpose"
                MOVE INTS(1) TO DA
                MOVE INTS(2) TO DB
                PERFORM SUBSYSTEM-SEL
                COMPUTE LW = DA * DB * DA * DB
-               CALL "rm_qinfo_partial_transpose" USING
-                   BY VALUE DA BY VALUE DB BY VALUE SEL
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_partial_transpose" USING BY VALUE DA BY VALUE DB BY VALUE SEL BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "negativity"
                MOVE INTS(1) TO DA
                MOVE INTS(2) TO DB
                COMPUTE LW = 2 * DA * DB * DA * DB
-               CALL "rm_qinfo_negativity" USING
-                   BY VALUE DA BY VALUE DB
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_negativity" USING BY VALUE DA BY VALUE DB BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "log_negativity"
                MOVE INTS(1) TO DA
                MOVE INTS(2) TO DB
                COMPUTE LW = 2 * DA * DB * DA * DB
-               CALL "rm_qinfo_log_negativity" USING
-                   BY VALUE DA BY VALUE DB
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_log_negativity" USING BY VALUE DA BY VALUE DB BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "shannon_entropy"
                MOVE NARGS TO LA
-               CALL "rm_qinfo_shannon_entropy" USING
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_shannon_entropy" USING BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "von_neumann_entropy"
                COMPUTE LW = D * D
-               CALL "rm_qinfo_von_neumann_entropy" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_von_neumann_entropy" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "renyi_entropy"
                COMPUTE LW = D * D
                MOVE ARGS(1) TO PARAM
                COMPUTE LA = (NARGS - 1) / 2
-               CALL "rm_qinfo_renyi_entropy" USING
-                   BY VALUE D BY VALUE PARAM
-                   BY REFERENCE ARGS(2) BY VALUE LA
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_renyi_entropy" USING BY VALUE D BY VALUE PARAM BY REFERENCE ARGS(2) BY VALUE LA BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "relative_entropy"
                PERFORM PAIR-SETUP
                COMPUTE LW = 3 * D * D
-               CALL "rm_qinfo_relative_entropy" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB
-                   BY REFERENCE ARGS(T1) BY VALUE LB
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_relative_entropy" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB BY REFERENCE ARGS(T1) BY VALUE LB BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "fidelity"
                PERFORM PAIR-SETUP
                COMPUTE LW = 4 * D * D
-               CALL "rm_qinfo_fidelity" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB
-                   BY REFERENCE ARGS(T1) BY VALUE LB
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_fidelity" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB BY REFERENCE ARGS(T1) BY VALUE LB BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "trace_distance"
                PERFORM PAIR-SETUP
                COMPUTE LW = 2 * D * D
-               CALL "rm_qinfo_trace_distance" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB
-                   BY REFERENCE ARGS(T1) BY VALUE LB
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_trace_distance" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB BY REFERENCE ARGS(T1) BY VALUE LB BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "bures_distance"
                PERFORM PAIR-SETUP
                COMPUTE LW = 4 * D * D
-               CALL "rm_qinfo_bures_distance" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB
-                   BY REFERENCE ARGS(T1) BY VALUE LB
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_bures_distance" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LB BY REFERENCE ARGS(T1) BY VALUE LB BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "concurrence"
                MOVE 64 TO LW
-               CALL "rm_qinfo_concurrence" USING
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_concurrence" USING BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "entanglement_of_formation"
                MOVE 64 TO LW
-               CALL "rm_qinfo_entanglement_of_formation" USING
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_entanglement_of_formation" USING BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "bloch_vector"
-               CALL "rm_qinfo_bloch_vector" USING
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_bloch_vector" USING BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "density_from_bloch"
                MOVE 4 TO LW
-               CALL "rm_qinfo_density_from_bloch" USING
-                   BY REFERENCE ARGS(1) BY REFERENCE OUTV(1)
-                   BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_density_from_bloch" USING BY REFERENCE ARGS(1) BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "pauli_expectation"
                PERFORM PAULI-SETUP
-               CALL "rm_qinfo_pauli_expectation" USING
-                   BY REFERENCE PAULIS(1) BY VALUE LB
-                   BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1)
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_pauli_expectation" USING BY REFERENCE PAULIS(1) BY VALUE LB BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "qubit_channel_kraus"
                PERFORM CHANNEL-SEL
                MOVE ARGS(1) TO PARAM
                MOVE 16 TO LW
-               CALL "rm_qinfo_qubit_channel_kraus" USING
-                   BY VALUE SEL BY VALUE PARAM
-                   BY REFERENCE OUTV(1)
-                   BY VALUE LW BY REFERENCE CNT
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_qubit_channel_kraus" USING BY VALUE SEL BY VALUE PARAM BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE CNT BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "apply_kraus"
                COMPUTE T1 = NARGS - 2 * D * D
                IF T1 < 0
@@ -441,41 +296,18 @@
                COMPUTE LB = (NARGS - T1) / 2
                COMPUTE T1 = T1 + 1
                COMPUTE LW = D * D
-               CALL "rm_qinfo_apply_kraus" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE ARGS(T1) BY VALUE LB
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE WORKV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_apply_kraus" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE ARGS(T1) BY VALUE LB BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "depolarize"
                MOVE ARGS(1) TO PARAM
                COMPUTE LA = (NARGS - 1) / 2
                COMPUTE LW = D * D
-               CALL "rm_qinfo_depolarize" USING
-                   BY VALUE D BY VALUE PARAM
-                   BY REFERENCE ARGS(2) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_depolarize" USING BY VALUE D BY VALUE PARAM BY REFERENCE ARGS(2) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "choi_from_kraus"
                COMPUTE LW = D * D * D * D
-               CALL "rm_qinfo_choi_from_kraus" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_choi_from_kraus" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "superoperator_from_kraus"
                COMPUTE LW = D * D * D * D
-               CALL "rm_qinfo_superoperator_from_kraus" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_superoperator_from_kraus" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "ptm_from_kraus"
                IF D < 8
                    COMPUTE LW = 16 ** D
@@ -484,57 +316,29 @@
                    MOVE 1 TO LW
                    MOVE 3 TO LC
                END-IF
-               CALL "rm_qinfo_ptm_from_kraus" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE WORKV(1) BY VALUE LC
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_ptm_from_kraus" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE WORKV(1) BY VALUE LC BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "kraus_from_choi"
                PERFORM KRAUS-FROM-CHOI
            WHEN "haar_state"
                MOVE NARGS TO LA
-               CALL "rm_qinfo_haar_state" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE D
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_haar_state" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE D BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN "haar_unitary"
                MOVE NARGS TO LA
                COMPUTE LW = D * D
-               CALL "rm_qinfo_haar_unitary" USING
-                   BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-                   BY REFERENCE OUTV(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_haar_unitary" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE OUTV(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            WHEN OTHER
                MOVE 0 TO HAVE
            END-EVALUATE.
 
        KRAUS-FROM-CHOI.
-      * The fixture holds the operator count, then the Choi matrix the
-      * operators rebuild. Rebuild it with choi_from_kraus.
+      *> The fixture holds the operator count, then the Choi matrix the
+      *> operators rebuild. Rebuild it with choi_from_kraus.
            COMPUTE LW = D * D * D * D
            COMPUTE LC = 2 * D * D * D * D
-           CALL "rm_qinfo_kraus_from_choi" USING
-               BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA
-               BY REFERENCE WORKV(1) BY VALUE LW
-               BY REFERENCE OUTV(1) BY VALUE LC
-               BY REFERENCE CNT
-               BY REFERENCE RM-QINFO-ERROR-DETAIL
-               RETURNING STATUS-CODE
-           END-CALL
+           CALL "rm_qinfo_kraus_from_choi" USING BY VALUE D BY REFERENCE ARGS(1) BY VALUE LA BY REFERENCE WORKV(1) BY VALUE LW BY REFERENCE OUTV(1) BY VALUE LC BY REFERENCE CNT BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
            IF STATUS-CODE = 0
                COMPUTE LB = CNT * D * D
-               CALL "rm_qinfo_choi_from_kraus" USING
-                   BY VALUE D BY REFERENCE OUTV(1) BY VALUE LB
-                   BY REFERENCE OUT2(1) BY VALUE LW
-                   BY REFERENCE RM-QINFO-ERROR-DETAIL
-                   RETURNING STATUS-CODE
-               END-CALL
+           CALL "rm_qinfo_choi_from_kraus" USING BY VALUE D BY REFERENCE OUTV(1) BY VALUE LB BY REFERENCE OUT2(1) BY VALUE LW BY REFERENCE RM-QINFO-ERROR-DETAIL RETURNING STATUS-CODE END-CALL
                MOVE CNT TO T1
                MOVE EXPV(1) TO PARAM
                IF PARAM NOT = T1
