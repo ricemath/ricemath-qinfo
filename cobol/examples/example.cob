@@ -4,7 +4,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        COPY RMQCONST.
-       COPY RMQDETAIL.
+       COPY RMQSTRUCT.
        01  RHO                       USAGE COMP-2 OCCURS 8 TIMES.
        01  D                         USAGE BINARY-C-LONG UNSIGNED.
        01  LEN                       USAGE BINARY-C-LONG UNSIGNED.
