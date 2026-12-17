@@ -2635,3 +2635,460 @@ ok 4 - a line that names ricemath-qinfo-rust fails and is named
   duration_ms: 3.038304
   type: 'test'
   ...
+# Subtest: each example runs on the built package and prints the text after it
+ok 5 - each example runs on the built package and prints the text after it
+  ---
+  duration_ms: 5872.044232
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6023.326204
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+INP001 File `python/pyo3/tests/test_wheel.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/pyo3/tests/test_wheel.py:1:1
+
+INP001 File `python/tests/test_pypi_docs.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_pypi_docs.py:1:1
+
+CPY001 Missing copyright notice at top of file
+--> python/tests/test_pypi_docs.py:1:1
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:35:5
+   |
+33 | def test_document_exists_and_starts_with_a_title(name: str) -> None:
+34 |     """Given a document, when it is read, then it exists and its first line is a title."""
+35 |     assert DOCS[name].is_file()
+   |     ^^^^^^
+36 |     assert text_of(name).startswith("# ")
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:36:5
+   |
+34 |     """Given a document, when it is read, then it exists and its first line is a title."""
+35 |     assert DOCS[name].is_file()
+36 |     assert text_of(name).startswith("# ")
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:45:9
+   |
+43 |         if target.startswith(("https://", "#")):
+44 |             continue
+45 |         assert (DOCS[name].parent / target.split("#")[0]).is_file(), target
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:54:9
+   |
+52 |     ]
+53 |     for key, value in URL_KEYS.items():
+54 |         assert urls[key] == value
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:61:9
+   |
+59 |     readme = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
+60 |     for key in ("Install", "Wheels", "Python notes"):
+61 |         assert f"]({URL_KEYS[key]})" in readme
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:68:9
+   |
+66 |     """Given a document, when it is read, then no work text is in it."""
+67 |     for banned in BANNED:
+68 |         assert banned not in text_of(name)
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:75:5
+   |
+73 |     """Given a python block, when it runs, then it ends without an error."""
+74 |     blocks = [code for kind, code in FENCE.findall(text_of(name)) if kind == "python"]
+75 |     assert blocks
+   |     ^^^^^^
+76 |     for index, code in enumerate(blocks):
+77 |         if code.startswith("# not run"):
+   |
+
+INP001 File `python/tests/test_readme.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_readme.py:1:1
+
+CPY001 Missing copyright notice at top of file
+--> python/tests/test_readme.py:1:1
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:39:5
+   |
+37 | def test_first_line_and_section_order() -> None:
+38 |     """Given the page, when the headings are read, then they are in the planned order."""
+39 |     assert README.splitlines()[0] == "# pyrmathqinfo"
+   |     ^^^^^^
+40 |     headings = re.findall(r"^## (.*)$", README, re.MULTILINE)
+41 |     assert headings == [
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:41:5
+   |
+39 |     assert README.splitlines()[0] == "# pyrmathqinfo"
+40 |     headings = re.findall(r"^## (.*)$", README, re.MULTILINE)
+41 |     assert headings == [
+   |     ^^^^^^
+42 |         "Install",
+43 |         "Quick start",
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:51:5
+   |
+49 |         "Help",
+50 |     ]
+51 |     assert "pip install pyrmathqinfo" in README
+   |     ^^^^^^
+52 |     assert "import pyrmathqinfo as q" in README
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:52:5
+   |
+50 |     ]
+51 |     assert "pip install pyrmathqinfo" in README
+52 |     assert "import pyrmathqinfo as q" in README
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:60:9
+   |
+58 |     text = section_of(name)
+59 |     for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+60 |         assert f"**{label}:**" in text, (name, label)
+   |         ^^^^^^
+61 |     assert f"`{name}_f32`" in text
+62 |     assert f"[`{name}`](#{name})" in README
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:61:5
+   |
+59 |     for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+60 |         assert f"**{label}:**" in text, (name, label)
+61 |     assert f"`{name}_f32`" in text
+   |     ^^^^^^
+62 |     assert f"[`{name}`](#{name})" in README
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:62:5
+   |
+60 |         assert f"**{label}:**" in text, (name, label)
+61 |     assert f"`{name}_f32`" in text
+62 |     assert f"[`{name}`](#{name})" in README
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:68:5
+   |
+66 |     """Given each example block, when it runs, then its output is the block after it."""
+67 |     pairs = PAIR.findall(README)
+68 |     assert len(pairs) >= 2 + len(stub_functions())
+   |     ^^^^^^
+69 |     for index, (code, expected) in enumerate(pairs):
+70 |         script = tmp_path / f"readme_example_{index}.py"
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:75:9
+   |
+73 |         with contextlib.redirect_stdout(out):
+74 |             runpy.run_path(str(script))
+75 |         assert out.getvalue() == expected, code
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:81:5
+   |
+79 |     """Given pyproject.toml, when it is read, then the page fields are good."""
+80 |     text = (PYTHON_DIR / "pyproject.toml").read_text(encoding="utf-8")
+81 |     assert 'readme = "README.md"' in text
+   |     ^^^^^^
+82 |     project = tomllib.loads(text)["project"]
+83 |     assert len(project["description"]) <= 120
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:83:5
+   |
+81 |     assert 'readme = "README.md"' in text
+82 |     project = tomllib.loads(text)["project"]
+83 |     assert len(project["description"]) <= 120
+   |     ^^^^^^
+84 |     assert project["keywords"]
+85 |     assert not any(c.startswith("License ::") for c in project["classifiers"])
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `120` with a constant variable
+  --> python/tests/test_readme.py:83:43
+   |
+81 |     assert 'readme = "README.md"' in text
+82 |     project = tomllib.loads(text)["project"]
+83 |     assert len(project["description"]) <= 120
+   |                                           ^^^
+84 |     assert project["keywords"]
+85 |     assert not any(c.startswith("License ::") for c in project["classifiers"])
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:84:5
+   |
+82 |     project = tomllib.loads(text)["project"]
+83 |     assert len(project["description"]) <= 120
+84 |     assert project["keywords"]
+   |     ^^^^^^
+85 |     assert not any(c.startswith("License ::") for c in project["classifiers"])
+86 |     base = "https://github.com/ricemath/ricemath-qinfo"
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:85:5
+   |
+83 |     assert len(project["description"]) <= 120
+84 |     assert project["keywords"]
+85 |     assert not any(c.startswith("License ::") for c in project["classifiers"])
+   |     ^^^^^^
+86 |     base = "https://github.com/ricemath/ricemath-qinfo"
+87 |     urls = project["urls"]
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:88:5
+   |
+86 |     base = "https://github.com/ricemath/ricemath-qinfo"
+87 |     urls = project["urls"]
+88 |     assert urls["Homepage"] == base
+   |     ^^^^^^
+89 |     assert urls["Repository"] == base
+90 |     assert urls["Issues"] == base + "/issues"
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:89:5
+   |
+87 |     urls = project["urls"]
+88 |     assert urls["Homepage"] == base
+89 |     assert urls["Repository"] == base
+   |     ^^^^^^
+90 |     assert urls["Issues"] == base + "/issues"
+91 |     assert urls["Changelog"] == base + "/blob/main/CHANGELOG.md"
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:90:5
+   |
+88 |     assert urls["Homepage"] == base
+89 |     assert urls["Repository"] == base
+90 |     assert urls["Issues"] == base + "/issues"
+   |     ^^^^^^
+91 |     assert urls["Changelog"] == base + "/blob/main/CHANGELOG.md"
+92 |     assert urls["Documentation"].startswith(base + "/blob/main/docs/")
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:91:5
+   |
+89 |     assert urls["Repository"] == base
+90 |     assert urls["Issues"] == base + "/issues"
+91 |     assert urls["Changelog"] == base + "/blob/main/CHANGELOG.md"
+   |     ^^^^^^
+92 |     assert urls["Documentation"].startswith(base + "/blob/main/docs/")
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:92:5
+   |
+90 |     assert urls["Issues"] == base + "/issues"
+91 |     assert urls["Changelog"] == base + "/blob/main/CHANGELOG.md"
+92 |     assert urls["Documentation"].startswith(base + "/blob/main/docs/")
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:98:5
+    |
+ 96 |     """Given the page, when its links are read, then each is https or a # link."""
+ 97 |     targets = re.findall(r"\]\(([^)]*)\)", README)
+ 98 |     assert targets
+    |     ^^^^^^
+ 99 |     headings = {h.strip("`") for h in re.findall(r"^#+ (.*)$", README, re.MULTILINE)}
+100 |     for target in targets:
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:102:13
+    |
+100 |     for target in targets:
+101 |         if target.startswith("#"):
+102 |             assert target[1:] in headings, target
+    |             ^^^^^^
+103 |         else:
+104 |             assert target.startswith("https://"), target
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:104:13
+    |
+102 |             assert target[1:] in headings, target
+103 |         else:
+104 |             assert target.startswith("https://"), target
+    |             ^^^^^^
+105 |     assert not re.search(r"\]\((?!https://|#)", README)
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:105:5
+    |
+103 |         else:
+104 |             assert target.startswith("https://"), target
+105 |     assert not re.search(r"\]\((?!https://|#)", README)
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:110:5
+    |
+108 | def test_footer_release_notes_and_help() -> None:
+109 |     """Given the page, when it is searched, then the footer and the notes are there."""
+110 |     assert README.rstrip().endswith(FOOT)
+    |     ^^^^^^
+111 |     assert "[justanyone.com](https://justanyone.com)" in README
+112 |     assert "Copyright (c) 2026 Kevin J. Rice" in README
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:111:5
+    |
+109 |     """Given the page, when it is searched, then the footer and the notes are there."""
+110 |     assert README.rstrip().endswith(FOOT)
+111 |     assert "[justanyone.com](https://justanyone.com)" in README
+    |     ^^^^^^
+112 |     assert "Copyright (c) 2026 Kevin J. Rice" in README
+113 |     assert "LICENSE-MIT" in README
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:112:5
+    |
+110 |     assert README.rstrip().endswith(FOOT)
+111 |     assert "[justanyone.com](https://justanyone.com)" in README
+112 |     assert "Copyright (c) 2026 Kevin J. Rice" in README
+    |     ^^^^^^
+113 |     assert "LICENSE-MIT" in README
+114 |     assert "LICENSE-APACHE" in README
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:113:5
+    |
+111 |     assert "[justanyone.com](https://justanyone.com)" in README
+112 |     assert "Copyright (c) 2026 Kevin J. Rice" in README
+113 |     assert "LICENSE-MIT" in README
+    |     ^^^^^^
+114 |     assert "LICENSE-APACHE" in README
+115 |     assert "## Release notes" in README
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:114:5
+    |
+112 |     assert "Copyright (c) 2026 Kevin J. Rice" in README
+113 |     assert "LICENSE-MIT" in README
+114 |     assert "LICENSE-APACHE" in README
+    |     ^^^^^^
+115 |     assert "## Release notes" in README
+116 |     assert "/blob/main/CHANGELOG.md)" in README
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:115:5
+    |
+113 |     assert "LICENSE-MIT" in README
+114 |     assert "LICENSE-APACHE" in README
+115 |     assert "## Release notes" in README
+    |     ^^^^^^
+116 |     assert "/blob/main/CHANGELOG.md)" in README
+117 |     assert "https://github.com/ricemath/ricemath-qinfo/issues" in README
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:116:5
+    |
+114 |     assert "LICENSE-APACHE" in README
+115 |     assert "## Release notes" in README
+116 |     assert "/blob/main/CHANGELOG.md)" in README
+    |     ^^^^^^
+117 |     assert "https://github.com/ricemath/ricemath-qinfo/issues" in README
+    |
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:117:5
+    |
+115 |     assert "## Release notes" in README
+116 |     assert "/blob/main/CHANGELOG.md)" in README
+117 |     assert "https://github.com/ricemath/ricemath-qinfo/issues" in README
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> python/tests/test_readme.py:123:9
+    |
+121 |     """Given the page, when it is searched, then no text about work on the repository is in it."""
+122 |     for banned in ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3", "PLAN.md"):
+123 |         assert banned not in README
+    |         ^^^^^^
+
+Found 44 errors.
+
+== Python: pyo3 module (python/pyo3, its own workspace): fmt, clippy -D warnings, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-qinfo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathqinfo-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.89s
+    Blocking waiting for file lock on package cache
+   Compiling libc v0.2.191
+   Compiling libm v0.2.16
+   Compiling pyo3-ffi v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-qinfo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work)
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathqinfo-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.58s
+
+== Python: package tests under pytest (ctypes over the C library, pyo3 errors)
+.
