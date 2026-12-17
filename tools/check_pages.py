@@ -13,7 +13,7 @@ _LANGS = [
     ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"),
     ("C", B + "docs/c-api.md"),
-    ("R (under construction)", U + "r"),
+    ("R", B + "r/README.md"),
     ("Perl", B + "docs/perl.md"),
     ("Java (under construction)", U + "java"),
     ("Ada (under construction)", U + "ada"),
@@ -52,7 +52,13 @@ BANNED = [
 MARK = "<!-- user-page -->"
 PLAIN = "**In plain words:**"
 NO_RELEASE = ("functions.md", "under-construction.md")
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+]
 
 
 def norm(name: str) -> str:

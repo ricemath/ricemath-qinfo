@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const gate = resolve('tools/gate.sh');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const root = mkdtempSync(join(tmpdir(), 'qinfo-gate-'));
 const executable = (path, body) => {
@@ -36,6 +36,7 @@ exit 73`;
     if (tool === 'rustup') body = failure === 'rustup' ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
     if (tool === 'perl' && failure?.startsWith('Perl module')) body = `case "$*" in *${failure.slice(12)}*) exit 9 ;; esac`;
     if (tool === 'python3' && failure === 'pytest') body = 'exit 9';
+    if (tool === 'Rscript' && failure === 'testthat') body = 'exit 9';
     executable(join(bin, tool), body);
   }
   return spawnSync('/bin/bash', [gate], {
@@ -66,6 +67,7 @@ for (const [failure, message] of [
   ['Perl module FFI::Platypus', 'required Perl module FFI::Platypus is missing'],
   ['Perl module Test2::V0', 'required Perl module Test2::V0 is missing'],
   ['pytest', 'required Python module pytest is missing'],
+  ['testthat', 'required R package testthat is missing'],
   ['rustfmt', 'required Rust component rustfmt is not installed'],
   ['clippy', 'required Rust component clippy is not installed'],
   ['@types/node', 'required JavaScript package @types/node is missing'],

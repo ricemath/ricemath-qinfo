@@ -1,0 +1,5 @@
+# RICEMATH_QINFO_LIBDIR: folder of libricemath_qinfo_capi (set it when you install).
+# RICEMATH_QINFO_INCLUDE: folder of ricemath_qinfo.h (default: capi/include of this repository).
+RICEMATH_QINFO_INCLUDE ?= ../../capi/include
+PKG_CPPFLAGS = -I"$(RICEMATH_QINFO_INCLUDE)"
+PKG_LIBS = -L"$(RICEMATH_QINFO_LIBDIR)" -lricemath_qinfo_capi -Wl,-rpath,"$(RICEMATH_QINFO_LIBDIR)"
