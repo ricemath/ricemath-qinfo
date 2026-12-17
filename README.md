@@ -8,7 +8,7 @@ The crate has these features:
 
 - `no_std`: the default feature is `std`, and you can disable it.
 - No allocation: you give the output and work slices.
-- No unsafe code.
+- No unsafe code with the default features.
 - Generic over `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
 
@@ -33,6 +33,20 @@ ricemath-qinfo = "0.1"
 - Platforms: all platforms that Rust supports. The results have the same bits on each platform.
 - For `no_std`, set `default-features = false` on the dependency.
 - Import the functions that you need. For example: `use ricemath_qinfo::{Complex, density_from_ket, purity};`
+
+## SIMD batches
+
+The optional `simd` feature is off by default. To turn it on, use:
+
+```toml
+ricemath-qinfo = { version = "0.1", features = ["simd"] }
+```
+
+It uses AVX2 on supported x86-64 processors with `std`, and NEON on ARM64.
+Other targets use the scalar kernel. The batch functions process many inputs
+in one call. Their results have the same bits as the scalar functions.
+The SIMD kernels use unsafe intrinsics inside the crate.
+See the [measured batch timings](docs/benchmarks.md) for speed and test commands.
 
 ## Quick start
 
@@ -103,39 +117,37 @@ Error is the largest measured component error, in units of `epsilon × scale`.
 Bound is the largest allowed error coefficient `k`. Each function is tested against its own bound, which can be smaller.
 A rounded `0.000` does not mean exact agreement.
 
-| Function | Output and units | Main inputs and note | f64 error | f64 bound | f32 error | f32 bound |
-|---|---|---|---:|---:|---:|---:|
-| [`apply_kraus`](#apply_kraus) | Channel output matrix (unitless) | d, Kraus blocks, rho; sums K rho K† | 0.810 | 32.000 | 0.711 | 32.000 |
-| [`bloch_vector`](#bloch_vector) | Bloch vector [x, y, z] (unitless) | Qubit rho; Pauli coordinates, no normalization | 0.000 | 32.000 | 0.000 | 32.000 |
-| [`bures_distance`](#bures_distance) | Bures distance (unitless) | d, rho, sigma; sqrt(Tr rho + Tr sigma − 2 sqrt(F)) | 498203.962 | 4194304.000 | 7.771 | 64.000 |
-| [`choi_from_kraus`](#choi_from_kraus) | Choi matrix (unitless) | d, Kraus blocks; input factor first, d² ≤ 64 | 0.333 | 32.000 | 0.541 | 32.000 |
-| [`concurrence`](#concurrence) | Concurrence (unitless) | Two-qubit rho; Wootters formula | 3.000 | 32.000 | 1.000 | 32.000 |
-| [`density_from_bloch`](#density_from_bloch) | Qubit density matrix (unitless) | [x, y, z]; (I + xX + yY + zZ)/2, radius unchecked | 0.000 | 32.000 | 0.250 | 32.000 |
-| [`density_from_ket`](#density_from_ket) | Density matrix (unitless) | d, ket; outer product, no normalization | 0.000 | 32.000 | 0.346 | 32.000 |
-| [`depolarize`](#depolarize) | Channel output matrix (unitless) | d, p, rho; (1 − p)rho + p Tr(rho)I/d | 0.132 | 32.000 | 0.154 | 32.000 |
-| [`entanglement_of_formation`](#entanglement_of_formation) | Entanglement of formation (bits) | Two-qubit rho; binary entropy from concurrence | 3.250 | 32.000 | 0.831 | 32.000 |
-| [`fidelity`](#fidelity) | Squared Uhlmann fidelity (unitless) | d, rho, sigma; (Tr sqrt(sqrt(rho) sigma sqrt(rho)))² | 8.500 | 64.000 | 4.119 | 32.000 |
-| [`haar_state`](#haar_state) | Normalized ket (unitless) | d, 2d standard normal samples; no internal RNG | 0.500 | 32.000 | 0.324 | 32.000 |
-| [`haar_unitary`](#haar_unitary) | Unitary matrix (unitless) | d, 2d² standard normal samples; two-pass modified Gram-Schmidt | 1.000 | 32.000 | 0.818 | 32.000 |
-| [`hermitian_eigen`](#hermitian_eigen) | Eigenvalues and eigenvectors (input units; unitless) | d, Hermitian a; ascending values, eigenvectors in columns | 1.101 | 32.000 | 0.849 | 32.000 |
-| [`hermitian_eigenvalues`](#hermitian_eigenvalues) | Eigenvalues (same units as a) | d, Hermitian a; cyclic complex Jacobi, ascending values | 1.509 | 32.000 | 1.981 | 32.000 |
-| [`kraus_from_choi`](#kraus_from_choi) | Kraus blocks and operator count (unitless) | d, PSD Choi matrix; d² ≤ 64, eigenvalues above cutoff | 0.789 | 32.000 | 0.789 | 32.000 |
-| [`kron`](#kron) | Kronecker product (product of input units) | da, a, db, b; da × db ≤ 64 | 0.000 | 32.000 | 0.252 | 32.000 |
-| [`log_negativity`](#log_negativity) | Logarithmic negativity (bits) | da, db, Hermitian rho; log2 of partial-transpose trace norm | 1.443 | 32.000 | 0.223 | 32.000 |
-| [`negativity`](#negativity) | Negativity (unitless) | da, db, Hermitian rho; sum of negative partial-transpose eigenvalue magnitudes | 0.500 | 32.000 | 0.551 | 32.000 |
-| [`partial_trace`](#partial_trace) | Reduced matrix (same units as rho) | da, db, Subsystem, rho; trace out A or B | 0.000 | 32.000 | 0.250 | 32.000 |
-| [`partial_transpose`](#partial_transpose) | Partial transpose (same units as rho) | da, db, Subsystem, rho; transpose A or B, Peres criterion | 0.000 | 32.000 | 0.000 | 32.000 |
-| [`pauli_expectation`](#pauli_expectation) | Pauli expectation value (unitless) | Pauli string, rho; 1 to 6 qubits, first qubit most significant | 0.000 | 32.000 | 0.125 | 32.000 |
-| [`psd_sqrt`](#psd_sqrt) | PSD square root (square root of input units) | d, Hermitian PSD a; spectral square root with cutoff | 3.000 | 32.000 | 2.626 | 32.000 |
-| [`ptm_from_kraus`](#ptm_from_kraus) | Pauli transfer matrix (unitless) | n_qubits, Kraus blocks; 1 to 3 qubits, I/X/Y/Z base-4 order | 0.794 | 32.000 | 0.450 | 32.000 |
-| [`purity`](#purity) | Purity Tr(rho²) (unitless) | d, Hermitian rho; trace not checked | 0.250 | 32.000 | 0.276 | 32.000 |
-| [`qubit_channel_kraus`](#qubit_channel_kraus) | Kraus blocks and operator count (unitless) | QubitChannel, p; flip, damping, or depolarizing channel | 0.000 | 32.000 | 0.354 | 32.000 |
-| [`relative_entropy`](#relative_entropy) | Quantum relative entropy (bits) | d, rho, sigma; NoValue outside sigma support | 9.000 | 128.000 | 6.250 | 64.000 |
-| [`renyi_entropy`](#renyi_entropy) | Rényi entropy (bits) | d, alpha, rho; alpha > 0, alpha = 1 uses von Neumann entropy | 3.095 | 32.000 | 1.153 | 32.000 |
-| [`shannon_entropy`](#shannon_entropy) | Shannon entropy (bits) | Nonnegative weights p; sum not checked, zero terms omitted | 0.000 | 32.000 | 0.098 | 32.000 |
-| [`superoperator_from_kraus`](#superoperator_from_kraus) | Superoperator (unitless) | d, Kraus blocks; column-stacking vec convention, d² ≤ 64 | 0.000 | 32.000 | 0.469 | 32.000 |
-| [`trace_distance`](#trace_distance) | Trace distance (unitless) | d, Hermitian rho, sigma; half the trace norm of rho − sigma | 0.427 | 32.000 | 0.293 | 32.000 |
-| [`von_neumann_entropy`](#von_neumann_entropy) | von Neumann entropy (bits) | d, Hermitian PSD rho; spectral −sum lambda log2(lambda) | 0.869 | 32.000 | 0.537 | 32.000 |
+- [`apply_kraus`](#apply_kraus): returns Channel output matrix (unitless); inputs d, Kraus blocks, rho; sums K rho K†. f64 error 0.810; f64 bound 32.000; f32 error 0.711; f32 bound 32.000.
+- [`bloch_vector`](#bloch_vector): returns Bloch vector [x, y, z] (unitless); inputs Qubit rho; Pauli coordinates, no normalization. f64 error 0.000; f64 bound 32.000; f32 error 0.000; f32 bound 32.000.
+- [`bures_distance`](#bures_distance): returns Bures distance (unitless); inputs d, rho, sigma; sqrt(Tr rho + Tr sigma − 2 sqrt(F)). f64 error 498203.962; f64 bound 4194304.000; f32 error 7.771; f32 bound 64.000.
+- [`choi_from_kraus`](#choi_from_kraus): returns Choi matrix (unitless); inputs d, Kraus blocks; input factor first, d² ≤ 64. f64 error 0.333; f64 bound 32.000; f32 error 0.541; f32 bound 32.000.
+- [`concurrence`](#concurrence): returns Concurrence (unitless); inputs Two-qubit rho; Wootters formula. f64 error 3.000; f64 bound 32.000; f32 error 1.000; f32 bound 32.000.
+- [`density_from_bloch`](#density_from_bloch): returns Qubit density matrix (unitless); inputs [x, y, z]; (I + xX + yY + zZ)/2, radius unchecked. f64 error 0.000; f64 bound 32.000; f32 error 0.250; f32 bound 32.000.
+- [`density_from_ket`](#density_from_ket): returns Density matrix (unitless); inputs d, ket; outer product, no normalization. f64 error 0.000; f64 bound 32.000; f32 error 0.346; f32 bound 32.000.
+- [`depolarize`](#depolarize): returns Channel output matrix (unitless); inputs d, p, rho; (1 − p)rho + p Tr(rho)I/d. f64 error 0.132; f64 bound 32.000; f32 error 0.154; f32 bound 32.000.
+- [`entanglement_of_formation`](#entanglement_of_formation): returns Entanglement of formation (bits); inputs Two-qubit rho; binary entropy from concurrence. f64 error 3.250; f64 bound 32.000; f32 error 0.831; f32 bound 32.000.
+- [`fidelity`](#fidelity): returns Squared Uhlmann fidelity (unitless); inputs d, rho, sigma; (Tr sqrt(sqrt(rho) sigma sqrt(rho)))². f64 error 8.500; f64 bound 64.000; f32 error 4.119; f32 bound 32.000.
+- [`haar_state`](#haar_state): returns Normalized ket (unitless); inputs d, 2d standard normal samples; no internal RNG. f64 error 0.500; f64 bound 32.000; f32 error 0.324; f32 bound 32.000.
+- [`haar_unitary`](#haar_unitary): returns Unitary matrix (unitless); inputs d, 2d² standard normal samples; two-pass modified Gram-Schmidt. f64 error 1.000; f64 bound 32.000; f32 error 0.818; f32 bound 32.000.
+- [`hermitian_eigen`](#hermitian_eigen): returns Eigenvalues and eigenvectors (input units; unitless); inputs d, Hermitian a; ascending values, eigenvectors in columns. f64 error 1.101; f64 bound 32.000; f32 error 0.849; f32 bound 32.000.
+- [`hermitian_eigenvalues`](#hermitian_eigenvalues): returns Eigenvalues (same units as a); inputs d, Hermitian a; cyclic complex Jacobi, ascending values. f64 error 1.509; f64 bound 32.000; f32 error 1.981; f32 bound 32.000.
+- [`kraus_from_choi`](#kraus_from_choi): returns Kraus blocks and operator count (unitless); inputs d, PSD Choi matrix; d² ≤ 64, eigenvalues above cutoff. f64 error 0.789; f64 bound 32.000; f32 error 0.789; f32 bound 32.000.
+- [`kron`](#kron): returns Kronecker product (product of input units); inputs da, a, db, b; da × db ≤ 64. f64 error 0.000; f64 bound 32.000; f32 error 0.252; f32 bound 32.000.
+- [`log_negativity`](#log_negativity): returns Logarithmic negativity (bits); inputs da, db, Hermitian rho; log2 of partial-transpose trace norm. f64 error 1.443; f64 bound 32.000; f32 error 0.223; f32 bound 32.000.
+- [`negativity`](#negativity): returns Negativity (unitless); inputs da, db, Hermitian rho; sum of negative partial-transpose eigenvalue magnitudes. f64 error 0.500; f64 bound 32.000; f32 error 0.551; f32 bound 32.000.
+- [`partial_trace`](#partial_trace): returns Reduced matrix (same units as rho); inputs da, db, Subsystem, rho; trace out A or B. f64 error 0.000; f64 bound 32.000; f32 error 0.250; f32 bound 32.000.
+- [`partial_transpose`](#partial_transpose): returns Partial transpose (same units as rho); inputs da, db, Subsystem, rho; transpose A or B, Peres criterion. f64 error 0.000; f64 bound 32.000; f32 error 0.000; f32 bound 32.000.
+- [`pauli_expectation`](#pauli_expectation): returns Pauli expectation value (unitless); inputs Pauli string, rho; 1 to 6 qubits, first qubit most significant. f64 error 0.000; f64 bound 32.000; f32 error 0.125; f32 bound 32.000.
+- [`psd_sqrt`](#psd_sqrt): returns PSD square root (square root of input units); inputs d, Hermitian PSD a; spectral square root with cutoff. f64 error 3.000; f64 bound 32.000; f32 error 2.626; f32 bound 32.000.
+- [`ptm_from_kraus`](#ptm_from_kraus): returns Pauli transfer matrix (unitless); inputs n_qubits, Kraus blocks; 1 to 3 qubits, I/X/Y/Z base-4 order. f64 error 0.794; f64 bound 32.000; f32 error 0.450; f32 bound 32.000.
+- [`purity`](#purity): returns Purity Tr(rho²) (unitless); inputs d, Hermitian rho; trace not checked. f64 error 0.250; f64 bound 32.000; f32 error 0.276; f32 bound 32.000.
+- [`qubit_channel_kraus`](#qubit_channel_kraus): returns Kraus blocks and operator count (unitless); inputs QubitChannel, p; flip, damping, or depolarizing channel. f64 error 0.000; f64 bound 32.000; f32 error 0.354; f32 bound 32.000.
+- [`relative_entropy`](#relative_entropy): returns Quantum relative entropy (bits); inputs d, rho, sigma; NoValue outside sigma support. f64 error 9.000; f64 bound 128.000; f32 error 6.250; f32 bound 64.000.
+- [`renyi_entropy`](#renyi_entropy): returns Rényi entropy (bits); inputs d, alpha, rho; alpha > 0, alpha = 1 uses von Neumann entropy. f64 error 3.095; f64 bound 32.000; f32 error 1.153; f32 bound 32.000.
+- [`shannon_entropy`](#shannon_entropy): returns Shannon entropy (bits); inputs Nonnegative weights p; sum not checked, zero terms omitted. f64 error 0.000; f64 bound 32.000; f32 error 0.098; f32 bound 32.000.
+- [`superoperator_from_kraus`](#superoperator_from_kraus): returns Superoperator (unitless); inputs d, Kraus blocks; column-stacking vec convention, d² ≤ 64. f64 error 0.000; f64 bound 32.000; f32 error 0.469; f32 bound 32.000.
+- [`trace_distance`](#trace_distance): returns Trace distance (unitless); inputs d, Hermitian rho, sigma; half the trace norm of rho − sigma. f64 error 0.427; f64 bound 32.000; f32 error 0.293; f32 bound 32.000.
+- [`von_neumann_entropy`](#von_neumann_entropy): returns von Neumann entropy (bits); inputs d, Hermitian PSD rho; spectral −sum lambda log2(lambda). f64 error 0.869; f64 bound 32.000; f32 error 0.537; f32 bound 32.000.
 
 ### `bloch_vector`
 
@@ -146,14 +158,14 @@ A rounded `0.000` does not mean exact agreement.
 - **Call:**
 
 ```rust
-pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error>
+pub fn bloch_vector<T: Float>(
+    rho: &[Complex<T>],
+) -> Result<[T; 3], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `&[Complex<T>]` | none | the density matrix of one qubit, 4 complex numbers, row-major, without units. | All numbers must be finite. The table must be Hermitian. |
+- `rho`: type `&[Complex<T>]`; unit none; the density matrix of one qubit, 4 complex numbers, row-major, without units. Limits: All numbers must be finite. The table must be Hermitian.
 
 - **Result:** `[T; 3]`. Three real numbers (x, y, z), without units. For a normal state each one is between -1 and 1.
 
@@ -186,15 +198,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result<(), Error>
+pub fn density_from_bloch<T: Float>(
+    r: [T; 3],
+    out: &mut [Complex<T>],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `[T; 3]` | none | three finite real numbers (x, y, z), without units. | A normal state has a length of at most 1, but the function does not check this. |
-| `out` | `&mut [Complex<T>]` | none | room for at least 4 complex numbers. | none beyond the type |
+- `r`: type `[T; 3]`; unit none; three finite real numbers (x, y, z), without units. Limits: A normal state has a length of at most 1, but the function does not check this.
+- `out`: type `&mut [Complex<T>]`; unit none; room for at least 4 complex numbers. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The 4 entries of the 2 by 2 density matrix, written into `out`, row-major.
 
@@ -229,15 +242,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn pauli_expectation<T: Float>(paulis: &[Pauli], rho: &[Complex<T>]) -> Result<T, Error>
+pub fn pauli_expectation<T: Float>(
+    paulis: &[Pauli],
+    rho: &[Complex<T>],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `paulis` | `&[Pauli]` | none | a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. | The first letter acts on the first qubit. |
-| `rho` | `&[Complex<T>]` | none | the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. | none beyond the type |
+- `paulis`: type `&[Pauli]`; unit none; a list of 1 to 6 Pauli letters (I, X, Y or Z), one for each qubit. Limits: The first letter acts on the first qubit.
+- `rho`: type `&[Complex<T>]`; unit none; the density matrix, with 2 to the power of the list length on each side, row-major, finite and Hermitian, without units. Limits: none beyond the type.
 
 - **Result:** `T`. One real number, without units. For a normal state it is between -1 and 1.
 
@@ -286,13 +300,11 @@ pub fn apply_kraus<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `kraus` | `&[Complex<T>]` | none | the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the state, `d*d` finite complex numbers. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d*d` entries. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `kraus`: type `&[Complex<T>]`; unit none; the operators, one after the other, each `d` times `d` complex numbers, row-major, finite. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the state, `d*d` finite complex numbers. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d*d` entries. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `d*d` entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The new table, written into `out`, row-major.
 
@@ -348,12 +360,10 @@ pub fn depolarize<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `p` | `T` | none | the share of noise, without units, from 0 to 1. | 0 keeps the state and 1 gives the fully mixed state. |
-| `rho` | `&[Complex<T>]` | none | the state, `d*d` finite complex numbers. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `p`: type `T`; unit none; the share of noise, without units, from 0 to 1. Limits: 0 keeps the state and 1 gives the fully mixed state.
+- `rho`: type `&[Complex<T>]`; unit none; the state, `d*d` finite complex numbers. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d*d` entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The new table, written into `out`, row-major.
 
@@ -403,11 +413,9 @@ pub fn qubit_channel_kraus<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `channel` | `QubitChannel` | none | the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). | none beyond the type |
-| `p` | `T` | none | the strength of the noise, without units, from 0 to 1. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for at least 16 complex numbers. | none beyond the type |
+- `channel`: type `QubitChannel`; unit none; the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). Limits: none beyond the type.
+- `p`: type `T`; unit none; the strength of the noise, without units, from 0 to 1. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for at least 16 complex numbers. Limits: none beyond the type.
 
 - **Result:** `usize`. The number of operators (2 to 4). The operators are written into `out`, each as 4 numbers, row-major.
 
@@ -420,7 +428,12 @@ pub fn qubit_channel_kraus<T: Float>(
 ```rust
 use ricemath_qinfo::{Complex, QubitChannel, qubit_channel_kraus};
 let mut out = [Complex::zero(); 16];
-let count = qubit_channel_kraus(QubitChannel::BitFlip, 0.25_f64, &mut out).unwrap();
+let count = qubit_channel_kraus(
+    QubitChannel::BitFlip,
+    0.25_f64,
+    &mut out,
+)
+.unwrap();
 println!("{count} operators");
 println!("{:?}", out[..8].iter().map(|c| c.re).collect::<Vec<_>>());
 
@@ -453,13 +466,11 @@ pub fn kron<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `da` | `usize` | none | the size of table `a`, from 1. | `da*db` is at most 64. A qubit has size 2. |
-| `a` | `&[Complex<T>]` | any | the first table, `da*da` finite complex numbers, row-major. | none beyond the type |
-| `db` | `usize` | none | the size of table `b`, from 1. | `da*db` is at most 64. |
-| `b` | `&[Complex<T>]` | any | the second table, `db*db` finite complex numbers, row-major. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `(da*db)` squared entries. | none beyond the type |
+- `da`: type `usize`; unit none; the size of table `a`, from 1. Limits: `da*db` is at most 64. A qubit has size 2.
+- `a`: type `&[Complex<T>]`; unit any; the first table, `da*da` finite complex numbers, row-major. Limits: none beyond the type.
+- `db`: type `usize`; unit none; the size of table `b`, from 1. Limits: `da*db` is at most 64.
+- `b`: type `&[Complex<T>]`; unit any; the second table, `db*db` finite complex numbers, row-major. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `(da*db)` squared entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The joint table, written into `out`, row-major. The first system is the most significant.
 
@@ -512,13 +523,11 @@ pub fn partial_trace<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
-| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
-| `keep` | `Subsystem` | none | the part to keep (A or B). | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the joint table, `(da*db)` squared finite complex numbers. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for the kept table. | none beyond the type |
+- `da`: type `usize`; unit none; the size of part A, from 1. Limits: `da*db` is at most 64.
+- `db`: type `usize`; unit none; the size of part B, from 1. Limits: `da*db` is at most 64.
+- `keep`: type `Subsystem`; unit none; the part to keep (A or B). Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the joint table, `(da*db)` squared finite complex numbers. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for the kept table. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The table of the kept part, written into `out`, row-major.
 
@@ -555,15 +564,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn concurrence<T: Float>(
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `&[Complex<T>]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least 64 entries. | none beyond the type |
+- `rho`: type `&[Complex<T>]`; unit none; the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least 64 entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link.
 
@@ -609,10 +619,8 @@ pub fn entanglement_of_formation<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `&[Complex<T>]` | none | the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least 64 entries. | none beyond the type |
+- `rho`: type `&[Complex<T>]`; unit none; the density matrix of two qubits, 16 complex numbers, row-major, finite and Hermitian, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least 64 entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number from 0 to 1, in bits.
 
@@ -660,12 +668,10 @@ pub fn bures_distance<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
-| `sigma` | `&[Complex<T>]` | none | two density matrices, finite, Hermitian and positive semidefinite, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `4*d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the first table, `d*d` complex numbers, row-major. Limits: Same rules as `sigma`.
+- `sigma`: type `&[Complex<T>]`; unit none; two density matrices, finite, Hermitian and positive semidefinite, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `4*d*d` entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number from 0 to the square root of 2. 0 means that the states are equal.
 
@@ -721,12 +727,10 @@ pub fn fidelity<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
-| `sigma` | `&[Complex<T>]` | none | two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `4*d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the first table, `d*d` complex numbers, row-major. Limits: Same rules as `sigma`.
+- `sigma`: type `&[Complex<T>]`; unit none; two density matrices, `d*d` complex numbers each, finite, Hermitian and positive semidefinite, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `4*d*d` entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number from 0 to 1. 1 means that the states are equal.
 
@@ -782,12 +786,10 @@ pub fn trace_distance<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
-| `sigma` | `&[Complex<T>]` | none | two Hermitian tables, `d*d` finite complex numbers each, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `2*d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the first table, `d*d` complex numbers, row-major. Limits: Same rules as `sigma`.
+- `sigma`: type `&[Complex<T>]`; unit none; two Hermitian tables, `d*d` finite complex numbers each, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `2*d*d` entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number from 0 to 1 for states. 0 means that the states are equal.
 
@@ -844,13 +846,11 @@ pub fn hermitian_eigen<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the size, from 1 to 64. | none beyond the type |
-| `a` | `&[Complex<T>]` | none | the Hermitian table, `d*d` finite complex numbers. | none beyond the type |
-| `values` | `&mut [T]` | none | room for `d` real numbers. | none beyond the type |
-| `vectors` | `&mut [Complex<T>]` | none | room for `d*d` entries. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the size, from 1 to 64. Limits: none beyond the type.
+- `a`: type `&[Complex<T>]`; unit none; the Hermitian table, `d*d` finite complex numbers. Limits: none beyond the type.
+- `values`: type `&mut [T]`; unit none; room for `d` real numbers. Limits: none beyond the type.
+- `vectors`: type `&mut [Complex<T>]`; unit none; room for `d*d` entries. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `d*d` entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`.
 
@@ -902,12 +902,10 @@ pub fn hermitian_eigenvalues<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the size, from 1 to 64. | none beyond the type |
-| `a` | `&[Complex<T>]` | none | the Hermitian table, `d*d` finite complex numbers, row-major. | none beyond the type |
-| `values` | `&mut [T]` | none | room for `d` real numbers. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the size, from 1 to 64. Limits: none beyond the type.
+- `a`: type `&[Complex<T>]`; unit none; the Hermitian table, `d*d` finite complex numbers, row-major. Limits: none beyond the type.
+- `values`: type `&mut [T]`; unit none; room for `d` real numbers. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `d*d` entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`.
 
@@ -958,12 +956,10 @@ pub fn psd_sqrt<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the size, from 1 to 64. | none beyond the type |
-| `a` | `&[Complex<T>]` | none | the Hermitian table, `d*d` finite complex numbers, positive semidefinite. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d*d` entries. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `2*d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the size, from 1 to 64. Limits: none beyond the type.
+- `a`: type `&[Complex<T>]`; unit none; the Hermitian table, `d*d` finite complex numbers, positive semidefinite. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d*d` entries. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `2*d*d` entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The square root table, written into `out`, row-major. Multiplied by itself, it gives `a`.
 
@@ -1014,12 +1010,10 @@ pub fn relative_entropy<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the size, from 1 to 64. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the first table, `d*d` complex numbers, row-major. | Same rules as `sigma`. |
-| `sigma` | `&[Complex<T>]` | none | two density matrices, `d*d` finite complex numbers each, Hermitian, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `3*d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the size, from 1 to 64. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the first table, `d*d` complex numbers, row-major. Limits: Same rules as `sigma`.
+- `sigma`: type `&[Complex<T>]`; unit none; two density matrices, `d*d` finite complex numbers each, Hermitian, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `3*d*d` entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none.
 
@@ -1075,12 +1069,10 @@ pub fn renyi_entropy<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the size, from 1 to 64. | none beyond the type |
-| `alpha` | `T` | none | the setting, finite and more than 0, without units. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the density matrix, `d*d` finite complex numbers, Hermitian. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the size, from 1 to 64. Limits: none beyond the type.
+- `alpha`: type `T`; unit none; the setting, finite and more than 0, without units. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the density matrix, `d*d` finite complex numbers, Hermitian. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `d*d` entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy.
 
@@ -1125,9 +1117,7 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `&[T]` | none | a list of chances, finite, not negative, without units. | The list must not be empty. They should add up to 1, but the function does not check this. |
+- `p`: type `&[T]`; unit none; a list of chances, finite, not negative, without units. Limits: The list must not be empty. They should add up to 1, but the function does not check this.
 
 - **Result:** `T`. One real number, 0 or more, in bits.
 
@@ -1168,11 +1158,9 @@ pub fn von_neumann_entropy<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the size, from 1 to 64. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the size, from 1 to 64. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the density matrix, `d*d` finite complex numbers, Hermitian, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `d*d` entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number, 0 or more, in bits.
 
@@ -1212,16 +1200,18 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error>
+pub fn haar_state<T: Float>(
+    d: usize,
+    normals: &[T],
+    out: &mut [Complex<T>],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `normals` | `&[T]` | none | exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d` complex numbers. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `normals`: type `&[T]`; unit none; exactly `2*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d` complex numbers. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). A ket of length 1, written into `out`.
 
@@ -1265,11 +1255,9 @@ pub fn haar_unitary<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `normals` | `&[T]` | none | exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d*d` complex numbers. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `normals`: type `&[T]`; unit none; exactly `2*d*d` finite random numbers from the standard normal distribution (mean 0, spread 1), without units. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d*d` complex numbers. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). A unitary table, written into `out`, row-major.
 
@@ -1314,12 +1302,10 @@ pub fn log_negativity<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
-| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
-| `rho` | `&[Complex<T>]` | none | the joint density matrix, `(da*db)` squared complex numbers, row-major, finite and Hermitian. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `2*(da*db)` squared entries. | none beyond the type |
+- `da`: type `usize`; unit none; the size of part A, from 1. Limits: `da*db` is at most 64.
+- `db`: type `usize`; unit none; the size of part B, from 1. Limits: `da*db` is at most 64.
+- `rho`: type `&[Complex<T>]`; unit none; the joint density matrix, `(da*db)` squared complex numbers, row-major, finite and Hermitian. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `2*(da*db)` squared entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number, 0 or more, in bits.
 
@@ -1367,12 +1353,10 @@ pub fn negativity<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
-| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
-| `rho` | `&[Complex<T>]` | none | the joint density matrix, finite and Hermitian, without units. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of at least `2*(da*db)` squared entries. | none beyond the type |
+- `da`: type `usize`; unit none; the size of part A, from 1. Limits: `da*db` is at most 64.
+- `db`: type `usize`; unit none; the size of part B, from 1. Limits: `da*db` is at most 64.
+- `rho`: type `&[Complex<T>]`; unit none; the joint density matrix, finite and Hermitian, without units. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of at least `2*(da*db)` squared entries. Limits: none beyond the type.
 
 - **Result:** `T`. One real number, 0 or more, without units. 0 means that the test finds no entanglement.
 
@@ -1421,13 +1405,11 @@ pub fn partial_transpose<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `da` | `usize` | none | the size of part A, from 1. | `da*db` is at most 64. |
-| `db` | `usize` | none | the size of part B, from 1. | `da*db` is at most 64. |
-| `which` | `Subsystem` | none | the part to flip (A or B). | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the joint table, `(da*db)` squared finite complex numbers. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for the same number of entries. | none beyond the type |
+- `da`: type `usize`; unit none; the size of part A, from 1. Limits: `da*db` is at most 64.
+- `db`: type `usize`; unit none; the size of part B, from 1. Limits: `da*db` is at most 64.
+- `which`: type `Subsystem`; unit none; the part to flip (A or B). Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the joint table, `(da*db)` squared finite complex numbers. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for the same number of entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The flipped table, written into `out`, row-major.
 
@@ -1473,11 +1455,9 @@ pub fn choi_from_kraus<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 8 (`d*d` at most 64). | none beyond the type |
-| `kraus` | `&[Complex<T>]` | none | the operators, each `d*d` finite complex numbers, row-major. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d` to the fourth power entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 8 (`d*d` at most 64). Limits: none beyond the type.
+- `kraus`: type `&[Complex<T>]`; unit none; the operators, each `d*d` finite complex numbers, row-major. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d` to the fourth power entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The Choi matrix, written into `out`, row-major. It is not divided by `d`.
 
@@ -1526,12 +1506,10 @@ pub fn kraus_from_choi<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 8 (`d*d` at most 64). | none beyond the type |
-| `choi` | `&[Complex<T>]` | none | the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d` to the fourth power entries. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of twice that size. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 8 (`d*d` at most 64). Limits: none beyond the type.
+- `choi`: type `&[Complex<T>]`; unit none; the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d` to the fourth power entries. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of twice that size. Limits: none beyond the type.
 
 - **Result:** `usize`. The number of operators, and the operators in `out`. The operators are not unique.
 
@@ -1584,12 +1562,10 @@ pub fn ptm_from_kraus<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n_qubits` | `usize` | bits | the number of qubits, from 1 to 3. | none beyond the type |
-| `kraus` | `&[Complex<T>]` | none | the operators, each `2^n` by `2^n` finite complex numbers. | none beyond the type |
-| `out` | `&mut [T]` | bits | room for `d` to the fourth power real numbers, with `d` = 2 to the power `n_qubits`. | none beyond the type |
-| `work` | `&mut [Complex<T>]` | none | work space of `3*d*d` entries. | none beyond the type |
+- `n_qubits`: type `usize`; unit bits; the number of qubits, from 1 to 3. Limits: none beyond the type.
+- `kraus`: type `&[Complex<T>]`; unit none; the operators, each `2^n` by `2^n` finite complex numbers. Limits: none beyond the type.
+- `out`: type `&mut [T]`; unit bits; room for `d` to the fourth power real numbers, with `d` = 2 to the power `n_qubits`. Limits: none beyond the type.
+- `work`: type `&mut [Complex<T>]`; unit none; work space of `3*d*d` entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The real table, written into `out`, row-major.
 
@@ -1638,11 +1614,9 @@ pub fn superoperator_from_kraus<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 8 (`d*d` at most 64). | none beyond the type |
-| `kraus` | `&[Complex<T>]` | none | the operators, each `d*d` finite complex numbers, row-major. | none beyond the type |
-| `out` | `&mut [Complex<T>]` | none | room for `d` to the fourth power entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 8 (`d*d` at most 64). Limits: none beyond the type.
+- `kraus`: type `&[Complex<T>]`; unit none; the operators, each `d*d` finite complex numbers, row-major. Limits: none beyond the type.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d` to the fourth power entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The table, written into `out`, row-major. It works on a state that is stored column by column.
 
@@ -1690,11 +1664,9 @@ pub fn density_from_ket<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `ket` | `&[Complex<T>]` | none | exactly `d` finite complex numbers, without units. | Make the length 1 first if you want trace 1. |
-| `out` | `&mut [Complex<T>]` | none | room for `d*d` entries. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `ket`: type `&[Complex<T>]`; unit none; exactly `d` finite complex numbers, without units. Limits: Make the length 1 first if you want trace 1.
+- `out`: type `&mut [Complex<T>]`; unit none; room for `d*d` entries. Limits: none beyond the type.
 
 - **Result:** Nothing (`()`). The density matrix, written into `out`, row-major.
 
@@ -1728,15 +1700,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn purity<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>
+pub fn purity<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | none | the dimension, from 1 to 64. | none beyond the type |
-| `rho` | `&[Complex<T>]` | none | the density matrix, `d*d` finite complex numbers, Hermitian, without units. | none beyond the type |
+- `d`: type `usize`; unit none; the dimension, from 1 to 64. Limits: none beyond the type.
+- `rho`: type `&[Complex<T>]`; unit none; the density matrix, `d*d` finite complex numbers, Hermitian, without units. Limits: none beyond the type.
 
 - **Result:** `T`. One real number. For a normal state it is from 1 divided by `d` up to 1.
 

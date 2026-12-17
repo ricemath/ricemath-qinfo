@@ -86,3 +86,28 @@ fn readme_has_release_notes_footer_and_no_progress_table() {
     assert!(!README.contains("Status:"));
     assert!(!README.contains("not yet published"));
 }
+
+#[test]
+fn readme_tables_have_at_most_three_columns() {
+    // Given the README, when its table lines are counted, then no table has four or more columns.
+    let mut fenced = false;
+    for line in README.lines() {
+        fenced ^= line.starts_with("```");
+        if !fenced && line.starts_with('|') {
+            assert!(line.matches('|').count() <= 4, "wide table: {line}");
+        }
+    }
+}
+
+#[test]
+fn readme_rust_code_lines_fit_a_narrow_column() {
+    // Given each Rust block of the README, when measured, then no line exceeds 72 characters.
+    let mut rust = false;
+    for line in README.lines() {
+        if line.starts_with("```") {
+            rust = line == "```rust";
+        } else if rust {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        }
+    }
+}

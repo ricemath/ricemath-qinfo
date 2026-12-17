@@ -53,7 +53,18 @@
 //! # Ok::<(), ricemath_qinfo::Error>(())
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 mod complex;
 mod error;
@@ -115,17 +126,16 @@ mod tests {
             let row = readme
                 .lines()
                 .find(|row| {
-                    row.split('|').nth(1).map(|cell| {
-                        cell.trim()
-                            .trim_start_matches('[')
-                            .split(']')
-                            .next()
-                            .unwrap_or_default()
-                            .trim_matches('`')
-                    }) == Some(name)
+                    row.strip_prefix("- [`")
+                        .and_then(|rest| rest.strip_prefix(name))
+                        .is_some_and(|rest| rest.starts_with("`](#"))
                 })
                 .ok_or("missing README function")?;
-            let mut cells = row.split('|').skip(4).map(str::trim);
+            let (_, numbers) = row.split_once(" f64 error ").ok_or("README numbers")?;
+            let numbers = numbers.strip_suffix('.').ok_or("README full stop")?;
+            let mut cells = numbers
+                .split("; ")
+                .filter_map(|part| part.rsplit(' ').next());
             let (narrow, wide) = values.split_once("\"f64\": ").ok_or("report precision")?;
             for precision in [wide, narrow] {
                 for key in ["\"worst\": ", "\"k\": "] {
@@ -142,7 +152,7 @@ mod tests {
         assert_eq!(
             readme
                 .lines()
-                .filter(|line| line.starts_with("| [`"))
+                .filter(|line| line.starts_with("- [`"))
                 .count(),
             31
         );
