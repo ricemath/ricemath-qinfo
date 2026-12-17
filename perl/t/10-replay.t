@@ -2,6 +2,7 @@
 use strict;
 use warnings;
 use Test2::V0;
+use Carp qw(croak);
 use FindBin ();
 use lib "$FindBin::Bin/lib";
 use Replay qw(read_results call_row names);
@@ -13,7 +14,7 @@ eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
     my $have  = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
     my $error = $@;
     if ( !$have ) {
-        die $error if !( ref $error && $error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
+        croak $error if !( ref $error && $error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
         skip_all( 'C library not found: set RICEMATH_QINFO_LIB to the path of libricemath_qinfo_capi '
                 . '(get it from https://github.com/ricemath/ricemath-qinfo/releases)' );
     }

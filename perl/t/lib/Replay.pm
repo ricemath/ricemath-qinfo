@@ -3,6 +3,7 @@ package Replay;
 use strict;
 use warnings;
 use Exporter 'import';
+use Carp qw(croak);
 use Math::RiceMath::Qinfo ();
 
 our @EXPORT_OK = qw(double_bits single_bits real_from_hex real_hex read_results call_row names);
@@ -18,16 +19,16 @@ sub real_hex { my ($x) = @_; return sprintf '%016x', double_bits($x) }
 # Reads the result file: the rows (array of array refs of the nine fields) and the END count.
 sub read_results {
     my ($path) = @_;
-    open my $fh, '<', $path or die "cannot open $path: $!\n";
+    open my $fh, '<', $path or croak "cannot open $path: $!\n";
     my @lines = <$fh>;
-    close $fh or die "cannot close $path: $!\n";
+    close $fh or croak "cannot close $path: $!\n";
     my ( @rows, $end );
     for my $line (@lines) {
         chomp $line;
         if ( $line =~ m{\AEND\s+(\d+)\z}msx ) { $end = $1; next }
-        die "row after END: $line\n" if defined $end;
+        croak "row after END: $line\n" if defined $end;
         my @field = split /\t/msx, $line, -1;
-        die "bad line: $line\n" if @field != 9 || $field[0] ne 'R';
+        croak "bad line: $line\n" if @field != 9 || $field[0] ne 'R';
         push @rows, \@field;
     }
     return ( \@rows, $end );
