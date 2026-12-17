@@ -2,7 +2,7 @@ Package: ricemathqinfo
 Type: Package
 Title: Quantum Information Functions from the RiceMath Library
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph"))
 Description: Entropies, distances, entanglement measures, quantum channels and
     Haar-random states for density matrices. It calls the RiceMath qinfo C library.
 License: MIT + file LICENSE
