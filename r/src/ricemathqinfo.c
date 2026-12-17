@@ -1,0 +1,253 @@
+/* .Call entry of the R package: one dispatcher over the C library of capi/. */
+#include <R.h>
+#include <Rinternals.h>
+#include <R_ext/Rdynload.h>
+#include <string.h>
+#include "ricemath_qinfo.h"
+
+#define CP(p) ((rm_qinfo_complex *)(p))
+#define CK(p) ((const rm_qinfo_complex *)(p))
+#define MAXBUF ((size_t)1 << 26)
+
+static size_t cap(size_t n) { return n > MAXBUF ? MAXBUF : n; }
+
+static double *zeros(size_t n) {
+  n = cap(n);
+  double *p = (double *)R_alloc(n ? n : 1, sizeof(double));
+  memset(p, 0, (n ? n : 1) * sizeof(double));
+  return p;
+}
+
+typedef struct {
+  const char *name;
+  const double *iv;
+  size_t ni;
+  const double *a;
+  size_t na;
+  double *out;
+  size_t nout;
+  rm_qinfo_error_detail det;
+} call_t;
+
+typedef int32_t (*pair_fn)(size_t, const rm_qinfo_complex *, size_t, const rm_qinfo_complex *,
+                           size_t, rm_qinfo_complex *, size_t, double *, rm_qinfo_error_detail *);
+
+static double arg_i(const call_t *c, size_t k) { return k < c->ni ? c->iv[k] : 0.0; }
+static size_t arg_u(const call_t *c, size_t k) {
+  double x = arg_i(c, k);
+  return x < 0 ? (size_t)-1 : (size_t)x;
+}
+static size_t split(const call_t *c, size_t first) { return first < c->na ? first : c->na; }
+
+/* Runs the function of c->name; gives the status, or -1 for an unknown name. */
+static int32_t dispatch(call_t *c) {
+  const char *n = c->name;
+  rm_qinfo_error_detail *e = &c->det;
+  const double *a = c->a;
+  size_t na = c->na, d = arg_u(c, 0), dd = cap(d * d), db = arg_u(c, 1);
+  int32_t st = 0;
+  double *o;
+  if (!strcmp(n, "hermitian_eigenvalues")) {
+    o = zeros(d);
+    st = rm_qinfo_hermitian_eigenvalues(d, CK(a), na / 2, o, d, CP(zeros(2 * dd)), dd, e);
+    c->out = o;
+    c->nout = cap(d);
+  } else if (!strcmp(n, "hermitian_eigen")) {
+    o = zeros(d + 2 * dd);
+    st = rm_qinfo_hermitian_eigen(d, CK(a), na / 2, o, d, CP(o + cap(d)), dd,
+                                  CP(zeros(2 * dd)), dd, e);
+    c->out = o;
+    c->nout = cap(d) + 2 * dd;
+  } else if (!strcmp(n, "psd_sqrt")) {
+    o = zeros(2 * dd);
+    st = rm_qinfo_psd_sqrt(d, CK(a), na / 2, CP(o), dd, CP(zeros(4 * dd)), 2 * dd, e);
+    c->out = o;
+    c->nout = 2 * dd;
+  } else if (!strcmp(n, "density_from_ket")) {
+    o = zeros(2 * dd);
+    st = rm_qinfo_density_from_ket(d, CK(a), na / 2, CP(o), dd, e);
+    c->out = o;
+    c->nout = 2 * dd;
+  } else if (!strcmp(n, "purity")) {
+    o = zeros(1);
+    st = rm_qinfo_purity(d, CK(a), na / 2, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "kron")) {
+    size_t k = split(c, 2 * dd), m = cap(d * db) * cap(d * db);
+    m = cap(m);
+    o = zeros(2 * m);
+    st = rm_qinfo_kron(d, CK(a), k / 2, db, CK(a + k), (na - k) / 2, CP(o), m, e);
+    c->out = o;
+    c->nout = 2 * m;
+  } else if (!strcmp(n, "partial_trace")) {
+    size_t k = arg_i(c, 2) != 0 ? db : d, m = cap(cap(k) * cap(k));
+    o = zeros(2 * m);
+    st = rm_qinfo_partial_trace(d, db, (int32_t)arg_i(c, 2), CK(a), na / 2, CP(o), m, e);
+    c->out = o;
+    c->nout = 2 * m;
+  } else if (!strcmp(n, "partial_transpose")) {
+    size_t m = cap(cap(d * db) * cap(d * db));
+    o = zeros(2 * m);
+    st = rm_qinfo_partial_transpose(d, db, (int32_t)arg_i(c, 2), CK(a), na / 2, CP(o), m, e);
+    c->out = o;
+    c->nout = 2 * m;
+  } else if (!strcmp(n, "negativity") || !strcmp(n, "log_negativity")) {
+    size_t m = cap(cap(d * db) * cap(d * db));
+    o = zeros(1);
+    st = (n[0] == 'n' ? rm_qinfo_negativity : rm_qinfo_log_negativity)(
+        d, db, CK(a), na / 2, CP(zeros(4 * m)), 2 * m, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "shannon_entropy")) {
+    o = zeros(1);
+    st = rm_qinfo_shannon_entropy(a, na, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "concurrence") || !strcmp(n, "entanglement_of_formation")) {
+    o = zeros(1);
+    st = (n[0] == 'c' ? rm_qinfo_concurrence : rm_qinfo_entanglement_of_formation)(
+        CK(a), na / 2, CP(zeros(128)), 64, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "bloch_vector")) {
+    o = zeros(3);
+    st = rm_qinfo_bloch_vector(CK(a), na / 2, o, e);
+    c->out = o;
+    c->nout = 3;
+  } else if (!strcmp(n, "density_from_bloch")) {
+    o = zeros(8);
+    st = rm_qinfo_density_from_bloch(a, CP(o), 4, e);
+    c->out = o;
+    c->nout = 8;
+  } else if (!strcmp(n, "pauli_expectation")) {
+    int32_t *p = (int32_t *)R_alloc(c->ni ? c->ni : 1, sizeof(int32_t));
+    for (size_t i = 0; i < c->ni; i++) p[i] = (int32_t)c->iv[i];
+    o = zeros(1);
+    st = rm_qinfo_pauli_expectation(p, c->ni, CK(a), na / 2, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "von_neumann_entropy")) {
+    o = zeros(1);
+    st = rm_qinfo_von_neumann_entropy(d, CK(a), na / 2, CP(zeros(8 * dd)), 4 * dd, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "renyi_entropy")) {
+    size_t k = split(c, 1);
+    o = zeros(1);
+    st = rm_qinfo_renyi_entropy(d, k ? a[0] : 0.0, CK(a + k), (na - k) / 2,
+                                CP(zeros(8 * dd)), 4 * dd, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "relative_entropy") || !strcmp(n, "fidelity") ||
+             !strcmp(n, "trace_distance") || !strcmp(n, "bures_distance")) {
+    size_t k = split(c, 2 * dd);
+    pair_fn f = n[0] == 'r'   ? rm_qinfo_relative_entropy
+                : n[0] == 'f' ? rm_qinfo_fidelity
+                : n[0] == 't' ? rm_qinfo_trace_distance
+                              : rm_qinfo_bures_distance;
+    o = zeros(1);
+    st = f(d, CK(a), k / 2, CK(a + k), (na - k) / 2, CP(zeros(8 * dd)), 4 * dd, o, e);
+    c->out = o;
+    c->nout = 1;
+  } else if (!strcmp(n, "qubit_channel_kraus")) {
+    size_t count = 0;
+    o = zeros(33);
+    st = rm_qinfo_qubit_channel_kraus((int32_t)arg_i(c, 0), na ? a[0] : 0.0, CP(o + 1), 16,
+                                      &count, e);
+    if (count > 4) count = 4;
+    o[0] = (double)count;
+    c->out = o;
+    c->nout = 1 + 8 * count;
+  } else if (!strcmp(n, "apply_kraus")) {
+    size_t k = split(c, na > 2 * dd ? na - 2 * dd : 0);
+    o = zeros(2 * dd);
+    st = rm_qinfo_apply_kraus(d, CK(a), k / 2, CK(a + k), (na - k) / 2, CP(o), dd,
+                              CP(zeros(2 * dd)), dd, e);
+    c->out = o;
+    c->nout = 2 * dd;
+  } else if (!strcmp(n, "depolarize")) {
+    size_t k = split(c, 1);
+    o = zeros(2 * dd);
+    st = rm_qinfo_depolarize(d, k ? a[0] : 0.0, CK(a + k), (na - k) / 2, CP(o), dd, e);
+    c->out = o;
+    c->nout = 2 * dd;
+  } else if (!strcmp(n, "choi_from_kraus") || !strcmp(n, "superoperator_from_kraus")) {
+    size_t m = cap(dd * dd);
+    o = zeros(2 * m);
+    st = (n[0] == 'c' ? rm_qinfo_choi_from_kraus : rm_qinfo_superoperator_from_kraus)(
+        d, CK(a), na / 2, CP(o), m, e);
+    c->out = o;
+    c->nout = 2 * m;
+  } else if (!strcmp(n, "ptm_from_kraus")) {
+    size_t dim = d < 8 ? ((size_t)1 << d) : 1, m = dim * dim * dim * dim;
+    o = zeros(m);
+    st = rm_qinfo_ptm_from_kraus(d, CK(a), na / 2, o, m, CP(zeros(6 * dim * dim)),
+                                 3 * dim * dim, e);
+    c->out = o;
+    c->nout = m;
+  } else if (!strcmp(n, "kraus_from_choi")) {
+    size_t size = cap(dd * dd), count = 0;
+    o = zeros(1 + 2 * size);
+    st = rm_qinfo_kraus_from_choi(d, CK(a), na / 2, CP(o + 1), size, CP(zeros(4 * size)),
+                                  2 * size, &count, e);
+    if (dd && count * dd > size) count = size / dd;
+    o[0] = (double)count;
+    c->out = o;
+    c->nout = 1 + 2 * count * dd;
+  } else if (!strcmp(n, "haar_state")) {
+    o = zeros(2 * d);
+    st = rm_qinfo_haar_state(d, a, na, CP(o), cap(d), e);
+    c->out = o;
+    c->nout = 2 * cap(d);
+  } else if (!strcmp(n, "haar_unitary")) {
+    o = zeros(2 * dd);
+    st = rm_qinfo_haar_unitary(d, a, na, CP(o), dd, e);
+    c->out = o;
+    c->nout = 2 * dd;
+  } else {
+    return -1;
+  }
+  return st;
+}
+
+/* rq_call(name, ints, reals): list(status, field, reason, values). A library error never stops R. */
+SEXP rq_call(SEXP name, SEXP ints, SEXP reals) {
+  if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(ints) != REALSXP ||
+      TYPEOF(reals) != REALSXP)
+    Rf_error("rq_call: bad argument types");
+  call_t c;
+  memset(&c, 0, sizeof c);
+  c.name = CHAR(STRING_ELT(name, 0));
+  c.iv = REAL(ints);
+  c.ni = (size_t)XLENGTH(ints);
+  c.a = REAL(reals);
+  c.na = (size_t)XLENGTH(reals);
+  int32_t st = dispatch(&c);
+  SEXP res = PROTECT(Rf_allocVector(VECSXP, 4));
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 4));
+  const char *labels[4] = {"status", "field", "reason", "values"};
+  for (int i = 0; i < 4; i++) SET_STRING_ELT(names, i, Rf_mkChar(labels[i]));
+  Rf_setAttrib(res, R_NamesSymbol, names);
+  SET_VECTOR_ELT(res, 0, Rf_ScalarInteger(st));
+  c.det.field[sizeof c.det.field - 1] = 0;
+  c.det.reason[sizeof c.det.reason - 1] = 0;
+  SET_VECTOR_ELT(res, 1, Rf_mkString(c.det.field));
+  SET_VECTOR_ELT(res, 2, Rf_mkString(c.det.reason));
+  size_t m = st == 0 ? c.nout : 0;
+  SEXP v = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)m));
+  if (m) memcpy(REAL(v), c.out, m * sizeof(double));
+  SET_VECTOR_ELT(res, 3, v);
+  UNPROTECT(3);
+  return res;
+}
+
+static const R_CallMethodDef call_table[] = {
+    {"rq_call", (DL_FUNC)&rq_call, 3},
+    {NULL, NULL, 0},
+};
+
+void R_init_ricemathqinfo(DllInfo *dll) {
+  R_registerRoutines(dll, NULL, call_table, NULL, NULL);
+  R_useDynamicSymbols(dll, FALSE);
+}
