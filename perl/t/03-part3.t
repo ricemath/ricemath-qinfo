@@ -7,6 +7,17 @@ use Math::RiceMath::Qinfo ();
 
 eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
 
+# Given no C library, when this file runs, then it is skipped and the reason names the variable.
+{
+    my $have  = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
+    my $error = $@;
+    if ( !$have ) {
+        die $error if !( ref $error && $error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
+        skip_all( 'C library not found: set RICEMATH_QINFO_LIB to the path of libricemath_qinfo_capi '
+                . '(get it from https://github.com/ricemath/ricemath-qinfo/releases)' );
+    }
+}
+
 # Given valid inputs, each function in this row returns the Rust bits below.
 # Given an invalid dimension, each module throws its C detail in both precisions.
 # The cases are in the DATA section, one for each tab separated line:
