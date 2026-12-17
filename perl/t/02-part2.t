@@ -7,6 +7,19 @@ use Math::RiceMath::Qinfo ();
 
 eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
 
+# Given no C library, when this file runs, then it is skipped and the reason names the variable.
+{
+    my $have  = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
+    my $error = $@;
+    if ( !$have ) {
+        croak $error
+            if !( ref $error && $error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
+        skip_all(
+            'C library not found: set RICEMATH_QINFO_LIB to the path of libricemath_qinfo_capi '
+                . '(get it from https://github.com/ricemath/ricemath-qinfo/releases)' );
+    }
+}
+
 # The cases are in the DATA section, one for each tab separated line:
 # name, result letter, arguments, bits for double, bits for float, number of output arrays.
 # The bits come from one run of the Rust core function with the same inputs (the float bits from the
