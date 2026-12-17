@@ -3084,3 +3084,21 @@ Found 44 errors.
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/qinfo	3.088s
+ok  	ricemath.com/qinfo/cgo	1.473s
+?   	ricemath.com/qinfo/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/qinfo	0.010s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/qinfo/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkBlochVectorGo-88               	       1	     17179 ns/op
+BenchmarkBlochVectorCgo-88              	       1	     35613 ns/op
+BenchmarkSuperoperatorFromChoiGo-88     	       1	      2394 ns/op
+BenchmarkSuperoperatorFromChoiCgo-88    	       1	     36836 ns/op
+PASS
+ok  	ricemath.com/qinfo/cgo	0.031s
+?   	ricemath.com/qinfo/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
