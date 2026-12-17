@@ -12,8 +12,10 @@ eval { require FFI::Platypus; 1 } or skip_all('FFI::Platypus is not installed');
     my $have  = eval { Math::RiceMath::Qinfo::FFI::library_path(); 1 };
     my $error = $@;
     if ( !$have ) {
-        croak $error if !( ref $error && $error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
-        skip_all( 'C library not found: set RICEMATH_QINFO_LIB to the path of libricemath_qinfo_capi '
+        croak $error
+            if !( ref $error && $error->isa('Math::RiceMath::Qinfo::Error::LibraryNotFound') );
+        skip_all(
+            'C library not found: set RICEMATH_QINFO_LIB to the path of libricemath_qinfo_capi '
                 . '(get it from https://github.com/ricemath/ricemath-qinfo/releases)' );
     }
 }
