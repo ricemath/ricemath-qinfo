@@ -1352,3 +1352,18 @@ all doctests ran in 0.45s; merged doctests compilation took 0.37s
 
 == batch benchmark document and README checks
     Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.09s
+     Running benches/batch.rs (target/debug/build/ricemath-qinfo/61a3dc151e8fa431/out/batch-61a3dc151e8fa431)
+
+running 4 tests
+test measurements ... ignored, timing run: use --release --ignored --nocapture
+test readme_explains_simd ... ok
+test benchmark_table_is_complete ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+== SIMD: AVX2 and forced scalar, plus no_std fallback
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+   Compiling ricemath-qinfo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work)
