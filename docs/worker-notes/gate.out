@@ -1154,3 +1154,214 @@ test renyi_near_one_f32 ... ok
 test d5_binding_names_listed_in_report ... ok
 test shannon_errors ... ok
 test zero_and_negative_zero_inputs ... ok
+test slice_lengths_and_counts ... ok
+test d5_named_probes_reduce_entries ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-qinfo-capi/307d67755254ddda/out/ricemath_qinfo_capi-307d67755254ddda)
+
+running 26 tests
+test mutant_regressions::empty_interior_ranges_do_not_overlap ... ok
+test mutant_regressions::detail_text_uses_exact_field_and_reason_capacities ... ok
+test mutant_regressions::entry_sizes_match_pointer_types ... ok
+test tests::composite_f32::composite_errors ... ok
+test tests::composite_f64::composite_errors ... ok
+test tests::converters ... ok
+test tests::detail_layout ... ok
+test tests::exported_signatures ... ok
+test tests::composite_f64::composite_bits ... ok
+test tests::f32s::bits_equal_core ... ok
+test tests::f32s::codes ... ok
+test tests::f64s::bits_equal_core ... ok
+test mutant_regressions::byte_length_limit_is_inclusive_and_multiplication_is_checked ... ok
+test mutant_regressions::copied_text_truncates_at_utf8_boundary ... ok
+test tests::f32s::details ... ok
+test tests::composite_f32::composite_bits ... ok
+test tests::fault_codes ... ok
+test mutant_regressions::detail_text_preserves_utf8_at_both_capacity_boundaries ... ok
+test mutant_regressions::copied_text_reserves_exactly_one_nul ... ok
+test tests::kinds_and_names ... ok
+test tests::f64s::details ... ok
+test tests::f64s::codes ... ok
+test tests::layout ... ok
+test tests::panic_fills_detail ... ok
+test tests::text_copy ... ok
+test tests::threads_have_own_details ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-qinfo-capi/4da8ca5024e06886/out/c_release_workflow-4da8ca5024e06886)
+
+running 4 tests
+test workflow_fails_with_unpinned_action ... ok
+test workflow_passes ... ok
+test workflow_fails_without_push_gate ... ok
+test docs_have_prebuilt_section ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_precheck_error.rs (target/debug/build/ricemath-qinfo-capi/130329772b99c61b/out/mutants_1_precheck_error-130329772b99c61b)
+
+running 8 tests
+test adjacent_buffers_match_core_output_bits ... ok
+test detail_text_is_nul_terminated ... ok
+test kind_is_code_masked_to_low_byte ... ok
+test real_overlap_is_found ... ok
+test kind_names_are_exact ... ok
+test zero_length_f32_buffers_preserve_output_bits ... ok
+test zero_length_input_inside_out_is_no_overlap ... ok
+test zero_length_out_inside_other_buffer_is_no_overlap ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-qinfo-capi/3b1b20e5c31e588c/out/page_examples-3b1b20e5c31e588c)
+
+running 2 tests
+test page_example_reader_finds_pairs ... ok
+test page_examples_print_what_the_page_shows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.91s
+
+     Running tests/replay.rs (target/debug/build/ricemath-qinfo-capi/0d7453410010e5aa/out/replay-0d7453410010e5aa)
+
+running 2 tests
+test f32s::fixtures ... ok
+test f64s::fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/threads.rs (target/debug/build/ricemath-qinfo-capi/d1f761ef01e48e47/out/threads-d1f761ef01e48e47)
+
+running 2 tests
+test f32s::four_threads_match_serial ... ok
+test f64s::four_threads_match_serial ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-qinfo-wasm/19e79fdbd2220007/out/ricemath_qinfo_wasm-19e79fdbd2220007)
+
+running 11 tests
+test tests::argument_edges ... ok
+test tests::counted_f32 ... ok
+test tests::names_and_metadata ... ok
+test tests::counted_f64 ... ok
+test tests::remaining_errors_f64 ... ok
+test tests::errors ... ok
+test tests::remaining_errors_f32 ... ok
+test tests::remaining_f32 ... ok
+test tests::remaining_f64 ... ok
+test tests::valid_f64 ... ok
+test tests::valid_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_qinfo
+
+running 68 tests
+test src/batch.rs - batch::bloch_vector_batch (line 87) ... ok
+test src/batch.rs - batch::concurrence_pure_batch (line 134) ... ok
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 18) ... ok
+test src/bloch.rs - bloch::gell_mann_vector (line 249) ... ok
+test src/bloch.rs - bloch::density_from_bloch (line 106) ... ok
+test src/bloch.rs - bloch::bloch_vector (line 64) ... ok
+test src/bloch.rs - bloch::density_from_gell_mann (line 293) ... ok
+test src/channel.rs - channel::generalized_amplitude_damping_kraus (line 128) ... ok
+test src/channel.rs - channel::qubit_channel_kraus (line 167) ... ok
+test src/bloch.rs - bloch::pauli_expectation (line 160) ... ok
+test src/channel.rs - channel::average_gate_fidelity (line 442) ... ok
+test src/channel.rs - channel::depolarize (line 341) ... ok
+test src/channel.rs - channel::apply_kraus (line 262) ... ok
+test src/channel.rs - channel::pauli_channel_kraus (line 85) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 29) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 127) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 146) ... ok
+test src/channel.rs - channel::process_fidelity (line 393) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 105) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 187) ... ok
+test src/composite.rs - composite::partial_trace (line 145) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 67) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 48) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 86) ... ok
+test src/composite.rs - composite::kron (line 74) ... ok
+test src/composite.rs - composite::permute_subsystems (line 312) ... ok
+test src/concurrence.rs - concurrence::concurrence_pure (line 50) ... ok
+test src/concurrence.rs - concurrence::i_concurrence (line 80) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 165) ... ok
+test src/distance.rs - distance::bures_distance (line 192) ... ok
+test src/composite.rs - composite::partial_trace_multi (line 253) ... ok
+test src/concurrence.rs - concurrence::entanglement_of_formation (line 236) ... ok
+test src/concurrence.rs - concurrence::concurrence (line 142) ... ok
+test src/distance.rs - distance::fidelity (line 76) ... ok
+test src/eigen.rs - eigen::hermitian_eigen (line 111) ... ok
+test src/entropy.rs - entropy::mutual_information (line 330) ... ok
+test src/distance.rs - distance::hilbert_schmidt_distance (line 343) ... ok
+test src/entropy.rs - entropy::conditional_entropy (line 301) ... ok
+test src/entropy.rs - entropy::relative_entropy (line 209) ... ok
+test src/distance.rs - distance::trace_distance (line 126) ... ok
+test src/eigen.rs - eigen::psd_sqrt (line 170) ... ok
+test src/entropy.rs - entropy::von_neumann_entropy (line 95) ... ok
+test src/eigen.rs - eigen::hermitian_eigenvalues (line 56) ... ok
+test src/entropy.rs - entropy::renyi_entropy (line 148) ... ok
+test src/haar.rs - haar::haar_unitary (line 107) ... ok
+test src/distance.rs - distance::jensen_shannon_divergence (line 391) ... ok
+test src/entropy.rs - entropy::shannon_entropy (line 63) ... ok
+test src/ppt.rs - ppt::log_negativity (line 214) ... ok
+test src/lib.rs - (line 39) ... ok
+test src/lib.rs - (line 24) ... ok
+test src/haar.rs - haar::haar_state (line 58) ... ok
+test src/ppt.rs - ppt::ccnr_norm (line 320) ... ok
+test src/represent.rs - represent::kraus_from_stinespring (line 669) ... ok
+test src/ppt.rs - ppt::negativity (line 164) ... ok
+test src/represent.rs - represent::choi_from_kraus (line 447) ... ok
+test src/represent.rs - represent::choi_from_superoperator (line 91) ... ok
+test src/represent.rs - represent::complementary_channel (line 703) ... ok
+test src/represent.rs - represent::ptm_from_kraus (line 533) ... ok
+test src/ppt.rs - ppt::partial_transpose (line 106) ... ok
+test src/represent.rs - represent::stinespring_from_kraus (line 639) ... ok
+test src/ppt.rs - ppt::realign (line 271) ... ok
+test src/represent.rs - represent::kraus_from_choi (line 585) ... ok
+test src/represent.rs - represent::superoperator_from_kraus (line 490) ... ok
+test src/represent.rs - represent::superoperator_from_choi (line 62) ... ok
+test src/represent.rs - represent::trace_preserving_defect (line 138) ... ok
+test src/represent.rs - represent::unital_defect (line 154) ... ok
+test src/state.rs - state::density_from_ket (line 28) ... ok
+test src/state.rs - state::purity (line 74) ... ok
+
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 1.09s; merged doctests compilation took 1.03s
+   Doc-tests ricemath_qinfo_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests ricemath_qinfo_wasm
+
+running 1 test
+test wasm/src/lib.rs - call (line 47) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.43s; merged doctests compilation took 0.42s
+
+== batch benchmark document and README checks
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running benches/batch.rs (target/debug/build/ricemath-qinfo/61a3dc151e8fa431/out/batch-61a3dc151e8fa431)
+
+running 4 tests
+test measurements ... ignored, timing run: use --release --ignored --nocapture
+test benchmark_table_is_complete ... ok
+test readme_explains_simd ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+== SIMD: AVX2 and forced scalar, plus no_std fallback
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+   Compiling ricemath-qinfo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work)
