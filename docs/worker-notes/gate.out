@@ -3061,3 +3061,25 @@ Found 44 errors.
 
 == Python: pyo3 module (python/pyo3, its own workspace): fmt, clippy -D warnings, build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+
+== Python: package tests under pytest (ctypes over the C library, pyo3 errors)
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 2.57s
+
+== Python: wheel build (maturin, pyo3 abi3 + ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathqinfo/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathqinfo-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+.................                                                        [100%]
+17 passed in 0.27s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
