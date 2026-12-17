@@ -3,7 +3,7 @@ package Replay;
 use strict;
 use warnings;
 use Exporter 'import';
-use Carp qw(croak);
+use Carp                  qw(croak);
 use Math::RiceMath::Qinfo ();
 
 our @EXPORT_OK = qw(double_bits single_bits real_from_hex real_hex read_results call_row names);
