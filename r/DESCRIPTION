@@ -1,0 +1,13 @@
+Package: ricemathqinfo
+Type: Package
+Title: Quantum Information Functions from the RiceMath Library
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Description: Entropies, distances, entanglement measures, quantum channels and
+    Haar-random states for density matrices. It calls the RiceMath qinfo C library.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: the RiceMath qinfo C library (libricemath_qinfo_capi); set
+    RICEMATH_QINFO_LIBDIR to its folder when you install.
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

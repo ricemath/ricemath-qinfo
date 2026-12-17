@@ -1,0 +1,7 @@
+useDynLib(ricemathqinfo, .registration = TRUE)
+export(hermitian_eigenvalues, hermitian_eigen, psd_sqrt, density_from_ket, purity, kron,
+  partial_trace, partial_transpose, negativity, log_negativity, shannon_entropy,
+  von_neumann_entropy, renyi_entropy, relative_entropy, fidelity, trace_distance,
+  bures_distance, concurrence, entanglement_of_formation, bloch_vector, density_from_bloch,
+  pauli_expectation, qubit_channel_kraus, apply_kraus, depolarize, choi_from_kraus,
+  superoperator_from_kraus, ptm_from_kraus, kraus_from_choi, haar_state, haar_unitary)
