@@ -1,3 +1,1156 @@
 
 == gate prerequisite regression tests
 TAP version 13
+# Subtest: missing tool c++ fails before builds
+ok 1 - missing tool c++ fails before builds
+  ---
+  duration_ms: 23.212628
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before builds
+ok 2 - missing tool cargo fails before builds
+  ---
+  duration_ms: 14.253101
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before builds
+ok 3 - missing tool cc fails before builds
+  ---
+  duration_ms: 11.246001
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before builds
+ok 4 - missing tool clang-tidy fails before builds
+  ---
+  duration_ms: 15.136656
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before builds
+ok 5 - missing tool cppcheck fails before builds
+  ---
+  duration_ms: 16.685438
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before builds
+ok 6 - missing tool g++ fails before builds
+  ---
+  duration_ms: 13.012992
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before builds
+ok 7 - missing tool gcc fails before builds
+  ---
+  duration_ms: 12.142439
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before builds
+ok 8 - missing tool go fails before builds
+  ---
+  duration_ms: 16.612788
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before builds
+ok 9 - missing tool gofumpt fails before builds
+  ---
+  duration_ms: 14.113561
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before builds
+ok 10 - missing tool goimports fails before builds
+  ---
+  duration_ms: 13.727909
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before builds
+ok 11 - missing tool golangci-lint fails before builds
+  ---
+  duration_ms: 11.923357
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before builds
+ok 12 - missing tool mh_lint fails before builds
+  ---
+  duration_ms: 11.783463
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before builds
+ok 13 - missing tool mh_metric fails before builds
+  ---
+  duration_ms: 13.051701
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before builds
+ok 14 - missing tool mh_style fails before builds
+  ---
+  duration_ms: 11.840028
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before builds
+ok 15 - missing tool mkoctfile fails before builds
+  ---
+  duration_ms: 13.01471
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before builds
+ok 16 - missing tool node fails before builds
+  ---
+  duration_ms: 16.633918
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before builds
+ok 17 - missing tool octave fails before builds
+  ---
+  duration_ms: 13.821321
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before builds
+ok 18 - missing tool perl fails before builds
+  ---
+  duration_ms: 15.387997
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before builds
+ok 19 - missing tool perlcritic fails before builds
+  ---
+  duration_ms: 16.10907
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before builds
+ok 20 - missing tool perltidy fails before builds
+  ---
+  duration_ms: 14.541983
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before builds
+ok 21 - missing tool podchecker fails before builds
+  ---
+  duration_ms: 12.821574
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before builds
+ok 22 - missing tool prove fails before builds
+  ---
+  duration_ms: 11.494147
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before builds
+ok 23 - missing tool python3 fails before builds
+  ---
+  duration_ms: 10.915885
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before builds
+ok 24 - missing tool ruff fails before builds
+  ---
+  duration_ms: 13.613936
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before builds
+ok 25 - missing tool rustup fails before builds
+  ---
+  duration_ms: 14.371055
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before builds
+ok 26 - missing tool staticcheck fails before builds
+  ---
+  duration_ms: 11.144796
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before builds
+ok 27 - missing tool tsc fails before builds
+  ---
+  duration_ms: 12.234598
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before builds
+ok 28 - missing tool wine fails before builds
+  ---
+  duration_ms: 14.716595
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before builds
+ok 29 - missing tool x86_64-w64-mingw32-gcc fails before builds
+  ---
+  duration_ms: 11.426195
+  type: 'test'
+  ...
+# Subtest: missing tool eslint fails before builds
+ok 30 - missing tool eslint fails before builds
+  ---
+  duration_ms: 9.853106
+  type: 'test'
+  ...
+# Subtest: missing tool prettier fails before builds
+ok 31 - missing tool prettier fails before builds
+  ---
+  duration_ms: 11.263605
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before builds
+ok 32 - missing target thumbv7em-none-eabihf fails before builds
+  ---
+  duration_ms: 10.937909
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before builds
+ok 33 - missing target wasm32-unknown-unknown fails before builds
+  ---
+  duration_ms: 20.472477
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu fails before builds
+ok 34 - missing target x86_64-pc-windows-gnu fails before builds
+  ---
+  duration_ms: 24.960434
+  type: 'test'
+  ...
+# Subtest: unavailable rustup fails before builds
+ok 35 - unavailable rustup fails before builds
+  ---
+  duration_ms: 14.24522
+  type: 'test'
+  ...
+# Subtest: unavailable Perl module FFI::Platypus fails before builds
+ok 36 - unavailable Perl module FFI::Platypus fails before builds
+  ---
+  duration_ms: 32.389915
+  type: 'test'
+  ...
+# Subtest: unavailable Perl module Test2::V0 fails before builds
+ok 37 - unavailable Perl module Test2::V0 fails before builds
+  ---
+  duration_ms: 33.367841
+  type: 'test'
+  ...
+# Subtest: unavailable pytest fails before builds
+ok 38 - unavailable pytest fails before builds
+  ---
+  duration_ms: 39.410647
+  type: 'test'
+  ...
+# Subtest: unavailable rustfmt fails before builds
+ok 39 - unavailable rustfmt fails before builds
+  ---
+  duration_ms: 43.837945
+  type: 'test'
+  ...
+# Subtest: unavailable clippy fails before builds
+ok 40 - unavailable clippy fails before builds
+  ---
+  duration_ms: 42.683814
+  type: 'test'
+  ...
+# Subtest: unavailable @types/node fails before builds
+ok 41 - unavailable @types/node fails before builds
+  ---
+  duration_ms: 40.929752
+  type: 'test'
+  ...
+# Subtest: unavailable typescript-eslint fails before builds
+ok 42 - unavailable typescript-eslint fails before builds
+  ---
+  duration_ms: 33.262631
+  type: 'test'
+  ...
+# Subtest: workflow check accepts no workflows
+ok 43 - workflow check accepts no workflows
+  ---
+  duration_ms: 66.492294
+  type: 'test'
+  ...
+# Subtest: workflow check rejects an unpinned action
+ok 44 - workflow check rejects an unpinned action
+  ---
+  duration_ms: 75.997728
+  type: 'test'
+  ...
+# Subtest: workflow check accepts a full hash with a tag comment
+ok 45 - workflow check accepts a full hash with a tag comment
+  ---
+  duration_ms: 59.162641
+  type: 'test'
+  ...
+# Subtest: only repository file guards may skip a gate check
+ok 46 - only repository file guards may skip a gate check
+  ---
+  duration_ms: 1.140799
+  type: 'test'
+  ...
+# Subtest: XLL link embeds libgcc so wine can load the add-in
+ok 47 - XLL link embeds libgcc so wine can load the add-in
+  ---
+  duration_ms: 0.349223
+  type: 'test'
+  ...
+# Subtest: Go lint waits for another runner and preserves lint status 0
+ok 48 - Go lint waits for another runner and preserves lint status 0
+  ---
+  duration_ms: 9.865421
+  type: 'test'
+  ...
+# Subtest: Go lint waits for another runner and preserves lint status 7
+ok 49 - Go lint waits for another runner and preserves lint status 7
+  ---
+  duration_ms: 9.707605
+  type: 'test'
+  ...
+# Subtest: Go lint retries when the shared lock answers 3
+ok 50 - Go lint retries when the shared lock answers 3
+  ---
+  duration_ms: 2032.535556
+  type: 'test'
+  ...
+# Subtest: release files pass with empty owner fields
+ok 51 - release files pass with empty owner fields
+  ---
+  duration_ms: 63.918272
+  type: 'test'
+  ...
+# Subtest: release files reject a filled DOI in CITATION.cff
+ok 52 - release files reject a filled DOI in CITATION.cff
+  ---
+  duration_ms: 85.251125
+  type: 'test'
+  ...
+# Subtest: release files reject a filled DOI in .zenodo.json
+ok 53 - release files reject a filled DOI in .zenodo.json
+  ---
+  duration_ms: 46.056317
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo title mismatch
+ok 54 - release files reject Zenodo title mismatch
+  ---
+  duration_ms: 65.841005
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo wrong license
+ok 55 - release files reject Zenodo wrong license
+  ---
+  duration_ms: 61.369676
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo filled publication date
+ok 56 - release files reject Zenodo filled publication date
+  ---
+  duration_ms: 92.854282
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo missing DOI
+ok 57 - release files reject Zenodo missing DOI
+  ---
+  duration_ms: 64.076609
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo filled creator ORCID
+ok 58 - release files reject Zenodo filled creator ORCID
+  ---
+  duration_ms: 57.803249
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo filled second creator ORCID
+ok 59 - release files reject Zenodo filled second creator ORCID
+  ---
+  duration_ms: 48.883165
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo missing creators
+ok 60 - release files reject Zenodo missing creators
+  ---
+  duration_ms: 67.569056
+  type: 'test'
+  ...
+# Subtest: release files reject Zenodo empty creators
+ok 61 - release files reject Zenodo empty creators
+  ---
+  duration_ms: 53.771743
+  type: 'test'
+  ...
+# Subtest: release files reject citation wrong CFF version
+ok 62 - release files reject citation wrong CFF version
+  ---
+  duration_ms: 70.664863
+  type: 'test'
+  ...
+# Subtest: release files reject citation missing title
+ok 63 - release files reject citation missing title
+  ---
+  duration_ms: 70.554837
+  type: 'test'
+  ...
+# Subtest: release files reject citation wrong license
+ok 64 - release files reject citation wrong license
+  ---
+  duration_ms: 72.920727
+  type: 'test'
+  ...
+# Subtest: release files reject citation filled release date
+ok 65 - release files reject citation filled release date
+  ---
+  duration_ms: 68.715394
+  type: 'test'
+  ...
+# Subtest: release files reject citation filled author ORCID
+ok 66 - release files reject citation filled author ORCID
+  ---
+  duration_ms: 67.223296
+  type: 'test'
+  ...
+# Subtest: release files accept explicitly empty citation owner fields
+ok 67 - release files accept explicitly empty citation owner fields
+  ---
+  duration_ms: 72.618622
+  type: 'test'
+  ...
+# Subtest: release files reject malformed Zenodo JSON
+ok 68 - release files reject malformed Zenodo JSON
+  ---
+  duration_ms: 59.801356
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and gate on pushes and pull requests
+ok 69 - CI runs setup, prerequisite tests and gate on pushes and pull requests
+  ---
+  duration_ms: 116.615869
+  type: 'test'
+  ...
+# Subtest: CI setup installs prerequisites before offline fetches
+ok 70 - CI setup installs prerequisites before offline fetches
+  ---
+  duration_ms: 71.897051
+  type: 'test'
+  ...
+# Subtest: CI setup stops on installation failure
+ok 71 - CI setup stops on installation failure
+  ---
+  duration_ms: 18.787591
+  type: 'test'
+  ...
+# Subtest: crates.io package list of this repository passes
+ok 72 - crates.io package list of this repository passes
+  ---
+  duration_ms: 241.7147
+  type: 'test'
+  ...
+# Subtest: crates.io package rejects an extra path and names it
+ok 73 - crates.io package rejects an extra path and names it
+  ---
+  duration_ms: 250.125979
+  type: 'test'
+  ...
+# Subtest: crates.io package rejects a list without LICENSE-MIT
+ok 74 - crates.io package rejects a list without LICENSE-MIT
+  ---
+  duration_ms: 248.20351
+  type: 'test'
+  ...
+# Subtest: crates.io package fails when cargo fails
+ok 75 - crates.io package fails when cargo fails
+  ---
+  duration_ms: 106.459433
+  type: 'test'
+  ...
+# Subtest: release workflow publishes on a version tag with the organisation token only
+ok 76 - release workflow publishes on a version tag with the organisation token only
+  ---
+  duration_ms: 78.201822
+  type: 'test'
+  ...
+# Subtest: release workflow with the token at job level or in a second step fails the check
+ok 77 - release workflow with the token at job level or in a second step fails the check
+  ---
+  duration_ms: 1.111936
+  type: 'test'
+  ...
+# Subtest: setup installs maturin
+ok 78 - setup installs maturin
+  ---
+  duration_ms: 0.384967
+  type: 'test'
+  ...
+# Subtest: setup installs ruff
+ok 79 - setup installs ruff
+  ---
+  duration_ms: 0.279087
+  type: 'test'
+  ...
+# Subtest: setup installs pytest
+ok 80 - setup installs pytest
+  ---
+  duration_ms: 0.322627
+  type: 'test'
+  ...
+# Subtest: setup installs tsc
+ok 81 - setup installs tsc
+  ---
+  duration_ms: 0.253602
+  type: 'test'
+  ...
+# Subtest: setup installs gofumpt
+ok 82 - setup installs gofumpt
+  ---
+  duration_ms: 0.244321
+  type: 'test'
+  ...
+# Subtest: setup installs goimports
+ok 83 - setup installs goimports
+  ---
+  duration_ms: 0.260434
+  type: 'test'
+  ...
+# Subtest: setup installs staticcheck
+ok 84 - setup installs staticcheck
+  ---
+  duration_ms: 0.242017
+  type: 'test'
+  ...
+# Subtest: setup installs golangci-lint
+ok 85 - setup installs golangci-lint
+  ---
+  duration_ms: 0.248025
+  type: 'test'
+  ...
+# Subtest: setup installs mh_lint
+ok 86 - setup installs mh_lint
+  ---
+  duration_ms: 0.308411
+  type: 'test'
+  ...
+# Subtest: setup installs clang-tidy
+ok 87 - setup installs clang-tidy
+  ---
+  duration_ms: 0.259626
+  type: 'test'
+  ...
+# Subtest: setup installs cppcheck
+ok 88 - setup installs cppcheck
+  ---
+  duration_ms: 0.235452
+  type: 'test'
+  ...
+# Subtest: setup installs wine
+ok 89 - setup installs wine
+  ---
+  duration_ms: 0.267159
+  type: 'test'
+  ...
+# Subtest: setup installs octave
+ok 90 - setup installs octave
+  ---
+  duration_ms: 0.237249
+  type: 'test'
+  ...
+# Subtest: setup installs perltidy
+ok 91 - setup installs perltidy
+  ---
+  duration_ms: 0.229638
+  type: 'test'
+  ...
+# Subtest: setup installs perlcritic
+ok 92 - setup installs perlcritic
+  ---
+  duration_ms: 0.386469
+  type: 'test'
+  ...
+# Subtest: setup installs x86_64-w64-mingw32-gcc
+ok 93 - setup installs x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 0.252913
+  type: 'test'
+  ...
+# Subtest: setup installs eslint
+ok 94 - setup installs eslint
+  ---
+  duration_ms: 0.24877
+  type: 'test'
+  ...
+# Subtest: setup installs prettier
+ok 95 - setup installs prettier
+  ---
+  duration_ms: 0.472096
+  type: 'test'
+  ...
+# Subtest: setup fetches every Cargo.lock of the repository
+ok 96 - setup fetches every Cargo.lock of the repository
+  ---
+  duration_ms: 6.343692
+  type: 'test'
+  ...
+# Subtest: Given no aarch64-linux-gnu-gcc, when the gate checks tools, then it fails by name
+ok 97 - Given no aarch64-linux-gnu-gcc, when the gate checks tools, then it fails by name
+  ---
+  duration_ms: 10.507145
+  type: 'test'
+  ...
+# Subtest: Given no qemu-aarch64, when the gate checks tools, then it fails by name
+ok 98 - Given no qemu-aarch64, when the gate checks tools, then it fails by name
+  ---
+  duration_ms: 5.299122
+  type: 'test'
+  ...
+# Subtest: Given no ARM64 target, when the gate checks targets, then it fails by name
+ok 99 - Given no ARM64 target, when the gate checks targets, then it fails by name
+  ---
+  duration_ms: 7.208045
+  type: 'test'
+  ...
+# Subtest: Given ARM64 tools and target, when the gate checks them, then it proceeds
+ok 100 - Given ARM64 tools and target, when the gate checks them, then it proceeds
+  ---
+  duration_ms: 5.680582
+  type: 'test'
+  ...
+1..100
+# tests 100
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5621.849869
+
+== workflow actions are pinned by full commit hash
+
+== npm workflow: npm-v* tag, publish only on a tag in environment npm, dry run on manual run, version check, pins
+check_npm_workflow self-test: ok
+
+== wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins
+.github/workflows/wheels.yml: trigger, jobs, permissions, version check and pins are correct
+check_wheels_workflow self-test: 17 mutations rejected
+
+== versions: python/pyproject.toml has the version of the root Cargo.toml
+python/pyproject.toml and Cargo.toml state the same version
+check_versions self-test: 3 mutations rejected
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 97 files, archive 678193 bytes
+
+== user pages: plain words, Languages line, footer, no banned text (standard-library check)
+check_pages self-test ok
+check_pages ok
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 21 specs, 54 functions, 54 implemented, all consistent
+
+== public function rustdoc sections (standard-library check)
+function documentation sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.22s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.13s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138131-afba64ef025841c895fe06fef3a5be79/demand-bd5951dd9ca54572b46c498e31201a58-20261217-093415/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.89s
+     Running unittests src/lib.rs (target/debug/build/ricemath-qinfo/b8bc3f85c344d501/out/ricemath_qinfo-b8bc3f85c344d501)
+
+running 22 tests
+test complex::tests::arithmetic ... ok
+test eigen::tests::cutoff_is_eight_d_eps_top ... ok
+test complex::tests::modulus_and_flags ... ok
+test eigen::tests::input_checks ... ok
+test eigen::tests::iterate_stops_after_max_sweeps ... ok
+test eigen::tests::iterate_tolerance_scales_with_a_small_matrix ... ok
+test eigen::tests::sqrt_and_cutoff ... ok
+test eigen::tests::two_by_two ... ok
+test eigen::tests::zero_diagonal_and_one_by_one ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test error::tests::hermitian_check ... ok
+test error::tests::hermitian_tolerance_scales_with_the_largest_part ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::exponent_and_scaling_are_exact ... ok
+test float::tests::libm_functions_are_used ... ok
+test matrix::tests::access ... ok
+test matrix::tests::hermitian_view ... ok
+test state::tests::input_checks ... ok
+test state::tests::pure_state_has_purity_one ... ok
+test types::tests::types ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-qinfo/eaac491d4ec5473b/out/batch-eaac491d4ec5473b)
+
+running 6 tests
+test selected_kernel ... ok
+test length_errors_write_nothing ... ok
+test bad_value_in_one_lane_only ... ok
+test common::common_helpers_are_used ... ok
+test fixture_lanes_f64_f32 ... ok
+test extremes_and_invalid_parts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/bipartite_entropy.rs (target/debug/build/ricemath-qinfo/fe70e8b95876e192/out/bipartite_entropy-fe70e8b95876e192)
+
+running 3 tests
+test bell_and_product ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/bloch.rs (target/debug/build/ricemath-qinfo/dbdf153bce32d669/out/bloch-dbdf153bce32d669)
+
+running 10 tests
+test bell_state_correlations ... ok
+test f32_agrees_with_f64 ... ok
+test checks_name_the_first_bad_argument ... ok
+test pauli_letters_match_the_bloch_vector ... ok
+test identity_string_is_the_trace ... ok
+test seven_paulis_are_invalid ... ok
+test round_trip_is_the_vector ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/channel.rs (target/debug/build/ricemath-qinfo/32d7e18bf14bcc41/out/channel-32d7e18bf14bcc41)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/choi_superop.rs (target/debug/build/ricemath-qinfo/09d6331563917d87/out/choi_superop-09d6331563917d87)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test oracle_replay_and_route_p ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/composite.rs (target/debug/build/ricemath-qinfo/fcb9a6379509de1e/out/composite-fcb9a6379509de1e)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test kron_of_identities_is_the_identity ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/concurrence.rs (target/debug/build/ricemath-qinfo/682c104627d0ed5c/out/concurrence-682c104627d0ed5c)
+
+running 7 tests
+test input_errors_and_order ... ok
+test properties_f64 ... ok
+test precision_agreement ... ok
+test properties_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/distance.rs (target/debug/build/ricemath-qinfo/8d84aedca3573051/out/distance-8d84aedca3573051)
+
+running 10 tests
+test checks_name_the_first_bad_argument ... ok
+test distances_are_symmetric ... ok
+test negative_eigenvalue_names_rho ... ok
+test orthogonal_pure_states ... ok
+test fidelity_of_a_matrix_with_itself ... ok
+test f32_agrees_with_f64 ... ok
+test trace_distance_bounds_fidelity ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-qinfo/894ada698f7c4a7e/out/doc_examples-894ada698f7c4a7e)
+
+running 16 tests
+test bloch_vectors_and_pauli_expectations_block_1 ... ok
+test density_matrices_and_hermitian_eigenvalues_block_1 ... ok
+test fidelity_trace_distance_and_bures_distance_block_1 ... ok
+test haar_random_states_and_unitaries_block_1 ... ok
+test guide_index_covers_readme_tasks_and_question_map ... ok
+test kronecker_products_and_partial_traces_block_1 ... ok
+test package_metadata_respects_discovery_limits ... ok
+test partial_transpose_negativity_and_concurrence_block_1 ... ok
+test qubit_channels_and_kraus_choi_representations_block_1 ... ok
+test shannon_von_neumann_renyi_relative_entropy_block_1 ... ok
+test readme_sections_follow_task_order ... ok
+test guide_pages_match_runnable_examples ... ok
+test readme_and_guide_links_resolve_inside_repository ... ok
+test readme_examples_run_and_print_results ... ok
+test common::common_helpers_are_used ... ok
+test readme_index_covers_root_function_exports ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/eigen.rs (target/debug/build/ricemath-qinfo/73e2728777a72a7d/out/eigen-73e2728777a72a7d)
+
+running 7 tests
+test square_root_squares_back ... ok
+test common::common_helpers_are_used ... ok
+test vectors_are_eigenvectors_f64 ... ok
+test vectors_are_eigenvectors_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test checks_and_the_largest_dimension ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/entropy.rs (target/debug/build/ricemath-qinfo/c525220d6c1475e7/out/entropy-c525220d6c1475e7)
+
+running 6 tests
+test precision_agrees ... ok
+test properties_f64 ... ok
+test properties_f32 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-qinfo/1198c0777b826fa7/out/fixtures-1198c0777b826fa7)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-qinfo/ad61358c1554debd/out/fn_docs-ad61358c1554debd)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test crate_public_functions_have_required_sections ... ok
+test missing_sections_fail_and_complete_docs_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/gate_fidelity.rs (target/debug/build/ricemath-qinfo/d1504684b928d870/out/gate_fidelity-d1504684b928d870)
+
+running 3 tests
+test channel_properties ... ok
+test replay_references ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gell_mann.rs (target/debug/build/ricemath-qinfo/04bc47f095b175a9/out/gell_mann-04bc47f095b175a9)
+
+running 3 tests
+test replay_both_precisions ... ok
+test round_trip_purity_and_qubit_convention ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/haar.rs (target/debug/build/ricemath-qinfo/98b582e2816d5dd7/out/haar-98b582e2816d5dd7)
+
+running 8 tests
+test checks_name_the_first_bad_argument ... ok
+test f32_agrees_with_f64 ... ok
+test phase_rule_both_types ... ok
+test state_has_unit_norm_both_types ... ok
+test zero_and_dependent_samples_both_types ... ok
+test unitary_is_orthonormal_both_types ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_types ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/hs_jensen_shannon.rs (target/debug/build/ricemath-qinfo/b9090743e2883eac/out/hs_jensen_shannon-b9090743e2883eac)
+
+running 4 tests
+test boundaries ... ok
+test route_p ... ok
+test common::common_helpers_are_used ... ok
+test replay_all ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/multipartite.rs (target/debug/build/ricemath-qinfo/9be9da8abb0fd3ca/out/multipartite-9be9da8abb0fd3ca)
+
+running 3 tests
+test route_p ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_11_bloch_channel.rs (target/debug/build/ricemath-qinfo/fe6066d548edec96/out/mutants_11_bloch_channel-fe6066d548edec96)
+
+running 3 tests
+test process_fidelity_of_two_kraus_operators_adds_their_terms ... ok
+test process_fidelity_of_identity_sums_both_diagonal_terms ... ok
+test relative_entropy_of_equal_non_diagonal_states_is_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_entropy_represent.rs (target/debug/build/ricemath-qinfo/b2b0e60e9b8aa910/out/mutants_1_entropy_represent-b2b0e60e9b8aa910)
+
+running 12 tests
+test eigen_equal_values_keep_their_order ... ok
+test eigen_reads_the_whole_lower_triangle ... ok
+test eigen_vector_signs_for_equal_diagonal ... ok
+test eigen_workspace_limits ... ok
+test kraus_length_must_be_a_multiple_of_d_squared ... ok
+test entropy_workspace_limits ... ok
+test psd_sqrt_drops_an_eigenvalue_equal_to_the_cutoff ... ok
+test relative_entropy_support_weight_at_the_cutoff_is_not_an_error ... ok
+test relative_entropy_uses_signed_overlaps ... ok
+test represent_workspace_limits ... ok
+test zero_matrices_are_valid_with_a_zero_cutoff ... ok
+test bipartite_dimension_exactly_at_the_limit ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_2_ppt_channel.rs (target/debug/build/ricemath-qinfo/8d9d993da8513b94/out/mutants_2_ppt_channel-8d9d993da8513b94)
+
+running 6 tests
+test channel_and_composite_output_lengths_are_exact ... ok
+test eof_of_a_tiny_concurrence_is_finite ... ok
+test bloch_lengths_are_exact_and_output_is_cleared ... ok
+test eigenvalue_exactly_at_cutoff_counts_as_zero ... ok
+test hilbert_schmidt_scale_uses_the_difference ... ok
+test ppt_work_and_out_length_are_exact ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_concurrence_entropy.rs (target/debug/build/ricemath-qinfo/68e1af457d05edf4/out/mutants_3_concurrence_entropy-68e1af457d05edf4)
+
+running 4 tests
+test entanglement_of_formation_with_underflowing_square ... ok
+test kraus_from_choi_rejects_short_work ... ok
+test mutual_information_rejects_short_work ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_4_ppt_complex.rs (target/debug/build/ricemath-qinfo/2db44b535089b109/out/mutants_4_ppt_complex-2db44b535089b109)
+
+running 2 tests
+test haar_unitary_out_needs_d_times_d_entries ... ok
+test ccnr_norm_drops_an_eigenvalue_exactly_at_the_cutoff ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_concurrence_channel.rs (target/debug/build/ricemath-qinfo/3c446507acdd13f2/out/mutants_5_concurrence_channel-3c446507acdd13f2)
+
+running 4 tests
+test i_concurrence_large_product_state_column ... ok
+test i_concurrence_large_product_state_row ... ok
+test i_concurrence_small_reference_states ... ok
+test concurrence_eigenvalue_at_the_cutoff_counts_as_zero ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_complex_ppt.rs (target/debug/build/ricemath-qinfo/d191bdd7be9ba741/out/mutants_6_complex_ppt-d191bdd7be9ba741)
+
+running 3 tests
+test negativity_ignores_zero_next_to_negative_eigenvalue ... ok
+test zero_has_positive_zero_bits ... ok
+test negativity_with_zero_eigenvalues_is_positive_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_channel_represent.rs (target/debug/build/ricemath-qinfo/572e01ee8fa907fc/out/mutants_7_channel_represent-572e01ee8fa907fc)
+
+running 2 tests
+test apply_kraus_leaves_last_operator_times_rho_in_work ... ok
+test ptm_from_kraus_leaves_last_operator_product_in_work ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_eigen_ppt.rs (target/debug/build/ricemath-qinfo/86343eb2c536efe7/out/mutants_8_eigen_ppt-86343eb2c536efe7)
+
+running 2 tests
+test negativity_without_negative_eigenvalues_is_positive_zero ... ok
+test one_rotation_gives_exact_eigenvalues ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_bloch_channel.rs (target/debug/build/ricemath-qinfo/46ff0eb78d0fd4d5/out/mutants_9_bloch_channel-46ff0eb78d0fd4d5)
+
+running 2 tests
+test gell_mann_zero_vector_gives_maximally_mixed_state_over_dirty_buffer ... ok
+test identity_channel_has_unit_process_fidelity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pauli_channels.rs (target/debug/build/ricemath-qinfo/704b05b38b6bc200/out/pauli_channels-704b05b38b6bc200)
+
+running 2 tests
+test replay_and_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ppt.rs (target/debug/build/ricemath-qinfo/447ab385226af7dd/out/ppt-447ab385226af7dd)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/pure_concurrence.rs (target/debug/build/ricemath-qinfo/484e75adbc90cbce/out/pure_concurrence-484e75adbc90cbce)
+
+running 3 tests
+test identities_and_edges ... ok
+test replay_fixtures ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-qinfo/d8a2c7d373937c09/out/readme_for_users-d8a2c7d373937c09)
+
+running 6 tests
+test readme_starts_with_crate_name_and_description ... ok
+test readme_tables_have_at_most_three_columns ... ok
+test readme_rust_code_lines_fit_a_narrow_column ... ok
+test readme_has_release_notes_footer_and_no_progress_table ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_user_headings_are_in_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/realignment.rs (target/debug/build/ricemath-qinfo/8de501f3bee86a01/out/realignment-8de501f3bee86a01)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test replay_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-qinfo/498f6f45fa405cf5/out/replay_guard-498f6f45fa405cf5)
+
+running 11 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_square_root_without_the_cutoff - should panic ... ok
+test f32_arguments_are_f32_values ... ok
+test variants_parse ... ok
+test common::common_helpers_are_used ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/represent.rs (target/debug/build/ricemath-qinfo/5bebcbf49254c41b/out/represent-5bebcbf49254c41b)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test superoperator_of_identity_is_identity_by_bits ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/state.rs (target/debug/build/ricemath-qinfo/57169ad56536842a/out/state-57169ad56536842a)
+
+running 5 tests
+test errors_name_the_first_bad_argument ... ok
+test purity_and_trace ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/stinespring.rs (target/debug/build/ricemath-qinfo/93d85cb1784536d2/out/stinespring-93d85cb1784536d2)
+
+running 2 tests
+test references_and_properties_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-qinfo/1fca4e8730565dba/out/sverif-1fca4e8730565dba)
+
+running 46 tests
+test d1_8_core_items_exist ... ok
+test branch_switches_both_sides ... ok
+test d4_1_eigenvalues ... ok
+test d1_9_spec_modules_exist ... ok
+test d4_13_to_18_bloch_pauli_channels ... ok
+test d4_19_20_haar_and_invariance ... ok
+test d5_report_holds_replay_counts ... ok
+test cutoff_rejects_below_and_zeroes_inside ... ok
+test d4_10_to_12_entanglement ... ok
+test d4_6_to_8_distances ... ok
+test d6_3_functions_without_an_f32_statement_are_reported ... ok
+test d6_4_every_public_function_has_an_example ... ok
+test d6_2_functions_without_a_read_citation_are_reported ... ok
+test common::common_helpers_are_used ... ok
+test d7_2_oracle_does_not_import_the_crate ... ok
+test depolarize_p_edges ... ok
+test dimension_edges ... ok
+test first_bad_argument_is_named ... ok
+test fresh_file_covers_skipped_functions ... ok
+test d6_6_spec_summary_is_compared_with_the_docs ... ok
+test d4_2_to_5_purity_and_entropies ... ok
+test haar_outputs_are_normalised ... ok
+test fresh_points_route_x ... ok
+test kron_then_partial_trace_returns_factor ... ok
+test no_value_is_reachable ... ok
+test non_finite_inputs_name_the_argument ... ok
+test out_slice_lengths ... ok
+test partial_trace_keeps_trace ... ok
+test plan_lists_implemented_extensions ... ok
+test qubit_kraus_are_complete ... ok
+test renyi_accuracy_documentation ... ok
+test hermitian_tolerance_edges ... ok
+test renyi_alpha_errors ... ok
+test renyi_alpha_one_is_continuous ... ok
+test renyi_f32_order_rounds_to_one ... ok
+test d7_5_fixtures_cover_every_spec_function ... ok
+test renyi_near_one_f64 ... ok
+test d7_4_no_ignored_or_skipped_test ... ok
+test renyi_near_one_f32 ... ok
+test d5_binding_names_listed_in_report ... ok
+test shannon_errors ... ok
+test zero_and_negative_zero_inputs ... ok
