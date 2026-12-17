@@ -1,0 +1,8 @@
+QINFO-PERL-REPLAY-SKIPS-WITHOUT-RESULTS: skip Perl replay test when results unset
+
+perl/t/10-replay.t died at load time when RICEMATH_QINFO_RESULTS was not
+set, so make test on the unpacked CPAN tarball failed. It now skips with
+the reason. The child-process test that asserted the die is removed.
+tools/gate.sh already sets the variable for the repo-level replay.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
