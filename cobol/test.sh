@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Builds the C library, then builds and runs the COBOL tests with cobc (GnuCOBOL 3 or later).
+# Run from anywhere: cobol/test.sh
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+command -v cobc >/dev/null 2>&1 || { echo "cobol/test.sh: cobc (GnuCOBOL 3 or later) is not installed" >&2; exit 1; }
+major="$(cobc --version | sed -n '1s/.*) \([0-9]*\)\..*/\1/p')"
+[ "${major:-0}" -ge 3 ] || { echo "cobol/test.sh: cobc must be GnuCOBOL 3 or later" >&2; exit 1; }
+cargo build --offline --locked --release -p ricemath-qinfo-capi
+lib="$root/target/release"
+out="$root/target/cobol"
+mkdir -p "$out"
+python3 -I cobol/tests/flatten.py tests/fixtures/values.tsv "$out/values.flat"
+cobc -x -I cobol/copy -o "$out/replay" cobol/tests/replay.cob -L"$lib" -lricemath_qinfo_capi -Wl,-rpath,"$lib"
+"$out/replay" "$out/values.flat"
+cobc -x -I cobol/copy -o "$out/example" cobol/examples/example.cob -L"$lib" -lricemath_qinfo_capi -Wl,-rpath,"$lib"
+"$out/example" > "$out/example.actual"
+diff -u cobol/examples/example.expected "$out/example.actual"
