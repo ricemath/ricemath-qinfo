@@ -1379,7 +1379,7 @@ const BINDING_TESTS: [(&str, &str, &[&str]); 9] = [
     ("Perl", "perl/t", &[".t"]),
     ("MATLAB", "matlab/tests", &[".m"]),
     ("Excel", "excel/tests", &[".ts"]),
-    ("Excel XLL", "excel-xll/tests", &[".c"]),
+    ("Excel XLL", "excel-xll/tests", &[".c", ".inc"]),
 ];
 
 /// Names of the top-level `pub fn` items of `src/`, sorted.
