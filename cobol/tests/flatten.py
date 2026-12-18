@@ -1,22 +1,23 @@
 """Write the fixture rows as one number per line, for the COBOL replay program."""
 
 import sys
+from pathlib import Path
 
 
 def main(src: str, dst: str) -> None:
     """Flatten the rows of the fixture file src into the file dst."""
     header = None
     count = 0
-    with open(src, encoding="utf-8") as fin, open(dst, "w", encoding="utf-8") as out:
-        for line in fin:
-            line = line.rstrip("\n")
+    with Path(src).open(encoding="utf-8") as fin, Path(dst).open("w", encoding="utf-8") as out:
+        for raw in fin:
+            line = raw.rstrip("\n")
             if line.startswith("#"):
                 continue
             fields = line.split("\t")
             if header is None:
                 header = fields
                 continue
-            row = dict(zip(header, fields))
+            row = dict(zip(header, fields, strict=False))
             ints = [] if row["ints"] == "-" else row["ints"].split(";")
             args = [] if row["args"] == "-" else row["args"].split(";")
             vals = [] if row["o"] == "-" else row["o"].split(";")
