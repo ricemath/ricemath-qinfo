@@ -237,7 +237,7 @@ Lint exceptions use only `// NOLINT(<check>): <reason>` or
 The harness exports the callback that Excel normally supplies. It loads the XLL,
 checks every registration, calls UDFs, checks errors and thread-local results,
 and replays f64 fixture results bit for bit against the C-library results.
-`docs.c` is included in that harness: it requires exactly one function-table row
+`docs.inc` is included in that harness: it requires exactly one function-table row
 for each registered id and checks the following example against exported UDFs.
 A missing guide, missing id, or changed example makes the harness fail; an example
 mismatch prints the first differing line with expected and document text.

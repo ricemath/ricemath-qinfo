@@ -67,9 +67,9 @@ static void equal_result(const XLOPER12 *result, const double *expected, size_t 
     check(result->val.array.rows == 1 && result->val.array.columns == (int32_t)n);
     for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(bits(result->val.array.lparray[i].val.num) == bits(expected[i])); }
 }
-#define XLL_TEST_SOURCE(name) #name // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit; share its ABI helpers with the test fragments.
-#include XLL_TEST_SOURCE(replay.c)
-#include XLL_TEST_SOURCE(docs.c)
+#define XLL_TEST_SOURCE 1
+#include "replay.inc"
+#include "docs.inc"
 #undef XLL_TEST_SOURCE
 typedef struct { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); const XLOPER12 *parent; double purity; } ThreadCheck;
 static DWORD WINAPI thread_result(void *argument) {
