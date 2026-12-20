@@ -12,6 +12,17 @@ Changes after the last release. These parts are in this repository and in no pac
 - Go package, Perl module, MATLAB and Octave files, and Excel add-in: the same 31 functions as the Rust crate.
 - WebAssembly module with a JavaScript wrapper, built from the C library.
 
+## Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+## Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `bloch_vector_batch` and `concurrence_pure_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Errors of the slice lengths are of the type `BatchError`. The batch functions are in the Rust library only.
+- No change to the other functions or their results.
+
 ## JavaScript 0.1.1 (2026-12-10)
 
 First release of `@ricemath/qinfo` on npm.

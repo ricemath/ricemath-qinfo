@@ -1809,6 +1809,7 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-qinfo/blob/main/PROVENA
 
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md) also lists the other languages.
 
+- Rust 0.1.2 (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. New module `batch` in the Rust library only. No change to the other functions or their results.
 - Rust 0.1.1 (2026-12-08): a new README that explains the library for users. It has install steps, an example, a function index, input rules and accuracy.
 - Rust 0.1.0 (2026-12-08): first release of `ricemath-qinfo` on crates.io. It has the 31 functions, `f32` and `f64` support, no unsafe code and no allocation.
 

@@ -2087,11 +2087,11 @@ Go functions take the same steps as the Rust code. The `math` functions of Go di
 
 The newest release is first. Go has no release in a package registry yet. These notes show what a user of Go sees.
 
-#### Go 0.1.1
+#### Go 0.1.2
 
 - First Go release.
 - All 54 functions of the Rust crate, as listed in docs/go.md: Bloch and Gell-Mann vectors, channels and Kraus operators, composite systems, entropies, distances, concurrence, partial transpose, negativity, realignment, channel representations, Hermitian eigen solver and Haar samples.
-- Each release is the git tag `go/v0.1.1`.
+- Each release is the git tag `go/v0.1.2`.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md).
 

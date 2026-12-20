@@ -349,8 +349,8 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
     --target-dir ../target/maturin -o ../target/wheels) \
     || fail "maturin could not build the wheel"
   find python/pyrmathqinfo/_lib -maxdepth 1 -type f -delete
-  WHEELS=(target/wheels/pyrmathqinfo-0.1.1-cp311-abi3-*.whl)
-  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathqinfo-0.1.1-cp311-abi3-*.whl"
+  WHEELS=(target/wheels/pyrmathqinfo-0.1.2-cp311-abi3-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathqinfo-0.1.2-cp311-abi3-*.whl"
   WHEEL="${WHEELS[0]}"
   python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmathqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
     || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmathqinfo/_lib/"
@@ -456,8 +456,8 @@ cpan_src=$(mktemp -d)
 cpan_out=$(mktemp -d)
 cp -R perl/. "$cpan_src/"
 (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist) || fail "CPAN tarball build failed"
-tar -xzf "$cpan_src/Math-RiceMath-Qinfo-v0.1.1.tar.gz" -C "$cpan_out"
-(cd "$cpan_out/Math-RiceMath-Qinfo-v0.1.1" && perl Makefile.PL && RICEMATH_QINFO_LIB="$cpan_lib" make test) \
+tar -xzf "$cpan_src/Math-RiceMath-Qinfo-v0.1.2.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Qinfo-v0.1.2" && perl Makefile.PL && RICEMATH_QINFO_LIB="$cpan_lib" make test) \
   || fail "standalone CPAN tarball test failed"
 
 step "R: install the package from a copy of r/ and run its testthat tests (r/)"
