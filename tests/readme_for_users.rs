@@ -77,6 +77,7 @@ fn readme_has_no_repository_work_text() {
 #[test]
 fn readme_has_release_notes_footer_and_no_progress_table() {
     // Given the README, when searched, then it has dated release notes and the footer, and no status table.
+    assert!(README.contains("Rust 0.1.2 (2026-12-14)"));
     assert!(README.contains("Rust 0.1.1 (2026-12-08)"));
     assert!(README.contains("Rust 0.1.0 (2026-12-08)"));
     assert!(README.contains("https://justanyone.com"));

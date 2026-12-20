@@ -12,7 +12,7 @@ ricemath-qinfo is a library of ready-made calculations about quantum information
 pip install pyrmathqinfo
 ```
 
-- Version 0.1.1 is on PyPI (released on 2026-12-12).
+- Version 0.1.2 is on PyPI (released on 2026-12-14).
 - Python 3.11 or later is required.
 - The wheel is one file for each platform: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (amd64).
 - The wheel has no runtime dependency.
@@ -1316,6 +1316,7 @@ Read the [validation report](https://github.com/ricemath/ricemath-qinfo/blob/mai
 
 Newest first. This list shows only what a user of the Python package can see.
 
+- **Python 0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **Python 0.1.1 (2026-12-12):** first release of `pyrmathqinfo` on PyPI. It has all 31 functions of the Rust crate, for Python, in wheels that you install with `pip`.
 
 Read the [full change log](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md) for all releases.
