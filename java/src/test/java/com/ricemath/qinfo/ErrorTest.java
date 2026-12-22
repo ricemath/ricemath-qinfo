@@ -1,0 +1,60 @@
+package com.ricemath.qinfo;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+
+/** Errors reach Java as one exception; the process goes on; four threads can call at once. */
+public final class ErrorTest {
+    private ErrorTest() { }
+
+    static void check(boolean ok, String what) {
+        if (!ok) {
+            throw new AssertionError(what);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        double[] mixed = {0.5, 0, 0, 0, 0, 0, 0.5, 0};
+        check(Qinfo.purity(2, mixed) == 0.5, "purity of the mixed qubit");
+
+        try {
+            Qinfo.purity(2, new double[] {1, 0});
+            check(false, "a short matrix must fail");
+        } catch (QinfoException e) {
+            check(e.kind() == ErrorKind.INVALID_INPUT, "kind " + e.kind());
+            check(!e.field().isEmpty(), "the exception names the input");
+            check(e.position() >= 0, "the position is set");
+        }
+        try {
+            Qinfo.purity(2, new double[] {1, 0, 0});
+            check(false, "an odd length must fail");
+        } catch (QinfoException e) {
+            check(e.kind() == ErrorKind.INVALID_INPUT, "odd length kind");
+        }
+        check(Qinfo.purity(2, mixed) == 0.5, "the process goes on after an error");
+        check(Qinfo.purity(1, new float[] {1f, 0f}) == 1.0f, "float form");
+
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        List<Thread> threads = new ArrayList<>();
+        for (int t = 0; t < 4; t++) {
+            Thread thread = new Thread(() -> {
+                try {
+                    for (int i = 0; i < 500; i++) {
+                        check(Qinfo.purity(2, mixed) == 0.5, "purity in a thread");
+                        check(Qinfo.vonNeumannEntropy(2, mixed) > 0.99, "entropy in a thread");
+                    }
+                } catch (Throwable e) {
+                    failure.set(e);
+                }
+            });
+            threads.add(thread);
+            thread.start();
+        }
+        for (Thread thread : threads) {
+            thread.join();
+        }
+        check(failure.get() == null, "4 threads: " + failure.get());
+        System.out.println("ErrorTest ok");
+    }
+}
