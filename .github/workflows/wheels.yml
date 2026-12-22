@@ -97,6 +97,12 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
+          cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/pyrmathqinfo/_lib
+          case "$RUNNER_OS" in
+            macOS) cp "target/release/lib${LIB_CAPI_FILE}.dylib" python/pyrmathqinfo/_lib/ ;;
+            *) cp "target/release/${LIB_CAPI_FILE}.dll" python/pyrmathqinfo/_lib/ ;;
+          esac
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -106,12 +112,17 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
           RUSTUP_TOOLCHAIN: stable
         run: |
-          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
-          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
-          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
-          lib=$(find target/catalog/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
-          mkdir -p wheel-run && cd wheel-run
-          python "$GITHUB_WORKSPACE/python/tests/wheel_replay.py" "$GITHUB_WORKSPACE" ../catalog_results.tsv "../$lib"
+          mkdir -p target/python
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          VENV_PYTHON="$RUNNER_TEMP/wheel-venv/bin/python"
+          [ -x "$VENV_PYTHON" ] || VENV_PYTHON="$RUNNER_TEMP/wheel-venv/Scripts/python.exe"
+          "$VENV_PYTHON" -m pip install pytest wheelhouse/*.whl
+          export RICEMATH_QINFO_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
+          export RICEMATH_QINFO_WHEEL="$(ls "$GITHUB_WORKSPACE"/wheelhouse/*.whl)"
+          cd "$RUNNER_TEMP"
+          "$VENV_PYTHON" -m pytest -q -p no:cacheprovider \
+            "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/pyo3/tests/test_wheel.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
