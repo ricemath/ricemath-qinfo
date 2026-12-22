@@ -19,3 +19,4 @@ All Perl files now pass perlcritic and perltidy. Focused full Perl suite passed:
 Second full gate run passed prerequisites, lint, fixture/spec checks, and default Rust tests. It has reached SIMD variants again; all focused Perl checks already passed after the formatting fixes.
 Second full gate passed SIMD, ARM64, no_std, C, and WebAssembly stages and reached Python tests. No new blocking failure has appeared after the two formatting corrections.
 Second gate passed Python source/wheel tests and all Go stages. Perl syntax and critic checks are green again; waiting for formatting, replay, and standalone CPAN tarball checks.
+Second gate passed all Perl formatting/lint checks, 1,634 checkout assertions, and standalone CPAN make test (681 assertions) without Alien installed using RICEMATH_QINFO_LIB. R tests also passed; MATLAB generated-file and style checks passed, with MEX and add-in stages remaining.
