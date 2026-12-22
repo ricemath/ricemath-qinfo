@@ -85,7 +85,7 @@ jobs:
         with:
           python-version: "3.12"
           architecture: ${{ matrix.arch }}
-      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
         if: matrix.image == ''
         with:
           toolchain: stable
@@ -148,11 +148,12 @@ jobs:
           path: dist
       - name: Check the version against the tag
         shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
-          tag="${GITHUB_REF_NAME#py-v}"
-          if [ "$version" != "$tag" ]; then
-            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
+          if [ "$version" != "${TAG#py-v}" ]; then
+            echo "python/pyproject.toml version '$version' differs from tag '$TAG'" >&2
             exit 1
           fi
       - name: Check the file names
