@@ -7,3 +7,4 @@ The authorized base already contains the prior publish-check fixes and template-
 - 2026-12-22T23:24:19Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-cdbcfdd0ce5a46daa09cd969efaa9185.md, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Qinfo.pm, perl/lib/Math/RiceMath/Qinfo.pod, perl/lib/Math/RiceMath/Qinfo/FFI.pm, perl/t/04-alien.t.
 The gate has passed core Rust tests, C API tests, and C release workflow tests. I am continuing the same gate run through platform and binding checks without changing source files.
 The unchanged-base gate is still running; no new failure has been reported. The next gate output will determine whether any fix is necessary.
+Standard Rust and documentation tests passed. The gate continues through SIMD and ARM64 checks, with no source changes required so far.
