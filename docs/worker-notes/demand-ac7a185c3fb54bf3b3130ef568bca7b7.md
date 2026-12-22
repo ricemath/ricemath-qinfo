@@ -18,3 +18,4 @@ The full gate passed every Perl critic check, then exposed retained perltidy ali
 All Perl files now pass perlcritic and perltidy. Focused full Perl suite passed: 9 files, 1,634 assertions in 10 seconds; the distribution test confirmed the absent Alien prerequisite warning does not prevent testing with the library override. Restarting the full declared gate with cached builds.
 Second full gate run passed prerequisites, lint, fixture/spec checks, and default Rust tests. It has reached SIMD variants again; all focused Perl checks already passed after the formatting fixes.
 Second full gate passed SIMD, ARM64, no_std, C, and WebAssembly stages and reached Python tests. No new blocking failure has appeared after the two formatting corrections.
+Second gate passed Python source/wheel tests and all Go stages. Perl syntax and critic checks are green again; waiting for formatting, replay, and standalone CPAN tarball checks.
