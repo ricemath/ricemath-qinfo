@@ -34,8 +34,8 @@ sub _first_in {
 
 sub _alien_path {
     my ($names) = @_;
-    my %want = map { $_ => 1 } @{$names};
-    my @cands = eval {
+    my %want    = map { $_ => 1 } @{$names};
+    my @cands   = eval {
         require Alien::RiceMath;
         my $class = 'Alien::RiceMath';
         my @list
