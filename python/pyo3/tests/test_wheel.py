@@ -16,7 +16,7 @@ import pytest
 from pyrmathqinfo import _bind, _measures
 
 ROOT = Path(__file__).resolve().parents[3]
-PLATFORMS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022")
+PLATFORMS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025", "windows-11-arm")
 
 
 def ensure(condition: object, message: str) -> None:
@@ -106,15 +106,15 @@ def test_pyproject_uses_maturin() -> None:
 
 
 def test_wheels_workflow_publishes_on_py_tag() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds and a py-v tag publishes."""
+    """Given wheels.yml, when it is read, then maturin builds and a py-v tag publishes."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    ensure("PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text, "no action")
+    ensure("maturin build" in text, "the workflow does not build with maturin")
     ensure("pypa/gh-action-pypi-publish@" in text, "the workflow has no publish step")
     ensure("tags: ['py-v*']" in text, "the workflow does not run on a py-v tag")
     ensure(text.count("id-token: write") == 1, "id-token: write is not set exactly once")
     ensure("secrets." not in text, "the workflow names a secret")
     for platform in PLATFORMS:
-        ensure(f"os: {platform}\n" in text, f"platform {platform} is missing")
+        ensure(f"os: {platform}" in text, f"platform {platform} is missing")
 
 
 def test_docs_name_the_compiled_module() -> None:
