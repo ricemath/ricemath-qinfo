@@ -33,12 +33,20 @@ sub _first_in {
 }
 
 sub _alien_path {
-    my $found = eval {
+    my ($names) = @_;
+    my %want    = map { $_ => 1 } @{$names};
+    my @cands   = eval {
         require Alien::RiceMath;
-        my @libs = Alien::RiceMath->dynamic_libs;
-        $libs[0];
+        my $class = 'Alien::RiceMath';
+        my @list
+            = $class->can('library_for')
+            ? ( $class->library_for('ricemath_qinfo_capi') )
+            : $class->dynamic_libs;
+        @list;
     };
-    return $found if defined $found && -f $found;
+    for my $file ( grep { defined $_ && $_ ne q{} } @cands ) {
+        return $file if $want{ ( File::Spec->splitpath($file) )[2] } && -f $file;
+    }
     return;
 }
 
@@ -77,7 +85,7 @@ sub library_path {
             reason    => "RICEMATH_QINFO_LIB is set to $env and that file does not exist",
         );
     }
-    my $found = _alien_path() // _share_path( \@names ) // _system_path( \@names );
+    my $found = _alien_path( \@names ) // _share_path( \@names ) // _system_path( \@names );
     return $found if defined $found;
     my @up      = ( File::Spec->updir ) x 5;
     my $release = File::Spec->catdir( $HERE, @up, 'target', 'release' );

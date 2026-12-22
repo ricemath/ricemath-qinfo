@@ -12,7 +12,7 @@ The source is in this repository. It is not on CPAN.
 Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
 Install the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-qinfo/releases).
 Set `RICEMATH_QINFO_LIB` to its full file path, or install the library in a system search path.
-Install the Perl module with `cpanm Math::RiceMath::Qinfo` from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qinfo).
+Install the Perl module with `cpanm Math::RiceMath::Qinfo` from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qinfo). `cpanm` installs the C library through the prerequisite `Alien::RiceMath`; the loader takes from it only the file of this module.
 Use Rust 1.85 or newer and Cargo to build the C library on Linux or macOS.
 On Windows, use the Windows Subsystem for Linux with these Linux steps.
 Test2::V0 is needed only to run tests.
