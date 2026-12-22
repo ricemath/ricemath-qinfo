@@ -11,3 +11,4 @@ SIMD host tests and forced-scalar batch tests passed; ARM64 NEON checks are now 
 ARM64 NEON and scalar fallback checks passed under QEMU; validation-report comparison passed. The full gate is compiling no_std host tests before downstream binding checks.
 no_std host tests, Rust documentation, microcontroller build, generated C header check, and 898 C smoke checks passed. Gate is continuing through C static-library and binding checks.
 C static/shared examples and WebAssembly fixture replay passed. Gate continues through existing Python binding checks; its Python lint stage printed diagnostics but continued to the PyO3 build without exiting.
+PyO3 lint/build passed and all 75 Python package tests passed. Gate built the Python wheel and is checking its installation before continuing to Go and Perl.
