@@ -162,9 +162,10 @@ jobs:
           count=0
           for f in dist/*; do
             case "$(basename "$f")" in
-              pyrmathqinfo-*) count=$((count + 1)) ;;
+              pyrmathqinfo-*) ;;
               *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
             esac
+            count=$((count + 1))
           done
           [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
