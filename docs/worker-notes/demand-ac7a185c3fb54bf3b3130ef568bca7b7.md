@@ -15,3 +15,4 @@ PyO3 lint/build passed and all 75 Python package tests passed. Gate built the Py
 Installed-wheel checks passed (17 tests); Go build, formatting, and lint passed with zero issues. Go race/benchmark tests are running before the Perl stage.
 Go race tests and benchmark smoke runs passed. Gate is compiling the declared cross-platform Go targets; waiting for the Perl and remaining integration stages.
 The full gate passed every Perl critic check, then exposed retained perltidy alignment mismatches in Makefile.PL and FFI.pm. Applied formatting only to those two implementation files; checking every Perl file for formatting and lint before rerunning the gate.
+All Perl files now pass perlcritic and perltidy. Focused full Perl suite passed: 9 files, 1,634 assertions in 10 seconds; the distribution test confirmed the absent Alien prerequisite warning does not prevent testing with the library override. Restarting the full declared gate with cached builds.
