@@ -13,3 +13,5 @@ The no_std tests, microcontroller builds, and 898 C smoke checks passed. The gat
 WebAssembly replay matched 2,584 fixture rows by bits, and 75 Python package tests passed. Existing Python lint diagnostics are nonblocking in the gate; I left inherited tests unchanged and continued wheel validation.
 All 17 built-wheel tests passed, including workflow assertions and replay. Go lint and race tests passed; cross builds and remaining language bindings are still running.
 Go cross builds and standalone tests passed. Perl syntax, lint, and fixture replay passed so far; the same gate run continues through the remaining bindings.
+Perl repository and standalone tests, R tests, and MATLAB/Octave tests passed; MATLAB replay had zero differences across 1,010 rows. The gate has reached Excel and Windows XLL checks.
+Finished: nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN, including 17 wheel tests and the Windows XLL harness. Both retained findings are already resolved on base 360712c3; this run changed only the mandatory worker notes and left source and tests unchanged.
