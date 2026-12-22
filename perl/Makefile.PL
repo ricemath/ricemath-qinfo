@@ -8,8 +8,8 @@ WriteMakefile(
     VERSION_FROM     => 'lib/Math/RiceMath/Qinfo.pm',
     ABSTRACT_FROM    => 'lib/Math/RiceMath/Qinfo.pm',
     MIN_PERL_VERSION => '5.020',
-    PREREQ_PM        => { 'FFI::Platypus' => '2.00' },
-    TEST_REQUIRES    => { 'Test2::V0'     => 0 },
+    PREREQ_PM        => { 'Alien::RiceMath' => 0, 'FFI::Platypus' => '2.00' },
+    TEST_REQUIRES    => { 'Test2::V0' => 0 },
     LICENSE          => 'mit',
     AUTHOR           => 'Kevin J. Rice <info@ricemath.com>',
     META_MERGE       => {
