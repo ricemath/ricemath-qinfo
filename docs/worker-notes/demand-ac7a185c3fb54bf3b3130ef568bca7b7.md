@@ -14,3 +14,4 @@ C static/shared examples and WebAssembly fixture replay passed. Gate continues t
 PyO3 lint/build passed and all 75 Python package tests passed. Gate built the Python wheel and is checking its installation before continuing to Go and Perl.
 Installed-wheel checks passed (17 tests); Go build, formatting, and lint passed with zero issues. Go race/benchmark tests are running before the Perl stage.
 Go race tests and benchmark smoke runs passed. Gate is compiling the declared cross-platform Go targets; waiting for the Perl and remaining integration stages.
+The full gate passed every Perl critic check, then exposed retained perltidy alignment mismatches in Makefile.PL and FFI.pm. Applied formatting only to those two implementation files; checking every Perl file for formatting and lint before rerunning the gate.
