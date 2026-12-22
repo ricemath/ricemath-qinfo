@@ -10,3 +10,4 @@ The unchanged-base gate is still running; no new failure has been reported. The 
 Standard Rust and documentation tests passed. The gate continues through SIMD and ARM64 checks, with no source changes required so far.
 SIMD and ARM64 NEON checks passed, including QEMU batch tests. The gate continues to no_std and binding validation.
 The no_std tests, microcontroller builds, and 898 C smoke checks passed. The gate is validating WebAssembly and Python next; the inherited Python test remains untouched.
+WebAssembly replay matched 2,584 fixture rows by bits, and 75 Python package tests passed. Existing Python lint diagnostics are nonblocking in the gate; I left inherited tests unchanged and continued wheel validation.
