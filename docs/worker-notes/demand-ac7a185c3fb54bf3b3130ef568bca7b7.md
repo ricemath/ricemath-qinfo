@@ -12,3 +12,4 @@ ARM64 NEON and scalar fallback checks passed under QEMU; validation-report compa
 no_std host tests, Rust documentation, microcontroller build, generated C header check, and 898 C smoke checks passed. Gate is continuing through C static-library and binding checks.
 C static/shared examples and WebAssembly fixture replay passed. Gate continues through existing Python binding checks; its Python lint stage printed diagnostics but continued to the PyO3 build without exiting.
 PyO3 lint/build passed and all 75 Python package tests passed. Gate built the Python wheel and is checking its installation before continuing to Go and Perl.
+Installed-wheel checks passed (17 tests); Go build, formatting, and lint passed with zero issues. Go race/benchmark tests are running before the Perl stage.
