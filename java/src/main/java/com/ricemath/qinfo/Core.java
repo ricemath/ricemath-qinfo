@@ -116,8 +116,6 @@ final class Core {
         });
     }
 
-    private static ValueLayout.OfInt unused() { return ValueLayout.JAVA_INT; }
-
     private static MemorySegment fill(Arena arena, ValueLayout layout, Object array, int length) {
         MemorySegment seg = arena.allocate(Math.max(1L, length) * layout.byteSize(), 8);
         MemorySegment.copy(array, 0, seg, layout, 0, length);
@@ -227,7 +225,7 @@ final class Core {
                     return out;
                 }
                 int set = detail.get(ValueLayout.JAVA_INT, SET_AT);
-                String field = detail.getUtf8String(FIELD_AT);
+                String field = detail.getString(FIELD_AT);
                 long expected = detail.get(ValueLayout.JAVA_LONG, EXPECTED_AT);
                 ErrorKind kind = ErrorKind.ofStatus(status);
                 Long have = sizes.get(field);
@@ -236,7 +234,7 @@ final class Core {
                     continue;
                 }
                 throw new QinfoException(kind, status >= 256 ? (status >> 8) - 1 : -1, field,
-                    detail.getUtf8String(REASON_AT),
+                    detail.getString(REASON_AT),
                     (set & 1) != 0 ? expected : -1,
                     (set & 2) != 0 ? detail.get(ValueLayout.JAVA_LONG, FOUND_AT) : -1,
                     (set & 4) != 0 ? detail.get(ValueLayout.JAVA_LONG, INDEX_AT) : -1,
@@ -254,7 +252,7 @@ final class Core {
             FunctionDescriptor.of(ValueLayout.ADDRESS)));
         try {
             MemorySegment p = (MemorySegment) h.invokeWithArguments();
-            return p.reinterpret(256).getUtf8String(0);
+            return p.reinterpret(256).getString(0);
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable e) {
