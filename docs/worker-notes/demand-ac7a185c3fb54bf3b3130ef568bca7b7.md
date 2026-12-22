@@ -8,3 +8,4 @@ Gate passed C, JavaScript, Python, and shell lint checks and entered Cargo tests
 Cargo unit, integration, and documentation tests passed; the gate has reached SIMD and platform checks. Focused Perl test still needs no lint exceptions beyond its existing stub-package declarations.
 Gate continues compiling SIMD/platform variants without a reported failure. Waiting for the declared full check rather than substituting the focused Perl result for GATE GREEN.
 SIMD host tests and forced-scalar batch tests passed; ARM64 NEON checks are now running under the gate. The gate remains active without failures.
+ARM64 NEON and scalar fallback checks passed under QEMU; validation-report comparison passed. The full gate is compiling no_std host tests before downstream binding checks.
