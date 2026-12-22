@@ -2,3 +2,4 @@ Continue the merged Perl Alien loader implementation and preserve its acceptance
 Inspect the retained Perl lint findings and fix them within the Perl task scope.
 Run the focused Perl tests, then tools/gate.sh, and record the actual results.
 Reproduced nine Perl lint findings in the Alien test; existing four behavior checks passed. Reworked the test to exercise public library_path with a share-directory fallback and configurable stub inheritance, without private calls or disabled warnings.
+The revised public-loader test passes five assertions in under one second, and perlcritic reports source OK. Started the full declared gate; production loader, metadata prerequisite, and install text already contain the requested implementation.
