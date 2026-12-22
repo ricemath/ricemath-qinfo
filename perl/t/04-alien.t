@@ -2,47 +2,74 @@
 use strict;
 use warnings;
 use Test2::V0;
+use Carp       qw(croak);
+use File::Path qw(make_path);
 use File::Temp qw(tempdir);
 use File::Spec ();
 use Math::RiceMath::Qinfo::FFI;
 
 my $dir   = tempdir( CLEANUP => 1 );
+my $name  = ( Math::RiceMath::Qinfo::FFI::library_filenames() )[0];
 my $other = File::Spec->catfile( $dir, 'libricemath_other_capi.so' );
-my $mine  = File::Spec->catfile( $dir, 'libricemath_qinfo_capi.so' );
-for my $f ( $other, $mine ) {
-    open my $fh, '>', $f or die "open $f: $!";
-    close $fh or die "close $f: $!";
+my $mine  = File::Spec->catfile( $dir, $name );
+my $share = File::Spec->catdir( $dir, 'auto', 'share', 'dist', 'Math-RiceMath-Qinfo' );
+make_path($share);
+my $fallback = File::Spec->catfile( $share, $name );
+for my $file ( $other, $mine, $fallback ) {
+    open my $fh, '>', $file or croak "open $file: $!";
+    close $fh or croak "close $file: $!";
 }
-my @names = ('libricemath_qinfo_capi.so');
 
 {
+
     package Alien::RiceMath;    ## no critic (Modules::ProhibitMultiplePackages) -- test stub
     our @LIBS;
-    sub dynamic_libs { return @LIBS }
-}
-$INC{'Alien/RiceMath.pm'} = __FILE__;
+    our $DIES;
 
-# Given an Alien that lists another module's library first, when the loader runs, then it returns this one.
+    sub dynamic_libs {
+        Carp::croak('broken Alien') if $DIES;
+        return @LIBS;
+    }
+}
+{
+
+    package Alien::RiceMath::Lookup;    ## no critic (Modules::ProhibitMultiplePackages) -- test lookup
+    our $LIB;
+
+    sub library_for {
+        my ( $class, $requested ) = @_;
+        Carp::croak('unexpected library name') if $requested ne 'ricemath_qinfo_capi';
+        return $LIB;
+    }
+}
+local $INC{'Alien/RiceMath.pm'} = __FILE__;
+local @INC                      = ( $dir, @INC );
+local @Alien::RiceMath::ISA     = ();
+local $ENV{RICEMATH_QINFO_LIB}  = undef;
+delete $ENV{RICEMATH_QINFO_LIB};
+
+# Given another module first, when the loader runs, then it returns this module's library.
 @Alien::RiceMath::LIBS = ( $other, $mine );
-is( Math::RiceMath::Qinfo::FFI::_alien_path( \@names ), $mine, 'own library chosen' );
+is( Math::RiceMath::Qinfo::FFI::library_path(), $mine, 'own library chosen' );
 
-# Given an Alien that lists only another module's library, when the loader runs, then it returns nothing.
+# Given only another module, when the loader runs, then it continues to the share directory.
 @Alien::RiceMath::LIBS = ($other);
-is( Math::RiceMath::Qinfo::FFI::_alien_path( \@names ), undef, 'other library refused' );
+is( Math::RiceMath::Qinfo::FFI::library_path(), $fallback, 'other library refused' );
 
-# Given an Alien with library_for, when the loader runs, then it uses that method.
+# Given library_for, when the loader runs, then it requests this module without dynamic_libs.
 {
-    no warnings 'once';
-    local *Alien::RiceMath::library_for = sub { return $mine };
-    @Alien::RiceMath::LIBS = ($other);
-    is( Math::RiceMath::Qinfo::FFI::_alien_path( \@names ), $mine, 'library_for used' );
+    local @Alien::RiceMath::ISA         = ('Alien::RiceMath::Lookup');
+    local $Alien::RiceMath::Lookup::LIB = $mine;
+    local $Alien::RiceMath::DIES        = 1;
+    is( Math::RiceMath::Qinfo::FFI::library_path(), $mine, 'library_for used' );
+    $Alien::RiceMath::Lookup::LIB = $other;
+    is( Math::RiceMath::Qinfo::FFI::library_path(), $fallback, 'wrong library_for result refused' );
 }
 
-# Given an Alien that dies, when the loader runs, then it returns nothing.
+# Given a dying Alien, when the loader runs, then it continues to the share directory.
 {
-    no warnings 'once';
-    local *Alien::RiceMath::dynamic_libs = sub { die "broken\n" };
-    is( Math::RiceMath::Qinfo::FFI::_alien_path( \@names ), undef, 'dying Alien ignored' );
+    local $Alien::RiceMath::DIES = 1;
+    is( Math::RiceMath::Qinfo::FFI::library_path(), $fallback, 'dying Alien ignored' );
 }
 
 done_testing;
