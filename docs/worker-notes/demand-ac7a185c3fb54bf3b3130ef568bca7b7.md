@@ -20,3 +20,4 @@ Second full gate run passed prerequisites, lint, fixture/spec checks, and defaul
 Second full gate passed SIMD, ARM64, no_std, C, and WebAssembly stages and reached Python tests. No new blocking failure has appeared after the two formatting corrections.
 Second gate passed Python source/wheel tests and all Go stages. Perl syntax and critic checks are green again; waiting for formatting, replay, and standalone CPAN tarball checks.
 Second gate passed all Perl formatting/lint checks, 1,634 checkout assertions, and standalone CPAN make test (681 assertions) without Alien installed using RICEMATH_QINFO_LIB. R tests also passed; MATLAB generated-file and style checks passed, with MEX and add-in stages remaining.
+MATLAB/Octave tests and 1,010 replay rows passed with zero differences. Excel metadata, types, lint, formatting, and manifest checks passed; runtime and XLL stages remain before the final gate result.
