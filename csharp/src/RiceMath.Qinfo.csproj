@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(QinfoNativeRoot)' != ''">
-    <None Include="$(QinfoNativeRoot)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+    <None Include="$(QinfoNativeRoot)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 
 </Project>

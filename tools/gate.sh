@@ -400,7 +400,7 @@ checks = {
     "id": "RiceMath.Qinfo",
     "version": version,
     "readme": "README.md",
-    "projectUrl": "https://ricemath.com",
+    "projectUrl": "https://ricemath.com/",
 }
 bad = [f"{k}: {field(k)!r}, want {v!r}" for k, v in checks.items() if field(k) != v]
 if 'type="expression">MIT OR Apache-2.0<' not in nuspec:
