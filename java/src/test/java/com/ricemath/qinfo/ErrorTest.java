@@ -15,8 +15,45 @@ public final class ErrorTest {
     }
 
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("missing-platform")) {
+            for (String[] alias : new String[][] {
+                    {"Linux", "amd64", "linux-x86_64"},
+                    {"Mac OS X", "arm64", "macos-aarch64"},
+                    {"Windows 11", "AMD64", "windows-x86_64"},
+                    {"Darwin", "aarch64", "macos-aarch64"}}) {
+                System.setProperty("os.name", alias[0]);
+                System.setProperty("os.arch", alias[1]);
+                check(Loader.platform().equals(alias[2]), "platform alias " + alias[0]);
+            }
+            System.setProperty("os.name", "AbsentOS");
+            System.setProperty("os.arch", "missing-cpu");
+            try {
+                Loader.find();
+                throw new AssertionError("unsupported platform must fail");
+            } catch (QinfoException e) {
+                check(e.kind() == ErrorKind.LIBRARY_NOT_FOUND, "missing library kind");
+                check(e.getMessage().contains("absentos-missing-cpu"), "platform in error: " + e);
+                check(e.getMessage().contains(Loader.PROPERTY), "property in error: " + e);
+            }
+            System.out.println("missing-platform ok");
+            return;
+        }
         double[] mixed = {0.5, 0, 0, 0, 0, 0, 0.5, 0};
         check(Qinfo.purity(2, mixed) == 0.5, "purity of the mixed qubit");
+        if (System.getProperty(Loader.PROPERTY) == null && System.getenv(Loader.ENVIRONMENT) == null) {
+            try (var paths = java.nio.file.Files.list(java.nio.file.Path.of(System.getProperty("java.io.tmpdir")))) {
+                var directories = paths.filter(p -> p.getFileName().toString().startsWith("ricemath-qinfo-"))
+                    .filter(java.nio.file.Files::isDirectory).toList();
+                check(!directories.isEmpty(), "bundled library was extracted into its private directory");
+                for (var directory : directories) {
+                    if (java.nio.file.Files.getFileStore(directory).supportsFileAttributeView("posix")) {
+                        var permissions = java.nio.file.Files.getPosixFilePermissions(directory);
+                        check(permissions.stream().allMatch(p -> p.name().startsWith("OWNER_")),
+                            "extraction directory is private");
+                    }
+                }
+            }
+        }
 
         try {
             Qinfo.purity(2, new double[] {1, 0});

@@ -8,15 +8,35 @@ Package `com.ricemath.qinfo` is the Java binding. It calls the C library of this
 
 ## Install
 
-Java has no release of this package yet. Build it from a checkout of the repository:
+The Maven coordinates are `com.ricemath:ricemath-qinfo:0.1.2` (the owner publishes the first release).
+With Maven:
 
-```sh
-cargo build --release -p ricemath-qinfo-capi
-mkdir -p target/java/main
-javac -Xlint:all,-restricted -Werror --release 22 -d target/java/main $(find java/src/main -name '*.java')
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-qinfo</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Tell the package where the native library is. Use the system property `ricemath.qinfo.lib` or the environment variable `RICEMATH_QINFO_LIB`. Its value is the path of the file `libricemath_qinfo_capi.so` (`.dylib` on macOS, `.dll` on Windows). If neither is set, the package looks for the file in the folder `native/` of its own archive, and then in the library path of the system. Run your program with `--enable-native-access=ALL-UNNAMED`.
+With Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-qinfo:0.1.2'
+```
+
+The jar includes the native library for Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. No separate C library installation is needed. Java 22 or later is required;
+run with `--enable-native-access=ALL-UNNAMED` when using the classpath.
+
+The loader selects `native/<os>-<arch>/<file>` from the jar, extracts it into a private temporary
+directory, and unloads and removes it at process exit. Windows aarch64 is not bundled.
+On an unsupported platform the error names the platform and the `ricemath.qinfo.lib` property.
+To use a separately built native library, set that property or `RICEMATH_QINFO_LIB` to its file path;
+the property takes precedence.
+
+For a source checkout, build the C library with `cargo build --release -p ricemath-qinfo-capi`
+and compile `java/src/main/java` with `javac --release 22`.
 
 ## Quick start
 
@@ -47,7 +67,20 @@ Each call uses its own memory and keeps none, so many threads can call at once. 
 
 ## Tests
 
-The gate compiles the Java code with warnings as errors, and runs three tests: `CoverageTest` (the C list and the Java list agree), `ReplayTest` (every row of the reference table within its tolerance) and `ErrorTest` (errors and 4 threads). Run them from the root of the repository with `tools/gate.sh`.
+The gate compiles the Java code with warnings as errors, and runs the tests both with an explicit native path and from a jar with no native path: `CoverageTest` (the C list and the Java list agree), `ReplayTest` (every row of the reference table within its tolerance) and `ErrorTest` (errors and 4 threads). Run them from the root of the repository with `tools/gate.sh`.
+
+## Maven Central workflow
+
+`.github/workflows/maven.yml` builds native libraries on the five platform runners above,
+assembles one jar plus source and javadoc jars, and replays that jar on every runner.
+A manual run builds and tests only. A `v<version>` tag may publish after every replay passes,
+through the protected `maven-central` environment. The tag must match `Cargo.toml` and `pom.xml`.
+A version already present on Maven Central is skipped. No publish was run for this change.
+
+The owner supplies environment secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`
+(the Central user token), `MAVEN_GPG_PRIVATE_KEY` (an armored signing key), and
+`MAVEN_GPG_PASSPHRASE`. Missing secrets stop publication with a clear message.
+The project gate uses `javac`, `java` and `jar` offline; Maven runs only in the release workflow.
 
 ## Release notes
 
