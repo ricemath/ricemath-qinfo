@@ -363,6 +363,17 @@ env -u RICEMATH_QINFO_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTI
   -cp "$JAVA_CLASSES/ricemath-qinfo.jar:$JAVA_CLASSES/test" com.ricemath.qinfo.ErrorTest missing-platform
 test -z "$(find "$JAVA_CLASSES/tmp" -mindepth 1 -print -quit)" || fail "Java native extraction was not cleaned"
 
+step "C#: build with warnings as errors and no package source, format check, then the console tests (replay, errors, 4 threads) over the C library"
+require_tool dotnet
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+mkdir -p target/csharp/no-package-source
+for csharp_project in csharp/src/RiceMath.Qinfo.csproj csharp/tests/RiceMath.Qinfo.Tests.csproj; do
+  dotnet build "$csharp_project" -c Release --nologo -warnaserror "-p:RestoreSources=$PWD/target/csharp/no-package-source"
+  dotnet format "$csharp_project" --verify-no-changes --no-restore
+done
+RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" \
+  timeout 60 dotnet target/csharp/bin/RiceMath.Qinfo.Tests/RiceMath.Qinfo.Tests.dll
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-qinfo-wasm
 mkdir -p target/wasm
