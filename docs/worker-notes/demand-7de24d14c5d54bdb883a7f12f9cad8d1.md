@@ -13,3 +13,4 @@ All 126 prerequisite/workflow regression tests passed. Full gate continues throu
 Full gate has passed ARM64 NEON under QEMU and validation-report comparison; it is checking no_std and the remaining language bindings.
 Full gate passed Java jar replay and cleanup in its own run, and is continuing through Python wheel builds and the other bindings.
 Python wheel replay passed; the full gate is running Go validation. No new implementation changes were needed.
+Go tests and benchmarks passed; gate continues with Go cross builds and the remaining bindings.
