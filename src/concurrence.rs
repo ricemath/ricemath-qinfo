@@ -55,6 +55,10 @@ use crate::types::MAX_DIM;
 /// ```
 /// # See also
 /// [`i_concurrence`] supports arbitrary bipartite dimensions.
+///
+/// Use it when you have a ket. For a mixed state use [`concurrence`]. For
+/// larger parts use [`i_concurrence`]. Read more about the method on English
+/// Wikipedia: [concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
 pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
     check_values("psi", psi, 4)?;
     let mut norm = T::ZERO;
@@ -85,6 +89,10 @@ pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`concurrence_pure`] is the specialized two-qubit form.
+///
+/// For two qubits it matches [`concurrence_pure`]. For mixed states use
+/// [`negativity`](crate::ppt::negativity). Read more about the method on English Wikipedia:
+/// [I-concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
 pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Result<T, Error> {
     check_dim("da", da)?;
     check_dim("db", db)?;
@@ -126,7 +134,7 @@ pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Resu
 /// # Usage
 ///
 /// Use it to quantify the entanglement of two qubits, pure or mixed. For other dimensions use
-/// [`negativity`](crate::negativity); for a value in bits use [`entanglement_of_formation`].
+/// [`negativity`](crate::ppt::negativity); for a value in bits use [`entanglement_of_formation`].
 /// `rho` is a `4 x 4` state in the basis `|00>, |01>, |10>, |11>`; the result is
 /// dimensionless, in `[0, 1]` for a state of trace 1.
 /// Common mistakes: passing a ket instead of its density matrix; the trace is not checked.
@@ -154,8 +162,13 @@ pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Resu
 /// # See also
 ///
 /// - [`entanglement_of_formation`]: the same entanglement, in bits.
-/// - [`negativity`](crate::negativity): from the partial transpose, any bipartite dimensions.
-/// - [`log_negativity`](crate::log_negativity): the logarithmic form of the negativity.
+/// - [`negativity`](crate::ppt::negativity): from the partial transpose, any bipartite dimensions.
+/// - [`log_negativity`](crate::ppt::log_negativity): the logarithmic form of the negativity.
+///
+/// [`entanglement_of_formation`] turns this number into bits. For
+/// a pure state [`concurrence_pure`] is faster, and for larger parts use
+/// [`negativity`](crate::ppt::negativity). Read more about the method on English Wikipedia:
+/// [concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
 pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error> {
     check_hermitian("rho", 4, rho)?;
     check_room("work", work.len(), 64)?;
@@ -248,8 +261,13 @@ fn spin_flip<T: Float>(rho: &[Complex<T>], i: usize, j: usize) -> Complex<T> {
 /// # See also
 ///
 /// - [`concurrence`]: the quantity this is computed from.
-/// - [`von_neumann_entropy`](crate::von_neumann_entropy): of a reduced state of a pure state.
-/// - [`log_negativity`](crate::log_negativity): another measure, any bipartite dimensions.
+/// - [`von_neumann_entropy`](crate::entropy::von_neumann_entropy): of a reduced state of a pure state.
+/// - [`log_negativity`](crate::ppt::log_negativity): another measure, any bipartite dimensions.
+///
+/// It calls [`concurrence`] first, so both have the same limits. For parts
+/// larger than a qubit use [`log_negativity`](crate::ppt::log_negativity). Read more about the method on
+/// English Wikipedia: [entanglement of
+/// formation](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
 pub fn entanglement_of_formation<T: Float>(
     rho: &[Complex<T>],
     work: &mut [Complex<T>],

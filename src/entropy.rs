@@ -68,6 +68,11 @@ use crate::types::MAX_DIM;
 ///
 /// # See also
 /// [`von_neumann_entropy`] computes quantum entropy; [`renyi_entropy`] varies its order.
+///
+/// [`von_neumann_entropy`] applies it to the eigenvalues of a state.
+/// For a family of entropies with a setting see [`renyi_entropy`]. Read more
+/// about the method on English Wikipedia: [Shannon
+/// entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)).
 pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
     if p.is_empty() || p.iter().any(|x| !x.is_finite() || *x < T::ZERO) {
         return Err(invalid("p", "must be nonempty, finite and nonnegative"));
@@ -106,6 +111,12 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
 /// # See also
 /// [`shannon_entropy`] takes probabilities; [`renyi_entropy`] varies the order;
 /// [`relative_entropy`] compares two states.
+///
+/// It calls [`hermitian_eigenvalues`](crate::eigen::hermitian_eigenvalues) and
+/// [`shannon_entropy`]. [`purity`](crate::state::purity) is a cheaper hint. For
+/// two parts see [`conditional_entropy`] and
+/// [`mutual_information`]. Read more about the method on English
+/// Wikipedia: [von Neumann entropy](https://en.wikipedia.org/wiki/Von_Neumann_entropy).
 pub fn von_neumann_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -157,8 +168,12 @@ pub fn von_neumann_entropy<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`von_neumann_entropy`] is the order-1 case; [`purity`](crate::purity) gives
+/// [`von_neumann_entropy`] is the order-1 case; [`purity`](crate::state::purity) gives
 /// `Tr(rho^2)`, used at order 2.
+///
+/// For the standard entropy use [`von_neumann_entropy`]. With `alpha` =
+/// 2 the result is linked to [`purity`](crate::state::purity). Read more about the method on English
+/// Wikipedia: [Rényi entropy](https://en.wikipedia.org/wiki/R%C3%A9nyi_entropy).
 pub fn renyi_entropy<T: Float>(
     d: usize,
     alpha: T,
@@ -219,8 +234,14 @@ pub fn renyi_entropy<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`von_neumann_entropy`] measures one state; [`trace_distance`](crate::trace_distance)
+/// [`von_neumann_entropy`] measures one state; [`trace_distance`](crate::distance::trace_distance)
 /// is a symmetric distance between states.
+///
+/// For a version that is the same in both directions and never infinite, use
+/// [`jensen_shannon_divergence`](crate::distance::jensen_shannon_divergence).
+/// [`mutual_information`] is a relative entropy too. Read more about the
+/// method on English Wikipedia: [quantum relative
+/// entropy](https://en.wikipedia.org/wiki/Quantum_relative_entropy).
 pub fn relative_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -306,6 +327,11 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 ///
 /// # See also
 /// [`mutual_information`].
+///
+/// It uses [`von_neumann_entropy`] and
+/// [`partial_trace`](crate::composite::partial_trace). [`mutual_information`] is
+/// the related symmetric number. Read more about the method on English Wikipedia: [conditional
+/// quantum entropy](https://en.wikipedia.org/wiki/Conditional_quantum_entropy).
 pub fn conditional_entropy<T: Float>(
     da: usize,
     db: usize,
@@ -335,6 +361,11 @@ pub fn conditional_entropy<T: Float>(
 ///
 /// # See also
 /// [`von_neumann_entropy`].
+///
+/// It is built from [`von_neumann_entropy`]. Compare with
+/// [`conditional_entropy`] and [`negativity`](crate::ppt::negativity). Read
+/// more about the method on English Wikipedia: [quantum mutual
+/// information](https://en.wikipedia.org/wiki/Quantum_mutual_information).
 pub fn mutual_information<T: Float>(
     da: usize,
     db: usize,

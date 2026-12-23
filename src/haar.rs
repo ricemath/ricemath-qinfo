@@ -64,8 +64,12 @@ use crate::types::MAX_DIM;
 /// ```
 ///
 /// # See also
-/// [`haar_unitary`] samples a full basis; [`density_from_ket`](crate::density_from_ket)
+/// [`haar_unitary`] samples a full basis; [`density_from_ket`](crate::state::density_from_ket)
 /// forms a density matrix from the output ket.
+///
+/// Pass the ket to [`density_from_ket`](crate::state::density_from_ket). For a random rotation use
+/// [`haar_unitary`]. Read more about the method on English Wikipedia: [Haar
+/// measure](https://en.wikipedia.org/wiki/Haar_measure).
 pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_normals(normals, 2 * d)?;
@@ -115,6 +119,11 @@ pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> 
 ///
 /// # See also
 /// [`haar_state`] samples a single pure state.
+///
+/// Use it to build random gates for tests of [`apply_kraus`](crate::channel::apply_kraus) or
+/// [`process_fidelity`](crate::channel::process_fidelity). For a random ket use
+/// [`haar_state`]. Read more about the method on English Wikipedia:
+/// [Gram-Schmidt process](https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process).
 pub fn haar_unitary<T: Float>(
     d: usize,
     normals: &[T],

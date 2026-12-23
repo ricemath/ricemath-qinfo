@@ -70,7 +70,11 @@ const MAX_SWEEPS: usize = 64;
 ///
 /// - [`hermitian_eigen`]: the same values with eigenvectors.
 /// - [`psd_sqrt`]: the square root of a positive semidefinite matrix.
-/// - [`von_neumann_entropy`](crate::von_neumann_entropy): an entropy of a state's spectrum.
+/// - [`von_neumann_entropy`](crate::entropy::von_neumann_entropy): an entropy of a state's spectrum.
+///
+/// Other functions call this step for you. When you also need the eigenvectors use
+/// [`hermitian_eigen`]. Read more about the method on English Wikipedia:
+/// [Jacobi eigenvalue method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -126,7 +130,12 @@ pub fn hermitian_eigenvalues<T: Float>(
 ///
 /// - [`hermitian_eigenvalues`]: the values only.
 /// - [`psd_sqrt`]: uses this decomposition for a matrix square root.
-/// - [`kraus_from_choi`](crate::kraus_from_choi): Kraus operators of a Choi matrix.
+/// - [`kraus_from_choi`](crate::represent::kraus_from_choi): Kraus operators of a Choi matrix.
+///
+/// Use it when you want the special directions. [`psd_sqrt`] and
+/// [`kraus_from_choi`](crate::represent::kraus_from_choi) use the same idea. Read more about the method on
+/// English Wikipedia: [Jacobi eigenvalue
+/// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 pub fn hermitian_eigen<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -183,7 +192,12 @@ pub fn hermitian_eigen<T: Float>(
 ///
 /// - [`hermitian_eigen`]: the decomposition behind the square root.
 /// - [`hermitian_eigenvalues`]: the values only, to check positivity yourself.
-/// - [`fidelity`](crate::fidelity): uses the square root of a state.
+/// - [`fidelity`](crate::distance::fidelity): uses the square root of a state.
+///
+/// It is a step inside [`fidelity`](crate::distance::fidelity). Use
+/// [`hermitian_eigen`] when you need the pieces. Read more about the method
+/// on English Wikipedia: [matrix square
+/// root](https://en.wikipedia.org/wiki/Square_root_of_a_matrix).
 pub fn psd_sqrt<T: Float>(
     d: usize,
     a: &[Complex<T>],

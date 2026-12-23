@@ -91,6 +91,11 @@ fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, 
 ///
 /// # See also
 /// [`qubit_channel_kraus`].
+///
+/// Use it instead of [`qubit_channel_kraus`] when the three chances
+/// differ. Pass the result to [`apply_kraus`]. Read more about the method on
+/// English Wikipedia: [Pauli
+/// channel](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
 pub fn pauli_channel_kraus<T: Float>(
     px: T,
     py: T,
@@ -134,6 +139,10 @@ pub fn pauli_channel_kraus<T: Float>(
 ///
 /// # See also
 /// [`pauli_channel_kraus`].
+///
+/// Pass the four operators to [`apply_kraus`]. For the cold case you can also
+/// use [`qubit_channel_kraus`]. Read more about the method on English
+/// Wikipedia: [amplitude damping](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
 pub fn generalized_amplitude_damping_kraus<T: Float>(
     gamma: T,
     p: T,
@@ -176,8 +185,14 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
 /// # See also
 /// - [`apply_kraus`]: applies these operators to a matrix.
 /// - [`depolarize`]: the depolarizing action directly, in any dimension.
-/// - [`choi_from_kraus`](crate::choi_from_kraus): the Choi matrix of the operators.
-/// - [`ptm_from_kraus`](crate::ptm_from_kraus): the Pauli transfer matrix.
+/// - [`choi_from_kraus`](crate::represent::choi_from_kraus): the Choi matrix of the operators.
+/// - [`ptm_from_kraus`](crate::represent::ptm_from_kraus): the Pauli transfer matrix.
+///
+/// Pass the operators with a state to [`apply_kraus`]. For three separate
+/// chances use [`pauli_channel_kraus`], and for a warm surrounding use
+/// [`generalized_amplitude_damping_kraus`]. Read more
+/// about the method on English Wikipedia: [Kraus
+/// operator](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
 pub fn qubit_channel_kraus<T: Float>(
     channel: QubitChannel,
     p: T,
@@ -274,8 +289,14 @@ pub fn qubit_channel_kraus<T: Float>(
 /// # See also
 /// - [`qubit_channel_kraus`]: makes the operators of common qubit channels.
 /// - [`depolarize`]: the depolarizing channel without operators.
-/// - [`superoperator_from_kraus`](crate::superoperator_from_kraus): the same map as a matrix.
-/// - [`kraus_from_choi`](crate::kraus_from_choi): operators from a Choi matrix.
+/// - [`superoperator_from_kraus`](crate::represent::superoperator_from_kraus): the same map as a matrix.
+/// - [`kraus_from_choi`](crate::represent::kraus_from_choi): operators from a Choi matrix.
+///
+/// Get the operators from [`qubit_channel_kraus`] or
+/// [`pauli_channel_kraus`], and check the result with
+/// [`purity`](crate::state::purity) or [`fidelity`](crate::distance::fidelity). For one simple kind of noise on any
+/// size use [`depolarize`]. Read more about the method on English Wikipedia:
+/// [Kraus form](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
 pub fn apply_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -351,7 +372,12 @@ pub fn apply_kraus<T: Float>(
 /// # See also
 /// - [`apply_kraus`]: any channel in Kraus form; same result for the qubit depolarizing set.
 /// - [`qubit_channel_kraus`]: the Kraus operators of the qubit depolarizing channel.
-/// - [`purity`](crate::purity): measures how mixed the output is.
+/// - [`purity`](crate::state::purity): measures how mixed the output is.
+///
+/// For a qubit with the same noise, [`qubit_channel_kraus`] with
+/// [`apply_kraus`] gives the same result. Check the effect with
+/// [`purity`](crate::state::purity). Read more about the method on English Wikipedia: [depolarizing
+/// channel](https://en.wikipedia.org/wiki/Quantum_channel).
 pub fn depolarize<T: Float>(
     d: usize,
     p: T,
@@ -399,6 +425,11 @@ pub fn depolarize<T: Float>(
 ///
 /// # See also
 /// [`average_gate_fidelity`], [`apply_kraus`].
+///
+/// [`average_gate_fidelity`] turns this score into the usual average
+/// figure. For states and not channels use [`fidelity`](crate::distance::fidelity). Read more about the
+/// method on English Wikipedia: [fidelity of quantum
+/// states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
 pub fn process_fidelity<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -448,6 +479,9 @@ pub fn process_fidelity<T: Float>(
 ///
 /// # See also
 /// [`process_fidelity`], [`qubit_channel_kraus`].
+///
+/// Call [`process_fidelity`] when you want the stricter score. For two
+/// states use [`fidelity`](crate::distance::fidelity).
 pub fn average_gate_fidelity<T: Float>(
     d: usize,
     kraus: &[Complex<T>],

@@ -116,7 +116,12 @@ fn pt_b_values<T: Float>(
 ///
 /// # See also
 /// [`negativity`] sums negative eigenvalues; [`log_negativity`] gives the logarithmic measure;
-/// [`partial_trace`](crate::partial_trace) removes a subsystem.
+/// [`partial_trace`](crate::composite::partial_trace) removes a subsystem.
+///
+/// Pass the result to [`hermitian_eigenvalues`](crate::eigen::hermitian_eigenvalues) to look for a
+/// negative value. [`negativity`] and [`log_negativity`]
+/// do both steps for you. Read more about the method on English Wikipedia: [partial
+/// transpose](https://en.wikipedia.org/wiki/Peres%E2%80%93Horodecki_criterion).
 pub fn partial_transpose<T: Float>(
     da: usize,
     db: usize,
@@ -174,6 +179,11 @@ pub fn partial_transpose<T: Float>(
 ///
 /// # See also
 /// [`partial_transpose`] returns the matrix; [`log_negativity`] gives the logarithmic measure.
+///
+/// It calls [`partial_transpose`] and an eigenvalue step.
+/// [`log_negativity`] gives it in bits. For two qubits compare it with
+/// [`concurrence`](crate::concurrence::concurrence). Read more about the method on English Wikipedia:
+/// [negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
 pub fn negativity<T: Float>(
     da: usize,
     db: usize,
@@ -224,6 +234,11 @@ pub fn negativity<T: Float>(
 ///
 /// # See also
 /// [`negativity`] gives the unlogged measure; [`partial_transpose`] returns the matrix.
+///
+/// It comes from the same steps as [`negativity`]. For two qubits you can also
+/// use [`entanglement_of_formation`](crate::concurrence::entanglement_of_formation). Read more about the method
+/// on English Wikipedia: [logarithmic
+/// negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
 pub fn log_negativity<T: Float>(
     da: usize,
     db: usize,
@@ -277,6 +292,11 @@ fn realign_dims(da: usize, db: usize) -> Result<usize, Error> {
 ///
 /// # See also
 /// [`ccnr_norm`] computes its trace norm; [`partial_transpose`] implements the PPT map.
+///
+/// [`ccnr_norm`] does this step and the size test. Compare with
+/// [`partial_transpose`], which is a different test. Read more about the
+/// method on English Wikipedia: [realignment
+/// criterion](https://en.wikipedia.org/wiki/Quantum_entanglement).
 pub fn realign<T: Float>(
     da: usize,
     db: usize,
@@ -326,6 +346,11 @@ pub fn realign<T: Float>(
 ///
 /// # See also
 /// [`realign`] returns the matrix; [`negativity`] measures the negative PPT spectrum.
+///
+/// It builds on [`realign`]. It can find entanglement that
+/// [`negativity`] misses, so use both. Read more about the method on English
+/// Wikipedia: [computable cross norm or
+/// realignment](https://en.wikipedia.org/wiki/Quantum_entanglement).
 pub fn ccnr_norm<T: Float>(
     da: usize,
     db: usize,
