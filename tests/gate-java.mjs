@@ -130,3 +130,44 @@ for (const [name, change] of [
     assert.notEqual(result.status, 0, result.stdout + result.stderr);
   });
 }
+
+
+const mavenWorkflow = readFileSync('.github/workflows/maven.yml', 'utf8');
+const centralScript = mavenWorkflow.match(/          python3 - <<'PY'\n([\s\S]*?)          PY/g).at(-1)
+  .replace(/^          python3 - <<'PY'\n/, '').replace(/          PY$/, '')
+  .replace(/^          /gm, '');
+for (const [status, tag, expected] of [[200, 'correct', 'false'], [404, 'correct', 'true'], [500, 'correct', null], [404, 'v0.0.0', null]]) {
+  test(`Given Central status ${status} and tag ${tag}, when checked, then publication is ${expected ?? 'rejected'}`, () => {
+    const output = join(mkdtempSync(join(tmpdir(), 'qinfo-central-')), 'output');
+    const result = spawnSync('python3', ['-c', `
+import urllib.request, urllib.error
+from unittest.mock import patch, MagicMock
+response = MagicMock()
+response.__enter__.return_value.status = 200
+error = urllib.error.HTTPError('https://example.invalid', ${status}, 'test', None, None)
+with patch('urllib.request.urlopen', return_value=response, side_effect=${status === 200 ? 'None' : 'error'}):
+    exec(${JSON.stringify(centralScript)})
+`], { encoding: 'utf8', timeout: 5000, env: {
+      ...process.env, GITHUB_OUTPUT: output,
+      TAG: tag === 'correct' ? `v${readFileSync('Cargo.toml', 'utf8').match(/^version = "([^"]+)"/m)[1]}` : tag,
+    }});
+    assert.equal(result.error, undefined);
+    if (expected === null) assert.notEqual(result.status, 0);
+    else {
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(output, 'utf8'), `publish=${expected}\n`);
+    }
+  });
+}
+
+const secretScript = mavenWorkflow.match(/          for name in CENTRAL_USERNAME[\s\S]*?          done/)[0]
+  .replace(/^          /gm, '');
+for (const missing of ['CENTRAL_USERNAME', 'CENTRAL_PASSWORD', 'SIGNING_KEY', 'SIGNING_PASSWORD']) {
+  test(`Given missing ${missing}, when publication validates secrets, then it stops with the secret name`, () => {
+    const env = Object.fromEntries(['CENTRAL_USERNAME', 'CENTRAL_PASSWORD', 'SIGNING_KEY', 'SIGNING_PASSWORD'].map((key) => [key, key === missing ? '' : 'test-value']));
+    const result = spawnSync('/bin/bash', ['-c', secretScript], { encoding: 'utf8', timeout: 1000, env });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, new RegExp(`requires secret ${missing}`));
+    assert.doesNotMatch(result.stderr, /test-value/);
+  });
+}
