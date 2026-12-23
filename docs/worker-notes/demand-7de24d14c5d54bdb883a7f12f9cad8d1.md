@@ -8,3 +8,4 @@ The initial standalone Java replay lacked a built C library; building that prere
 Built the native prerequisite; direct and bundled Java replays both pass (497 f64 and 497 f32 rows), unsupported-platform error passes, and extraction directory is empty after exit. The gate failure was a broad forbidden-word assertion matching prose; corrected that message.
 Added behavioral checks for Central 200/404/server errors, mismatched tags, each missing secret, platform aliases, and private extraction permissions. Actual Java replay is 505 rows including 94 error rows (correcting the earlier note). Javadoc generation succeeds.
 Focused Java checks pass again with alias and permission assertions; all 23 Node tests pass. Full offline gate is progressing through Rust and SIMD checks with no current failure.
+All 126 prerequisite/workflow regression tests passed. Full gate continues through SIMD builds; no code changes are pending.
