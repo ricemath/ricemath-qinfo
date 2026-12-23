@@ -4,39 +4,82 @@
 
 ## In plain words
 
-ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
+ricemath-qinfo is a library of ready-made calculations about <a href="https://en.wikipedia.org/wiki/Quantum_information">quantum information</a>. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. You give the library plain lists of numbers, and it gives you plain numbers back.
+
+**What you can do with it:**
+
+- Check how strongly two qubits are linked with [concurrence](#concurrence).
+- Measure that link in bits with [entanglement_of_formation](#entanglement_of_formation).
+- See how pure a state is with [purity](#purity).
+- Compare two states with [fidelity](#fidelity) or [trace_distance](#trace_distance).
+- Apply a noise process to a state with [apply_kraus](#apply_kraus).
+- Measure how mixed a state is with [von_neumann_entropy](#von_neumann_entropy).
+- Turn a list of numbers for a pure state into a table with [density_from_ket](#density_from_ket).
+
+**Who uses it:**
+
+- Students check their homework on entanglement and entropy.
+- Researchers test how noise changes a quantum state.
+- Hardware engineers compare a state they made with the state they wanted.
+- Programmers build tools for these people and need trusted numbers.
+
+**Main topics:**
+
+- [Quantum states](https://en.wikipedia.org/wiki/Density_matrix): the description of a system at one moment, as a table of complex numbers.
+- [Entanglement](https://en.wikipedia.org/wiki/Quantum_entanglement): a link between two parts of a system, measured by [concurrence](#concurrence) and [negativity](#negativity).
+- [Quantum noise](https://en.wikipedia.org/wiki/Quantum_channel): a process that changes a state, written as a list of small tables.
+- [Entropy](https://en.wikipedia.org/wiki/Von_Neumann_entropy): a number for how mixed or uncertain a state is.
+- [Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states): a number for how much two states look alike.
+
+**A short worked example:** Take two <abbr title="A qubit is the smallest quantum system. It has two basic states.">qubits</abbr> in the Bell state. Its <abbr title="A ket is a list of complex numbers that describes a pure state.">ket</abbr> is (1, 0, 0, 1) divided by the square root of 2. Its <abbr title="A density matrix is a square table that describes any state.">density matrix</abbr> has the number 0.5 in four places: the four corners of the 4 by 4 table. All other entries are 0. Give this table to [concurrence](#concurrence). The result is 1, the strongest link. [entanglement_of_formation](#entanglement_of_formation) gives 1 bit for the same table. Both results match the test `partial_transpose_negativity_and_concurrence_block_1` in `tests/doc_examples.rs`.
+
+The library does not make random numbers and does not use a network. You give it the random numbers when a function needs them.
 
 ## Words to know
 
-- **Quantum system:** a very small object, such as an atom, that follows the rules of quantum physics.
-- **Qubit:** the smallest quantum system. It is the quantum form of a bit and has two basic states.
-- **State:** the full description of a system at one moment.
+- **[Quantum system](https://en.wikipedia.org/wiki/Quantum_system):** a very small object, such as an atom, that follows the rules of quantum physics.
+- **[Qubit](https://en.wikipedia.org/wiki/Qubit):** the smallest quantum system. It is the quantum form of a bit and has two basic states.
+- **[State](https://en.wikipedia.org/wiki/Quantum_state):** the full description of a system at one moment.
 - **Ket:** a list of complex numbers that describes a pure state.
-- **Pure state:** a state that you know exactly. A state that you know only in part is a mixed state.
-- **Density matrix:** a square table of complex numbers that describes any state, pure or mixed.
-- **Complex number:** a number with two parts, a real part and an imaginary part.
-- **Row-major:** a way to store a table in one list. The list holds the first row, then the second row, and so on.
-- **Dimension:** the size of one side of a state table. One qubit has dimension 2. Two qubits have dimension 4.
+- **[Pure state](https://en.wikipedia.org/wiki/Quantum_state#Pure_states):** a state that you know exactly. A state that you know only in part is a mixed state.
+- **[Density matrix](https://en.wikipedia.org/wiki/Density_matrix):** a square table of complex numbers that describes any state, pure or mixed.
+- **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** a number with two parts, a real part and an imaginary part.
+- **[Row-major](https://en.wikipedia.org/wiki/Row-_and_column-major_order):** a way to store a table in one list. The list holds the first row, then the second row, and so on.
+- **[Dimension](https://en.wikipedia.org/wiki/Dimension_(vector_space)):** the size of one side of a state table. One qubit has dimension 2. Two qubits have dimension 4.
 - **MAX_DIM:** the largest dimension that the library accepts. It is 64.
-- **Hermitian:** a table that is equal to its own conjugate transpose. All density matrices are Hermitian.
-- **Positive semidefinite:** a Hermitian table with no negative eigenvalue. All density matrices have this property.
-- **Trace:** the sum of the numbers on the main diagonal of a table. A density matrix has trace 1.
-- **Eigenvalue:** a number that a table gives when it acts on one of its special directions. The special direction is the eigenvector.
+- **[Hermitian](https://en.wikipedia.org/wiki/Hermitian_matrix):** a table that is equal to its own conjugate transpose. All density matrices are Hermitian.
+- **[Positive semidefinite](https://en.wikipedia.org/wiki/Definite_matrix):** a Hermitian table with no negative eigenvalue. All density matrices have this property.
+- **[Trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)):** the sum of the numbers on the main diagonal of a table. A density matrix has trace 1.
+- **[Eigenvalue](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors):** a number that a table gives when it acts on one of its special directions. The special direction is the eigenvector.
 - **Cutoff:** a very small limit. An eigenvalue that is smaller than the cutoff counts as zero. This hides rounding errors.
-- **Pauli matrices:** the four basic 2 by 2 tables I, X, Y and Z. A Pauli string is a list of them, one for each qubit.
-- **Bloch vector:** three real numbers that show the state of one qubit as a point in a ball.
+- **[Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices):** the four basic 2 by 2 tables I, X, Y and Z. A Pauli string is a list of them, one for each qubit.
+- **[Bloch vector](https://en.wikipedia.org/wiki/Bloch_sphere):** three real numbers that show the state of one qubit as a point in a ball.
 - **Subsystem:** one part of a system that has two or more parts. The parts are called A and B.
-- **Channel:** a process that changes a state. Noise is one kind of channel.
-- **Kraus operators:** a list of small tables that together describe a channel.
-- **Choi matrix:** one big table that holds a whole channel.
+- **[Channel](https://en.wikipedia.org/wiki/Quantum_channel):** a process that changes a state. Noise is one kind of channel.
+- **[Kraus operators](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators):** a list of small tables that together describe a channel.
+- **[Choi matrix](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism):** one big table that holds a whole channel.
 - **Superoperator:** a table that turns the density matrix of the input into the density matrix of the output.
 - **Pauli transfer matrix:** a table of real numbers that shows what a channel does to the Pauli matrices.
-- **Entanglement:** a link between two parts of a system. It is stronger than any link that ordinary physics can make.
-- **Entropy:** a number that measures how mixed or how uncertain a state is. Here it is counted in bits.
-- **Fidelity:** a number that says how much two states look alike. 1 means they are equal.
-- **Haar random:** random in the fairest way. No state or basis is more likely than another.
+- **[Entanglement](https://en.wikipedia.org/wiki/Quantum_entanglement):** a link between two parts of a system. It is stronger than any link that ordinary physics can make.
+- **[Entropy](https://en.wikipedia.org/wiki/Von_Neumann_entropy):** a number that measures how mixed or how uncertain a state is. Here it is counted in bits.
+- **[Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states):** a number that says how much two states look alike. 1 means they are equal.
+- **[Haar random](https://en.wikipedia.org/wiki/Haar_measure):** random in the fairest way. No state or basis is more likely than another.
 - **Work space:** an empty list that you give to a function. The function uses it for its own steps.
-- **f32 and f64:** two sizes of decimal number. f64 is more exact than f32.
+- **[f32 and f64](https://en.wikipedia.org/wiki/Single-precision_floating-point_format):** two sizes of decimal number. f64 is more exact than f32.
+
+## How the parts fit together
+
+![Call map: a ket becomes a density matrix, and the measuring functions turn it into one number. A noise function gives Kraus operators, and apply_kraus uses them to make a new density matrix. Illustration, not to scale.](../images/qinfo-call-map.svg)
+
+*Illustration, not to scale.* The list below says the same in words.
+
+- **Start with a state.** Build a density matrix with [density_from_ket](#density_from_ket), [density_from_bloch](#density_from_bloch) or [haar_state](#haar_state). You can also bring your own table.
+- **Join or split parts.** [kron](#kron) joins two systems. [partial_trace](#partial_trace) keeps one part. Both give a new density matrix.
+- **Add noise.** [qubit_channel_kraus](#qubit_channel_kraus) gives Kraus operators. Pass them with the density matrix to [apply_kraus](#apply_kraus). The result is a new density matrix.
+- **Measure the state.** Pass the density matrix to [purity](#purity), [concurrence](#concurrence), [negativity](#negativity) or [von_neumann_entropy](#von_neumann_entropy). Each gives one number.
+- **Compare two states.** Pass two density matrices to [fidelity](#fidelity) or [trace_distance](#trace_distance).
+- **Change the form of a channel.** [choi_from_kraus](#choi_from_kraus) and [kraus_from_choi](#kraus_from_choi) go from one form to the other.
+- **Alternatives.** For two qubits, [concurrence](#concurrence) and [negativity](#negativity) both measure entanglement. Use [negativity](#negativity) when the parts have other dimensions. Use [density_from_ket](#density_from_ket) for a pure state, and [haar_state](#haar_state) for a random one.
 
 ## Qubit pictures and Pauli values
 

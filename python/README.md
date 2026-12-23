@@ -915,7 +915,7 @@ The program prints:
 ```python
 import pyrmathqinfo as q
 
-print(q.pauli_expectation('Z', (1, 0, 0, 0)))
+print(q.pauli_expectation("Z", (1, 0, 0, 0)))
 ```
 
 The program prints:

@@ -16,7 +16,14 @@ import pytest
 from pyrmathqinfo import _bind, _measures
 
 ROOT = Path(__file__).resolve().parents[3]
-PLATFORMS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025", "windows-11-arm")
+PLATFORMS = (
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm",
+    "macos-15-intel",
+    "macos-15",
+    "windows-2025",
+    "windows-11-arm",
+)
 
 
 def ensure(condition: object, message: str) -> None:
