@@ -86,6 +86,12 @@ fn check_db(da: usize, db: usize) -> Result<(), Error> {
 /// - [`partial_trace`]: removes one factor of a product matrix again.
 /// - [`partial_transpose`](crate::partial_transpose): transposes one factor only.
 /// - [`density_from_ket`](crate::density_from_ket): builds the factor matrices.
+///
+/// Use it to build a joint state from two single states, then measure it with
+/// [`concurrence`](crate::concurrence) or [`negativity`](crate::negativity).
+/// [`partial_trace`](crate::partial_trace) undoes the join for a product state. Read more about the
+/// method on English Wikipedia: [Kronecker
+/// product](https://en.wikipedia.org/wiki/Kronecker_product).
 pub fn kron<T: Float>(
     da: usize,
     a: &[Complex<T>],
@@ -159,6 +165,11 @@ pub fn kron<T: Float>(
 /// - [`kron`]: builds a bipartite matrix from two factors.
 /// - [`partial_transpose`](crate::partial_transpose): transposes one part and keeps both.
 /// - [`von_neumann_entropy`](crate::von_neumann_entropy): of the reduced state.
+///
+/// Use it after [`kron`](crate::kron) or after a joint noise step. For three or more parts use
+/// [`partial_trace_multi`](crate::composite::partial_trace_multi). A part of an entangled state is mixed, so
+/// [`von_neumann_entropy`](crate::von_neumann_entropy) of it measures the link. Read more about the
+/// method on English Wikipedia: [partial trace](https://en.wikipedia.org/wiki/Partial_trace).
 pub fn partial_trace<T: Float>(
     da: usize,
     db: usize,
@@ -263,6 +274,11 @@ fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize
 ///
 /// - [`partial_trace`]: the same for two parts.
 /// - [`permute_subsystems`]: reorders the subsystems.
+///
+/// For two parts, [`partial_trace`](crate::partial_trace) is simpler. Use
+/// [`permute_subsystems`](crate::composite::permute_subsystems) first when the kept parts must be in another
+/// order. Read more about the method on English Wikipedia: [partial
+/// trace](https://en.wikipedia.org/wiki/Partial_trace).
 pub fn partial_trace_multi<T: Float>(
     dims: &[usize],
     keep: &[bool],
@@ -323,6 +339,11 @@ pub fn partial_trace_multi<T: Float>(
 ///
 /// - [`partial_trace_multi`]: traces out chosen subsystems.
 /// - [`kron`]: builds a product matrix.
+///
+/// Call it before [`partial_trace`](crate::partial_trace), [`kron`](crate::kron) or
+/// [`negativity`](crate::negativity) when the parts are in the wrong order.
+/// [`partial_trace_multi`](crate::composite::partial_trace_multi) keeps parts in their old order. Read more
+/// about the method on English Wikipedia: [Permutation](https://en.wikipedia.org/wiki/Permutation).
 pub fn permute_subsystems<T: Float>(
     dims: &[usize],
     perm: &[usize],

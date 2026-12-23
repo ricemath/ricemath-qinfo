@@ -66,6 +66,11 @@ use crate::types::MAX_DIM;
 /// ```
 /// # See also
 /// [`choi_from_superoperator`].
+///
+/// [`choi_from_superoperator`](crate::represent::choi_from_superoperator) goes back. The start can be
+/// [`choi_from_kraus`](crate::choi_from_kraus). Read more about the method on English Wikipedia:
+/// [Choi-Jamiolkowski
+/// isomorphism](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 pub fn superoperator_from_choi<T: Float>(
     d: usize,
     choi: &[Complex<T>],
@@ -95,6 +100,11 @@ pub fn superoperator_from_choi<T: Float>(
 /// ```
 /// # See also
 /// [`superoperator_from_choi`], [`choi_from_kraus`].
+///
+/// Use it with [`superoperator_from_kraus`](crate::superoperator_from_kraus) to get the Choi form.
+/// Then you can use [`kraus_from_choi`](crate::kraus_from_choi). Read more about the method on
+/// English Wikipedia: [Choi-Jamiolkowski
+/// isomorphism](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 pub fn choi_from_superoperator<T: Float>(
     d: usize,
     superop: &[Complex<T>],
@@ -141,6 +151,10 @@ fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<
 /// ```
 /// # See also
 /// [`unital_defect`], [`choi_from_kraus`].
+///
+/// Check it after [`choi_from_kraus`](crate::choi_from_kraus).
+/// [`unital_defect`](crate::represent::unital_defect) checks the other property. Read more about the method on
+/// English Wikipedia: [trace preserving](https://en.wikipedia.org/wiki/Quantum_operation).
 pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error> {
     choi_defect(d, choi, false)
 }
@@ -157,6 +171,11 @@ pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Resul
 /// ```
 /// # See also
 /// [`trace_preserving_defect`], [`choi_from_kraus`].
+///
+/// Use it with [`trace_preserving_defect`](crate::represent::trace_preserving_defect). A
+/// [`depolarize`](crate::depolarize) channel is unital, and amplitude damping is not. Read more
+/// about the method on English Wikipedia:
+/// [unital](https://en.wikipedia.org/wiki/Quantum_operation).
 pub fn unital_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error> {
     choi_defect(d, choi, true)
 }
@@ -461,6 +480,12 @@ fn one_column<T: Float>(
 /// # See also
 /// [`kraus_from_choi`] converts back; [`superoperator_from_kraus`] uses column stacking;
 /// [`ptm_from_kraus`] uses a Pauli basis.
+///
+/// [`kraus_from_choi`](crate::kraus_from_choi) goes back.
+/// [`superoperator_from_choi`](crate::represent::superoperator_from_choi) and
+/// [`trace_preserving_defect`](crate::represent::trace_preserving_defect) work on the same table. Read more
+/// about the method on English Wikipedia: [Choi
+/// matrix](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 pub fn choi_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -503,6 +528,11 @@ pub fn choi_from_kraus<T: Float>(
 /// # See also
 /// [`choi_from_kraus`] builds the Choi matrix; [`ptm_from_kraus`] uses a Pauli basis;
 /// [`apply_kraus`](crate::apply_kraus) applies the channel directly.
+///
+/// [`apply_kraus`](crate::apply_kraus) gives the same result without this table.
+/// [`superoperator_from_choi`](crate::represent::superoperator_from_choi) gets the same table from the Choi
+/// matrix. Read more about the method on English Wikipedia:
+/// [superoperator](https://en.wikipedia.org/wiki/Quantum_operation).
 pub fn superoperator_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -543,6 +573,11 @@ pub fn superoperator_from_kraus<T: Float>(
 ///
 /// # See also
 /// [`superoperator_from_kraus`] uses column stacking; [`choi_from_kraus`] builds the Choi matrix.
+///
+/// Get the operators from [`qubit_channel_kraus`](crate::qubit_channel_kraus). For another view of
+/// the same channel use [`choi_from_kraus`](crate::choi_from_kraus). Read more about the method on
+/// English Wikipedia: [Pauli transfer
+/// matrix](https://en.wikipedia.org/wiki/Quantum_process_tomography).
 pub fn ptm_from_kraus<T: Float>(
     n_qubits: usize,
     kraus: &[Complex<T>],
@@ -600,6 +635,11 @@ pub fn ptm_from_kraus<T: Float>(
 ///
 /// # See also
 /// [`choi_from_kraus`] converts back; [`apply_kraus`](crate::apply_kraus) applies the recovered blocks.
+///
+/// It undoes [`choi_from_kraus`](crate::choi_from_kraus). Pass the operators to
+/// [`apply_kraus`](crate::apply_kraus). It uses [`hermitian_eigen`](crate::hermitian_eigen). Read
+/// more about the method on English Wikipedia: [Choi
+/// matrix](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 pub fn kraus_from_choi<T: Float>(
     d: usize,
     choi: &[Complex<T>],
@@ -644,6 +684,11 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 ///
 /// # See also
 /// [`kraus_from_stinespring`].
+///
+/// [`kraus_from_stinespring`](crate::represent::kraus_from_stinespring) takes them out again.
+/// [`complementary_channel`](crate::represent::complementary_channel) tells what the dropped part learns. Read
+/// more about the method on English Wikipedia: [Stinespring
+/// dilation](https://en.wikipedia.org/wiki/Stinespring_dilation_theorem).
 pub fn stinespring_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -674,6 +719,10 @@ pub fn stinespring_from_kraus<T: Float>(
 ///
 /// # See also
 /// [`stinespring_from_kraus`].
+///
+/// It undoes [`stinespring_from_kraus`](crate::represent::stinespring_from_kraus). Pass the result to
+/// [`apply_kraus`](crate::apply_kraus). Read more about the method on English Wikipedia:
+/// [Stinespring dilation theorem](https://en.wikipedia.org/wiki/Stinespring_dilation_theorem).
 pub fn kraus_from_stinespring<T: Float>(
     d: usize,
     n: usize,
@@ -709,6 +758,11 @@ pub fn kraus_from_stinespring<T: Float>(
 ///
 /// # See also
 /// [`stinespring_from_kraus`].
+///
+/// It uses the same operators as [`apply_kraus`](crate::apply_kraus). See
+/// [`stinespring_from_kraus`](crate::represent::stinespring_from_kraus) for the larger-system picture. Read
+/// more about the method on English Wikipedia: [complementary
+/// channel](https://en.wikipedia.org/wiki/Quantum_channel).
 pub fn complementary_channel<T: Float>(
     d: usize,
     kraus: &[Complex<T>],

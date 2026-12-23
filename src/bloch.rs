@@ -75,6 +75,11 @@ use crate::types::Pauli;
 /// - [`density_from_bloch`]: the inverse, from the vector to the matrix.
 /// - [`pauli_expectation`]: one component, or a string over several qubits.
 /// - [`purity`](crate::purity): `Tr(rho^2)`, a scalar measure of mixedness.
+///
+/// Build the density matrix with [`density_from_ket`](crate::density_from_ket) first, then call
+/// this function. [`density_from_bloch`](crate::density_from_bloch) goes the other way. For more
+/// than one qubit use [`pauli_expectation`](crate::pauli_expectation). Read more about the method
+/// on English Wikipedia: [Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices).
 pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error> {
     check_hermitian("rho", 2, rho)?;
     let off = herm_at(rho, 2, 1, 0);
@@ -117,6 +122,11 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error> {
 /// - [`bloch_vector`]: the inverse, from the matrix to the vector.
 /// - [`density_from_ket`](crate::density_from_ket): a matrix from a state vector.
 /// - [`pauli_expectation`]: expectation values of the matrix built here.
+///
+/// It undoes [`bloch_vector`](crate::bloch_vector). Pass the result to [`purity`](crate::purity) or
+/// [`apply_kraus`](crate::apply_kraus). For a larger system use
+/// [`density_from_gell_mann`](crate::bloch::density_from_gell_mann). Read more about the method on English
+/// Wikipedia: [Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
 pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result<(), Error> {
     if !r.iter().all(|v| v.is_finite()) {
         return Err(invalid("r", "each entry must be finite"));
@@ -173,6 +183,10 @@ pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result
 /// - [`bloch_vector`]: the `X`, `Y` and `Z` expectations of one qubit.
 /// - [`density_from_bloch`]: builds a qubit matrix from those expectations.
 /// - [`ptm_from_kraus`](crate::ptm_from_kraus): how a channel maps Pauli components.
+///
+/// It is the building block behind [`bloch_vector`](crate::bloch_vector) for one qubit. For the
+/// coordinates of larger systems see [`gell_mann_vector`](crate::bloch::gell_mann_vector). Read more about
+/// the method on English Wikipedia: [Pauli matrix](https://en.wikipedia.org/wiki/Pauli_matrices).
 pub fn pauli_expectation<T: Float>(paulis: &[Pauli], rho: &[Complex<T>]) -> Result<T, Error> {
     let n = paulis.len();
     if !(1..=6).contains(&n) {
@@ -253,6 +267,11 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
 /// ```
 /// # See also
 /// [`density_from_gell_mann`], [`bloch_vector`], [`crate::purity`].
+///
+/// For one qubit use [`bloch_vector`](crate::bloch_vector).
+/// [`density_from_gell_mann`](crate::bloch::density_from_gell_mann) turns the coordinates back into a
+/// table. Read more about the method on English Wikipedia: [Gell-Mann
+/// matrices](https://en.wikipedia.org/wiki/Gell-Mann_matrices).
 pub fn gell_mann_vector<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -297,6 +316,11 @@ pub fn gell_mann_vector<T: Float>(
 /// ```
 /// # See also
 /// [`gell_mann_vector`], [`density_from_bloch`], [`crate::density_from_ket`].
+///
+/// It undoes [`gell_mann_vector`](crate::bloch::gell_mann_vector). For one qubit use
+/// [`density_from_bloch`](crate::density_from_bloch). Pass the result to [`purity`](crate::purity)
+/// or [`von_neumann_entropy`](crate::von_neumann_entropy). Read more about the method on English
+/// Wikipedia: [Gell-Mann matrix](https://en.wikipedia.org/wiki/Gell-Mann_matrices).
 pub fn density_from_gell_mann<T: Float>(
     d: usize,
     r: &[T],
