@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import pyrmathqinfo as q
 import pytest
+
 from .test_bind import verify
 
 ROOT = Path(__file__).resolve().parents[2]
