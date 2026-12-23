@@ -4,7 +4,7 @@ namespace RiceMath.Qinfo;
 using System;
 
 /// <summary>The functions of the library. A complex matrix or vector is a span of interleaved re, im pairs, row-major.</summary>
-public static unsafe class Qinfo
+public static unsafe partial class Qinfo
 {
     public static double[] HermitianEigenvalues(int d, ReadOnlySpan<double> a)
     {
