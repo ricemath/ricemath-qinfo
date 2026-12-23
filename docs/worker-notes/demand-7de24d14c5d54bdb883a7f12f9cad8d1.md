@@ -4,3 +4,5 @@ Add focused checks for bundled loading, unsupported platforms, POM metadata and 
 Run the project gate and record the observed results before handing off.
 Unsupported-platform test failed on the original loader as expected; implemented platform resource selection and private extraction with unload-before-delete cleanup.
 Added five-platform native builds, jar assembly and replay, guarded Central publication, offline POM validation and regression tests; all 15 focused Node checks pass.
+The initial standalone Java replay lacked a built C library; building that prerequisite. Full gate exposed an existing workflow inventory assertion that needs the new Maven workflow included.
+Built the native prerequisite; direct and bundled Java replays both pass (497 f64 and 497 f32 rows), unsupported-platform error passes, and extraction directory is empty after exit. The gate failure was a broad forbidden-word assertion matching prose; corrected that message.

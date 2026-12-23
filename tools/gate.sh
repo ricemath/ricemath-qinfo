@@ -335,7 +335,7 @@ for field in ['name', 'description', 'developers/developer/name', 'developers/de
 licenses = pom.findall('m:licenses/m:license', ns)
 assert {item.findtext('m:name', namespaces=ns) for item in licenses} == {'MIT', 'Apache-2.0'}
 assert all(item.findtext('m:url', namespaces=ns) for item in licenses)
-assert not pom.findall('.//m:dependency', ns), 'Java binding must have no dependency'
+assert not pom.findall('.//m:dependency', ns), 'Java binding must contain no dependency'
 plugins = {item.findtext('m:artifactId', namespaces=ns): item for item in pom.findall('m:build/m:plugins/m:plugin', ns)}
 for plugin, goal in [('maven-source-plugin', 'jar-no-fork'), ('maven-javadoc-plugin', 'jar')]:
     assert plugin in plugins, f'POM missing {plugin}'
