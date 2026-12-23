@@ -34,7 +34,8 @@ final class Core {
     private static final long FOUND_VALUE_AT = 40;
     private static final long FIELD_AT = 48;
     private static final long REASON_AT = 80;
-    private static final int MAX_TRIES = 8;
+    private static final long MAX_ENTRIES = 1L << 26;
+    private static final int MAX_TRIES = 40;
 
     private Core() { }
 
@@ -131,7 +132,7 @@ final class Core {
         Map<String, Long> sizes = new HashMap<>();
         for (Slot s : slots) {
             if (s.sized()) {
-                sizes.put(s.name, 1L);
+                sizes.put(s.name, 16L);
             }
         }
         MethodHandle handle = handle(symbol, f32, slots);
@@ -229,8 +230,10 @@ final class Core {
                 long expected = detail.get(ValueLayout.JAVA_LONG, EXPECTED_AT);
                 ErrorKind kind = ErrorKind.ofStatus(status);
                 Long have = sizes.get(field);
-                if (kind == ErrorKind.INVALID_INPUT && (set & 1) != 0 && have != null && expected > have) {
-                    sizes.put(field, expected);
+                if (kind == ErrorKind.INVALID_INPUT && have != null && have < MAX_ENTRIES
+                    && ((set & 1) != 0 && expected > have || detail.getString(REASON_AT).contains("too short"))) {
+                    // the library names the size when it knows it; otherwise the buffer doubles
+                    sizes.put(field, (set & 1) != 0 && expected > have ? expected : have * 2);
                     continue;
                 }
                 throw new QinfoException(kind, status >= 256 ? (status >> 8) - 1 : -1, field,

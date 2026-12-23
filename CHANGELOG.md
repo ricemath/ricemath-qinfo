@@ -4,6 +4,8 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
+- Java: the binding has a page (java/README.md), and the gate now compiles it with warnings as errors and runs its tests, including 4 threads. A work buffer that the library calls too short now grows and the call is repeated.
+
 Changes after the last release. These parts are in this repository and in no package registry yet. Build them from a checkout.
 
 - C library: a static and a shared library with a header file. Each function is there for `f64` and for `f32`. Errors come back in a struct that you own.

@@ -15,7 +15,7 @@ _LANGS = [
     ("C", B + "docs/c-api.md"),
     ("R", B + "r/README.md"),
     ("Perl", B + "docs/perl.md"),
-    ("Java (under construction)", U + "java"),
+    ("Java", B + "java/README.md"),
     ("Ada (under construction)", U + "ada"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran (under construction)", U + "fortran"),

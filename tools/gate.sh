@@ -56,8 +56,13 @@ for target in aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 
+# Java tools are checked separately so each prerequisite group can be tested in isolation.
+for tool in javac java; do
+  require_tool "$tool"
+done
+
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs tests/gate-neon.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/gate-neon.mjs tests/gate-java.mjs
 
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'WORKFLOW_PINS'
@@ -296,6 +301,18 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Java: compile with warnings as errors, then CoverageTest, ReplayTest and ErrorTest (4 threads) over the C library"
+mkdir -p target/java
+JAVA_CLASSES=$(mktemp -d "$PWD/target/java/classes-XXXXXX")
+mkdir -p "$JAVA_CLASSES/main" "$JAVA_CLASSES/test"
+# -restricted is off: the binding must call the native linker (the run uses --enable-native-access)
+javac -Xlint:all,-restricted -Werror --release 22 -d "$JAVA_CLASSES/main" $(find java/src/main -name '*.java')
+javac -Xlint:all,-restricted -Werror --release 22 -cp "$JAVA_CLASSES/main" -d "$JAVA_CLASSES/test" $(find java/src/test -name '*.java')
+for java_test in CoverageTest ReplayTest ErrorTest; do
+  timeout 60 java --enable-native-access=ALL-UNNAMED -Dricemath.qinfo.lib="$PWD/target/release/libricemath_qinfo_capi.so" \
+    -cp "$JAVA_CLASSES/main:$JAVA_CLASSES/test" "com.ricemath.qinfo.$java_test"
+done
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-qinfo-wasm

@@ -12,7 +12,16 @@ public final class ReplayTest {
     private ReplayTest() { }
 
     static double[] nums(String s) {
-        return s.equals("-") ? new double[0] : Arrays.stream(s.split(";")).mapToDouble(Double::parseDouble).toArray();
+        return s.equals("-") ? new double[0] : Arrays.stream(s.split(";")).mapToDouble(ReplayTest::number).toArray();
+    }
+
+    static double number(String s) {
+        return switch (s.toLowerCase()) {
+            case "nan" -> Double.NaN;
+            case "inf", "+inf", "infinity" -> Double.POSITIVE_INFINITY;
+            case "-inf", "-infinity" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(s);
+        };
     }
 
     static int[] ints(String s) {
@@ -36,6 +45,9 @@ public final class ReplayTest {
     }
 
     static Qinfo.Pauli[] paulis(String s) {
+        if (s.equals("-")) {
+            return new Qinfo.Pauli[0];
+        }
         Qinfo.Pauli[] r = new Qinfo.Pauli[s.length()];
         for (int i = 0; i < r.length; i++) {
             r[i] = Qinfo.Pauli.valueOf(String.valueOf(s.charAt(i)));
@@ -71,6 +83,7 @@ public final class ReplayTest {
         int d = i.length > 0 ? i[0] : 0;
         return switch (f) {
             case "hermitian_eigenvalues" -> Qinfo.hermitianEigenvalues(d, a);
+            case "hermitian_eigen" -> Qinfo.hermitianEigen(d, a).values();
             case "psd_sqrt" -> Qinfo.psdSqrt(d, a);
             case "density_from_ket" -> Qinfo.densityFromKet(d, a);
             case "purity" -> one(Qinfo.purity(d, a));
@@ -121,7 +134,6 @@ public final class ReplayTest {
             String[] c = line.split("\t");
             String want = c[5];
             double[] o = nums(c[6]);
-            double bound = Double.parseDouble(c[8]) * eps * Double.parseDouble(c[7]);
             String at = c[0] + " " + c[1] + " " + c[2] + " ints=" + c[3];
             double[] y;
             try {
@@ -152,9 +164,15 @@ public final class ReplayTest {
                 failures.append(at).append(": result too short\n");
                 continue;
             }
+            double bound = Double.parseDouble(c[8]) * eps * Double.parseDouble(c[7]);
             double worst = 0;
             for (int k = 0; k < y.length; k++) {
-                worst = Math.max(worst, Math.abs(y[k] - (k < o.length ? o[k] : 0.0)));
+                double w = k < o.length ? o[k] : 0.0;
+                if (Double.compare(y[k], w) == 0 && (Double.isNaN(w) || Double.isInfinite(w))) {
+                    continue;
+                }
+                double diff = Math.abs(y[k] - w);
+                worst = Double.isNaN(diff) ? Double.POSITIVE_INFINITY : Math.max(worst, diff);
             }
             if (!(worst <= bound)) {
                 failures.append(at).append(": error ").append(worst).append(" above ").append(bound).append('\n');
