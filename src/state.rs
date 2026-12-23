@@ -12,7 +12,7 @@ use crate::matrix::{get, herm_at, set};
 /// `|psi|^2`.
 ///
 /// # Usage
-/// Use to turn a pure-state ket into a density matrix; use [`density_from_bloch`](crate::density_from_bloch)
+/// Use to turn a pure-state ket into a density matrix; use [`density_from_bloch`](crate::bloch::density_from_bloch)
 /// for a qubit specified by its Bloch vector.
 /// `d` is in `1..=MAX_DIM`; `ket` has exactly `d` finite, dimensionless complex amplitudes.
 /// `out` needs at least `d * d` entries and receives the row-major outer product.
@@ -36,12 +36,12 @@ use crate::matrix::{get, herm_at, set};
 /// ```
 ///
 /// # See also
-/// [`purity`] checks the resulting mixing; [`haar_state`](crate::haar_state) samples a pure ket;
-/// [`density_from_bloch`](crate::density_from_bloch) constructs a qubit state.
+/// [`purity`] checks the resulting mixing; [`haar_state`](crate::haar::haar_state) samples a pure ket;
+/// [`density_from_bloch`](crate::bloch::density_from_bloch) constructs a qubit state.
 ///
-/// It is the usual first step. Pass the result to [`purity`](crate::purity),
-/// [`concurrence`](crate::concurrence), [`apply_kraus`](crate::apply_kraus) or
-/// [`von_neumann_entropy`](crate::von_neumann_entropy). [`haar_state`](crate::haar_state) gives a
+/// It is the usual first step. Pass the result to [`purity`],
+/// [`concurrence`](crate::concurrence::concurrence), [`apply_kraus`](crate::channel::apply_kraus) or
+/// [`von_neumann_entropy`](crate::entropy::von_neumann_entropy). [`haar_state`](crate::haar::haar_state) gives a
 /// random ket. Read more about the method on English Wikipedia: [density
 /// matrix](https://en.wikipedia.org/wiki/Density_matrix).
 pub fn density_from_ket<T: Float>(
@@ -65,7 +65,7 @@ pub fn density_from_ket<T: Float>(
 ///
 /// # Usage
 /// Use for `Tr(rho^2)`, a dimensionless measure of mixing; use
-/// [`von_neumann_entropy`](crate::von_neumann_entropy) for entropy in bits.
+/// [`von_neumann_entropy`](crate::entropy::von_neumann_entropy) for entropy in bits.
 /// `d` is in `1..=MAX_DIM`; `rho` has exactly `d * d` finite, row-major Hermitian entries.
 /// For a normalized density matrix the result is in `[1/d, 1]`, with 1 for a pure state.
 /// Trace and positivity are not checked; an unnormalized Hermitian input need not give
@@ -89,12 +89,12 @@ pub fn density_from_ket<T: Float>(
 ///
 /// # See also
 /// [`density_from_ket`] constructs a pure-state matrix;
-/// [`von_neumann_entropy`](crate::von_neumann_entropy) measures entropy in bits.
+/// [`von_neumann_entropy`](crate::entropy::von_neumann_entropy) measures entropy in bits.
 ///
-/// Use it after [`apply_kraus`](crate::apply_kraus) or [`depolarize`](crate::depolarize) to see the
-/// loss. [`von_neumann_entropy`](crate::von_neumann_entropy) gives a finer measure. Read more about
+/// Use it after [`apply_kraus`](crate::channel::apply_kraus) or [`depolarize`](crate::channel::depolarize) to see the
+/// loss. [`von_neumann_entropy`](crate::entropy::von_neumann_entropy) gives a finer measure. Read more about
 /// the method on English Wikipedia:
-/// [purity](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics).
+/// [purity](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)).
 pub fn purity<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("rho", d, rho)?;
