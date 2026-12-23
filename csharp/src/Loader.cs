@@ -1,7 +1,6 @@
 namespace RiceMath.Qinfo;
 
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 /// <summary>Finds the native library: the file named by RICEMATH_QINFO_LIB, the package library, then the system search.</summary>
@@ -22,7 +21,6 @@ internal static class Loader
         }
     }
 
-    [ModuleInitializer]
     internal static void Register() => NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
 
     private static string Rid()

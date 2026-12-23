@@ -53,7 +53,7 @@ internal static unsafe class Core
     internal static int Length(nuint entries, int per) => checked((int)entries * per);
 
     /// <summary>Returns when the call can be repeated with larger buffers; otherwise throws.</summary>
-    internal static void Fail(int status, in ErrorDetail detail, int attempt, string[] names, nuint[] sizes)
+    internal static void Fail(int status, ErrorDetail detail, int attempt, string[] names, nuint[] sizes)
     {
         string field = Text(detail.Field, 32);
         string reason = Text(detail.Reason, 128);
