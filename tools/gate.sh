@@ -418,6 +418,29 @@ if bad:
     print("package check failed: " + "; ".join(bad))
     sys.exit(1)
 NUGET_CHECK
+python3 - <<'NUGET_WORKFLOW'
+import re, sys
+text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+bad = []
+if "tags: ['v*']" not in text or text.count("tags:") != 1:
+    bad.append("only a v* tag may start a publish")
+if "workflow_dispatch:" not in text:
+    bad.append("no manual start")
+if not re.search(r"publish:\n(?:.*\n)*?    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs/tags/v'\)", text):
+    bad.append("publish job is not limited to a v* tag")
+if "environment: nuget\n" not in text:
+    bad.append("publish job needs environment nuget")
+for line in re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.M):
+    if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", line) or line.startswith("ricemath/"):
+        bad.append("action without a full commit id or from the project owner: " + line)
+if "uses: ricemath/" in text or "uses: ./" in text:
+    bad.append("a uses: line names a workflow of another repository")
+if "NUGET_API_KEY" not in text or "--skip-duplicate" not in text or "already on NuGet" not in text:
+    bad.append("publish job lacks the secret check or the already-published check")
+if bad:
+    print("nuget.yml check failed: " + "; ".join(bad))
+    sys.exit(1)
+NUGET_WORKFLOW
 dotnet build csharp/package-test/RiceMath.Qinfo.PackageTest.csproj -c Release --nologo -warnaserror "-p:QinfoPackageVersion=$CARGO_VERSION" "-p:RestoreSources=$NUGET_DIR" "-p:RestorePackagesPath=$PWD/target/csharp/packages"
 env -u RICEMATH_QINFO_LIB timeout 60 dotnet target/csharp/bin/RiceMath.Qinfo.PackageTest/RiceMath.Qinfo.PackageTest.dll
 
