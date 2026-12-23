@@ -15,6 +15,20 @@ public final class ErrorTest {
     }
 
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("missing-platform")) {
+            System.setProperty("os.name", "AbsentOS");
+            System.setProperty("os.arch", "missing-cpu");
+            try {
+                Loader.find();
+                throw new AssertionError("unsupported platform must fail");
+            } catch (QinfoException e) {
+                check(e.kind() == ErrorKind.LIBRARY_NOT_FOUND, "missing library kind");
+                check(e.getMessage().contains("absentos-missing-cpu"), "platform in error: " + e);
+                check(e.getMessage().contains(Loader.PROPERTY), "property in error: " + e);
+            }
+            System.out.println("missing-platform ok");
+            return;
+        }
         double[] mixed = {0.5, 0, 0, 0, 0, 0, 0.5, 0};
         check(Qinfo.purity(2, mixed) == 0.5, "purity of the mixed qubit");
 
