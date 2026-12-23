@@ -57,7 +57,7 @@ for target in aarch64-unknown-linux-gnu; do
 done
 
 # Java tools are checked separately so each prerequisite group can be tested in isolation.
-for tool in javac java; do
+for tool in javac java jar; do
   require_tool "$tool"
 done
 
@@ -313,6 +313,55 @@ for java_test in CoverageTest ReplayTest ErrorTest; do
   timeout 60 java --enable-native-access=ALL-UNNAMED -Dricemath.qinfo.lib="$PWD/target/release/libricemath_qinfo_capi.so" \
     -cp "$JAVA_CLASSES/main:$JAVA_CLASSES/test" "com.ricemath.qinfo.$java_test"
 done
+
+step "Java: POM metadata and version match Cargo.toml"
+python3 -I <<'JAVA_POM'
+import pathlib
+import tomllib
+import xml.etree.ElementTree as ET
+
+pom = ET.parse('java/pom.xml').getroot()
+ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
+def value(path):
+    return (pom.findtext('/'.join('m:' + part for part in path.split('/')), namespaces=ns) or '').strip()
+version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+for field, expected in [('modelVersion', '4.0.0'), ('groupId', 'com.ricemath'),
+                        ('artifactId', 'ricemath-qinfo'), ('version', version),
+                        ('url', 'https://ricemath.com'), ('packaging', 'jar')]:
+    assert value(field) == expected, f'POM {field} must be {expected}'
+for field in ['name', 'description', 'developers/developer/name', 'developers/developer/id',
+              'scm/connection', 'scm/developerConnection', 'scm/url']:
+    assert value(field), f'POM missing {field}'
+licenses = pom.findall('m:licenses/m:license', ns)
+assert {item.findtext('m:name', namespaces=ns) for item in licenses} == {'MIT', 'Apache-2.0'}
+assert all(item.findtext('m:url', namespaces=ns) for item in licenses)
+assert not pom.findall('.//m:dependency', ns), 'Java binding must have no dependency'
+plugins = {item.findtext('m:artifactId', namespaces=ns): item for item in pom.findall('m:build/m:plugins/m:plugin', ns)}
+for plugin, goal in [('maven-source-plugin', 'jar-no-fork'), ('maven-javadoc-plugin', 'jar')]:
+    assert plugin in plugins, f'POM missing {plugin}'
+    assert goal in [item.text for item in plugins[plugin].findall('.//m:goal', ns)]
+print('Java POM metadata and version ok')
+JAVA_POM
+
+step "Java: jar bundles this platform; replay without library overrides; cleanup at process exit"
+JAVA_PLATFORM=$(uname -m)
+case "$JAVA_PLATFORM" in
+  x86_64|amd64) JAVA_PLATFORM=linux-x86_64 ;;
+  aarch64|arm64) JAVA_PLATFORM=linux-aarch64 ;;
+  *) fail "unsupported gate Java platform $JAVA_PLATFORM" ;;
+esac
+mkdir -p "$JAVA_CLASSES/resources/native/$JAVA_PLATFORM" "$JAVA_CLASSES/tmp"
+cp target/release/libricemath_qinfo_capi.so "$JAVA_CLASSES/resources/native/$JAVA_PLATFORM/"
+jar --create --file "$JAVA_CLASSES/ricemath-qinfo.jar" -C "$JAVA_CLASSES/main" . -C "$JAVA_CLASSES/resources" .
+for java_test in CoverageTest ReplayTest ErrorTest; do
+  env -u RICEMATH_QINFO_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    timeout 60 java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$JAVA_CLASSES/tmp" \
+    -cp "$JAVA_CLASSES/ricemath-qinfo.jar:$JAVA_CLASSES/test" "com.ricemath.qinfo.$java_test"
+done
+env -u RICEMATH_QINFO_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  timeout 60 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp "$JAVA_CLASSES/ricemath-qinfo.jar:$JAVA_CLASSES/test" com.ricemath.qinfo.ErrorTest missing-platform
+test -z "$(find "$JAVA_CLASSES/tmp" -mindepth 1 -print -quit)" || fail "Java native extraction was not cleaned"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-qinfo-wasm
