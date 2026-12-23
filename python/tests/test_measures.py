@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pyrmathqinfo as q
 import pytest
-from test_bind import verify
+from .test_bind import verify
 
 ROOT = Path(__file__).resolve().parents[2]
 # Exact hex bits from one Rust core fixture_results run; not oracle values.

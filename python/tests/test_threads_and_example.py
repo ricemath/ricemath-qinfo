@@ -14,7 +14,7 @@ from time import monotonic
 
 import pyrmathqinfo as q
 from pyrmathqinfo._native import LIB, Complex
-from test_replay import FUNCTIONS, decode, encode, fixture_lines, items, verify
+from .test_replay import FUNCTIONS, decode, encode, fixture_lines, items, verify
 
 ROOT = Path(__file__).resolve().parents[2]
 THREAD_SECONDS = 20

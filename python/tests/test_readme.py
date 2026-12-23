@@ -20,6 +20,7 @@ PAIR = re.compile(
     re.DOTALL,
 )
 FOOT = "<!-- user-page -->"
+DESCRIPTION_LIMIT = 120
 
 
 def verify(condition: object, message: object) -> None:
@@ -60,13 +61,15 @@ def test_first_line_and_section_order() -> None:
             "Release notes",
             "Help",
         ],
-        'Check failed: headings == [\n        "Install",\n        "Quick start",\n        "Functions",\n        "Errors",\n        "Number types",\n        "Accuracy",\n        "Release notes",\n        "Help",\n    ]',
+        "README sections differ from the required order",
     )
     verify(
-        "pip install pyrmathqinfo" in README, 'Check failed: "pip install pyrmathqinfo" in README'
+        "pip install pyrmathqinfo" in README,
+        'Check failed: "pip install pyrmathqinfo" in README',
     )
     verify(
-        "import pyrmathqinfo as q" in README, 'Check failed: "import pyrmathqinfo as q" in README'
+        "import pyrmathqinfo as q" in README,
+        'Check failed: "import pyrmathqinfo as q" in README',
     )
 
 
@@ -101,7 +104,10 @@ def test_pyproject_has_plain_description_keywords_and_urls() -> None:
     text = (PYTHON_DIR / "pyproject.toml").read_text(encoding="utf-8")
     verify('readme = "README.md"' in text, "Check failed: 'readme = \"README.md\"' in text")
     project = tomllib.loads(text)["project"]
-    verify(len(project["description"]) <= 120, 'Check failed: len(project["description"]) <= 120')
+    verify(
+        len(project["description"]) <= DESCRIPTION_LIMIT,
+        'Check failed: len(project["description"]) <= DESCRIPTION_LIMIT',
+    )
     verify(project["keywords"], 'Check failed: project["keywords"]')
     verify(
         not any(c.startswith("License ::") for c in project["classifiers"]),
@@ -153,7 +159,8 @@ def test_footer_release_notes_and_help() -> None:
     verify("LICENSE-APACHE" in README, 'Check failed: "LICENSE-APACHE" in README')
     verify("## Release notes" in README, 'Check failed: "## Release notes" in README')
     verify(
-        "/blob/main/CHANGELOG.md)" in README, 'Check failed: "/blob/main/CHANGELOG.md)" in README'
+        "/blob/main/CHANGELOG.md)" in README,
+        'Check failed: "/blob/main/CHANGELOG.md)" in README',
     )
     verify(
         "https://github.com/ricemath/ricemath-qinfo/issues" in README,
