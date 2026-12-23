@@ -14,3 +14,4 @@ Full gate has passed ARM64 NEON under QEMU and validation-report comparison; it 
 Full gate passed Java jar replay and cleanup in its own run, and is continuing through Python wheel builds and the other bindings.
 Python wheel replay passed; the full gate is running Go validation. No new implementation changes were needed.
 Go tests and benchmarks passed; gate continues with Go cross builds and the remaining bindings.
+Go cross builds passed; Perl fixture replay is passing. Awaiting the final gate result.
