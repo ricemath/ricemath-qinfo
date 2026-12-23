@@ -15,3 +15,6 @@ Full gate passed Java jar replay and cleanup in its own run, and is continuing t
 Python wheel replay passed; the full gate is running Go validation. No new implementation changes were needed.
 Go tests and benchmarks passed; gate continues with Go cross builds and the remaining bindings.
 Go cross builds passed; Perl fixture replay is passing. Awaiting the final gate result.
+Perl and MATLAB/Octave checks passed; the gate has reached Excel checks.
+Excel checks passed; XLL harness under Wine is the final running check.
+Final result: nice -n 10 tools/gate.sh exited 0 and ended with GATE GREEN. All 126 prerequisite/workflow tests and the bundled Java replay, unsupported-platform and cleanup checks passed. No publish, push or tag was performed.
