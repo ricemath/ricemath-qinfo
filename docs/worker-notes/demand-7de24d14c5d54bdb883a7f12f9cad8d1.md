@@ -10,3 +10,4 @@ Added behavioral checks for Central 200/404/server errors, mismatched tags, each
 Focused Java checks pass again with alias and permission assertions; all 23 Node tests pass. Full offline gate is progressing through Rust and SIMD checks with no current failure.
 All 126 prerequisite/workflow regression tests passed. Full gate continues through SIMD builds; no code changes are pending.
 - 2026-12-23T09:19:14Z launcher: no commit for 60 s; 482 s elapsed. Files changed so far: .github/workflows/maven.yml, docs/worker-notes/demand-7de24d14c5d54bdb883a7f12f9cad8d1.md, java/README.md, java/pom.xml, java/src/main/java/com/ricemath/qinfo/Loader.java, java/src/test/java/com/ricemath/qinfo/ErrorTest.java, tests/gate-java.mjs, tools/gate.sh.
+Full gate has passed ARM64 NEON under QEMU and validation-report comparison; it is checking no_std and the remaining language bindings.
