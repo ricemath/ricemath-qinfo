@@ -1052,11 +1052,11 @@ public static unsafe partial class Qinfo
         }
     }
 
-    public static double BlochVector(ReadOnlySpan<double> rho)
+    public static double[] BlochVector(ReadOnlySpan<double> rho)
     {
         Core.CheckComplex("rho", rho.Length);
         ReadOnlySpan<double> rhoS = rho.IsEmpty ? stackalloc double[2] : rho;
-        double result = default;
+        var result = new double[3];
         var names = new string[] {  };
         var sizes = new nuint[] {  };
         for (int attempt = 0; ; attempt++)
@@ -1064,8 +1064,9 @@ public static unsafe partial class Qinfo
             ErrorDetail detail = default;
             int status;
             fixed (double* p_rho = rhoS)
+            fixed (double* p_result = result)
             {
-                status = Native.rm_qinfo_bloch_vector(p_rho, (nuint)(rho.Length / 2), &result, &detail);
+                status = Native.rm_qinfo_bloch_vector(p_rho, (nuint)(rho.Length / 2), p_result, &detail);
             }
 
             if (status == 0)
@@ -1077,11 +1078,11 @@ public static unsafe partial class Qinfo
         }
     }
 
-    public static float BlochVector(ReadOnlySpan<float> rho)
+    public static float[] BlochVector(ReadOnlySpan<float> rho)
     {
         Core.CheckComplex("rho", rho.Length);
         ReadOnlySpan<float> rhoS = rho.IsEmpty ? stackalloc float[2] : rho;
-        float result = default;
+        var result = new float[3];
         var names = new string[] {  };
         var sizes = new nuint[] {  };
         for (int attempt = 0; ; attempt++)
@@ -1089,8 +1090,9 @@ public static unsafe partial class Qinfo
             ErrorDetail detail = default;
             int status;
             fixed (float* p_rho = rhoS)
+            fixed (float* p_result = result)
             {
-                status = Native.rm_qinfo_bloch_vector_f32(p_rho, (nuint)(rho.Length / 2), &result, &detail);
+                status = Native.rm_qinfo_bloch_vector_f32(p_rho, (nuint)(rho.Length / 2), p_result, &detail);
             }
 
             if (status == 0)

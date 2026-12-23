@@ -41,11 +41,11 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_purity")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_purity(nuint @d, double* @rho, nuint @rho_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_purity(nuint @d, double* @rho, nuint @rho_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_purity_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_purity_f32(nuint @d, float* @rho, nuint @rho_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_purity_f32(nuint @d, float* @rho, nuint @rho_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_kron")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
@@ -73,99 +73,99 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_negativity")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_negativity(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_negativity(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_negativity_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_negativity_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_negativity_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_log_negativity")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_log_negativity(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_log_negativity(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_log_negativity_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_log_negativity_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_log_negativity_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_shannon_entropy")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_shannon_entropy(double* @p, nuint @p_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_shannon_entropy(double* @p, nuint @p_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_shannon_entropy_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_shannon_entropy_f32(float* @p, nuint @p_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_shannon_entropy_f32(float* @p, nuint @p_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_von_neumann_entropy")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_von_neumann_entropy(nuint @d, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_von_neumann_entropy(nuint @d, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_von_neumann_entropy_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_von_neumann_entropy_f32(nuint @d, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_von_neumann_entropy_f32(nuint @d, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_renyi_entropy")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_renyi_entropy(nuint @d, double @alpha, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_renyi_entropy(nuint @d, double @alpha, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_renyi_entropy_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_renyi_entropy_f32(nuint @d, float @alpha, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_renyi_entropy_f32(nuint @d, float @alpha, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_relative_entropy")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_relative_entropy(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_relative_entropy(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_relative_entropy_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_relative_entropy_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_relative_entropy_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_fidelity")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_fidelity(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_fidelity(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_fidelity_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_fidelity_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_fidelity_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_trace_distance")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_trace_distance(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_trace_distance(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_trace_distance_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_trace_distance_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_trace_distance_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_bures_distance")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_bures_distance(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_bures_distance(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_bures_distance_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_bures_distance_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_bures_distance_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_concurrence")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_concurrence(double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_concurrence(double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_concurrence_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_concurrence_f32(float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_concurrence_f32(float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_entanglement_of_formation")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_entanglement_of_formation(double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_entanglement_of_formation(double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_entanglement_of_formation_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_entanglement_of_formation_f32(float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_entanglement_of_formation_f32(float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_bloch_vector")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_bloch_vector(double* @rho, nuint @rho_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_bloch_vector(double* @rho, nuint @rho_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_bloch_vector_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_bloch_vector_f32(float* @rho, nuint @rho_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_bloch_vector_f32(float* @rho, nuint @rho_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_density_from_bloch")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
@@ -177,11 +177,11 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_pauli_expectation")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_pauli_expectation(int* @paulis, nuint @paulis_len, double* @rho, nuint @rho_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_pauli_expectation(int* @paulis, nuint @paulis_len, double* @rho, nuint @rho_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_pauli_expectation_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_pauli_expectation_f32(int* @paulis, nuint @paulis_len, float* @rho, nuint @rho_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_pauli_expectation_f32(int* @paulis, nuint @paulis_len, float* @rho, nuint @rho_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_qubit_channel_kraus")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
@@ -289,19 +289,19 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_process_fidelity")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_process_fidelity(nuint @d, double* @kraus, nuint @kraus_len, double* @target, nuint @target_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_process_fidelity(nuint @d, double* @kraus, nuint @kraus_len, double* @target, nuint @target_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_process_fidelity_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_process_fidelity_f32(nuint @d, float* @kraus, nuint @kraus_len, float* @target, nuint @target_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_process_fidelity_f32(nuint @d, float* @kraus, nuint @kraus_len, float* @target, nuint @target_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_average_gate_fidelity")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_average_gate_fidelity(nuint @d, double* @kraus, nuint @kraus_len, double* @target, nuint @target_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_average_gate_fidelity(nuint @d, double* @kraus, nuint @kraus_len, double* @target, nuint @target_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_average_gate_fidelity_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_average_gate_fidelity_f32(nuint @d, float* @kraus, nuint @kraus_len, float* @target, nuint @target_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_average_gate_fidelity_f32(nuint @d, float* @kraus, nuint @kraus_len, float* @target, nuint @target_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_partial_trace_multi")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
@@ -321,51 +321,51 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_concurrence_pure")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_concurrence_pure(double* @psi, nuint @psi_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_concurrence_pure(double* @psi, nuint @psi_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_concurrence_pure_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_concurrence_pure_f32(float* @psi, nuint @psi_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_concurrence_pure_f32(float* @psi, nuint @psi_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_i_concurrence")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_i_concurrence(nuint @da, nuint @db, double* @psi, nuint @psi_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_i_concurrence(nuint @da, nuint @db, double* @psi, nuint @psi_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_i_concurrence_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_i_concurrence_f32(nuint @da, nuint @db, float* @psi, nuint @psi_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_i_concurrence_f32(nuint @da, nuint @db, float* @psi, nuint @psi_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_conditional_entropy")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_conditional_entropy(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_conditional_entropy(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_conditional_entropy_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_conditional_entropy_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_conditional_entropy_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_mutual_information")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_mutual_information(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_mutual_information(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_mutual_information_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_mutual_information_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_mutual_information_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_hilbert_schmidt_distance")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_hilbert_schmidt_distance(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_hilbert_schmidt_distance(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_hilbert_schmidt_distance_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_hilbert_schmidt_distance_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_hilbert_schmidt_distance_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_jensen_shannon_divergence")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_jensen_shannon_divergence(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_jensen_shannon_divergence(nuint @d, double* @rho, nuint @rho_len, double* @sigma, nuint @sigma_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_jensen_shannon_divergence_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_jensen_shannon_divergence_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_jensen_shannon_divergence_f32(nuint @d, float* @rho, nuint @rho_len, float* @sigma, nuint @sigma_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_realign")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
@@ -377,11 +377,11 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_ccnr_norm")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_ccnr_norm(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_ccnr_norm(nuint @da, nuint @db, double* @rho, nuint @rho_len, double* @work, nuint @work_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_ccnr_norm_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_ccnr_norm_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_ccnr_norm_f32(nuint @da, nuint @db, float* @rho, nuint @rho_len, float* @work, nuint @work_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_superoperator_from_choi")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
@@ -401,19 +401,19 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_trace_preserving_defect")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_trace_preserving_defect(nuint @d, double* @choi, nuint @choi_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_trace_preserving_defect(nuint @d, double* @choi, nuint @choi_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_trace_preserving_defect_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_trace_preserving_defect_f32(nuint @d, float* @choi, nuint @choi_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_trace_preserving_defect_f32(nuint @d, float* @choi, nuint @choi_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_unital_defect")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_unital_defect(nuint @d, double* @choi, nuint @choi_len, double* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_unital_defect(nuint @d, double* @choi, nuint @choi_len, double* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_unital_defect_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int rm_qinfo_unital_defect_f32(nuint @d, float* @choi, nuint @choi_len, float* result, ErrorDetail* detail);
+    internal static partial int rm_qinfo_unital_defect_f32(nuint @d, float* @choi, nuint @choi_len, float* @result, ErrorDetail* detail);
 
     [LibraryImport(Library, EntryPoint = "rm_qinfo_stinespring_from_kraus")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
