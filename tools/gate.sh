@@ -374,6 +374,76 @@ done
 RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" \
   timeout 60 dotnet target/csharp/bin/RiceMath.Qinfo.Tests/RiceMath.Qinfo.Tests.dll
 
+step "C#: NuGet package for this platform, then the replay built and run against that package from a local folder, no library variable"
+case "$(uname -m)" in
+  aarch64|arm64) NUGET_RID=linux-arm64 ;;
+  *) NUGET_RID=linux-x64 ;;
+esac
+CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+NUGET_DIR="$PWD/target/csharp/nupkg"
+rm -rf "$NUGET_DIR" target/csharp/native target/csharp/packages target/csharp/bin/RiceMath.Qinfo.PackageTest target/csharp/obj/RiceMath.Qinfo.PackageTest
+mkdir -p "$NUGET_DIR" "target/csharp/native/$NUGET_RID/native"
+cp target/release/libricemath_qinfo_capi.so "target/csharp/native/$NUGET_RID/native/"
+dotnet pack csharp/src/RiceMath.Qinfo.csproj -c Release --nologo -warnaserror -o "$NUGET_DIR" "-p:QinfoNativeRoot=$PWD/target/csharp/native" "-p:RestoreSources=$PWD/target/csharp/no-package-source"
+NUPKG="$NUGET_DIR/RiceMath.Qinfo.$CARGO_VERSION.nupkg"
+test -f "$NUPKG" || fail "the package version is not the version of Cargo.toml ($CARGO_VERSION)"
+python3 - "$NUPKG" "$CARGO_VERSION" "$NUGET_RID" <<'NUGET_CHECK'
+import re, sys, zipfile
+path, version, rid = sys.argv[1:4]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+nuspec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+def field(tag):
+    m = re.search(rf"<{tag}(?: [^>]*)?>([^<]*)</{tag}>", nuspec)
+    return m.group(1) if m else None
+checks = {
+    "id": "RiceMath.Qinfo",
+    "version": version,
+    "readme": "README.md",
+    "projectUrl": "https://ricemath.com/",
+}
+bad = [f"{k}: {field(k)!r}, want {v!r}" for k, v in checks.items() if field(k) != v]
+if 'type="expression">MIT OR Apache-2.0<' not in nuspec:
+    bad.append("license expression")
+if not re.search(r'<repository [^>]*url="https://github.com/ricemath/ricemath-qinfo"', nuspec):
+    bad.append("repository url")
+if "<dependency " in nuspec:
+    bad.append("package dependency")
+for need in ("README.md", "lib/net10.0/RiceMath.Qinfo.dll", "lib/net10.0/RiceMath.Qinfo.xml"):
+    if need not in names:
+        bad.append("missing file " + need)
+if not any(n.startswith(f"runtimes/{rid}/native/") for n in names):
+    bad.append("missing native library for " + rid)
+if bad:
+    print("package check failed: " + "; ".join(bad))
+    sys.exit(1)
+NUGET_CHECK
+python3 - <<'NUGET_WORKFLOW'
+import re, sys
+text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+bad = []
+if "tags: ['v*']" not in text or text.count("tags:") != 1:
+    bad.append("only a v* tag may start a publish")
+if "workflow_dispatch:" not in text:
+    bad.append("no manual start")
+if not re.search(r"publish:\n(?:.*\n)*?    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs/tags/v'\)", text):
+    bad.append("publish job is not limited to a v* tag")
+if "environment: nuget\n" not in text:
+    bad.append("publish job needs environment nuget")
+for line in re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.M):
+    if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", line) or line.startswith("ricemath/"):
+        bad.append("action without a full commit id or from the project owner: " + line)
+if "uses: ricemath/" in text or "uses: ./" in text:
+    bad.append("a uses: line names a workflow of another repository")
+if "NUGET_API_KEY" not in text or "--skip-duplicate" not in text or "already on NuGet" not in text:
+    bad.append("publish job lacks the secret check or the already-published check")
+if bad:
+    print("nuget.yml check failed: " + "; ".join(bad))
+    sys.exit(1)
+NUGET_WORKFLOW
+dotnet build csharp/package-test/RiceMath.Qinfo.PackageTest.csproj -c Release --nologo -warnaserror "-p:QinfoPackageVersion=$CARGO_VERSION" "-p:RestoreSources=$NUGET_DIR" "-p:RestorePackagesPath=$PWD/target/csharp/packages"
+env -u RICEMATH_QINFO_LIB timeout 60 dotnet target/csharp/bin/RiceMath.Qinfo.PackageTest/RiceMath.Qinfo.PackageTest.dll
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-qinfo-wasm
 mkdir -p target/wasm

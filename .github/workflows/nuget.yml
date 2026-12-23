@@ -1,0 +1,192 @@
+name: NuGet
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            file: libricemath_qinfo_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            file: libricemath_qinfo_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            file: libricemath_qinfo_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            file: libricemath_qinfo_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            file: ricemath_qinfo_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked --target '${{ matrix.target }}'
+      - name: Build the C library on its real runner
+        run: cargo build --offline --locked --release -j 2 --target '${{ matrix.target }}' -p ricemath-qinfo-capi
+      - name: Stage the library under its runtime id
+        run: |
+          mkdir -p 'bundle/${{ matrix.rid }}/native'
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'bundle/${{ matrix.rid }}/native/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.rid }}
+          path: bundle
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          merge-multiple: true
+          path: target/csharp/native
+      - name: Check the version and the library set, then pack
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          version = None
+          for line in pathlib.Path('Cargo.toml').read_text().splitlines():
+              if line.startswith('version = '):
+                  version = line.split('"')[1]
+                  break
+          assert version, 'no version in Cargo.toml'
+          csproj = pathlib.Path('csharp/src/RiceMath.Qinfo.csproj').read_text()
+          assert f'<Version>{version}</Version>' in csproj, 'csproj version differs from Cargo.toml'
+          rids = ['linux-arm64', 'linux-x64', 'osx-arm64', 'osx-x64', 'win-x64']
+          root = pathlib.Path('target/csharp/native')
+          assert sorted(p.name for p in root.iterdir()) == rids, 'library set differs'
+          assert all(len(list((root / r / 'native').iterdir())) == 1 for r in rids)
+          PY
+          dotnet pack csharp/src/RiceMath.Qinfo.csproj -c Release -warnaserror -o nupkg -p:QinfoNativeRoot="$PWD/target/csharp/native"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: nupkg/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: nupkg
+      - name: Replay the tests against the package, with no library variable
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)
+          test -f "nupkg/RiceMath.Qinfo.$version.nupkg"
+          unset RICEMATH_QINFO_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          dotnet build csharp/package-test/RiceMath.Qinfo.PackageTest.csproj -c Release -warnaserror -p:QinfoPackageVersion="$version" -p:RestoreSources="$PWD/nupkg" -p:RestorePackagesPath="$PWD/packages"
+          dotnet target/csharp/bin/RiceMath.Qinfo.PackageTest/RiceMath.Qinfo.PackageTest.dll
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag and skip a version already on NuGet
+        id: nuget
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import urllib.error
+          import urllib.request
+          version = None
+          for line in open('Cargo.toml', encoding='utf-8').read().splitlines():
+              if line.startswith('version = '):
+                  version = line.split('"')[1]
+                  break
+          if os.environ['TAG'] != 'v' + version:
+              raise SystemExit('Tag does not match Cargo.toml')
+          url = f'https://api.nuget.org/v3-flatcontainer/ricemath.qinfo/{version}/ricemath.qinfo.nuspec'
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  exists = response.status == 200
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              exists = False
+          if exists:
+              print('Version already on NuGet; nothing to publish')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'publish={str(not exists).lower()}\n')
+          PY
+      - name: Require the NuGet API key
+        if: steps.nuget.outputs.publish == 'true'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo 'NuGet publish requires the secret NUGET_API_KEY in the environment nuget (see csharp/README.md)' >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.nuget.outputs.publish == 'true'
+        with:
+          name: nuget-package
+          path: nupkg
+      - name: Push the package
+        if: steps.nuget.outputs.publish == 'true'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push nupkg/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

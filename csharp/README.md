@@ -8,14 +8,20 @@ The assembly `RiceMath.Qinfo` is the C# binding. It calls the C library of this 
 
 ## Install
 
-The package is `RiceMath.Qinfo`, version 0.1.2. It is not on nuget.org yet. Until it is, build the assembly from the source:
+The package is `RiceMath.Qinfo`, version 0.1.2. It has the C library inside, so there is no library to install and no other package to add:
+
+```
+dotnet add package RiceMath.Qinfo
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. There is no library for `win-arm64`, because the release workflows do not build that platform yet; on it, build the C library yourself and set `RICEMATH_QINFO_LIB`. The package is built and tested on real runners by `.github/workflows/nuget.yml`, and a `v*` tag publishes it from the environment `nuget` (secret `NUGET_API_KEY`). Until the first release is on nuget.org, build from the source:
 
 ```
 cargo build --release -p ricemath-qinfo-capi
 dotnet build csharp/src/RiceMath.Qinfo.csproj -c Release
 ```
 
-Reference the built `RiceMath.Qinfo.dll` from your project. The assembly finds the native library in this order:
+With a source build, the assembly finds the native library in this order:
 
 1. The file named by the environment variable `RICEMATH_QINFO_LIB`.
 2. The library of the package: `runtimes/<rid>/native/` or the folder of the assembly.
