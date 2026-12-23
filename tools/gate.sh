@@ -24,7 +24,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  javac java mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
@@ -56,8 +56,13 @@ for target in aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 
+# Java tools are checked separately so each prerequisite group can be tested in isolation.
+for tool in javac java; do
+  require_tool "$tool"
+done
+
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs tests/gate-neon.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/gate-neon.mjs tests/gate-java.mjs
 
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'WORKFLOW_PINS'
