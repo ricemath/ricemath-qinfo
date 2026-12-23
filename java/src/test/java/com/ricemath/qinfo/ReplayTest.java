@@ -45,6 +45,9 @@ public final class ReplayTest {
     }
 
     static Qinfo.Pauli[] paulis(String s) {
+        if (s.equals("-")) {
+            return new Qinfo.Pauli[0];
+        }
         Qinfo.Pauli[] r = new Qinfo.Pauli[s.length()];
         for (int i = 0; i < r.length; i++) {
             r[i] = Qinfo.Pauli.valueOf(String.valueOf(s.charAt(i)));
@@ -80,6 +83,7 @@ public final class ReplayTest {
         int d = i.length > 0 ? i[0] : 0;
         return switch (f) {
             case "hermitian_eigenvalues" -> Qinfo.hermitianEigenvalues(d, a);
+            case "hermitian_eigen" -> Qinfo.hermitianEigen(d, a).values();
             case "psd_sqrt" -> Qinfo.psdSqrt(d, a);
             case "density_from_ket" -> Qinfo.densityFromKet(d, a);
             case "purity" -> one(Qinfo.purity(d, a));

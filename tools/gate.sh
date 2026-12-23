@@ -24,7 +24,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  javac java mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
@@ -296,6 +296,17 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Java: compile with warnings as errors, then CoverageTest, ReplayTest and ErrorTest (4 threads) over the C library"
+rm -rf target/java
+mkdir -p target/java/main target/java/test
+# -restricted is off: the binding must call the native linker (the run uses --enable-native-access)
+javac -Xlint:all,-restricted -Werror --release 22 -d target/java/main $(find java/src/main -name '*.java')
+javac -Xlint:all,-restricted -Werror --release 22 -cp target/java/main -d target/java/test $(find java/src/test -name '*.java')
+for java_test in CoverageTest ReplayTest ErrorTest; do
+  timeout 300 java --enable-native-access=ALL-UNNAMED -Dricemath.qinfo.lib="$PWD/target/release/libricemath_qinfo_capi.so" \
+    -cp target/java/main:target/java/test "com.ricemath.qinfo.$java_test"
+done
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-qinfo-wasm
