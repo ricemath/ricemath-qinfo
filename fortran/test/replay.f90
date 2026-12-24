@@ -12,7 +12,7 @@ program replay
   character(len=:), allocatable :: path
   character(len=300) :: arg
   character(len=linelen) :: f(12)
-  integer :: unit, ios, rows, errrows, bad, nf, i
+  integer :: unit, ios, rows, errrows, bad, nf
   logical :: seen_header
   real(dp), allocatable :: args(:), o(:), y(:)
   integer, allocatable :: ints(:)
@@ -217,7 +217,7 @@ contains
     na = size(args)
     d = 0
     if (size(ints) >= 1) d = int(ints(1), c_size_t)
-    allocate (y(0))
+    allocate (y(0), a(0), b(0))
     select case (fn)
     case ("hermitian_eigenvalues")
       a = cz(args); allocate (rout(d), work(d * d))
