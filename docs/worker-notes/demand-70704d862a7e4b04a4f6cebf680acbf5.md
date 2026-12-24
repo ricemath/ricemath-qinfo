@@ -1,3 +1,4 @@
 - Plan: rewrite release.yml per spec, update gate-prerequisites.mjs release tests, fix Go/Perl README sentences, run tools/gate.sh. Gate failed earlier with 'no space left on device'; check disk.
 - release.yml and release tests already match spec; docs/perl.md:8 still says not on CPAN - fixing; then running gate
 - 2026-12-24T07:51:15Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-70704d862a7e4b04a4f6cebf680acbf5.md.
+- 2026-12-24T07:52:16Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-70704d862a7e4b04a4f6cebf680acbf5.md.
