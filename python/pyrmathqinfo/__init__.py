@@ -5,6 +5,7 @@ from importlib import import_module
 from types import ModuleType
 
 from ._bind import EXPORTS, Eigen, Subsystem
+from ._extra import EXPORTS as EXTRA
 from ._measures import EXPORTS as MEASURES
 from ._measures import QubitChannel
 from ._native import (
@@ -36,16 +37,17 @@ def _compiled_module() -> ModuleType | None:
 __version__ = LIB.rm_qinfo_version().decode()
 globals().update(EXPORTS)
 globals().update(MEASURES)
+globals().update(EXTRA)
 NATIVE_PYO3 = _compiled_module()
 if NATIVE_PYO3 is not None:
     # The pyo3 function replaces the ctypes function of each name that it has.
     globals().update(
         {
             name: getattr(NATIVE_PYO3, name)
-            for name in [*EXPORTS, *MEASURES]
+            for name in [*EXPORTS, *MEASURES, *EXTRA]
             if hasattr(NATIVE_PYO3, name)
         },
     )
-__all__ = list(EXPORTS) + list(MEASURES) + ["QubitChannel"]
+__all__ = list(EXPORTS) + list(MEASURES) + list(EXTRA) + ["QubitChannel"]
 __all__ += [c.__name__ for c in (Eigen, Subsystem, *ERRORS)]
 __all__ += ["__version__"]

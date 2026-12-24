@@ -97,6 +97,29 @@ These are the functions:
 - [`kraus_from_choi`](#kraus_from_choi)
 - [`haar_state`](#haar_state)
 - [`haar_unitary`](#haar_unitary)
+- [`process_fidelity`](#process_fidelity)
+- [`average_gate_fidelity`](#average_gate_fidelity)
+- [`ccnr_norm`](#ccnr_norm)
+- [`realign`](#realign)
+- [`choi_from_superoperator`](#choi_from_superoperator)
+- [`superoperator_from_choi`](#superoperator_from_choi)
+- [`trace_preserving_defect`](#trace_preserving_defect)
+- [`unital_defect`](#unital_defect)
+- [`complementary_channel`](#complementary_channel)
+- [`stinespring_from_kraus`](#stinespring_from_kraus)
+- [`kraus_from_stinespring`](#kraus_from_stinespring)
+- [`concurrence_pure`](#concurrence_pure)
+- [`i_concurrence`](#i_concurrence)
+- [`conditional_entropy`](#conditional_entropy)
+- [`mutual_information`](#mutual_information)
+- [`density_from_gell_mann`](#density_from_gell_mann)
+- [`gell_mann_vector`](#gell_mann_vector)
+- [`generalized_amplitude_damping_kraus`](#generalized_amplitude_damping_kraus)
+- [`pauli_channel_kraus`](#pauli_channel_kraus)
+- [`hilbert_schmidt_distance`](#hilbert_schmidt_distance)
+- [`jensen_shannon_divergence`](#jensen_shannon_divergence)
+- [`partial_trace_multi`](#partial_trace_multi)
+- [`permute_subsystems`](#permute_subsystems)
 
 ### hermitian_eigenvalues
 
@@ -531,6 +554,674 @@ haar_unitary(normals)  # normals: 2*d*d standard normal numbers; result: d x d c
 **Result:** A unitary table, written into `out`, row-major.
 
 **It fails when:** `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed.
+
+### process_fidelity
+
+```r
+process_fidelity(kraus, target)
+```
+
+**In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
+
+**Inputs:** `kraus`: a list of the d x d Kraus operators of the channel. `target`: the d x d matrix of the wanted gate.
+
+**Result:** One number, without units. 1 means the channel is the gate.
+
+**It fails when:** `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+print(process_fidelity(list(diag(2)), diag(2)))
+```
+
+The program prints:
+
+```text
+[1] 1
+```
+
+### average_gate_fidelity
+
+```r
+average_gate_fidelity(kraus, target)
+```
+
+**In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
+
+**Inputs:** `kraus`: a list of the d x d Kraus operators. `target`: the d x d matrix of the wanted gate.
+
+**Result:** One number, without units. 1 means a perfect gate.
+
+**It fails when:** the same inputs are wrong as for `process_fidelity`. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+k <- pauli_channel_kraus(0.25, 0, 0)
+print(average_gate_fidelity(k, diag(2)))
+```
+
+The program prints:
+
+```text
+[1] 0.8333333
+```
+
+### ccnr_norm
+
+```r
+ccnr_norm(rho, da, db)
+```
+
+**In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
+
+**Inputs:** `rho`: the joint matrix, (da*db) x (da*db). `da`, `db`: the sizes of the two parts.
+
+**Result:** One number, 0 or more, without units.
+
+**It fails when:** a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+bell <- matrix(c(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1) / 2, 4L, 4L)
+print(ccnr_norm(bell, 2L, 2L))
+```
+
+The program prints:
+
+```text
+[1] 2
+```
+
+### realign
+
+```r
+realign(rho, da, db)
+```
+
+**In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
+
+**Inputs:** `rho`: the joint matrix, (da*db) x (da*db). `da`, `db`: the sizes of the two parts.
+
+**Result:** A complex matrix, (da*da) x (db*db).
+
+**It fails when:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+bell <- matrix(c(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1) / 2, 4L, 4L)
+print(Re(realign(bell, 2L, 2L)))
+```
+
+The program prints:
+
+```text
+     [,1] [,2] [,3] [,4]
+[1,]  0.5  0.0  0.0  0.0
+[2,]  0.0  0.5  0.0  0.0
+[3,]  0.0  0.0  0.5  0.0
+[4,]  0.0  0.0  0.0  0.5
+```
+
+### choi_from_superoperator
+
+```r
+choi_from_superoperator(superop)
+```
+
+**In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
+
+**Inputs:** `superop`: the d^2 x d^2 superoperator matrix (d from 1 to 8).
+
+**Result:** The Choi matrix, a d^2 x d^2 complex matrix.
+
+**It fails when:** `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+s <- superoperator_from_kraus(list(diag(2)))
+print(Re(diag(choi_from_superoperator(s))))
+```
+
+The program prints:
+
+```text
+[1] 1 0 0 1
+```
+
+### superoperator_from_choi
+
+```r
+superoperator_from_choi(choi)
+```
+
+**In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
+
+**Inputs:** `choi`: the d^2 x d^2 Choi matrix (d from 1 to 8).
+
+**Result:** The superoperator, a d^2 x d^2 complex matrix.
+
+**It fails when:** `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+choi <- choi_from_kraus(list(diag(2)))
+print(Re(diag(superoperator_from_choi(choi))))
+```
+
+The program prints:
+
+```text
+[1] 1 1 1 1
+```
+
+### trace_preserving_defect
+
+```r
+trace_preserving_defect(choi)
+```
+
+**In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
+
+**Inputs:** `choi`: the d^2 x d^2 Choi matrix (d from 1 to 8).
+
+**Result:** One number, 0 or more, without units. 0 means trace preserving.
+
+**It fails when:** `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+choi <- choi_from_kraus(list(diag(2)))
+print(trace_preserving_defect(choi))
+```
+
+The program prints:
+
+```text
+[1] 0
+```
+
+### unital_defect
+
+```r
+unital_defect(choi)
+```
+
+**In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
+
+**Inputs:** `choi`: the d^2 x d^2 Choi matrix (d from 1 to 8).
+
+**Result:** One number, 0 or more, without units. 0 means unital.
+
+**It fails when:** `d` is not valid, or `choi` has the wrong size or an entry that is not finite. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+choi <- choi_from_kraus(list(diag(2)))
+print(unital_defect(choi))
+```
+
+The program prints:
+
+```text
+[1] 0
+```
+
+### complementary_channel
+
+```r
+complementary_channel(kraus, rho)
+```
+
+**In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
+
+**Inputs:** `kraus`: a list of the d x d Kraus operators. `rho`: the d x d state.
+
+**Result:** The n x n complex matrix, with n the number of operators.
+
+**It fails when:** an input is not valid, or `out` or `work` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+k <- pauli_channel_kraus(0.25, 0, 0)
+zero <- matrix(c(1, 0, 0, 0), 2L, 2L)
+print(Re(diag(complementary_channel(k, zero))))
+```
+
+The program prints:
+
+```text
+[1] 0.75 0.25 0.00 0.00
+```
+
+### stinespring_from_kraus
+
+```r
+stinespring_from_kraus(kraus)
+```
+
+**In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
+
+**Inputs:** `kraus`: a list of the d x d Kraus operators.
+
+**Result:** A tall complex matrix with n*d rows and d columns: the operators one above the other.
+
+**It fails when:** `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+k <- pauli_channel_kraus(0.25, 0, 0)
+v <- stinespring_from_kraus(k)
+print(dim(v))
+```
+
+The program prints:
+
+```text
+[1] 8 2
+```
+
+### kraus_from_stinespring
+
+```r
+kraus_from_stinespring(v, d, n = nrow(v) %/% d)
+```
+
+**In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
+
+**Inputs:** `v`: the tall matrix, (n*d) x d. `d`: the dimension. `n`: the number of operators.
+
+**Result:** A list of n complex d x d matrices.
+
+**It fails when:** `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+k <- pauli_channel_kraus(0.25, 0, 0)
+v <- stinespring_from_kraus(k)
+back <- kraus_from_stinespring(v, 2L)
+print(length(back))
+print(Re(back[[1]]))
+```
+
+The program prints:
+
+```text
+[1] 4
+          [,1]      [,2]
+[1,] 0.8660254 0.0000000
+[2,] 0.0000000 0.8660254
+```
+
+### concurrence_pure
+
+```r
+concurrence_pure(psi)
+```
+
+**In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
+
+**Inputs:** `psi`: the ket of two qubits, a vector of 4 complex numbers.
+
+**Result:** One number from 0 to 1.
+
+**It fails when:** `psi` does not have 4 entries, has an entry that is not finite, or has length zero. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+print(concurrence_pure(c(1, 0, 0, 1) / sqrt(2)))
+```
+
+The program prints:
+
+```text
+[1] 1
+```
+
+### i_concurrence
+
+```r
+i_concurrence(psi, da, db)
+```
+
+**In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
+
+**Inputs:** `psi`: the ket, a vector of da*db complex numbers. `da`, `db`: the sizes of the parts.
+
+**Result:** One number, without units.
+
+**It fails when:** a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+print(i_concurrence(c(1, 0, 0, 1) / sqrt(2), 2L, 2L))
+```
+
+The program prints:
+
+```text
+[1] 1
+```
+
+### conditional_entropy
+
+```r
+conditional_entropy(rho, da, db)
+```
+
+**In plain words:** Tells you how much uncertainty is left in part A when you know part B. The result can be negative for entangled states. This function is in the module `entropy`.
+
+**Inputs:** `rho`: the joint density matrix. `da`, `db`: the sizes of the parts.
+
+**Result:** One number, in bits.
+
+**It fails when:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+bell <- matrix(c(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1) / 2, 4L, 4L)
+print(conditional_entropy(bell, 2L, 2L))
+```
+
+The program prints:
+
+```text
+[1] -1
+```
+
+### mutual_information
+
+```r
+mutual_information(rho, da, db)
+```
+
+**In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
+
+**Inputs:** `rho`: the joint density matrix. `da`, `db`: the sizes of the parts.
+
+**Result:** One number, 0 or more, in bits.
+
+**It fails when:** the same inputs are wrong as for `conditional_entropy`. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+bell <- matrix(c(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1) / 2, 4L, 4L)
+print(mutual_information(bell, 2L, 2L))
+```
+
+The program prints:
+
+```text
+[1] 2
+```
+
+### density_from_gell_mann
+
+```r
+density_from_gell_mann(r, d)
+```
+
+**In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
+
+**Inputs:** `r`: d*d-1 real numbers. `d`: the dimension, 2 to 64.
+
+**Result:** The d x d complex density matrix.
+
+**It fails when:** `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+print(Re(density_from_gell_mann(c(0, 0, 1), 2L)))
+```
+
+The program prints:
+
+```text
+     [,1] [,2]
+[1,]    1    0
+[2,]    0    0
+```
+
+### gell_mann_vector
+
+```r
+gell_mann_vector(rho)
+```
+
+**In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
+
+**Inputs:** `rho`: the d x d density matrix (d from 2 to 64).
+
+**Result:** A vector of d*d-1 real numbers.
+
+**It fails when:** `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+zero <- matrix(c(1, 0, 0, 0), 2L, 2L)
+print(gell_mann_vector(zero))
+```
+
+The program prints:
+
+```text
+[1] 0 0 1
+```
+
+### generalized_amplitude_damping_kraus
+
+```r
+generalized_amplitude_damping_kraus(gamma, p)
+```
+
+**In plain words:** Gives you the Kraus operators of a qubit that loses energy to a warm surrounding. You need it to model a qubit that relaxes toward a mixed state. This function is in the module `channel`.
+
+**Inputs:** `gamma`: the damping, 0 to 1. `p`: the share of the first level, 0 to 1.
+
+**Result:** A list of 4 complex 2 x 2 matrices.
+
+**It fails when:** `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+k <- generalized_amplitude_damping_kraus(0.5, 0.5)
+print(length(k))
+print(Re(k[[1]]))
+```
+
+The program prints:
+
+```text
+[1] 4
+          [,1] [,2]
+[1,] 0.7071068  0.0
+[2,] 0.0000000  0.5
+```
+
+### pauli_channel_kraus
+
+```r
+pauli_channel_kraus(px, py, pz)
+```
+
+**In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
+
+**Inputs:** `px`, `py`, `pz`: the chances of X, Y and Z errors, each 0 to 1, with a sum of at most 1.
+
+**Result:** A list of 4 complex 2 x 2 matrices.
+
+**It fails when:** a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+k <- pauli_channel_kraus(0.25, 0, 0)
+print(length(k))
+print(Re(k[[2]]))
+```
+
+The program prints:
+
+```text
+[1] 4
+     [,1] [,2]
+[1,]  0.0  0.5
+[2,]  0.5  0.0
+```
+
+### hilbert_schmidt_distance
+
+```r
+hilbert_schmidt_distance(rho, sigma)
+```
+
+**In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
+
+**Inputs:** `rho`, `sigma`: two Hermitian d x d matrices.
+
+**Result:** One number, 0 or more.
+
+**It fails when:** `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+zero <- matrix(c(1, 0, 0, 0), 2L, 2L)
+print(hilbert_schmidt_distance(zero, diag(2) / 2))
+```
+
+The program prints:
+
+```text
+[1] 0.7071068
+```
+
+### jensen_shannon_divergence
+
+```r
+jensen_shannon_divergence(rho, sigma)
+```
+
+**In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
+
+**Inputs:** `rho`, `sigma`: two density matrices, d x d.
+
+**Result:** One number from 0 to 1, in bits.
+
+**It fails when:** `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+zero <- matrix(c(1, 0, 0, 0), 2L, 2L)
+print(jensen_shannon_divergence(zero, diag(c(0, 1))))
+```
+
+The program prints:
+
+```text
+[1] 1
+```
+
+### partial_trace_multi
+
+```r
+partial_trace_multi(rho, dims, keep)
+```
+
+**In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
+
+**Inputs:** `rho`: the joint matrix. `dims`: the size of each part. `keep`: one number for each part: not 0 keeps the part, 0 traces it out.
+
+**Result:** The kept matrix, a complex square matrix.
+
+**It fails when:** `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+bell <- matrix(c(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1) / 2, 4L, 4L)
+print(Re(partial_trace_multi(bell, c(2, 2), c(1, 0))))
+```
+
+The program prints:
+
+```text
+     [,1] [,2]
+[1,]  0.5  0.0
+[2,]  0.0  0.5
+```
+
+### permute_subsystems
+
+```r
+permute_subsystems(rho, dims, perm)
+```
+
+**In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
+
+**Inputs:** `rho`: the joint matrix. `dims`: the size of each part. `perm`: the new order, counted from 0: output part s is input part `perm[s]`.
+
+**Result:** The reordered complex matrix.
+
+**It fails when:** `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. The R function stops with an error of class `ricemathqinfo_error`. The R function sizes the output and work space by itself.
+
+**Example:**
+
+```r
+library(ricemathqinfo)
+bell <- matrix(c(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1) / 2, 4L, 4L)
+print(Re(permute_subsystems(bell, c(2, 2), c(1, 0))))
+```
+
+The program prints:
+
+```text
+     [,1] [,2] [,3] [,4]
+[1,]  0.5    0    0  0.5
+[2,]  0.0    0    0  0.0
+[3,]  0.0    0    0  0.0
+[4,]  0.5    0    0  0.5
+```
 
 ## Errors
 
