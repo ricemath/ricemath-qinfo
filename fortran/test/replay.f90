@@ -112,7 +112,12 @@ contains
   function num(s) result(x)
     character(len=*), intent(in) :: s
     real(dp) :: x
-    read (s, *) x
+    integer :: ios
+    read (s, *, iostat=ios) x
+    if (ios /= 0) then
+      write (*, "(a)") "bad number: " // trim(s)
+      error stop 2
+    end if
   end function num
 
   subroutine split(s, sep, parts, n)
