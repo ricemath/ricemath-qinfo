@@ -22,7 +22,11 @@ FILES = (
 )
 NAMES = {name for name in q.__all__ if hasattr(q, name)}
 EPS = {"": 2.0**-52, "_f32": 2.0**-23}
-REAL_INPUT = {"density_from_gell_mann", "pauli_channel_kraus", "generalized_amplitude_damping_kraus"}
+REAL_INPUT = {
+    "density_from_gell_mann",
+    "pauli_channel_kraus",
+    "generalized_amplitude_damping_kraus",
+}
 MULTI = {"partial_trace_multi", "permute_subsystems"}
 INTERNAL = {"out", "work"}
 

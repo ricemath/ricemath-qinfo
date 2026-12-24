@@ -69,11 +69,11 @@ def storage(name: str, bound: dict) -> tuple[int, int]:
     key = "da" if "da" in bound else "d"
     n = _side(bound, sides[key]) if key in bound else 0
     if name in {"ccnr_norm", "conditional_entropy", "mutual_information"}:
-        return 0, 4 * n * n + 4
+        return 0, 8 * n * n + 64
     if name == "realign":
-        return n * n + 1, 0
+        return n * n, 0
     if name == "jensen_shannon_divergence":
-        return 0, 4 * n * n + 4
+        return 0, 8 * n * n + 64
     if name == "gell_mann_vector":
         return max(n * n - 1, 0), 0
     if name == "density_from_gell_mann":
