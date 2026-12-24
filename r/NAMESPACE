@@ -4,4 +4,10 @@ export(hermitian_eigenvalues, hermitian_eigen, psd_sqrt, density_from_ket, purit
   von_neumann_entropy, renyi_entropy, relative_entropy, fidelity, trace_distance,
   bures_distance, concurrence, entanglement_of_formation, bloch_vector, density_from_bloch,
   pauli_expectation, qubit_channel_kraus, apply_kraus, depolarize, choi_from_kraus,
-  superoperator_from_kraus, ptm_from_kraus, kraus_from_choi, haar_state, haar_unitary)
+  superoperator_from_kraus, ptm_from_kraus, kraus_from_choi, process_fidelity, average_gate_fidelity, ccnr_norm, realign, choi_from_superoperator,
+  superoperator_from_choi, trace_preserving_defect, unital_defect, complementary_channel,
+  stinespring_from_kraus, kraus_from_stinespring, concurrence_pure, i_concurrence,
+  conditional_entropy, mutual_information, density_from_gell_mann, gell_mann_vector,
+  generalized_amplitude_damping_kraus, pauli_channel_kraus, hilbert_schmidt_distance,
+  jensen_shannon_divergence, partial_trace_multi, permute_subsystems,
+  haar_state, haar_unitary)
