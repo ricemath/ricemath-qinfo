@@ -103,6 +103,29 @@ These are the functions:
 - [`kraus_from_choi`](#kraus_from_choi), also `kraus_from_choi_f32`
 - [`haar_state`](#haar_state), also `haar_state_f32`
 - [`haar_unitary`](#haar_unitary), also `haar_unitary_f32`
+- [`process_fidelity`](#process_fidelity), also `process_fidelity_f32`
+- [`average_gate_fidelity`](#average_gate_fidelity), also `average_gate_fidelity_f32`
+- [`ccnr_norm`](#ccnr_norm), also `ccnr_norm_f32`
+- [`realign`](#realign), also `realign_f32`
+- [`choi_from_superoperator`](#choi_from_superoperator), also `choi_from_superoperator_f32`
+- [`superoperator_from_choi`](#superoperator_from_choi), also `superoperator_from_choi_f32`
+- [`trace_preserving_defect`](#trace_preserving_defect), also `trace_preserving_defect_f32`
+- [`unital_defect`](#unital_defect), also `unital_defect_f32`
+- [`complementary_channel`](#complementary_channel), also `complementary_channel_f32`
+- [`stinespring_from_kraus`](#stinespring_from_kraus), also `stinespring_from_kraus_f32`
+- [`kraus_from_stinespring`](#kraus_from_stinespring), also `kraus_from_stinespring_f32`
+- [`concurrence_pure`](#concurrence_pure), also `concurrence_pure_f32`
+- [`i_concurrence`](#i_concurrence), also `i_concurrence_f32`
+- [`conditional_entropy`](#conditional_entropy), also `conditional_entropy_f32`
+- [`mutual_information`](#mutual_information), also `mutual_information_f32`
+- [`density_from_gell_mann`](#density_from_gell_mann), also `density_from_gell_mann_f32`
+- [`gell_mann_vector`](#gell_mann_vector), also `gell_mann_vector_f32`
+- [`generalized_amplitude_damping_kraus`](#generalized_amplitude_damping_kraus), also `generalized_amplitude_damping_kraus_f32`
+- [`pauli_channel_kraus`](#pauli_channel_kraus), also `pauli_channel_kraus_f32`
+- [`hilbert_schmidt_distance`](#hilbert_schmidt_distance), also `hilbert_schmidt_distance_f32`
+- [`jensen_shannon_divergence`](#jensen_shannon_divergence), also `jensen_shannon_divergence_f32`
+- [`partial_trace_multi`](#partial_trace_multi), also `partial_trace_multi_f32`
+- [`permute_subsystems`](#permute_subsystems), also `permute_subsystems_f32`
 
 ### `hermitian_eigenvalues`
 
@@ -1256,6 +1279,543 @@ The program prints:
 ```
 
 - **Method:** It makes the columns orthogonal one by one (the Gram-Schmidt method), with a positive real part on the diagonal of R.
+
+### `process_fidelity`
+
+- **In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
+
+- **Call:** `process_fidelity(d: int, kraus: Sequence[complex], target: Sequence[complex]) -> float`. The f32 form is `process_fidelity_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 1 to 64. `kraus`: the operators, `d*d` entries each, row-major, one after the other. `target`: `d*d` entries.
+- **Result:** `float`, without units.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is outside 1 to 64, `kraus` is empty, incomplete or not finite, or `target` has the wrong size or an entry that is not finite. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+print(q.process_fidelity(2, (1, 0, 0, 1), (1, 0, 0, 1)))
+```
+
+The program prints:
+
+```text
+1.0
+```
+
+### `average_gate_fidelity`
+
+- **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
+
+- **Call:** `average_gate_fidelity(d: int, kraus: Sequence[complex], target: Sequence[complex]) -> float`. The f32 form is `average_gate_fidelity_f32` with the same arguments.
+- **Inputs:** As for `process_fidelity`.
+- **Result:** `float`, without units.
+- **Errors:** `InvalidInputError` (also `ValueError`): the same inputs are wrong as for `process_fidelity`. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+k = sum(q.pauli_channel_kraus(0.25, 0, 0), ())
+print(q.average_gate_fidelity(2, k, (1, 0, 0, 1)))
+```
+
+The program prints:
+
+```text
+0.8333333333333334
+```
+
+### `ccnr_norm`
+
+- **In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
+
+- **Call:** `ccnr_norm(da: int, db: int, rho: Sequence[complex]) -> float`. The f32 form is `ccnr_norm_f32` with the same arguments.
+- **Inputs:** `da`, `db`: the sizes of the parts. `rho`: `(da*db)**2` entries, row-major.
+- **Result:** `float`, 0 or more.
+- **Errors:** `InvalidInputError` (also `ValueError`): a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+bell = (0.5, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5)
+print(q.ccnr_norm(2, 2, bell))
+```
+
+The program prints:
+
+```text
+2.0
+```
+
+### `realign`
+
+- **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
+
+- **Call:** `realign(da: int, db: int, rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `realign_f32` with the same arguments.
+- **Inputs:** `da`, `db`: the sizes of the parts. `rho`: `(da*db)**2` entries, row-major.
+- **Result:** `tuple[complex, ...]` with `(da*db)**2` entries, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): a size is not valid, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+bell = (0.5, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5)
+print([z.real for z in q.realign(2, 2, bell)])
+```
+
+The program prints:
+
+```text
+[0.5, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5]
+```
+
+### `choi_from_superoperator`
+
+- **In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
+
+- **Call:** `choi_from_superoperator(d: int, superop: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `choi_from_superoperator_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 1 to 8. `superop`: `d**4` entries, row-major.
+- **Result:** `tuple[complex, ...]` with `d**4` entries.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+s = q.superoperator_from_kraus(2, (1, 0, 0, 1))
+c = q.choi_from_superoperator(2, s)
+print([c[i * 5].real for i in range(4)])
+```
+
+The program prints:
+
+```text
+[1.0, 0.0, 0.0, 1.0]
+```
+
+### `superoperator_from_choi`
+
+- **In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
+
+- **Call:** `superoperator_from_choi(d: int, choi: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `superoperator_from_choi_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 1 to 8. `choi`: `d**4` entries, row-major.
+- **Result:** `tuple[complex, ...]` with `d**4` entries.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is not valid, `choi` has the wrong size or an entry that is not finite, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+choi = q.choi_from_kraus(2, (1, 0, 0, 1))
+s = q.superoperator_from_choi(2, choi)
+print([s[i * 5].real for i in range(4)])
+```
+
+The program prints:
+
+```text
+[1.0, 1.0, 1.0, 1.0]
+```
+
+### `trace_preserving_defect`
+
+- **In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
+
+- **Call:** `trace_preserving_defect(d: int, choi: Sequence[complex]) -> float`. The f32 form is `trace_preserving_defect_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 1 to 8. `choi`: `d**4` entries.
+- **Result:** `float`, 0 or more.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is not valid, or `choi` has the wrong size or an entry that is not finite. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+choi = q.choi_from_kraus(2, (1, 0, 0, 1))
+print(q.trace_preserving_defect(2, choi))
+```
+
+The program prints:
+
+```text
+0.0
+```
+
+### `unital_defect`
+
+- **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
+
+- **Call:** `unital_defect(d: int, choi: Sequence[complex]) -> float`. The f32 form is `unital_defect_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 1 to 8. `choi`: `d**4` entries.
+- **Result:** `float`, 0 or more.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is not valid, or `choi` has the wrong size or an entry that is not finite. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+choi = q.choi_from_kraus(2, (1, 0, 0, 1))
+print(q.unital_defect(2, choi))
+```
+
+The program prints:
+
+```text
+0.0
+```
+
+### `complementary_channel`
+
+- **In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
+
+- **Call:** `complementary_channel(d: int, kraus: Sequence[complex], rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `complementary_channel_f32` with the same arguments.
+- **Inputs:** `d`: the dimension. `kraus`: the operators, `d*d` entries each, one after the other. `rho`: `d*d` entries.
+- **Result:** `tuple[complex, ...]` with `n*n` entries, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): an input is not valid, or `out` or `work` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+k = sum(q.pauli_channel_kraus(0.25, 0, 0), ())
+zero = (1, 0, 0, 0)
+out = q.complementary_channel(2, k, zero)
+print([out[i * 5].real for i in range(4)])
+```
+
+The program prints:
+
+```text
+[0.7499999999999999, 0.25, 0.0, 0.0]
+```
+
+### `stinespring_from_kraus`
+
+- **In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
+
+- **Call:** `stinespring_from_kraus(d: int, kraus: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `stinespring_from_kraus_f32` with the same arguments.
+- **Inputs:** `d`: the dimension. `kraus`: the operators, `d*d` entries each.
+- **Result:** `tuple[complex, ...]` with one entry for each entry of `kraus`: the tall table, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is not valid, `kraus` is empty, incomplete or not finite, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+k = sum(q.pauli_channel_kraus(0.25, 0, 0), ())
+print(len(q.stinespring_from_kraus(2, k)))
+```
+
+The program prints:
+
+```text
+16
+```
+
+### `kraus_from_stinespring`
+
+- **In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
+
+- **Call:** `kraus_from_stinespring(d: int, n: int, v: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `kraus_from_stinespring_f32` with the same arguments.
+- **Inputs:** `d`: the dimension. `n`: the number of operators. `v`: `n*d*d` entries, row-major.
+- **Result:** `tuple[complex, ...]` with `n*d*d` entries: the operators one after the other.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` or `n` is not valid, `v` has the wrong size or an entry that is not finite, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+k = sum(q.pauli_channel_kraus(0.25, 0, 0), ())
+v = q.stinespring_from_kraus(2, k)
+back = q.kraus_from_stinespring(2, 4, v)
+print(len(back))
+print([z.real for z in back[:4]])
+```
+
+The program prints:
+
+```text
+16
+[0.8660254037844386, 0.0, 0.0, 0.8660254037844386]
+```
+
+### `concurrence_pure`
+
+- **In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
+
+- **Call:** `concurrence_pure(psi: Sequence[complex]) -> float`. The f32 form is `concurrence_pure_f32` with the same arguments.
+- **Inputs:** `psi`: 4 entries.
+- **Result:** `float` from 0 to 1.
+- **Errors:** `InvalidInputError` (also `ValueError`): `psi` does not have 4 entries, has an entry that is not finite, or has length zero. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+print(q.concurrence_pure((0.7071067811865476, 0, 0, 0.7071067811865476)))
+```
+
+The program prints:
+
+```text
+1.0
+```
+
+### `i_concurrence`
+
+- **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
+
+- **Call:** `i_concurrence(da: int, db: int, psi: Sequence[complex]) -> float`. The f32 form is `i_concurrence_f32` with the same arguments.
+- **Inputs:** `da`, `db`: the sizes of the parts. `psi`: `da*db` entries.
+- **Result:** `float`.
+- **Errors:** `InvalidInputError` (also `ValueError`): a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+print(q.i_concurrence(2, 2, (0.7071067811865476, 0, 0, 0.7071067811865476)))
+```
+
+The program prints:
+
+```text
+1.0
+```
+
+### `conditional_entropy`
+
+- **In plain words:** Tells you how much uncertainty is left in part A when you know part B. The result can be negative for entangled states. This function is in the module `entropy`.
+
+- **Call:** `conditional_entropy(da: int, db: int, rho: Sequence[complex]) -> float`. The f32 form is `conditional_entropy_f32` with the same arguments.
+- **Inputs:** `da`, `db`: the sizes of the parts. `rho`: `(da*db)**2` entries.
+- **Result:** `float`, in bits.
+- **Errors:** `InvalidInputError` (also `ValueError`): a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+bell = (0.5, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5)
+print(q.conditional_entropy(2, 2, bell))
+```
+
+The program prints:
+
+```text
+-1.0
+```
+
+### `mutual_information`
+
+- **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
+
+- **Call:** `mutual_information(da: int, db: int, rho: Sequence[complex]) -> float`. The f32 form is `mutual_information_f32` with the same arguments.
+- **Inputs:** `da`, `db`: the sizes of the parts. `rho`: `(da*db)**2` entries.
+- **Result:** `float`, in bits.
+- **Errors:** `InvalidInputError` (also `ValueError`): the same inputs are wrong as for `conditional_entropy`. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+bell = (0.5, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5)
+print(q.mutual_information(2, 2, bell))
+```
+
+The program prints:
+
+```text
+2.0
+```
+
+### `density_from_gell_mann`
+
+- **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
+
+- **Call:** `density_from_gell_mann(d: int, r: Sequence[float]) -> tuple[complex, ...]`. The f32 form is `density_from_gell_mann_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 2 to 64. `r`: `d*d-1` real numbers.
+- **Result:** `tuple[complex, ...]` with `d*d` entries, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+print(q.density_from_gell_mann(2, (0, 0, 1)))
+```
+
+The program prints:
+
+```text
+((1+0j), -0j, 0j, 0j)
+```
+
+### `gell_mann_vector`
+
+- **In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
+
+- **Call:** `gell_mann_vector(d: int, rho: Sequence[complex]) -> tuple[float, ...]`. The f32 form is `gell_mann_vector_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 2 to 64. `rho`: `d*d` entries.
+- **Result:** `tuple[float, ...]` with `d*d-1` entries.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is outside 2 to 64, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+zero = (1, 0, 0, 0)
+print(q.gell_mann_vector(2, zero))
+```
+
+The program prints:
+
+```text
+(0.0, 0.0, 1.0)
+```
+
+### `generalized_amplitude_damping_kraus`
+
+- **In plain words:** Gives you the Kraus operators of a qubit that loses energy to a warm surrounding. You need it to model a qubit that relaxes toward a mixed state. This function is in the module `channel`.
+
+- **Call:** `generalized_amplitude_damping_kraus(gamma: float, p: float) -> tuple[tuple[complex, ...], ...]`. The f32 form is `generalized_amplitude_damping_kraus_f32` with the same arguments.
+- **Inputs:** `gamma`: the damping, 0 to 1. `p`: the share of the first level, 0 to 1.
+- **Result:** 4 operators, each a tuple of 4 complex entries, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): `gamma` or `p` is not finite or is outside 0 to 1, or `out` has fewer than 16 entries. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+k = q.generalized_amplitude_damping_kraus(0.5, 0.5)
+print(len(k))
+print([z.real for z in k[0]])
+```
+
+The program prints:
+
+```text
+4
+[0.7071067811865476, 0.0, 0.0, 0.5000000000000001]
+```
+
+### `pauli_channel_kraus`
+
+- **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
+
+- **Call:** `pauli_channel_kraus(px: float, py: float, pz: float) -> tuple[tuple[complex, ...], ...]`. The f32 form is `pauli_channel_kraus_f32` with the same arguments.
+- **Inputs:** `px`, `py`, `pz`: the chances of X, Y and Z errors, each 0 to 1, with a sum of at most 1.
+- **Result:** 4 operators, each a tuple of 4 complex entries, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+k = q.pauli_channel_kraus(0.25, 0, 0)
+print(len(k))
+print([z.real for z in k[1]])
+```
+
+The program prints:
+
+```text
+4
+[0.0, 0.5, 0.5, 0.0]
+```
+
+### `hilbert_schmidt_distance`
+
+- **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
+
+- **Call:** `hilbert_schmidt_distance(d: int, rho: Sequence[complex], sigma: Sequence[complex]) -> float`. The f32 form is `hilbert_schmidt_distance_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 1 to 64. `rho`, `sigma`: `d*d` entries each.
+- **Result:** `float`, 0 or more.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is not valid, or a table has the wrong size, has an entry that is not finite, or is not Hermitian. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+zero = (1, 0, 0, 0)
+print(q.hilbert_schmidt_distance(2, zero, (0.5, 0, 0, 0.5)))
+```
+
+The program prints:
+
+```text
+0.7071067811865476
+```
+
+### `jensen_shannon_divergence`
+
+- **In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
+
+- **Call:** `jensen_shannon_divergence(d: int, rho: Sequence[complex], sigma: Sequence[complex]) -> float`. The f32 form is `jensen_shannon_divergence_f32` with the same arguments.
+- **Inputs:** `d`: the dimension, 1 to 64. `rho`, `sigma`: `d*d` entries each.
+- **Result:** `float` from 0 to 1, in bits.
+- **Errors:** `InvalidInputError` (also `ValueError`): `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+zero = (1, 0, 0, 0)
+print(q.jensen_shannon_divergence(2, zero, (0, 0, 0, 1)))
+```
+
+The program prints:
+
+```text
+1.0
+```
+
+### `partial_trace_multi`
+
+- **In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
+
+- **Call:** `partial_trace_multi(dims: Sequence[int], keep: Sequence[int], rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `partial_trace_multi_f32` with the same arguments.
+- **Inputs:** `dims`: the size of each part. `keep`: one number for each part: not 0 keeps the part. `rho`: the joint table, row-major.
+- **Result:** `tuple[complex, ...]`: the kept table, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+bell = (0.5, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5)
+print(q.partial_trace_multi((2, 2), (1, 0), bell))
+```
+
+The program prints:
+
+```text
+((0.5+0j), 0j, 0j, (0.5+0j))
+```
+
+### `permute_subsystems`
+
+- **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
+
+- **Call:** `permute_subsystems(dims: Sequence[int], perm: Sequence[int], rho: Sequence[complex]) -> tuple[complex, ...]`. The f32 form is `permute_subsystems_f32` with the same arguments.
+- **Inputs:** `dims`: the size of each part. `perm`: the new order, counted from 0. `rho`: the table, row-major.
+- **Result:** `tuple[complex, ...]`: the reordered table, row-major.
+- **Errors:** `InvalidInputError` (also `ValueError`): `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short. `NoValueError` (also `ArithmeticError`): the steps give no value. The function sizes the output and work space by itself.
+- **Example:**
+
+```python
+import pyrmathqinfo as q
+
+bell = (0.5, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5)
+print([z.real for z in q.permute_subsystems((2, 2), (1, 0), bell)])
+```
+
+The program prints:
+
+```text
+[0.5, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.5]
+```
 
 ## Errors
 
