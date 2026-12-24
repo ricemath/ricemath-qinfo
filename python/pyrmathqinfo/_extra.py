@@ -58,39 +58,92 @@ def _blocks(bound: dict, key: str) -> int:
     return len(bound[key]) // (d * d) if 1 <= d <= MAX_DIM else 0
 
 
+def _dims_size(bound: dict) -> int:
+    """Return the dimension of a composite system, or 0 when a part is invalid."""
+    dims = bound["dims"]
+    n = math.prod(dims) if dims and all(1 <= v <= MAX_DIM for v in dims) else 0
+    return n if n <= MAX_DIM else 0
+
+
+def _choi_size(bound: dict) -> int:
+    """Return d^4 for a valid d with d^2 at most MAX_DIM, else 0."""
+    n = _side(bound, ("d",))
+    return n**4 if n and n * n <= MAX_DIM else 0
+
+
+def _complementary(bound: dict) -> tuple[int, int]:
+    """Return the output and work lengths of the complementary channel."""
+    blocks, n = _blocks(bound, "kraus"), _side(bound, ("d",))
+    return blocks * blocks, blocks * n * n
+
+
+def _stinespring_out(bound: dict) -> int:
+    """Return n d^2 for the inverse dilation, or 0 for an invalid environment size."""
+    n = _side(bound, ("d",))
+    return bound["n"] * n * n if 1 <= bound["n"] <= MAX_DIM else 0
+
+
+def _pair(bound: dict) -> int:
+    """Return the size of a bipartite system."""
+    return _side(bound, ("da", "db"))
+
+
+COUNTED = {
+    "complementary_channel",
+    "stinespring_from_kraus",
+    "partial_trace_multi",
+    "pauli_channel_kraus",
+    "generalized_amplitude_damping_kraus",
+}
+FIXED = KRAUS_OPERATORS * OPERATOR_SIZE
+# Each entry gives (output length, work length) from the bound arguments.
+STORAGE = {
+    "ccnr_norm": lambda b: (0, 8 * _pair(b) ** 2 + 64),
+    "conditional_entropy": lambda b: (0, 8 * _pair(b) ** 2 + 64),
+    "mutual_information": lambda b: (0, 8 * _pair(b) ** 2 + 64),
+    "realign": lambda b: (_pair(b) ** 2, 0),
+    "jensen_shannon_divergence": lambda b: (0, 8 * _side(b, ("d",)) ** 2 + 64),
+    "gell_mann_vector": lambda b: (max(_side(b, ("d",)) ** 2 - 1, 0), 0),
+    "density_from_gell_mann": lambda b: (_side(b, ("d",)) ** 2, 0),
+    "choi_from_superoperator": lambda b: (_choi_size(b), 0),
+    "superoperator_from_choi": lambda b: (_choi_size(b), 0),
+    "complementary_channel": _complementary,
+    "stinespring_from_kraus": lambda b: (len(b["kraus"]), 0),
+    "kraus_from_stinespring": lambda b: (_stinespring_out(b), 0),
+    "generalized_amplitude_damping_kraus": lambda _: (FIXED, 0),
+    "pauli_channel_kraus": lambda _: (FIXED, 0),
+    "partial_trace_multi": lambda b: (_dims_size(b) ** 2, 0),
+    "permute_subsystems": lambda b: (_dims_size(b) ** 2, 0),
+}
+
+
 def storage(name: str, bound: dict) -> tuple[int, int]:
     """Return the output and work lengths; a bad dimension gives 0 for native validation."""
-    sides = {"d": ("d",), "da": ("da", "db"), "dims": ()}
-    if "dims" in bound:
-        dims = bound["dims"]
-        n = math.prod(dims) if all(1 <= v <= MAX_DIM for v in dims) and dims else 0
-        n = n if n <= MAX_DIM else 0
-        return n * n, 0
-    key = "da" if "da" in bound else "d"
-    n = _side(bound, sides[key]) if key in bound else 0
-    if name in {"ccnr_norm", "conditional_entropy", "mutual_information"}:
-        return 0, 8 * n * n + 64
-    if name == "realign":
-        return n * n, 0
-    if name == "jensen_shannon_divergence":
-        return 0, 8 * n * n + 64
-    if name == "gell_mann_vector":
-        return max(n * n - 1, 0), 0
-    if name == "density_from_gell_mann":
-        return n * n, 0
-    if name in {"choi_from_superoperator", "superoperator_from_choi"}:
-        return (n**4, 0) if n and n * n <= MAX_DIM else (0, 0)
-    if name == "complementary_channel":
-        blocks = _blocks(bound, "kraus")
-        return blocks * blocks, blocks * n * n
-    if name == "stinespring_from_kraus":
-        return len(bound["kraus"]), 0
-    if name == "kraus_from_stinespring":
-        count = bound["n"]
-        return (count * n * n, 0) if 1 <= count <= MAX_DIM else (0, 0)
-    if name in {"generalized_amplitude_damping_kraus", "pauli_channel_kraus"}:
-        return KRAUS_OPERATORS * OPERATOR_SIZE, 0
-    return 0, 0
+    return STORAGE.get(name, lambda _: (0, 0))(bound)
+
+
+def native_inputs(bound: dict, kinds: dict, array_kinds: dict) -> list:
+    """Pack the inputs in ABI order."""
+    native = []
+    for key, value in bound.items():
+        if kinds[key] in {"n", "x"}:
+            native.append(value)
+        else:
+            array = pack(value, array_kinds[kinds[key]])
+            native.extend((array, len(array)))
+    return native
+
+
+def unpack(name: str, result: str, out: ct.Array, count: int) -> tuple:
+    """Convert the output buffer to Python values."""
+    if result == "vector":
+        return tuple(out)
+    values = tuple(complex(z.re, z.im) for z in out)
+    if result == "operators":
+        return tuple(values[i * OPERATOR_SIZE : (i + 1) * OPERATOR_SIZE] for i in range(count))
+    if name in {"complementary_channel", "partial_trace_multi"}:
+        return values[: count**2]
+    return values
 
 
 def make(name: str, parameters: str, result: str, suffix: str) -> Callable:
@@ -112,24 +165,11 @@ def make(name: str, parameters: str, result: str, suffix: str) -> Callable:
     signature = inspect.Signature(params, return_annotation=returns[result])
     entry, real = (ComplexF32, ct.c_float) if suffix else (Complex, ct.c_double)
     array_kinds = {"C": entry, "R": real, "Z": ct.c_size_t, "I": ct.c_int32}
-    counted = name in {
-        "complementary_channel",
-        "stinespring_from_kraus",
-        "partial_trace_multi",
-        "pauli_channel_kraus",
-        "generalized_amplitude_damping_kraus",
-    }
+    counted = name in COUNTED
 
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
-        native = []
-        for key, value in bound.items():
-            kind = kinds[key]
-            if kind in {"n", "x"}:
-                native.append(value)
-            else:
-                array = pack(value, array_kinds[kind])
-                native.extend((array, len(array)))
+        native = native_inputs(bound, kinds, array_kinds)
         out_size, work_size = storage(name, bound)
         out = ((real if result == "vector" else entry) * out_size)()
         if result != "scalar":
@@ -138,23 +178,12 @@ def make(name: str, parameters: str, result: str, suffix: str) -> Callable:
             work = (entry * work_size)()
             native.extend((work, len(work)))
         scalar, count, detail = real(), ct.c_size_t(), Detail()
-        if counted:
-            native.append(ct.byref(count))
-        elif result == "scalar":
-            native.append(ct.byref(scalar))
+        if counted or result == "scalar":
+            native.append(ct.byref(scalar if result == "scalar" else count))
         check(getattr(LIB, "rm_qinfo_" + name + suffix)(*native, ct.byref(detail)), detail)
         if result == "scalar":
             return scalar.value
-        if result == "vector":
-            return tuple(out)
-        values = tuple(complex(z.re, z.im) for z in out)
-        if result == "operators":
-            return tuple(
-                values[i * OPERATOR_SIZE : (i + 1) * OPERATOR_SIZE] for i in range(count.value)
-            )
-        if name in {"complementary_channel", "partial_trace_multi"}:
-            return values[: count.value**2]
-        return values
+        return unpack(name, result, out, count.value)
 
     invoke.__name__ = invoke.__qualname__ = name + suffix
     invoke.__doc__ = f"Compute {name}; row-major matrices, entropies in bits."

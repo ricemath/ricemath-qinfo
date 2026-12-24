@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given reference rows, verify the added functions at the tolerance of the Rust tests."""
 
@@ -41,33 +40,49 @@ def pairs(values: list[float]) -> list[complex]:
     return [complex(values[i], values[i + 1]) for i in range(0, len(values) - 1, 2)]
 
 
+def split(ints: list[int], z: list[complex], at: int) -> tuple[list[complex], list[complex]]:
+    """Cut the complex input in two at a length given in the row."""
+    return z[:at], z[at:]
+
+
+def composite(ints: list[int], z: list[complex]) -> tuple[list[int], list[int], list[complex]]:
+    """Read the subsystem count, the dimensions and the second list of a composite row."""
+    count = ints[0] if ints else 0
+    return ints[1 : 1 + count], ints[1 + count :], z
+
+
+ARGUMENTS = {
+    "process_fidelity": lambda i, z, a: (i[0], *split(i, z, i[1])),
+    "average_gate_fidelity": lambda i, z, a: (i[0], *split(i, z, i[1])),
+    "hilbert_schmidt_distance": lambda i, z, a: (i[0], *split(i, z, i[1])),
+    "jensen_shannon_divergence": lambda i, z, a: (i[0], *split(i, z, i[1])),
+    "complementary_channel": lambda i, z, a: (i[0], *split(i, z, i[2])),
+    "stinespring_from_kraus": lambda i, z, a: (i[0], z),
+    "kraus_from_stinespring": lambda i, z, a: (i[0], i[1], z),
+    "concurrence_pure": lambda i, z, a: (z,),
+    "density_from_gell_mann": lambda i, z, a: (i[0], a),
+    "pauli_channel_kraus": lambda i, z, a: tuple(a),
+    "generalized_amplitude_damping_kraus": lambda i, z, a: tuple(a),
+    "partial_trace_multi": lambda i, z, a: composite(i, z),
+    "permute_subsystems": lambda i, z, a: composite(i, z),
+}
+TWO_DIMENSIONS = {
+    "ccnr_norm",
+    "realign",
+    "conditional_entropy",
+    "mutual_information",
+    "i_concurrence",
+}
+
+
 def call(name: str, ints: list[int], args: list[float], suffix: str) -> object:
     """Call the Python function with arguments cut from one reference row."""
-    function = getattr(q, name + suffix)
     z = pairs(args)
-    if name in REAL_INPUT:
-        return function(*([ints[0]] if ints else []), *([args] if ints else args))
-    if name in MULTI:
-        count = ints[0] if ints else 0
-        dims, rest = ints[1 : 1 + count], ints[1 + count :]
-        return function(dims, rest, z)
-    if name in {"process_fidelity", "average_gate_fidelity"}:
-        return function(ints[0], z[: ints[1]], z[ints[1] :])
-    if name in {"hilbert_schmidt_distance", "jensen_shannon_divergence"}:
-        return function(ints[0], z[: ints[1]], z[ints[1] :])
-    if name == "complementary_channel":
-        return function(ints[0], z[: ints[2]], z[ints[2] :])
-    if name == "stinespring_from_kraus":
-        return function(ints[0], z)
-    if name == "kraus_from_stinespring":
-        return function(ints[0], ints[1], z)
-    if name == "concurrence_pure":
-        return function(z)
-    if name in {"ccnr_norm", "realign", "conditional_entropy", "mutual_information"}:
-        return function(ints[0], ints[1], z)
-    if name == "i_concurrence":
-        return function(ints[0], ints[1], z)
-    return function(ints[0], z)
+    if name in TWO_DIMENSIONS:
+        arguments = (ints[0], ints[1], z)
+    else:
+        arguments = ARGUMENTS.get(name, lambda i, z, a: (i[0], z))(ints, z, args)
+    return getattr(q, name + suffix)(*arguments)
 
 
 def flat(value: object) -> list[float]:
@@ -101,7 +116,7 @@ def rows() -> list:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize("row", rows())
 def test_reference_row(row: list[str], suffix: str) -> None:
-    """Given a reference row, when the function runs, then it is inside k*eps*scale of the oracle."""
+    """Given a row, when the function runs, then it is within k*eps*scale of the oracle."""
     name, _, _, ints_text, args_text, error, o, scale, k = row[:9]
     ints = [] if ints_text == "-" else [int(v) for v in ints_text.split(";")]
     args = floats(args_text)
