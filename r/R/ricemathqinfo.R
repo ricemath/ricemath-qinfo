@@ -214,3 +214,123 @@ haar_unitary <- function(normals) {
   d <- as.integer(round(sqrt(length(normals) / 2)))
   .mat(.run("haar_unitary", d, as.numeric(normals)), d)
 }
+
+# Functions added from the C library: channel measures, representations, entanglement,
+# entropies, distances and the Gell-Mann form. Entropies are in bits.
+
+# Tag an R list of Kraus operators with its flat length for the C call.
+.kraus_len <- function(kraus) length(.kraus_flat(kraus)) / 2
+
+#' @export
+process_fidelity <- function(kraus, target) {
+  .run("process_fidelity", c(nrow(kraus[[1L]]), .kraus_len(kraus)),
+       c(.kraus_flat(kraus), .flat(target)))
+}
+
+#' @export
+average_gate_fidelity <- function(kraus, target) {
+  .run("average_gate_fidelity", c(nrow(kraus[[1L]]), .kraus_len(kraus)),
+       c(.kraus_flat(kraus), .flat(target)))
+}
+
+#' @export
+ccnr_norm <- function(rho, da, db) .run("ccnr_norm", c(da, db), .flat(rho))
+
+#' @export
+realign <- function(rho, da, db) .mat(.run("realign", c(da, db), .flat(rho)), da * db)
+
+#' @export
+choi_from_superoperator <- function(superop) {
+  d <- as.integer(round(sqrt(nrow(superop))))
+  .mat(.run("choi_from_superoperator", d, .flat(superop)), d * d)
+}
+
+#' @export
+superoperator_from_choi <- function(choi) {
+  d <- as.integer(round(sqrt(nrow(choi))))
+  .mat(.run("superoperator_from_choi", d, .flat(choi)), d * d)
+}
+
+#' @export
+trace_preserving_defect <- function(choi) {
+  .run("trace_preserving_defect", as.integer(round(sqrt(nrow(choi)))), .flat(choi))
+}
+
+#' @export
+unital_defect <- function(choi) {
+  .run("unital_defect", as.integer(round(sqrt(nrow(choi)))), .flat(choi))
+}
+
+#' @export
+complementary_channel <- function(kraus, rho) {
+  d <- nrow(kraus[[1L]])
+  x <- .run("complementary_channel", c(d, .kraus_len(kraus)), c(.kraus_flat(kraus), .flat(rho)))
+  n <- as.integer(x[1L])
+  .mat(x[-1L], n)
+}
+
+# The dilation isometry: a (count * d) x d matrix with the Kraus operators stacked.
+#' @export
+stinespring_from_kraus <- function(kraus) {
+  d <- nrow(kraus[[1L]])
+  x <- .run("stinespring_from_kraus", d, .kraus_flat(kraus))
+  .mat(x[-1L], as.integer(x[1L]) * d, d)
+}
+
+#' @export
+kraus_from_stinespring <- function(v, d, n = nrow(v) %/% d) {
+  .blocks(c(n, .run("kraus_from_stinespring", c(d, n), .flat(v))), d)
+}
+
+#' @export
+concurrence_pure <- function(psi) .run("concurrence_pure", 0, .flat(as.vector(psi)))
+
+#' @export
+i_concurrence <- function(psi, da, db) .run("i_concurrence", c(da, db), .flat(as.vector(psi)))
+
+#' @export
+conditional_entropy <- function(rho, da, db) .run("conditional_entropy", c(da, db), .flat(rho))
+
+#' @export
+mutual_information <- function(rho, da, db) .run("mutual_information", c(da, db), .flat(rho))
+
+#' @export
+density_from_gell_mann <- function(r, d) {
+  .mat(.run("density_from_gell_mann", d, as.numeric(r)), d)
+}
+
+#' @export
+gell_mann_vector <- function(rho) .run("gell_mann_vector", .dimof(rho), .flat(rho))
+
+#' @export
+generalized_amplitude_damping_kraus <- function(gamma, p) {
+  .blocks(.run("generalized_amplitude_damping_kraus", 0, c(gamma, p)), 2L)
+}
+
+#' @export
+pauli_channel_kraus <- function(px, py, pz) {
+  .blocks(.run("pauli_channel_kraus", 0, c(px, py, pz)), 2L)
+}
+
+#' @export
+hilbert_schmidt_distance <- function(rho, sigma) {
+  .run("hilbert_schmidt_distance", .dimof(rho), c(.flat(rho), .flat(sigma)))
+}
+
+#' @export
+jensen_shannon_divergence <- function(rho, sigma) {
+  .run("jensen_shannon_divergence", .dimof(rho), c(.flat(rho), .flat(sigma)))
+}
+
+#' @export
+partial_trace_multi <- function(rho, dims, keep) {
+  x <- .run("partial_trace_multi", c(length(dims), dims, length(keep), keep), .flat(rho))
+  .mat(x[-1L], as.integer(x[1L]))
+}
+
+#' @export
+permute_subsystems <- function(rho, dims, perm) {
+  n <- prod(dims)
+  x <- .run("permute_subsystems", c(length(dims), dims, length(perm), perm), .flat(rho))
+  .mat(x[-1L], n)
+}

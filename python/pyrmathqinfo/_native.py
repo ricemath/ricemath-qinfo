@@ -66,6 +66,14 @@ entanglement_of_formation:CzCzRE bloch_vector:CzRE density_from_bloch:RCzE
 pauli_expectation:IzCzRE qubit_channel_kraus:irCzZE apply_kraus:zCzCzCzCzE depolarize:zrCzCzE
 choi_from_kraus:zCzCzE superoperator_from_kraus:zCzCzE ptm_from_kraus:zCzRzCzE
 kraus_from_choi:zCzCzCzZE haar_state:zRzCzE haar_unitary:zRzCzE
+average_gate_fidelity:zCzCzRE process_fidelity:zCzCzRE ccnr_norm:zzCzCzRE realign:zzCzCzE
+choi_from_superoperator:zCzCzE superoperator_from_choi:zCzCzE trace_preserving_defect:zCzRE
+unital_defect:zCzRE complementary_channel:zCzCzCzCzZE stinespring_from_kraus:zCzCzZE
+kraus_from_stinespring:zzCzCzE concurrence_pure:CzRE i_concurrence:zzCzRE
+conditional_entropy:zzCzCzRE mutual_information:zzCzCzRE density_from_gell_mann:zRzCzE
+gell_mann_vector:zCzRzE generalized_amplitude_damping_kraus:rrCzZE pauli_channel_kraus:rrrCzZE
+hilbert_schmidt_distance:zCzCzRE jensen_shannon_divergence:zCzCzCzRE
+partial_trace_multi:ZzIzCzCzZE permute_subsystems:ZzZzCzCzE
 """
 PROTOTYPES = dict(item.split(":") for item in ABI_TABLE.split())
 

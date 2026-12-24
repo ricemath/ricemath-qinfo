@@ -6,6 +6,8 @@
 
 ricemath-qinfo is a library of ready-made calculations about <a href="https://en.wikipedia.org/wiki/Quantum_information">quantum information</a>. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. You give the library plain lists of numbers, and it gives you plain numbers back.
 
+**New in the Python and R pages:** the 23 functions [process_fidelity](#process_fidelity), [average_gate_fidelity](#average_gate_fidelity), [ccnr_norm](#ccnr_norm), [realign](#realign), [choi_from_superoperator](#choi_from_superoperator), [superoperator_from_choi](#superoperator_from_choi), [trace_preserving_defect](#trace_preserving_defect), [unital_defect](#unital_defect), [complementary_channel](#complementary_channel), [stinespring_from_kraus](#stinespring_from_kraus), [kraus_from_stinespring](#kraus_from_stinespring), [concurrence_pure](#concurrence_pure), [i_concurrence](#i_concurrence), [conditional_entropy](#conditional_entropy), [mutual_information](#mutual_information), [density_from_gell_mann](#density_from_gell_mann), [gell_mann_vector](#gell_mann_vector), [generalized_amplitude_damping_kraus](#generalized_amplitude_damping_kraus), [pauli_channel_kraus](#pauli_channel_kraus), [hilbert_schmidt_distance](#hilbert_schmidt_distance), [jensen_shannon_divergence](#jensen_shannon_divergence), [partial_trace_multi](#partial_trace_multi) and [permute_subsystems](#permute_subsystems). Each of them has a section with its inputs, units, errors and an example with its real output on the Python page and on the R page. The R package has no `_f32` forms.
+
 **What you can do with it:**
 
 - Check how strongly two qubits are linked with [concurrence](#concurrence).
