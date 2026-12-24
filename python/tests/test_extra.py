@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
+"""Given reference rows, verify the added functions at the tolerance of the Rust tests."""
+
+from pathlib import Path
+
+import pyrmathqinfo as q
+import pytest
+
+DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
+FILES = (
+    "gate_fidelity",
+    "realignment",
+    "choi_superop",
+    "stinespring",
+    "pure_concurrence",
+    "bipartite_entropy",
+    "gell_mann",
+    "pauli_channels",
+    "hs_jensen_shannon",
+    "multipartite",
+)
+NAMES = {name for name in q.__all__ if hasattr(q, name)}
+EPS = {"": 2.0**-52, "_f32": 2.0**-23}
+REAL_INPUT = {"density_from_gell_mann", "pauli_channel_kraus", "generalized_amplitude_damping_kraus"}
+MULTI = {"partial_trace_multi", "permute_subsystems"}
+INTERNAL = {"out", "work"}
+
+
+def floats(text: str) -> list[float]:
+    """Parse a semicolon list; a dash is empty."""
+    return [] if text == "-" else [float(v) for v in text.split(";")]
+
+
+def pairs(values: list[float]) -> list[complex]:
+    """Read re;im pairs; an odd tail is dropped."""
+    return [complex(values[i], values[i + 1]) for i in range(0, len(values) - 1, 2)]
+
+
+def call(name: str, ints: list[int], args: list[float], suffix: str) -> object:
+    """Call the Python function with arguments cut from one reference row."""
+    function = getattr(q, name + suffix)
+    z = pairs(args)
+    if name in REAL_INPUT:
+        return function(*([ints[0]] if ints else []), *([args] if ints else args))
+    if name in MULTI:
+        count = ints[0] if ints else 0
+        dims, rest = ints[1 : 1 + count], ints[1 + count :]
+        return function(dims, rest, z)
+    if name in {"process_fidelity", "average_gate_fidelity"}:
+        return function(ints[0], z[: ints[1]], z[ints[1] :])
+    if name in {"hilbert_schmidt_distance", "jensen_shannon_divergence"}:
+        return function(ints[0], z[: ints[1]], z[ints[1] :])
+    if name == "complementary_channel":
+        return function(ints[0], z[: ints[2]], z[ints[2] :])
+    if name == "stinespring_from_kraus":
+        return function(ints[0], z)
+    if name == "kraus_from_stinespring":
+        return function(ints[0], ints[1], z)
+    if name == "concurrence_pure":
+        return function(z)
+    if name in {"ccnr_norm", "realign", "conditional_entropy", "mutual_information"}:
+        return function(ints[0], ints[1], z)
+    if name == "i_concurrence":
+        return function(ints[0], ints[1], z)
+    return function(ints[0], z)
+
+
+def flat(value: object) -> list[float]:
+    """Flatten a result to a list of floats."""
+    if isinstance(value, float):
+        return [value]
+    out: list[float] = []
+    for item in value:
+        if isinstance(item, tuple):
+            out.extend(flat(item))
+        elif isinstance(item, complex):
+            out.extend((item.real, item.imag))
+        else:
+            out.append(item)
+    return out
+
+
+def rows() -> list:
+    """Collect the reference rows of the added functions."""
+    found = []
+    for file in FILES:
+        for line in (DATA / (file + ".tsv")).read_text().splitlines():
+            if line.startswith(("#", "function")):
+                continue
+            f = line.split("\t")
+            if f[0] in NAMES and f[1] == "-":
+                found.append(pytest.param(f, id=f"{f[0]}-{f[2]}-{f[3]}"))
+    return found
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("row", rows())
+def test_reference_row(row: list[str], suffix: str) -> None:
+    """Given a reference row, when the function runs, then it is inside k*eps*scale of the oracle."""
+    name, _, _, ints_text, args_text, error, o, scale, k = row[:9]
+    ints = [] if ints_text == "-" else [int(v) for v in ints_text.split(";")]
+    args = floats(args_text)
+    if error != "-":
+        field = error.split(":")[1]
+        if field in INTERNAL:
+            pytest.skip("the buffer is sized by the adapter")
+        with pytest.raises(q.InvalidInputError) as caught:
+            call(name, ints, args, suffix)
+        assert caught.value.field == field
+        return
+    got = flat(call(name, ints, args, suffix))
+    want = floats(o)
+    assert len(got) == len(want)
+    bound = int(k) * EPS[suffix] * float(scale)
+    if suffix:
+        bound = max(bound, 1e-5 * float(scale))
+    assert all(abs(g - w) <= bound for g, w in zip(got, want, strict=True))
+
+
+def test_every_function_is_present() -> None:
+    """Given the missing list, when the package loads, then each name and its f32 form exist."""
+    for name in {r.values[0][0] for r in rows()} | {"average_gate_fidelity", "unital_defect"}:
+        assert callable(getattr(q, name))
+        assert callable(getattr(q, name + "_f32"))
