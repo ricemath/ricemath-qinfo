@@ -522,6 +522,15 @@ export GOCACHE="$PWD/target/go-build"
 export STATICCHECK_CACHE="$PWD/target/staticcheck"
 export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint"
 mkdir -p "$GOCACHE" "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
+step "Fortran: fpm build and tests over the C library (fpm, gfortran required)"
+require_tool fpm
+require_tool gfortran
+fortran/test.sh
+
+step "COBOL: cobc build and tests over the C library (cobc 3 or later required)"
+require_tool cobc
+cobol/test.sh
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
