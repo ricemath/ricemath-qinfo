@@ -43,8 +43,10 @@ program replay
     call numbers(f(4), ints_out=ints)
     call numbers(f(5), real_out=args)
     call numbers(f(7), real_out=o)
-    scale = num(f(8))
-    k = num(f(9))
+    scale = 0
+    k = 0
+    if (trim(f(8)) /= "-") scale = num(f(8))
+    if (trim(f(9)) /= "-") k = num(f(9))
     call compute(trim(f(1)), trim(f(2)), ints, args, y, status)
     rows = rows + 1
     if (trim(f(6)) /= "-") then
