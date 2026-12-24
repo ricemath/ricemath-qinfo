@@ -278,8 +278,7 @@ stinespring_from_kraus <- function(kraus) {
 }
 
 #' @export
-kraus_from_stinespring <- function(v, d) {
-  n <- nrow(v) %/% d
+kraus_from_stinespring <- function(v, d, n = nrow(v) %/% d) {
   .blocks(c(n, .run("kraus_from_stinespring", c(d, n), .flat(v))), d)
 }
 
