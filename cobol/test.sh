@@ -16,3 +16,9 @@ cobc -x -free -I cobol/copy -o "$out/replay" cobol/tests/replay.cob -L"$lib" -lr
 "$out/replay" "$out/values.flat"
 cobc -x -free -I cobol/copy -o "$out/example" cobol/examples/example.cob -L"$lib" -lricemath_qinfo_capi -Q "-Wl,-rpath,$lib" -fstatic-call
 "$out/example" | tee "$out/example.actual"
+for data in "$root"/tests/data/*.tsv; do
+  name="$(basename "$data" .tsv)"
+  case "$name" in *_f32) continue ;; esac
+  python3 -I cobol/tests/flatten.py "$data" "$out/$name.flat"
+  "$out/replay" "$out/$name.flat"
+done

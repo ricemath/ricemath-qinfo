@@ -22,7 +22,7 @@ def main(src: str, dst: str) -> None:
             args = [] if row["args"] == "-" else row["args"].split(";")
             vals = [] if row["o"] == "-" else row["o"].split(";")
             head = [
-                "R", row["function"], row["variant"], row["error"], str(len(ints)),
+                "R", row["function"], "out-short" if row.get("case") == "out-short" else row["variant"], row["error"], str(len(ints)),
                 str(len(args)), str(len(vals)), row["scale"], row["k"],
             ]
             out.write("|".join(head) + "\n")
