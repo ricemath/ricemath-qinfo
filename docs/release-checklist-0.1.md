@@ -113,8 +113,8 @@ Owner steps for trusted publishing, after the first publish by hand:
 1. crates.io, crate `ricemath-qinfo`, Settings, Trusted Publishing: add GitHub repository
    `ricemath/ricemath-qinfo-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
-3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks
-   the tag against `Cargo.toml`, and publishes only a version that is not on crates.io.
+3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` starts a light check, checks
+   the tag against `Cargo.toml`, and trusted publishing sends the crate only for a version that is not on crates.io.
 
 Proof (run once, not a gate step):
 

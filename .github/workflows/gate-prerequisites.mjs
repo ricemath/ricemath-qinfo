@@ -339,44 +339,61 @@ test('crates.io package fails when cargo fails', () => {
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('release workflow publishes on a version tag with the organisation token only', () => {
+// The release contract: trusted publishing with no stored token, a light check job, and
+// id-token: write only in publish-crate, which runs for a pushed v* tag in environment crates-io.
+const releaseTrustedOk = (text) => {
+  if (/secrets\./.test(text)) return false;
+  const parts = text.split(/^  (?=check:|publish-crate:)/m);
+  if (parts.length !== 3) return false;
+  const [, check, publish] = parts;
+  return /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n/m.test(text)
+    && !/id-token|gate\.sh|crates-io/.test(check)
+    && /^    needs: check\n    if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n    runs-on: ubuntu-24\.04\n    environment: crates-io\n    permissions:\n      contents: read\n      id-token: write\n/m.test(publish)
+    && /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n$/.test(publish)
+    && text.match(/steps\.auth\.outputs\.token/g).length === 1
+    && text.match(/cargo publish --locked/g).length === 1;
+};
+
+test('release workflow publishes a v* tag with trusted publishing and no stored token', () => {
   const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal(workflow.match(/secrets\./g).length, 1);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets/);
+  assert.ok(releaseTrustedOk(workflow));
   const [, check, publish] = workflow.split(/^  (?=check:|publish-crate:)/m);
   assert.match(check, /^check:\n    runs-on: ubuntu-24\.04\n/);
-  assert.doesNotMatch(check, /id-token/);
-  assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: nice -n 10 tools\/gate\.sh/);
-  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /run: cargo publish --dry-run --locked/);
-  assert.match(publish, /^publish-crate:\n    needs: check\n    runs-on: ubuntu-24\.04\n    environment: crates-io\n    permissions:\n      contents: read\n    steps:/);
-  assert.match(publish, /id: exists/);
-  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n$/);
-  const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
-  for (const line of ci.split('\n').filter((text) => /uses:/.test(text))) assert.ok(check.includes(line.trim()), line);
+  assert.doesNotMatch(check, /id-token|crates-io|gate\.sh/);
+  assert.match(check, /run: cargo package --locked/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[a-f0-9]{40} # v1\.0\.6\n/);
+  assert.match(publish, /- run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n$/);
   for (const line of workflow.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
-    assert.match(line, /@[a-f0-9]{40} # v\S+$/, line);
+    assert.match(line, /@[a-f0-9]{40} # \S+$/, line);
   }
   const result = workflowCheck(workflow);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('release workflow with the token at job level or in a second step fails the check', () => {
+test('release workflow with a stored token, id-token in check, gate in check or no environment fails the check', () => {
   const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
-  const publishOk = (text) => {
-    const publish = text.split(/^  (?=check:|publish-crate:)/m)[2];
-    return text.match(/secrets\./g).length === 1 && /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n$/.test(publish);
-  };
-  assert.ok(publishOk(workflow));
-  const token = 'CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}';
-  const jobLevel = workflow.replace('    environment: crates-io\n', `    environment: crates-io\n    env:\n      ${token}\n`);
+  assert.ok(releaseTrustedOk(workflow));
+  const secretToken = workflow.replace('CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}', 'CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}');
+  assert.notEqual(secretToken, workflow);
+  assert.ok(!releaseTrustedOk(secretToken));
+  const jobLevel = workflow.replace('    environment: crates-io\n', '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
   assert.notEqual(jobLevel, workflow);
-  assert.ok(!publishOk(jobLevel));
-  const secondStep = `${workflow}      - run: echo\n        env:\n          OTHER: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`;
-  assert.ok(!publishOk(secondStep));
+  assert.ok(!releaseTrustedOk(jobLevel));
+  const idInCheck = workflow.replace('  check:\n    runs-on: ubuntu-24.04\n', '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n');
+  assert.notEqual(idInCheck, workflow);
+  assert.ok(!releaseTrustedOk(idInCheck));
+  const idRemoved = workflow.replace('      id-token: write\n', '');
+  assert.notEqual(idRemoved, workflow);
+  assert.ok(!releaseTrustedOk(idRemoved));
+  const noEnvironment = workflow.replace('    environment: crates-io\n', '');
+  assert.notEqual(noEnvironment, workflow);
+  assert.ok(!releaseTrustedOk(noEnvironment));
+  const checkRunsGate = workflow.replace('      - run: cargo fetch --locked\n', '      - run: tools/gate.sh\n');
+  assert.notEqual(checkRunsGate, workflow);
+  assert.ok(!releaseTrustedOk(checkRunsGate));
 });
 
 // Each tool that the gate needs and the runner image lacks must be named in the setup.

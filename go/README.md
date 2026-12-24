@@ -10,7 +10,13 @@ Package `qinfo` is the Go port of the Rust crate. It has 54 functions and needs 
 
 ## Install
 
-Go has no release of this package yet, so `go get` does not work yet. Build it from a checkout of the repository:
+Install the newest release, v0.1.2, from the Go module proxy:
+
+```sh
+go get ricemath.com/qinfo@v0.1.2
+```
+
+To build from a checkout of the repository instead, run:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-qinfo.git
@@ -2085,7 +2091,7 @@ Go functions take the same steps as the Rust code. The `math` functions of Go di
 
 ## Release notes
 
-The newest release is first. Go has no release in a package registry yet. These notes show what a user of Go sees.
+The newest release is first. Go 0.1.2 is on the Go module proxy: `go get ricemath.com/qinfo@v0.1.2` works. These notes show what a user of Go sees.
 
 #### Go 0.1.2
 
