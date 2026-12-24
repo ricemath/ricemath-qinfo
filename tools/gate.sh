@@ -525,11 +525,11 @@ mkdir -p "$GOCACHE" "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
 step "Fortran: fpm build and tests over the C library (fpm, gfortran required)"
 require_tool fpm
 require_tool gfortran
-fortran/test.sh
+bash fortran/test.sh
 
 step "COBOL: cobc build and tests over the C library (cobc 3 or later required)"
 require_tool cobc
-cobol/test.sh
+bash cobol/test.sh
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
