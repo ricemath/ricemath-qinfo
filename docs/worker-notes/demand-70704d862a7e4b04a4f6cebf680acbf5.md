@@ -1,0 +1,2 @@
+- Plan: rewrite release.yml per spec, update gate-prerequisites.mjs release tests, fix Go/Perl README sentences, run tools/gate.sh. Gate failed earlier with 'no space left on device'; check disk.
+- release.yml and release tests already match spec; docs/perl.md:8 still says not on CPAN - fixing; then running gate
