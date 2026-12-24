@@ -12,7 +12,7 @@ program replay
   character(len=:), allocatable :: path
   character(len=300) :: arg
   character(len=linelen) :: f(12)
-  integer :: unit, ios, rows, errrows, bad, nf, i
+  integer :: unit, ios, rows, errrows, bad, nf
   logical :: seen_header
   real(dp), allocatable :: args(:), o(:), y(:)
   integer, allocatable :: ints(:)
@@ -43,8 +43,10 @@ program replay
     call numbers(f(4), ints_out=ints)
     call numbers(f(5), real_out=args)
     call numbers(f(7), real_out=o)
-    scale = num(f(8))
-    k = num(f(9))
+    scale = 0
+    k = 0
+    if (trim(f(8)) /= "-") scale = num(f(8))
+    if (trim(f(9)) /= "-") k = num(f(9))
     call compute(trim(f(1)), trim(f(2)), ints, args, y, status)
     rows = rows + 1
     if (trim(f(6)) /= "-") then
@@ -112,7 +114,12 @@ contains
   function num(s) result(x)
     character(len=*), intent(in) :: s
     real(dp) :: x
-    read (s, *) x
+    integer :: ios
+    read (s, *, iostat=ios) x
+    if (ios /= 0) then
+      write (*, "(a)") "bad number: " // trim(s)
+      error stop 2
+    end if
   end function num
 
   subroutine split(s, sep, parts, n)
@@ -217,7 +224,7 @@ contains
     na = size(args)
     d = 0
     if (size(ints) >= 1) d = int(ints(1), c_size_t)
-    allocate (y(0))
+    allocate (y(0), a(0), b(0))
     select case (fn)
     case ("hermitian_eigenvalues")
       a = cz(args); allocate (rout(d), work(d * d))
