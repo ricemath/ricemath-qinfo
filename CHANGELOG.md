@@ -4,6 +4,7 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
+- C: the release has archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archive stays baseline, and each archive is replayed against the baseline results.
 - Python and R: 23 more functions of the C library (channel fidelities, realignment, Choi and superoperator forms, Stinespring and complementary channel, pure and I-concurrence, conditional entropy and mutual information, Gell-Mann form, Pauli and generalized amplitude damping channels, Hilbert-Schmidt and Jensen-Shannon distances, multi-part partial trace and permutation). Python also has the `_f32` forms. Each has a section and an example on its page.
 - C#: the NuGet package `RiceMath.Qinfo` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. `.github/workflows/nuget.yml` builds it on real runners, replays the tests from the package on each platform and publishes on a `v*` tag. The gate packs for its platform and replays against that package.
 - Java: the binding has a page (java/README.md), and the gate now compiles it with warnings as errors and runs its tests, including 4 threads. A work buffer that the library calls too short now grows and the call is repeated.
