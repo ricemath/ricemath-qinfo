@@ -346,7 +346,7 @@ const releaseTrustedOk = (text) => {
   const parts = text.split(/^  (?=check:|publish-crate:)/m);
   if (parts.length !== 3) return false;
   const [, check, publish] = parts;
-  return /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\npermissions:\n  contents: read\n/m.test(text)
+  return /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n/m.test(text)
     && !/id-token|gate\.sh|crates-io/.test(check)
     && /^    needs: check\n    if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n    runs-on: ubuntu-24\.04\n    environment: crates-io\n    permissions:\n      contents: read\n      id-token: write\n/m.test(publish)
     && /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n$/.test(publish)
