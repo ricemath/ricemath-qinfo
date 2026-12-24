@@ -91,7 +91,13 @@ test('Given the Maven workflow, when inspected, then publishing requires a v tag
     assert.doesNotMatch(line, /uses: ricemath\/|\/.github\/workflows\//);
   }
   const matrix = (value) => [...value.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
-  assert.deepEqual(matrix(workflow), matrix(readFileSync('.github/workflows/c-release.yml', 'utf8')));
+  // The Java jar has the baseline platforms only: no level build and no Windows on ARM64 library.
+  const archives = readFileSync('.github/workflows/c-release.yml', 'utf8')
+    .split('          - target: ').slice(1)
+    .filter((entry) => /level: baseline/.test(entry) && !entry.startsWith('aarch64-pc-windows-msvc'))
+    .map((entry) => `          - target: ${entry}`)
+    .join('');
+  assert.deepEqual(matrix(workflow), matrix(archives));
   assert.match(workflow, /matrix: \*platforms/);
   assert.match(workflow, /needs: jar/);
   assert.match(workflow, /-Djava.library.path= -cp/);
