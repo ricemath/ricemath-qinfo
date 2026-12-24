@@ -1302,6 +1302,8 @@ The program prints:
 1.0
 ```
 
+- **Method:** It sums the squared sizes of the traces of the target times each operator, and divides by `d` squared.
+
 ### `average_gate_fidelity`
 
 - **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
@@ -1324,6 +1326,8 @@ The program prints:
 ```text
 0.8333333333333334
 ```
+
+- **Method:** It computes (`d` times the process fidelity + 1) divided by (`d` + 1).
 
 ### `ccnr_norm`
 
@@ -1348,6 +1352,8 @@ The program prints:
 2.0
 ```
 
+- **Method:** It sums the square roots of the eigenvalues of the realigned table times its conjugate transpose.
+
 ### `realign`
 
 - **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
@@ -1370,6 +1376,8 @@ The program prints:
 ```text
 [0.5, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5]
 ```
+
+- **Method:** It moves each entry to a new row and column by a fixed rule.
 
 ### `choi_from_superoperator`
 
@@ -1395,6 +1403,8 @@ The program prints:
 [1.0, 0.0, 0.0, 1.0]
 ```
 
+- **Method:** It copies each entry to a new place by a fixed rule.
+
 ### `superoperator_from_choi`
 
 - **In plain words:** Changes the Choi matrix of a channel into its superoperator. You need it to move between the two forms. This function is in the module `represent`.
@@ -1419,6 +1429,8 @@ The program prints:
 [1.0, 1.0, 1.0, 1.0]
 ```
 
+- **Method:** It copies each entry to a new place by a fixed rule.
+
 ### `trace_preserving_defect`
 
 - **In plain words:** Tells you how far a channel is from keeping the total chance equal to 1. 0 means that the channel is exact. This function is in the module `represent`.
@@ -1442,6 +1454,8 @@ The program prints:
 0.0
 ```
 
+- **Method:** It takes the output partial trace of the Choi matrix, subtracts the identity and reports the largest entry size.
+
 ### `unital_defect`
 
 - **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
@@ -1464,6 +1478,8 @@ The program prints:
 ```text
 0.0
 ```
+
+- **Method:** It takes the input partial trace of the Choi matrix, subtracts the identity and reports the largest entry size.
 
 ### `complementary_channel`
 
@@ -1490,6 +1506,8 @@ The program prints:
 [0.7499999999999999, 0.25, 0.0, 0.0]
 ```
 
+- **Method:** It computes the trace of K_m times `rho` times the conjugate transpose of K_l for each pair of operators.
+
 ### `stinespring_from_kraus`
 
 - **In plain words:** Packs the Kraus operators of a channel into one tall table. The tall table shows the channel as a rotation of a larger system. This function is in the module `represent`.
@@ -1512,6 +1530,8 @@ The program prints:
 ```text
 16
 ```
+
+- **Method:** It places the operators one above the other in a fixed order.
 
 ### `kraus_from_stinespring`
 
@@ -1540,6 +1560,8 @@ The program prints:
 [0.8660254037844386, 0.0, 0.0, 0.8660254037844386]
 ```
 
+- **Method:** It cuts the tall table into blocks of `d` rows.
+
 ### `concurrence_pure`
 
 - **In plain words:** Tells you how strongly two qubits are linked when you know their pure state exactly. You need it for a ket of two qubits. This function is in the module `concurrence`.
@@ -1562,6 +1584,8 @@ The program prints:
 1.0
 ```
 
+- **Method:** It computes twice the size of (first times last minus the two middle entries), divided by the squared length.
+
 ### `i_concurrence`
 
 - **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
@@ -1583,6 +1607,8 @@ The program prints:
 ```text
 1.0
 ```
+
+- **Method:** It sums the squares of all 2 by 2 minors of the ket written as a table.
 
 ### `conditional_entropy`
 
@@ -1607,6 +1633,8 @@ The program prints:
 -1.0
 ```
 
+- **Method:** It takes the entropy of the whole state minus the entropy of part B.
+
 ### `mutual_information`
 
 - **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
@@ -1630,6 +1658,8 @@ The program prints:
 2.0
 ```
 
+- **Method:** It adds the entropies of the two parts and subtracts the entropy of the whole state.
+
 ### `density_from_gell_mann`
 
 - **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
@@ -1651,6 +1681,8 @@ The program prints:
 ```text
 ((1+0j), -0j, 0j, 0j)
 ```
+
+- **Method:** It adds the identity divided by `d` and each coordinate times its Gell-Mann matrix, halved.
 
 ### `gell_mann_vector`
 
@@ -1674,6 +1706,8 @@ The program prints:
 ```text
 (0.0, 0.0, 1.0)
 ```
+
+- **Method:** It takes the trace of `rho` times each of the Gell-Mann matrices.
 
 ### `generalized_amplitude_damping_kraus`
 
@@ -1700,6 +1734,8 @@ The program prints:
 [0.7071067811865476, 0.0, 0.0, 0.5000000000000001]
 ```
 
+- **Method:** It writes the four standard operators of this noise from `gamma` and `p`.
+
 ### `pauli_channel_kraus`
 
 - **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
@@ -1725,6 +1761,8 @@ The program prints:
 [0.0, 0.5, 0.5, 0.0]
 ```
 
+- **Method:** It scales the identity and the three Pauli matrices by the square roots of the chances.
+
 ### `hilbert_schmidt_distance`
 
 - **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
@@ -1747,6 +1785,8 @@ The program prints:
 ```text
 0.7071067811865476
 ```
+
+- **Method:** It takes the square root of the sum of the squared sizes of the differences, scaled to avoid overflow.
 
 ### `jensen_shannon_divergence`
 
@@ -1771,6 +1811,8 @@ The program prints:
 1.0
 ```
 
+- **Method:** It takes the entropy of the mean of the two states, minus the mean of their two entropies.
+
 ### `partial_trace_multi`
 
 - **In plain words:** Cuts away any set of parts from a system that has many parts. You need it when you have three or more parts. This function is in the module `composite`.
@@ -1794,6 +1836,8 @@ The program prints:
 ((0.5+0j), 0j, 0j, (0.5+0j))
 ```
 
+- **Method:** It sums over the parts that you drop.
+
 ### `permute_subsystems`
 
 - **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
@@ -1816,6 +1860,8 @@ The program prints:
 ```text
 [0.5, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.5]
 ```
+
+- **Method:** It moves each entry to the place that the new order gives.
 
 ## Errors
 

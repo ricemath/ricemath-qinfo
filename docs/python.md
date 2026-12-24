@@ -126,6 +126,29 @@ pointer. Inputs accept sequences of Python complex or real numbers.
 | `kraus_from_choi` | `kraus_from_choi_f32` | `rm_qinfo_kraus_from_choi` | `rm_qinfo_kraus_from_choi_f32` |
 | `haar_state` | `haar_state_f32` | `rm_qinfo_haar_state` | `rm_qinfo_haar_state_f32` |
 | `haar_unitary` | `haar_unitary_f32` | `rm_qinfo_haar_unitary` | `rm_qinfo_haar_unitary_f32` |
+| `process_fidelity` | `process_fidelity_f32` | `rm_qinfo_process_fidelity` | `rm_qinfo_process_fidelity_f32` |
+| `average_gate_fidelity` | `average_gate_fidelity_f32` | `rm_qinfo_average_gate_fidelity` | `rm_qinfo_average_gate_fidelity_f32` |
+| `ccnr_norm` | `ccnr_norm_f32` | `rm_qinfo_ccnr_norm` | `rm_qinfo_ccnr_norm_f32` |
+| `realign` | `realign_f32` | `rm_qinfo_realign` | `rm_qinfo_realign_f32` |
+| `choi_from_superoperator` | `choi_from_superoperator_f32` | `rm_qinfo_choi_from_superoperator` | `rm_qinfo_choi_from_superoperator_f32` |
+| `superoperator_from_choi` | `superoperator_from_choi_f32` | `rm_qinfo_superoperator_from_choi` | `rm_qinfo_superoperator_from_choi_f32` |
+| `trace_preserving_defect` | `trace_preserving_defect_f32` | `rm_qinfo_trace_preserving_defect` | `rm_qinfo_trace_preserving_defect_f32` |
+| `unital_defect` | `unital_defect_f32` | `rm_qinfo_unital_defect` | `rm_qinfo_unital_defect_f32` |
+| `complementary_channel` | `complementary_channel_f32` | `rm_qinfo_complementary_channel` | `rm_qinfo_complementary_channel_f32` |
+| `stinespring_from_kraus` | `stinespring_from_kraus_f32` | `rm_qinfo_stinespring_from_kraus` | `rm_qinfo_stinespring_from_kraus_f32` |
+| `kraus_from_stinespring` | `kraus_from_stinespring_f32` | `rm_qinfo_kraus_from_stinespring` | `rm_qinfo_kraus_from_stinespring_f32` |
+| `concurrence_pure` | `concurrence_pure_f32` | `rm_qinfo_concurrence_pure` | `rm_qinfo_concurrence_pure_f32` |
+| `i_concurrence` | `i_concurrence_f32` | `rm_qinfo_i_concurrence` | `rm_qinfo_i_concurrence_f32` |
+| `conditional_entropy` | `conditional_entropy_f32` | `rm_qinfo_conditional_entropy` | `rm_qinfo_conditional_entropy_f32` |
+| `mutual_information` | `mutual_information_f32` | `rm_qinfo_mutual_information` | `rm_qinfo_mutual_information_f32` |
+| `density_from_gell_mann` | `density_from_gell_mann_f32` | `rm_qinfo_density_from_gell_mann` | `rm_qinfo_density_from_gell_mann_f32` |
+| `gell_mann_vector` | `gell_mann_vector_f32` | `rm_qinfo_gell_mann_vector` | `rm_qinfo_gell_mann_vector_f32` |
+| `generalized_amplitude_damping_kraus` | `generalized_amplitude_damping_kraus_f32` | `rm_qinfo_generalized_amplitude_damping_kraus` | `rm_qinfo_generalized_amplitude_damping_kraus_f32` |
+| `pauli_channel_kraus` | `pauli_channel_kraus_f32` | `rm_qinfo_pauli_channel_kraus` | `rm_qinfo_pauli_channel_kraus_f32` |
+| `hilbert_schmidt_distance` | `hilbert_schmidt_distance_f32` | `rm_qinfo_hilbert_schmidt_distance` | `rm_qinfo_hilbert_schmidt_distance_f32` |
+| `jensen_shannon_divergence` | `jensen_shannon_divergence_f32` | `rm_qinfo_jensen_shannon_divergence` | `rm_qinfo_jensen_shannon_divergence_f32` |
+| `partial_trace_multi` | `partial_trace_multi_f32` | `rm_qinfo_partial_trace_multi` | `rm_qinfo_partial_trace_multi_f32` |
+| `permute_subsystems` | `permute_subsystems_f32` | `rm_qinfo_permute_subsystems` | `rm_qinfo_permute_subsystems_f32` |
 
 The remaining public names are:
 
