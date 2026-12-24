@@ -8,7 +8,10 @@ def main(src: str, dst: str) -> None:
     """Flatten the rows of the fixture file src into the file dst."""
     header = None
     count = 0
-    with Path(src).open(encoding="utf-8") as fin, Path(dst).open("w", encoding="utf-8") as out:
+    with (
+        Path(src).open(encoding="utf-8") as fin,
+        Path(dst).open("w", encoding="utf-8") as out,
+    ):
         for raw in fin:
             line = raw.rstrip("\n")
             if line.startswith("#"):
@@ -22,8 +25,15 @@ def main(src: str, dst: str) -> None:
             args = [] if row["args"] == "-" else row["args"].split(";")
             vals = [] if row["o"] == "-" else row["o"].split(";")
             head = [
-                "R", row["function"], "out-short" if row.get("case") == "out-short" else row["variant"], row["error"], str(len(ints)),
-                str(len(args)), str(len(vals)), row["scale"], row["k"],
+                "R",
+                row["function"],
+                "out-short" if row.get("case") == "out-short" else row["variant"],
+                row["error"],
+                str(len(ints)),
+                str(len(args)),
+                str(len(vals)),
+                row["scale"],
+                row["k"],
             ]
             out.write("|".join(head) + "\n")
             out.writelines(item + "\n" for item in ints + args + vals)
