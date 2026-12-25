@@ -2,8 +2,10 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
 
 use std::process::Command;
+use tool_present::tool_present;
 
 fn check(source: &str) -> std::process::Output {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -21,6 +23,9 @@ fn check(source: &str) -> std::process::Output {
 
 #[test]
 fn missing_sections_fail_and_complete_docs_pass() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given an undocumented public function, when checked, then all missing headings are named.
     let output = check("pub fn absent() {}\n");
     assert_eq!(output.status.code(), Some(1));
@@ -71,6 +76,9 @@ fn missing_sections_fail_and_complete_docs_pass() {
 
 #[test]
 fn crate_public_functions_have_required_sections() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the crate sources, when checked recursively, then every public function passes.
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])

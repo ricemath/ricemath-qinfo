@@ -8,6 +8,8 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+# A missing program is an error in the gate, not a skip (see tests/tool_present/mod.rs).
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -546,7 +548,6 @@ SDIST_CHECK
 }
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # Keep Go tool caches in the workspace. A shared home cache is not always
 # writable, and golangci-lint's lock lives there, so two gates exit 3.
 export GOCACHE="$PWD/target/go-build"
