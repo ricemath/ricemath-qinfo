@@ -53,6 +53,7 @@ BANNED = [
 MARK = "<!-- user-page -->"
 PLAIN = "**In plain words:**"
 NO_RELEASE = ("functions.md", "under-construction.md")
+STRICT_PAGES = ["java/README.md", "csharp/README.md"]
 PAGES = [
     "README.md",
     "python/README.md",
@@ -106,8 +107,14 @@ def check_functions(text: str, names: list[str]) -> list[str]:
     return faults
 
 
-def check_page(rel: str, text: str, ref: dict, names: list[str]) -> list[str]:
-    """Return the faults of one page; a page without the user-page line is skipped."""
+def check_page(
+    rel: str, text: str, ref: dict, names: list[str], strict: bool = False
+) -> list[str]:
+    """Return the faults of one page; a page without the user-page line is skipped.
+
+    A strict page must have a section for each function, or the function name on
+    the line "Not in this language:". Without sections it fails at once.
+    """
     if MARK not in text:
         return []
     faults = []
@@ -120,11 +127,13 @@ def check_page(rel: str, text: str, ref: dict, names: list[str]) -> list[str]:
     body = text.split("\n## Technical notes", 1)[0]
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
     mine = sections(text)
-    if mine:
+    if strict and not mine:
+        faults.append("page has no function sections")
+    if mine or strict:
         skipped = {
             norm(n)
             for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE)
-            for n in re.split(r"[,\s]+", m.group(1))
+            for n in re.split(r"[,\s]+", m.group(1).strip().rstrip("."))
             if n
         }
         for n in names:
@@ -145,6 +154,7 @@ def run() -> list[str]:
     ftext = (ROOT / "docs/pages/functions.md").read_text()
     faults = [f"docs/pages/functions.md: {f}" for f in check_functions(ftext, names)]
     ref = sections(ftext)
+    all_names = [head for head, _ in ref.values()]
     files = PAGES + sorted(
         str(p.relative_to(ROOT))
         for pat in ("docs/*.md", "docs/pages/*.md")
@@ -153,7 +163,9 @@ def run() -> list[str]:
     for rel in dict.fromkeys(files):
         path = ROOT / rel
         if path.is_file():
-            faults += check_page(rel, path.read_text(), ref, names)
+            strict = rel in STRICT_PAGES
+            page_names = all_names if strict else names
+            faults += check_page(rel, path.read_text(), ref, page_names, strict)
     return faults
 
 
@@ -186,6 +198,13 @@ def self_test() -> None:
         "## Release notes", "## Technical notes\nPLAN.md\n\n## Release notes"
     )
     assert not any("banned" in f for f in check_page("a.md", tech, ref, names))
+    bare = f"# t\n\n{LANGUAGES}\n\n## Release notes\n\nx\n\n{FOOTER}\n"
+    assert check_page("a.md", bare, ref, names) == []
+    assert check_page("a.md", bare, ref, names, strict=True)
+    gone = good.replace("### kron\n", "### x\n")
+    assert check_page("a.md", gone, ref, names, strict=True)
+    line = gone.replace("### x\n", "Not in this language: `kron`.\n### x\n")
+    assert check_page("a.md", line, ref, names, strict=True) == []
     print("check_pages self-test ok")
 
 

@@ -150,7 +150,7 @@ Output:
 
 **Inputs:** `channel`: the kind of noise (bit flip, phase flip, bit and phase flip, depolarizing, amplitude damping or phase damping). `p`: the strength of the noise, without units, from 0 to 1.
 
-**Result:** The number of operators (2 to 4). The operators are, each as 4 numbers, row-major.
+**Result:** The number of operators (2 to 4). The operators are listed, each as 4 numbers, row-major. The result is a `Counted` value: `count()` is the number and `out()` is the table.
 
 **It fails when:** `p` is not finite or is outside 0 to 1.
 
@@ -162,7 +162,7 @@ Output:
 
 **Inputs:** `px`, `py`, `pz`: the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1.
 
-**Result:** The number of operators (4). They are, each as 4 numbers.
+**Result:** The number of operators (4). They are listed, each as 4 numbers. The result is a `Counted` value: `count()` is the number and `out()` is the table.
 
 **It fails when:** a chance is not finite or is outside 0 to 1, the sum is more than 1.
 
@@ -174,7 +174,7 @@ Output:
 
 **Inputs:** `gamma`: the damping, without units, from 0 to 1. `p`: the share of the first level in the final state, without units, from 0 to 1.
 
-**Result:** The number of operators (4). They are, each as 4 numbers.
+**Result:** The number of operators (4). They are listed, each as 4 numbers. The result is a `Counted` value: `count()` is the number and `out()` is the table.
 
 **It fails when:** `gamma` or `p` is not finite or is outside 0 to 1.
 
@@ -272,7 +272,7 @@ Output:
 
 **Inputs:** `dims`: the size of each part, each at least 1, with a product of at most 64. `keep`: one yes or no for each part. `rho`: the joint table, finite.
 
-**Result:** The size of the kept table, and the table itself, row-major.
+**Result:** The size of the kept table, and the table itself, row-major. The result is a `Counted` value: `count()` is the number and `out()` is the table.
 
 **It fails when:** `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite.
 
@@ -313,7 +313,7 @@ Output:
 
 **Result:** One real number from 0 to 1. 0 means no entanglement and 1 means the strongest link.
 
-**It fails when:** `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, or the eigenvalue steps do not converge.
 
 ### entanglementOfFormation
 
@@ -325,7 +325,7 @@ Output:
 
 **Result:** One real number from 0 to 1, in bits.
 
-**It fails when:** `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, or the eigenvalue steps do not converge.
 
 ### concurrencePure
 
@@ -373,7 +373,7 @@ Output:
 
 **Result:** One real number, 0 or more, without units. 0 means that the test finds no entanglement.
 
-**It fails when:** a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, or the eigenvalue steps do not converge.
 
 ### logNegativity
 
@@ -381,7 +381,7 @@ Output:
 
 **Call:** `Qinfo.logNegativity(int da, int db, double[] rho) -> double`
 
-**Inputs:** The same as `negativity`: `da`, `db`, `rho` and `work`.
+**Inputs:** The same as `negativity`: `da`, `db` and `rho`.
 
 **Result:** One real number, 0 or more, in bits.
 
@@ -409,7 +409,7 @@ Output:
 
 **Result:** One real number, 0 or more, without units.
 
-**It fails when:** a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** a size or `rho` is not valid, or the eigenvalue steps do not converge.
 
 ### Example: Entanglement of two parts
 
@@ -437,7 +437,7 @@ Output:
 
 **Result:** One real number from 0 to 1. 1 means that the states are equal.
 
-**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the eigenvalue steps do not converge.
 
 ### traceDistance
 
@@ -449,7 +449,7 @@ Output:
 
 **Result:** One real number from 0 to 1 for states. 0 means that the states are equal.
 
-**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, or the eigenvalue steps do not converge.
 
 ### buresDistance
 
@@ -461,7 +461,7 @@ Output:
 
 **Result:** One real number from 0 to the square root of 2. 0 means that the states are equal.
 
-**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the eigenvalue steps do not converge.
 
 ### hilbertSchmidtDistance
 
@@ -485,7 +485,7 @@ Output:
 
 **Result:** One real number from 0 to 1, in bits.
 
-**It fails when:** `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the eigenvalue steps do not converge.
 
 ### Example: Closeness of states
 
@@ -507,11 +507,11 @@ Output:
 
 **Call:** `Qinfo.hermitianEigenvalues(int d, double[] a) -> double[]`
 
-**Inputs:** `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers, row-major. `values`: room for `d` real numbers.
+**Inputs:** `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers, row-major.
 
-**Result:** The `d` eigenvalues, in `values`, from small to large. They have the same unit as the entries of `a`.
+**Result:** The `d` eigenvalues,, from small to large. They have the same unit as the entries of `a`.
 
-**It fails when:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, `values` or `work` is too short, or the steps do not converge.
+**It fails when:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, or the steps do not converge.
 
 ### hermitianEigen
 
@@ -519,11 +519,11 @@ Output:
 
 **Call:** `Qinfo.hermitianEigen(int d, double[] a) -> Eigen`
 
-**Inputs:** `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers. `values`: room for `d` real numbers. `vectors`: room for `d*d` entries.
+**Inputs:** `d`: the size, from 1 to 64. `a`: the Hermitian table, `d*d` finite complex numbers.
 
-**Result:** The eigenvalues in `values`, from small to large. The eigenvectors are the columns of `vectors`.
+**Result:** The eigenvalues, from small to large. The eigenvectors are the columns of the result `vectors`. The result is an `Eigen` value: `values()` and `vectors()`.
 
-**It fails when:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, one of the output lists is too short, or the steps do not converge.
+**It fails when:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, or is not Hermitian, or the steps do not converge.
 
 ### psdSqrt
 
@@ -535,7 +535,7 @@ Output:
 
 **Result:** The square root table, row-major. Multiplied by itself, it gives `a`.
 
-**It fails when:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge.
+**It fails when:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge.
 
 ### Example: Eigenvalues and matrix roots
 
@@ -573,7 +573,7 @@ Output:
 
 **Result:** One real number, 0 or more, in bits.
 
-**It fails when:** `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge.
+**It fails when:** `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge.
 
 ### renyiEntropy
 
@@ -585,7 +585,7 @@ Output:
 
 **Result:** One real number, 0 or more, in bits. For `alpha` = 1 it is the von Neumann entropy.
 
-**It fails when:** `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge.
+**It fails when:** `d` is outside 1 to 64, `alpha` is not finite or is 0 or less, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge.
 
 ### relativeEntropy
 
@@ -597,7 +597,7 @@ Output:
 
 **Result:** One real number, 0 or more, in bits. It can be infinite when `rho` has weight where `sigma` has none.
 
-**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge.
+**It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge.
 
 ### conditionalEntropy
 
@@ -609,7 +609,7 @@ Output:
 
 **Result:** One real number, in bits.
 
-**It fails when:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge.
+**It fails when:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge.
 
 ### mutualInformation
 
@@ -617,7 +617,7 @@ Output:
 
 **Call:** `Qinfo.mutualInformation(int da, int db, double[] rho) -> double`
 
-**Inputs:** The same as `conditional_entropy`: `da`, `db`, `rho` and `work`.
+**Inputs:** The same as `conditional_entropy`: `da`, `db` and `rho`.
 
 **Result:** One real number, 0 or more, in bits.
 
@@ -649,7 +649,7 @@ Output:
 
 **Result:** A ket of length 1.
 
-**It fails when:** `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, `out` is too short, or all the numbers are zero.
+**It fails when:** `d` is outside 1 to 64, `normals` does not have exactly `2*d` finite numbers, or all the numbers are zero.
 
 ### haarUnitary
 
@@ -661,7 +661,7 @@ Output:
 
 **Result:** A unitary table, row-major.
 
-**It fails when:** `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed.
+**It fails when:** `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, or two columns depend on each other, so that one has length zero after the other is removed.
 
 ### Example: Random states
 
@@ -721,9 +721,9 @@ Output:
 
 **Inputs:** `d`: the dimension, from 1 to 8 (`d*d` at most 64). `choi`: the Choi matrix, `d` to the fourth power finite complex numbers, Hermitian.
 
-**Result:** The number of operators, and the operators. The operators are not unique.
+**Result:** The number of operators, and the operators. The operators are not unique. The result is a `Counted` value: `count()` is the number and `out()` is the table.
 
-**It fails when:** `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge.
+**It fails when:** `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge.
 
 ### superoperatorFromChoi
 
@@ -781,7 +781,7 @@ Output:
 
 **Inputs:** `d`: the dimension. `kraus`: the operators, each `d*d` finite complex numbers.
 
-**Result:** The number of operators, and the tall table.
+**Result:** The number of operators, and the tall table. The result is a `Counted` value: `count()` is the number and `out()` is the table.
 
 **It fails when:** `d` is not valid, `kraus` is empty, incomplete or not finite.
 
@@ -805,7 +805,7 @@ Output:
 
 **Inputs:** `d`: the dimension. `kraus`: the operators, finite. `rho`: the state, `d*d` finite complex numbers.
 
-**Result:** The number of operators `n`, and the `n` by `n` table.
+**Result:** The number of operators `n`, and the `n` by `n` table. The result is a `Counted` value: `count()` is the number and `out()` is the table.
 
 **It fails when:** an input is not valid.
 

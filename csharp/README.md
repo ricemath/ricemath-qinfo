@@ -180,7 +180,7 @@ Output:
 
 **Inputs:** `px`, `py`, `pz`: the chances of X, Y and Z errors, without units, each from 0 to 1. Their sum must not be more than 1.
 
-**Result:** The number of operators (4). They are, each as 4 numbers.
+**Result:** The number of operators (4). They are listed, each as 4 numbers. The result is a `Counted` value: `Count` is the number and `Out` is the table.
 
 **It fails when:** a chance is not finite or is outside 0 to 1, the sum is more than 1.
 
@@ -192,7 +192,7 @@ Output:
 
 **Inputs:** `gamma`: the damping, without units, from 0 to 1. `p`: the share of the first level in the final state, without units, from 0 to 1.
 
-**Result:** The number of operators (4). They are, each as 4 numbers.
+**Result:** The number of operators (4). They are listed, each as 4 numbers. The result is a `Counted` value: `Count` is the number and `Out` is the table.
 
 **It fails when:** `gamma` or `p` is not finite or is outside 0 to 1.
 
@@ -282,7 +282,7 @@ Output:
 
 **Inputs:** `dims`: the size of each part, each at least 1, with a product of at most 64. `keep`: one yes or no for each part. `rho`: the joint table, finite.
 
-**Result:** The size of the kept table, and the table itself, row-major.
+**Result:** The size of the kept table, and the table itself, row-major. The result is a `Counted` value: `Count` is the number and `Out` is the table.
 
 **It fails when:** `dims` is empty, has a zero, or has a product above 64, `keep` has a different length, `rho` has the wrong size or an entry that is not finite.
 
@@ -409,7 +409,7 @@ Output:
 
 **Result:** One real number, 0 or more, without units.
 
-**It fails when:** a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** a size or `rho` is not valid, or the eigenvalue steps do not converge.
 
 ### Example: Entanglement of two parts
 
@@ -479,7 +479,7 @@ Output:
 
 **Result:** One real number from 0 to 1, in bits.
 
-**It fails when:** `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge.
+**It fails when:** `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the eigenvalue steps do not converge.
 
 ### Example: Closeness of states
 
@@ -589,7 +589,7 @@ Output:
 
 **Result:** One real number, in bits.
 
-**It fails when:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge.
+**It fails when:** a size is not valid, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, or the steps do not converge.
 
 ### MutualInformation
 
@@ -597,7 +597,7 @@ Output:
 
 **Call:** `Qinfo.MutualInformation(int da, int db, ReadOnlySpan<double> rho) -> double`
 
-**Inputs:** The same as `conditional_entropy`: `da`, `db`, `rho` and `work`.
+**Inputs:** The same as `conditional_entropy`: `da`, `db` and `rho`.
 
 **Result:** One real number, 0 or more, in bits.
 
@@ -749,7 +749,7 @@ Output:
 
 **Inputs:** `d`: the dimension. `kraus`: the operators, each `d*d` finite complex numbers.
 
-**Result:** The number of operators, and the tall table.
+**Result:** The number of operators, and the tall table. The result is a `Counted` value: `Count` is the number and `Out` is the table.
 
 **It fails when:** `d` is not valid, `kraus` is empty, incomplete or not finite.
 
@@ -773,7 +773,7 @@ Output:
 
 **Inputs:** `d`: the dimension. `kraus`: the operators, finite. `rho`: the state, `d*d` finite complex numbers.
 
-**Result:** The number of operators `n`, and the `n` by `n` table.
+**Result:** The number of operators `n`, and the `n` by `n` table. The result is a `Counted` value: `Count` is the number and `Out` is the table.
 
 **It fails when:** an input is not valid.
 
