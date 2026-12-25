@@ -514,6 +514,37 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   )
 }
 
+step "Python: source package (keep.rs current, contents, install with no C library, free-threaded check)"
+python3 -I tools/gen_keep.py --check
+{
+  SDIST_OUT=target/sdist-out
+  mkdir -p "$SDIST_OUT" && find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathqinfo-*.tar.gz' -delete
+  (cd python && maturin sdist --quiet --out "../$SDIST_OUT") || fail "maturin could not build the source package"
+  python3 -I - "$SDIST_OUT" <<'SDIST_CHECK'
+import pathlib, sys, tarfile
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathqinfo-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {archives}")
+with tarfile.open(archives[0]) as archive:
+    names = archive.getnames()
+for suffix in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    bad = [n for n in names if n.endswith(suffix)]
+    if bad:
+        sys.exit(f"the source package holds a built file: {bad}")
+for part in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if not any(n.endswith("/" + part) for n in names):
+        sys.exit(f"the source package misses {part}")
+SDIST_CHECK
+  SDIST_START=$SECONDS
+  bash tools/python/sdist_install_check.sh "$SDIST_OUT" target/python/fixture_results.tsv \
+    || fail "the source package does not install and replay without a C library"
+  [ $((SECONDS - SDIST_START)) -lt 120 ] || fail "the source package check took 120 s or more"
+  PYO3_PYTHON=python3 cargo check --offline --locked --quiet --manifest-path python/pyo3/Cargo.toml \
+    --target-dir target/pyo3 --no-default-features --features free-threaded \
+    || fail "python/pyo3 does not check with the free-threaded feature"
+}
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 # Keep Go tool caches in the workspace. A shared home cache is not always
