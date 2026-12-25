@@ -53,6 +53,7 @@ BANNED = [
 MARK = "<!-- user-page -->"
 PLAIN = "**In plain words:**"
 NO_RELEASE = ("functions.md", "under-construction.md")
+STRICT_PAGES = ["java/README.md", "csharp/README.md"]
 PAGES = [
     "README.md",
     "python/README.md",
@@ -106,8 +107,35 @@ def check_functions(text: str, names: list[str]) -> list[str]:
     return faults
 
 
-def check_page(rel: str, text: str, ref: dict, names: list[str]) -> list[str]:
-    """Return the faults of one page; a page without the user-page line is skipped."""
+def check_names(text: str, mine: dict, ref: dict, names: list[str]) -> list[str]:
+    """Return the faults of the function sections of one page."""
+    faults = []
+    skipped = {
+        norm(n)
+        for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE)
+        for n in re.split(r"[,\s]+", m.group(1).strip().rstrip("."))
+        if n
+    }
+    for n in names:
+        k = norm(n)
+        if k in mine:
+            if mine[k][1] != ref.get(k, (None, None))[1]:
+                faults.append(f"plain words of {n} differ from functions.md")
+        elif k not in skipped:
+            faults.append(
+                f"function {n} has no section and is not in 'Not in this language'"
+            )
+    return faults
+
+
+def check_page(
+    rel: str, text: str, ref: dict, names: list[str], *, strict: bool = False
+) -> list[str]:
+    """Return the faults of one page; a page without the user-page line is skipped.
+
+    A strict page must have a section for each function, or the function name on
+    the line "Not in this language:". Without sections it fails at once.
+    """
     if MARK not in text:
         return []
     faults = []
@@ -120,22 +148,10 @@ def check_page(rel: str, text: str, ref: dict, names: list[str]) -> list[str]:
     body = text.split("\n## Technical notes", 1)[0]
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
     mine = sections(text)
-    if mine:
-        skipped = {
-            norm(n)
-            for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE)
-            for n in re.split(r"[,\s]+", m.group(1))
-            if n
-        }
-        for n in names:
-            k = norm(n)
-            if k in mine:
-                if mine[k][1] != ref.get(k, (None, None))[1]:
-                    faults.append(f"plain words of {n} differ from functions.md")
-            elif k not in skipped:
-                faults.append(
-                    f"function {n} has no section and is not in 'Not in this language'"
-                )
+    if strict and not mine:
+        faults.append("page has no function sections")
+    if mine or strict:
+        faults += check_names(text, mine, ref, names)
     return [f"{rel}: {f}" for f in faults]
 
 
@@ -145,6 +161,7 @@ def run() -> list[str]:
     ftext = (ROOT / "docs/pages/functions.md").read_text()
     faults = [f"docs/pages/functions.md: {f}" for f in check_functions(ftext, names)]
     ref = sections(ftext)
+    all_names = [head for head, _ in ref.values()]
     files = PAGES + sorted(
         str(p.relative_to(ROOT))
         for pat in ("docs/*.md", "docs/pages/*.md")
@@ -153,7 +170,9 @@ def run() -> list[str]:
     for rel in dict.fromkeys(files):
         path = ROOT / rel
         if path.is_file():
-            faults += check_page(rel, path.read_text(), ref, names)
+            strict = rel in STRICT_PAGES
+            page_names = all_names if strict else names
+            faults += check_page(rel, path.read_text(), ref, page_names, strict=strict)
     return faults
 
 
@@ -163,11 +182,11 @@ def self_test() -> None:
     funcs = f"### RafterLength\n{PLAIN} One.\n\n### kron\n{PLAIN} Two\nlines.\n\n"
     good = f"# t\n\n{LANGUAGES}\n\n## Release notes\n\nx\n\n{funcs}{FOOTER}\n"
     ref = sections(good)
-    assert check_functions(good, names) == []
+    assert not check_functions(good, names)
     assert check_functions(good.replace("### kron", "### other"), names)
     assert check_functions(good.replace(PLAIN + " Two", "Two"), names)
-    assert check_page("a.md", good, ref, names) == []
-    assert check_page("a.md", "no mark", ref, names) == []
+    assert not check_page("a.md", good, ref, names)
+    assert not check_page("a.md", "no mark", ref, names)
     cases = {
         "missing function": good.replace("### kron\n", "### x\n"),
         "changed words": good.replace("One.", "Uno."),
@@ -181,11 +200,18 @@ def self_test() -> None:
         assert res, label
         assert res[0].startswith("a.md: "), label
     ok = good.replace("### kron\n", "Not in this language: Kron\n### x\n")
-    assert check_page("a.md", ok, ref, names) == []
+    assert not check_page("a.md", ok, ref, names)
     tech = good.replace(
         "## Release notes", "## Technical notes\nPLAN.md\n\n## Release notes"
     )
     assert not any("banned" in f for f in check_page("a.md", tech, ref, names))
+    bare = f"# t\n\n{LANGUAGES}\n\n## Release notes\n\nx\n\n{FOOTER}\n"
+    assert not check_page("a.md", bare, ref, names)
+    assert check_page("a.md", bare, ref, names, strict=True)
+    gone = good.replace("### kron\n", "### x\n")
+    assert check_page("a.md", gone, ref, names, strict=True)
+    line = gone.replace("### x\n", "Not in this language: `kron`.\n### x\n")
+    assert not check_page("a.md", line, ref, names, strict=True)
     print("check_pages self-test ok")
 
 
