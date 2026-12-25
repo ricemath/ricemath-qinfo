@@ -1,6 +1,9 @@
 //! Compile and run each C example of docs/c-api.md and compare its output with the block after it.
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use tool_present::tool_present;
 
 /// Returns the pairs (C source, expected output) of the page: a `c` block, a blank line, a `text` block.
 fn examples(page: &str) -> Vec<(String, String)> {
