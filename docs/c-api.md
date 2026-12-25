@@ -95,6 +95,32 @@ Prebuilt C archives are on GitHub Releases: https://github.com/ricemath/ricemath
 
 Each archive is named `ricemath-qinfo-capi-<version>-<target>.tar.gz`.
 On Windows, the name ends in `.zip`.
+Archives for a fixed processor level have the level at the end of the name:
+`ricemath-qinfo-capi-<version>-<target>-<level>`.
+
+Use the normal archive (the first row of each target) unless you know that all your processors have a higher level.
+Every normal archive is built for the baseline processor of its target.
+The level builds have no fused multiply-add, so their results have the same bits as the normal archive.
+
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-qinfo-capi-<version>-x86_64-unknown-linux-gnu` | Linux, x86-64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-aarch64-unknown-linux-gnu` | Linux, ARM64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-x86_64-apple-darwin` | macOS, Intel | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-aarch64-apple-darwin` | macOS, Apple silicon | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-x86_64-pc-windows-msvc` | Windows, x86-64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-aarch64-pc-windows-msvc` | Windows, ARM64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86-64 | x86-64-v3 | processors with AVX2 |
+| `ricemath-qinfo-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86-64 | x86-64-v4 | processors with AVX-512 |
+| `ricemath-qinfo-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86-64 | x86-64-v3 | processors with AVX2 |
+| `ricemath-qinfo-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64 | x86-64-v4 | processors with AVX-512 |
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The end of the output lists `x86-64-v2`, `x86-64-v3` and `x86-64-v4` with the word `supported` for each level that the processor has.
+
+A program stops on a processor that is below the level of its archive.
+Do not use a level archive on a processor that you have not checked.
+A level build that the release runner could not run is marked `built and not run` in the release text.
 
 The supported targets are:
 
@@ -103,6 +129,7 @@ The supported targets are:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each archive holds `include/ricemath_qinfo.h`, the shared and static libraries in `lib/`, and the license files.
 

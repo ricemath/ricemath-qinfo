@@ -86,3 +86,55 @@ fn docs_have_prebuilt_section() {
     assert!(d.contains("ricemath-qinfo-capi-<version>-<target>"));
     assert!(d.contains("sha256sum -c SHA256SUMS.txt"));
 }
+
+fn matrix_entries(w: &str) -> Vec<(String, String)> {
+    let m = w.split("include:\n").nth(1).unwrap_or("");
+    let m = m.split("    runs-on:").next().unwrap_or("");
+    let mut out = Vec::new();
+    for block in m.split("          - target: ").skip(1) {
+        let target = block.lines().next().unwrap_or("").trim().to_string();
+        let level = block
+            .lines()
+            .find_map(|l| l.trim().strip_prefix("level: "))
+            .unwrap_or("")
+            .to_string();
+        out.push((target, level));
+    }
+    out
+}
+
+#[test]
+fn matrix_has_ten_entries() {
+    let e = matrix_entries(&read(".github/workflows/c-release.yml"));
+    assert_eq!(e.len(), 10);
+    let base = e.iter().filter(|x| x.1 == "baseline").count();
+    assert_eq!(base, 6);
+    assert!(e.contains(&("aarch64-pc-windows-msvc".into(), "baseline".into())));
+    for t in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for l in ["x86-64-v3", "x86-64-v4"] {
+            assert!(e.contains(&(t.into(), l.into())), "{t} {l}");
+        }
+    }
+}
+
+#[test]
+fn level_builds_have_no_fma_and_no_native() {
+    let w = read(".github/workflows/c-release.yml");
+    assert!(w.contains("RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""));
+    assert!(!w.contains("target-cpu=native"));
+    assert!(w.contains("-eq 10"));
+    assert!(!w.contains("-eq 5"));
+    assert!(w.contains("built and not run"));
+    assert!(w.contains("RICEMATH_QINFO_LIB"));
+    assert!(w.contains("-arch=$arch -host_arch=$arch"));
+    assert!(w.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+}
+
+#[test]
+fn docs_table_has_normal_archive_first() {
+    let d = read("docs/c-api.md");
+    let a = d.find("| `ricemath-qinfo-capi-<version>-x86_64-unknown-linux-gnu` |");
+    let b = d.find("x86_64-unknown-linux-gnu-x86-64-v3` |");
+    assert!(a.is_some() && b.is_some() && a < b);
+    assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}
