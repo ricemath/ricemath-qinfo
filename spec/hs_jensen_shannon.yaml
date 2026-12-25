@@ -12,6 +12,7 @@ formula: "HS = sqrt(sum_ij |rho_ij-sigma_ij|^2), scaled by the largest entry; JS
 range_note: "d in 1..=MAX_DIM; rho and sigma finite Hermitian d*d slices, lower triangle authoritative; JSD work at least 2*d*d and PSD inputs with entropy cutoff; unit traces not checked"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    work: nielsen_chuang
     locator: missing
     read: none
 validation:

@@ -1,0 +1,259 @@
+# One table for each public function of this part. Form: docs/bibliography/README.md
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+note = "Names the kernel that the batch functions use; no formula."
+
+["bloch_vector"]
+kind = "derived"
+method = "docs/methods/bloch.md#bloch_vector"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["density_from_bloch"]
+kind = "derived"
+method = "docs/methods/bloch.md#density_from_bloch"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["pauli_expectation"]
+kind = "derived"
+method = "docs/methods/bloch.md#pauli_expectation"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["gell_mann_vector"]
+kind = "textbook"
+method = "docs/methods/bloch.md#gell_mann_vector"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "formula" }]
+
+["density_from_gell_mann"]
+kind = "textbook"
+method = "docs/methods/bloch.md#density_from_gell_mann"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "formula" }]
+
+["pauli_channel_kraus"]
+kind = "textbook"
+method = "docs/methods/channel.md#pauli_channel_kraus"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "formula" }]
+
+["generalized_amplitude_damping_kraus"]
+kind = "textbook"
+method = "docs/methods/channel.md#generalized_amplitude_damping_kraus"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "formula" }]
+
+["qubit_channel_kraus"]
+kind = "textbook"
+method = "docs/methods/channel.md#qubit_channel_kraus"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "formula" }]
+
+["apply_kraus"]
+kind = "definition"
+method = "docs/methods/channel.md#apply_kraus"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["depolarize"]
+kind = "definition"
+method = "docs/methods/channel.md#depolarize"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["process_fidelity"]
+kind = "textbook"
+method = "docs/methods/channel.md#process_fidelity"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "formula" }]
+
+["average_gate_fidelity"]
+kind = "textbook"
+method = "docs/methods/channel.md#average_gate_fidelity"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "formula" }]
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnew"
+refs = []
+
+["Complex::real"]
+kind = "definition"
+method = "docs/methods/complex.md#complexreal"
+refs = []
+
+["Complex::zero"]
+kind = "definition"
+method = "docs/methods/complex.md#complexzero"
+refs = []
+
+["Complex::one"]
+kind = "definition"
+method = "docs/methods/complex.md#complexone"
+refs = []
+
+["Complex::conj"]
+kind = "definition"
+method = "docs/methods/complex.md#complexconj"
+refs = []
+
+["Complex::norm_sqr"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnorm_sqr"
+refs = []
+
+["Complex::abs"]
+kind = "definition"
+method = "docs/methods/complex.md#complexabs"
+refs = []
+
+["Complex::scale"]
+kind = "definition"
+method = "docs/methods/complex.md#complexscale"
+refs = []
+
+["Complex::is_finite"]
+kind = "definition"
+method = "docs/methods/complex.md#complexis_finite"
+refs = []
+
+["kron"]
+kind = "definition"
+method = "docs/methods/composite.md#kron"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["partial_trace"]
+kind = "definition"
+method = "docs/methods/composite.md#partial_trace"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["partial_trace_multi"]
+kind = "definition"
+method = "docs/methods/composite.md#partial_trace_multi"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["permute_subsystems"]
+kind = "definition"
+method = "docs/methods/composite.md#permute_subsystems"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["concurrence_pure"]
+kind = "published"
+method = "docs/methods/concurrence.md#concurrence_pure"
+refs = []
+
+["i_concurrence"]
+kind = "published"
+method = "docs/methods/concurrence.md#i_concurrence"
+refs = []
+
+["concurrence"]
+kind = "published"
+method = "docs/methods/concurrence.md#concurrence"
+refs = [{ work = "wootters1998", locator = "missing", read = "none", role = "formula" }]
+
+["entanglement_of_formation"]
+kind = "published"
+method = "docs/methods/concurrence.md#entanglement_of_formation"
+refs = [{ work = "wootters1998", locator = "missing", read = "none", role = "formula" }]
+
+["fidelity"]
+kind = "published"
+method = "docs/methods/distance.md#fidelity"
+refs = [{ work = "uhlmann1976", locator = "missing", read = "none", role = "formula" }, { work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+note = "The code returns the squared form F = (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2."
+
+["bures_distance"]
+kind = "published"
+method = "docs/methods/distance.md#bures_distance"
+refs = [{ work = "uhlmann1976", locator = "missing", read = "none", role = "formula" }, { work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+note = "The code uses the squared fidelity F in B^2 = Tr rho + Tr sigma - 2 sqrt(F)."
+
+["trace_distance"]
+kind = "definition"
+method = "docs/methods/distance.md#trace_distance"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["hilbert_schmidt_distance"]
+kind = "definition"
+method = "docs/methods/distance.md#hilbert_schmidt_distance"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["jensen_shannon_divergence"]
+kind = "definition"
+method = "docs/methods/distance.md#jensen_shannon_divergence"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["hermitian_eigenvalues"]
+kind = "algorithm"
+method = "docs/methods/eigen.md#hermitian_eigenvalues"
+refs = [{ work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
+
+["hermitian_eigen"]
+kind = "algorithm"
+method = "docs/methods/eigen.md#hermitian_eigen"
+refs = [{ work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
+
+["psd_sqrt"]
+kind = "algorithm"
+method = "docs/methods/eigen.md#psd_sqrt"
+refs = [{ work = "golub_van_loan", locator = "missing", read = "none", role = "algorithm" }]
+
+["shannon_entropy"]
+kind = "definition"
+method = "docs/methods/entropy.md#shannon_entropy"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["von_neumann_entropy"]
+kind = "definition"
+method = "docs/methods/entropy.md#von_neumann_entropy"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["renyi_entropy"]
+kind = "definition"
+method = "docs/methods/entropy.md#renyi_entropy"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["relative_entropy"]
+kind = "definition"
+method = "docs/methods/entropy.md#relative_entropy"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["conditional_entropy"]
+kind = "definition"
+method = "docs/methods/entropy.md#conditional_entropy"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["mutual_information"]
+kind = "definition"
+method = "docs/methods/entropy.md#mutual_information"
+refs = [{ work = "nielsen_chuang", locator = "missing", read = "none", role = "see-also" }]
+
+["haar_state"]
+kind = "algorithm"
+method = "docs/methods/haar.md#haar_state"
+refs = [{ work = "mezzadri2007", locator = "missing", read = "none", role = "algorithm" }]
+
+["haar_unitary"]
+kind = "algorithm"
+method = "docs/methods/haar.md#haar_unitary"
+refs = [{ work = "mezzadri2007", locator = "missing", read = "none", role = "algorithm" }]
+
+["partial_transpose"]
+kind = "definition"
+method = "docs/methods/ppt.md#partial_transpose"
+refs = [{ work = "peres1996", locator = "missing", read = "none", role = "see-also" }]
+
+["negativity"]
+kind = "published"
+method = "docs/methods/ppt.md#negativity"
+refs = [{ work = "vidal2002", locator = "missing", read = "none", role = "formula" }]
+
+["log_negativity"]
+kind = "published"
+method = "docs/methods/ppt.md#log_negativity"
+refs = [{ work = "vidal2002", locator = "missing", read = "none", role = "formula" }]
+
+["realign"]
+kind = "definition"
+method = "docs/methods/ppt.md#realign"
+refs = [{ work = "watrous", locator = "missing", read = "none", role = "see-also" }]
+
+["ccnr_norm"]
+kind = "definition"
+method = "docs/methods/ppt.md#ccnr_norm"
+refs = [{ work = "watrous", locator = "missing", read = "none", role = "see-also" }]

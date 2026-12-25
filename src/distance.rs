@@ -94,6 +94,15 @@ use crate::types::MAX_DIM;
 /// [`trace_distance`]. For channels use
 /// [`process_fidelity`](crate::channel::process_fidelity). Read more about the method on English Wikipedia:
 /// [fidelity of quantum states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
+///
+/// # References
+///
+/// Method: `docs/methods/distance.md#fidelity`.
+/// Kind: published.
+/// Uhlmann (1976): formula, locator missing, not read.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Note: The code returns the squared form F = (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2.
+/// Gap: Uhlmann (1976) not read (read none).
 pub fn fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -146,6 +155,13 @@ pub fn fidelity<T: Float>(
 /// It is a cheaper alternative to [`fidelity`]. The two are linked by bounds.
 /// [`hilbert_schmidt_distance`] is the cheapest. Read more about
 /// the method on English Wikipedia: [trace distance](https://en.wikipedia.org/wiki/Trace_distance).
+///
+/// # References
+///
+/// Method: `docs/methods/distance.md#trace_distance`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn trace_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -215,6 +231,15 @@ pub fn trace_distance<T: Float>(
 /// It calls [`fidelity`]. For a distance that needs less work see
 /// [`trace_distance`]. Read more about the method on English Wikipedia:
 /// [Bures distance](https://en.wikipedia.org/wiki/Bures_metric).
+///
+/// # References
+///
+/// Method: `docs/methods/distance.md#bures_distance`.
+/// Kind: published.
+/// Uhlmann (1976): formula, locator missing, not read.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Note: The code uses the squared fidelity F in B^2 = Tr rho + Tr sigma - 2 sqrt(F).
+/// Gap: Uhlmann (1976) not read (read none).
 pub fn bures_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -367,6 +392,13 @@ fn mul_herm<T: Float>(d: usize, x: &[Complex<T>], herm: &[Complex<T>], out: &mut
 /// apart use [`trace_distance`]. Read more about the method on English
 /// Wikipedia: [Hilbert-Schmidt
 /// distance](https://en.wikipedia.org/wiki/Hilbert%E2%80%93Schmidt_operator).
+///
+/// # References
+///
+/// Method: `docs/methods/distance.md#hilbert_schmidt_distance`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn hilbert_schmidt_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -420,6 +452,13 @@ pub fn hilbert_schmidt_distance<T: Float>(
 /// depend on the order. For other distances see [`trace_distance`]. Read
 /// more about the method on English Wikipedia: [Jensen-Shannon
 /// divergence](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence).
+///
+/// # References
+///
+/// Method: `docs/methods/distance.md#jensen_shannon_divergence`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn jensen_shannon_divergence<T: Float>(
     d: usize,
     rho: &[Complex<T>],

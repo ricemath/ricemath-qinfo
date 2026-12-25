@@ -13,9 +13,11 @@ formula: "psi = z / |z|; U = Q of Z = Q R with a positive diagonal of R (modifie
 range_note: "d in 1..=MAX_DIM; normals 2d or 2d^2 finite values (else InvalidInput normals); NoValue for a zero vector or a dependent column; out long enough"
 citations:
   - source: "Mezzadri, F., How to generate random matrices from the classical compact groups (2007; not read in the seed session)"
+    work: mezzadri2007
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

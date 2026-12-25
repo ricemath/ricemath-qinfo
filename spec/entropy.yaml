@@ -25,15 +25,19 @@ accuracy_note: >-
   the factor 1 / |1 - alpha| for 0 < |1 - alpha| < 0.01.
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen_chuang
     locator: "missing"
     read: none
   - source: "Watrous, J., The Theory of Quantum Information (book, free online; not read in the seed session)"
+    work: watrous
     locator: "missing"
     read: none
   - source: "toqito (Python package, MIT; named by the plan as a reference; its code and documentation were not read)"
+    work: toqito
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

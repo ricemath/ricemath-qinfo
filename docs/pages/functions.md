@@ -101,6 +101,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It reads the Pauli X, Y and Z values straight from the entries of the table.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/bloch.md#bloch_vector). Complete.
+
 ### density_from_bloch
 
 **In plain words:** Builds the density matrix of one qubit from its three Bloch numbers. You need it when you start from a point in the Bloch ball.
@@ -116,6 +118,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** a number of `r` is not finite, or `out` has fewer than 4 entries.
 
 **Method:** It adds the identity and x, y and z times the Pauli matrices, and halves the sum.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/bloch.md#density_from_bloch). Complete.
 
 ### pauli_expectation
 
@@ -133,6 +137,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It sums the matching entries of `rho` with their signs, and it never builds the big Pauli table.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/bloch.md#pauli_expectation). Complete.
+
 ### gell_mann_vector
 
 **In plain words:** Tells you the coordinates of a state that has more than two levels. It does for a bigger system what the Bloch vector does for a qubit. This function is in the module `bloch`.
@@ -149,6 +155,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It takes the trace of `rho` times each of the Gell-Mann matrices.
 
+**Sources:** Nielsen and Chuang (formula; not read). [How the function works](../methods/bloch.md#gell_mann_vector). Not complete: Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived.
+
 ### density_from_gell_mann
 
 **In plain words:** Builds a density matrix back from the coordinates of `gell_mann_vector`. You need it to return from the coordinates to the table. This function is in the module `bloch`.
@@ -164,6 +172,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 2 to 64, `r` has the wrong length or an entry that is not finite, or `out` is too short.
 
 **Method:** It adds the identity divided by `d` and each coordinate times its Gell-Mann matrix, halved.
+
+**Sources:** Nielsen and Chuang (formula; not read). [How the function works](../methods/bloch.md#density_from_gell_mann). Not complete: Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived.
 
 ## Noise and channels
 
@@ -183,6 +193,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It writes the standard operators of the chosen noise, scaled by the square roots of `p` and 1 - `p`.
 
+**Sources:** Nielsen and Chuang (formula; not read). [How the function works](../methods/channel.md#qubit_channel_kraus). Not complete: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
+
 ### pauli_channel_kraus
 
 **In plain words:** Gives you the Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose. You need it when the three chances differ. This function is in the module `channel`.
@@ -198,6 +210,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** a chance is not finite or is outside 0 to 1, the sum is more than 1, or `out` has fewer than 16 entries.
 
 **Method:** It scales the identity and the three Pauli matrices by the square roots of the chances.
+
+**Sources:** Nielsen and Chuang (formula; not read). [How the function works](../methods/channel.md#pauli_channel_kraus). Not complete: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
 
 ### generalized_amplitude_damping_kraus
 
@@ -215,6 +229,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It writes the four standard operators of this noise from `gamma` and `p`.
 
+**Sources:** Nielsen and Chuang (formula; not read). [How the function works](../methods/channel.md#generalized_amplitude_damping_kraus). Not complete: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
+
 ### apply_kraus
 
 **In plain words:** Applies a channel to a state and gives you the new state. You need it to see what a noise does to a state.
@@ -230,6 +246,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 1 to 64, `kraus` is empty, is not a whole number of blocks, or has an entry that is not finite, `rho` has the wrong size or an entry that is not finite, or `out` or `work` is too short.
 
 **Method:** It sums K times `rho` times the conjugate transpose of K, for each operator K.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/channel.md#apply_kraus). Complete.
 
 ### depolarize
 
@@ -247,6 +265,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It computes (1 - `p`) times `rho` plus `p` times the trace of `rho` times the identity divided by `d`.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/channel.md#depolarize). Complete.
+
 ### process_fidelity
 
 **In plain words:** Tells you how close a noisy channel is to the gate that you wanted. You need it to score a gate on real hardware. This function is in the module `channel`.
@@ -263,6 +283,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It sums the squared sizes of the traces of the target times each operator, and divides by `d` squared.
 
+**Sources:** Nielsen and Chuang (formula; not read). [How the function works](../methods/channel.md#process_fidelity). Not complete: Nielsen and Chuang not read (read none); the fidelity relations are not derived.
+
 ### average_gate_fidelity
 
 **In plain words:** Tells you how well a channel acts on an average input, compared with the gate that you wanted. You need it when you want the usual score for a gate. This function is in the module `channel`.
@@ -278,6 +300,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** the same inputs are wrong as for `process_fidelity`.
 
 **Method:** It computes (`d` times the process fidelity + 1) divided by (`d` + 1).
+
+**Sources:** Nielsen and Chuang (formula; not read). [How the function works](../methods/channel.md#average_gate_fidelity). Not complete: Nielsen and Chuang not read (read none); the fidelity relations are not derived.
 
 ## Joining and splitting systems
 
@@ -297,6 +321,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It multiplies each entry of `a` by the whole table `b`.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/composite.md#kron). Complete.
+
 ### partial_trace
 
 **In plain words:** Cuts one part away from a two-part system and keeps the other. You need it to ask what the state of one part is when you ignore the other.
@@ -312,6 +338,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `da` or `db` is outside its range, `rho` has the wrong size or an entry that is not finite, or `out` is too short.
 
 **Method:** It sums the entries that have the same position in the part that you drop.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/composite.md#partial_trace). Complete.
 
 ### partial_trace_multi
 
@@ -329,6 +357,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It sums over the parts that you drop.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/composite.md#partial_trace_multi). Complete.
+
 ### permute_subsystems
 
 **In plain words:** Changes the order of the parts of a system. You need it when a function expects the parts in another order. This function is in the module `composite`.
@@ -344,6 +374,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `dims` is empty, has a zero, or has a product above 64, `perm` is not a re-ordering of the numbers 0 up to the number of parts, `rho` has the wrong size or an entry that is not finite, or `out` is too short.
 
 **Method:** It moves each entry to the place that the new order gives.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/composite.md#permute_subsystems). Complete.
 
 ## Entanglement of two parts
 
@@ -363,6 +395,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It uses the formula of Wootters, which takes the four square roots of the eigenvalues of a product with the flipped state.
 
+**Sources:** Wootters (1998) (formula; not read). [How the function works](../methods/concurrence.md#concurrence). Not complete: Wootters (1998) not read (read none).
+
 ### entanglement_of_formation
 
 **In plain words:** Tells you how many bits of entanglement two qubits hold. You need it when you want the link measured in bits.
@@ -378,6 +412,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has an eigenvalue that is clearly negative, `work` is too short, or the eigenvalue steps do not converge.
 
 **Method:** It computes the concurrence and puts it into the binary entropy formula of Wootters.
+
+**Sources:** Wootters (1998) (formula; not read). [How the function works](../methods/concurrence.md#entanglement_of_formation). Not complete: Wootters (1998) not read (read none).
 
 ### concurrence_pure
 
@@ -395,6 +431,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It computes twice the size of (first times last minus the two middle entries), divided by the squared length.
 
+**Sources:** a definition. [How the function works](../methods/concurrence.md#concurrence_pure). Not complete: the formula has no named source that was read and no derivation yet; mpmath only checks values.
+
 ### i_concurrence
 
 **In plain words:** Tells you how strongly the two parts of a pure state are linked, when the parts can be larger than a qubit. This function is in the module `concurrence`.
@@ -410,6 +448,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** a size is not valid, or `psi` has the wrong length, has an entry that is not finite, or has length zero.
 
 **Method:** It sums the squares of all 2 by 2 minors of the ket written as a table.
+
+**Sources:** a definition. [How the function works](../methods/concurrence.md#i_concurrence). Not complete: the formula has no named source that was read and no derivation yet; mpmath only checks values.
 
 ### partial_transpose
 
@@ -427,6 +467,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It swaps the row and column positions inside the chosen part.
 
+**Sources:** Peres (1996) (see-also; not read). [How the function works](../methods/ppt.md#partial_transpose). Complete.
+
 ### negativity
 
 **In plain words:** Tells you how entangled two parts are, for parts of any size. You need it when the concurrence does not apply, for example for two parts that are larger than a qubit.
@@ -442,6 +484,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** a size is outside its range, `rho` has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge.
 
 **Method:** It sums the sizes of the negative eigenvalues of the partial transpose.
+
+**Sources:** Vidal and Werner (2002) (formula; not read). [How the function works](../methods/ppt.md#negativity). Not complete: Vidal and Werner (2002) not read (read none).
 
 ### log_negativity
 
@@ -459,6 +503,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It takes the base-2 logarithm of the sum of the sizes of the eigenvalues of the partial transpose.
 
+**Sources:** Vidal and Werner (2002) (formula; not read). [How the function works](../methods/ppt.md#log_negativity). Not complete: Vidal and Werner (2002) not read (read none).
+
 ### realign
 
 **In plain words:** Rearranges the entries of a two-part state into a new table. You need it as the first step of the realignment test for entanglement. This function is in the module `ppt`.
@@ -475,6 +521,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It moves each entry to a new row and column by a fixed rule.
 
+**Sources:** Watrous (see-also; not read). [How the function works](../methods/ppt.md#realign). Complete.
+
 ### ccnr_norm
 
 **In plain words:** Gives you a number that can show that a state is entangled. If the number is more than 1 for a state with trace 1, the state is entangled. This function is in the module `ppt`.
@@ -490,6 +538,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** a size or `rho` is not valid, `work` is too short, or the eigenvalue steps do not converge.
 
 **Method:** It sums the square roots of the eigenvalues of the realigned table times its conjugate transpose.
+
+**Sources:** Watrous (see-also; not read). [How the function works](../methods/ppt.md#ccnr_norm). Complete.
 
 ## Closeness of states
 
@@ -509,6 +559,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It uses the formula of Uhlmann: the square of the trace of the square root of the product that has the square root of `rho` on both sides of `sigma`.
 
+**Sources:** Uhlmann (1976) (formula; not read); Nielsen and Chuang (see-also; not read). [How the function works](../methods/distance.md#fidelity). Not complete: Uhlmann (1976) not read (read none).
+
 ### trace_distance
 
 **In plain words:** Tells you how well an observer can tell two states apart. You need it when you want the best chance to see a difference.
@@ -524,6 +576,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, or is not Hermitian, `work` is too short, or the eigenvalue steps do not converge.
 
 **Method:** It takes half of the sum of the sizes of the eigenvalues of the difference.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/distance.md#trace_distance). Complete.
 
 ### bures_distance
 
@@ -541,6 +595,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It computes the square root of (trace of `rho` + trace of `sigma` - 2 times the square root of the fidelity).
 
+**Sources:** Uhlmann (1976) (formula; not read); Nielsen and Chuang (see-also; not read). [How the function works](../methods/distance.md#bures_distance). Not complete: Uhlmann (1976) not read (read none).
+
 ### hilbert_schmidt_distance
 
 **In plain words:** Tells you how far apart two tables are, entry by entry. You need it for a quick distance without work space. This function is in the module `distance`.
@@ -557,6 +613,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It takes the square root of the sum of the squared sizes of the differences, scaled to avoid overflow.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/distance.md#hilbert_schmidt_distance). Complete.
+
 ### jensen_shannon_divergence
 
 **In plain words:** Tells you how different two states are, on a scale from 0 to 1 bit. You need it when you want a smooth number that is the same in both directions. This function is in the module `distance`.
@@ -572,6 +630,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is not valid, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the eigenvalue steps do not converge.
 
 **Method:** It takes the entropy of the mean of the two states, minus the mean of their two entropies.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/distance.md#jensen_shannon_divergence). Complete.
 
 ## Eigenvalues and matrix roots
 
@@ -591,6 +651,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It uses the Jacobi rotation method on the Hermitian table.
 
+**Sources:** Golub and Van Loan (algorithm; not read). [How the function works](../methods/eigen.md#hermitian_eigenvalues). Not complete: Golub and Van Loan not read (read none); the Jacobi method is not derived.
+
 ### hermitian_eigen
 
 **In plain words:** Gives you the eigenvalues and the eigenvectors of a Hermitian table. You need it when you also want the special directions.
@@ -607,6 +669,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It uses the Jacobi rotation method and keeps the rotations as the eigenvectors.
 
+**Sources:** Golub and Van Loan (algorithm; not read). [How the function works](../methods/eigen.md#hermitian_eigen). Not complete: Golub and Van Loan not read (read none); the Jacobi method is not derived.
+
 ### psd_sqrt
 
 **In plain words:** Gives you the square root of a table that has no negative eigenvalue. You need it for formulas that use the square root of a state.
@@ -622,6 +686,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 1 to 64, `a` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge.
 
 **Method:** It finds the eigenvalues and eigenvectors, and rebuilds the table with the square roots of the eigenvalues.
+
+**Sources:** Golub and Van Loan (algorithm; not read). [How the function works](../methods/eigen.md#psd_sqrt). Not complete: Golub and Van Loan not read (read none); the Jacobi method is not derived.
 
 ## Entropy
 
@@ -641,6 +707,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It sums minus each chance times the base-2 logarithm of the chance, and skips the zeros.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/entropy.md#shannon_entropy). Complete.
+
 ### von_neumann_entropy
 
 **In plain words:** Tells you how mixed a quantum state is. 0 means that you know the state exactly. You need it to measure how much information a state lacks.
@@ -656,6 +724,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 1 to 64, `rho` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge.
 
 **Method:** It finds the eigenvalues and takes their Shannon entropy.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/entropy.md#von_neumann_entropy). Complete.
 
 ### renyi_entropy
 
@@ -673,6 +743,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It takes the base-2 logarithm of the sum of the eigenvalues to the power `alpha`, and divides by 1 - `alpha`.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/entropy.md#renyi_entropy). Complete.
+
 ### relative_entropy
 
 **In plain words:** Tells you how bad it is to take one state for another. You need it to compare a real state with a model of it. The order of the two states matters.
@@ -688,6 +760,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 1 to 64, a table has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `work` is too short, or the steps do not converge.
 
 **Method:** It finds the eigenvalues and eigenvectors of both tables and sums `rho` times the difference of the logarithms.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/entropy.md#relative_entropy). Complete.
 
 ### conditional_entropy
 
@@ -705,6 +779,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It takes the entropy of the whole state minus the entropy of part B.
 
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/entropy.md#conditional_entropy). Complete.
+
 ### mutual_information
 
 **In plain words:** Tells you how much part A and part B know about each other. You need it to measure all links between two parts. This function is in the module `entropy`.
@@ -720,6 +796,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** the same inputs are wrong as for `conditional_entropy`.
 
 **Method:** It adds the entropies of the two parts and subtracts the entropy of the whole state.
+
+**Sources:** Nielsen and Chuang (see-also; not read). [How the function works](../methods/entropy.md#mutual_information). Complete.
 
 ## Random states
 
@@ -739,6 +817,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It uses pairs of numbers as complex numbers and divides them by their total length.
 
+**Sources:** Mezzadri (2007) (algorithm; not read). [How the function works](../methods/haar.md#haar_state). Not complete: Mezzadri (2007) not read (read none).
+
 ### haar_unitary
 
 **In plain words:** Turns random numbers into a random rotation of a system. A rotation is a table that keeps all lengths. You need it to test a method on rotations that are chosen in the fairest way.
@@ -754,6 +834,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 1 to 64, `normals` does not have exactly `2*d*d` finite numbers, `out` is too short, or two columns depend on each other, so that one has length zero after the other is removed.
 
 **Method:** It makes the columns orthogonal one by one (the Gram-Schmidt method), with a positive real part on the diagonal of R.
+
+**Sources:** Mezzadri (2007) (algorithm; not read). [How the function works](../methods/haar.md#haar_unitary). Not complete: Mezzadri (2007) not read (read none).
 
 ## Channel forms
 

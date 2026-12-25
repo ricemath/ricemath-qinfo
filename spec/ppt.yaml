@@ -14,12 +14,15 @@ formula: "T_A: out[(i db + k), (j db + l)] = rho[(j db + k), (i db + l)]; T_B: o
 range_note: "da, db >= 1 with da db <= MAX_DIM (else InvalidInput da or db); rho finite with (da db)^2 entries, Hermitian for the negativities (else InvalidInput rho); NoValue for a trace norm of 0"
 citations:
   - source: "Peres, A., Separability criterion for density matrices (1996; not read in the seed session)"
+    work: peres1996
     locator: "missing"
     read: none
   - source: "Vidal, G. and Werner, R. F., Computable measure of entanglement (2002; not read in the seed session)"
+    work: vidal2002
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

@@ -96,6 +96,13 @@ fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, 
 /// differ. Pass the result to [`apply_kraus`]. Read more about the method on
 /// English Wikipedia: [Pauli
 /// channel](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
+///
+/// # References
+///
+/// Method: `docs/methods/channel.md#pauli_channel_kraus`.
+/// Kind: textbook.
+/// Nielsen and Chuang: formula, locator missing, not read.
+/// Gap: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
 pub fn pauli_channel_kraus<T: Float>(
     px: T,
     py: T,
@@ -143,6 +150,13 @@ pub fn pauli_channel_kraus<T: Float>(
 /// Pass the four operators to [`apply_kraus`]. For the cold case you can also
 /// use [`qubit_channel_kraus`]. Read more about the method on English
 /// Wikipedia: [amplitude damping](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
+///
+/// # References
+///
+/// Method: `docs/methods/channel.md#generalized_amplitude_damping_kraus`.
+/// Kind: textbook.
+/// Nielsen and Chuang: formula, locator missing, not read.
+/// Gap: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
 pub fn generalized_amplitude_damping_kraus<T: Float>(
     gamma: T,
     p: T,
@@ -193,6 +207,13 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
 /// [`generalized_amplitude_damping_kraus`]. Read more
 /// about the method on English Wikipedia: [Kraus
 /// operator](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
+///
+/// # References
+///
+/// Method: `docs/methods/channel.md#qubit_channel_kraus`.
+/// Kind: textbook.
+/// Nielsen and Chuang: formula, locator missing, not read.
+/// Gap: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
 pub fn qubit_channel_kraus<T: Float>(
     channel: QubitChannel,
     p: T,
@@ -297,6 +318,13 @@ pub fn qubit_channel_kraus<T: Float>(
 /// [`purity`](crate::state::purity) or [`fidelity`](crate::distance::fidelity). For one simple kind of noise on any
 /// size use [`depolarize`]. Read more about the method on English Wikipedia:
 /// [Kraus form](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
+///
+/// # References
+///
+/// Method: `docs/methods/channel.md#apply_kraus`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn apply_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -378,6 +406,13 @@ pub fn apply_kraus<T: Float>(
 /// [`apply_kraus`] gives the same result. Check the effect with
 /// [`purity`](crate::state::purity). Read more about the method on English Wikipedia: [depolarizing
 /// channel](https://en.wikipedia.org/wiki/Quantum_channel).
+///
+/// # References
+///
+/// Method: `docs/methods/channel.md#depolarize`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn depolarize<T: Float>(
     d: usize,
     p: T,
@@ -430,6 +465,13 @@ pub fn depolarize<T: Float>(
 /// figure. For states and not channels use [`fidelity`](crate::distance::fidelity). Read more about the
 /// method on English Wikipedia: [fidelity of quantum
 /// states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
+///
+/// # References
+///
+/// Method: `docs/methods/channel.md#process_fidelity`.
+/// Kind: textbook.
+/// Nielsen and Chuang: formula, locator missing, not read.
+/// Gap: Nielsen and Chuang not read (read none); the fidelity relations are not derived.
 pub fn process_fidelity<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -482,6 +524,13 @@ pub fn process_fidelity<T: Float>(
 ///
 /// Call [`process_fidelity`] when you want the stricter score. For two
 /// states use [`fidelity`](crate::distance::fidelity).
+///
+/// # References
+///
+/// Method: `docs/methods/channel.md#average_gate_fidelity`.
+/// Kind: textbook.
+/// Nielsen and Chuang: formula, locator missing, not read.
+/// Gap: Nielsen and Chuang not read (read none); the fidelity relations are not derived.
 pub fn average_gate_fidelity<T: Float>(
     d: usize,
     kraus: &[Complex<T>],

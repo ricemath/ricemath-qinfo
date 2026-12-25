@@ -11,6 +11,7 @@ The crate has these features:
 - No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Generic over `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
+- Sources: 31 of 66 public functions have a complete method record; the rest are listed with a reason in [the bibliography](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/bibliography.md).
 
 ## Install
 

@@ -80,6 +80,13 @@ use crate::types::Pauli;
 /// this function. [`density_from_bloch`] goes the other way. For more
 /// than one qubit use [`pauli_expectation`]. Read more about the method
 /// on English Wikipedia: [Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices).
+///
+/// # References
+///
+/// Method: `docs/methods/bloch.md#bloch_vector`.
+/// Kind: derived.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error> {
     check_hermitian("rho", 2, rho)?;
     let off = herm_at(rho, 2, 1, 0);
@@ -127,6 +134,13 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error> {
 /// [`apply_kraus`](crate::channel::apply_kraus). For a larger system use
 /// [`density_from_gell_mann`]. Read more about the method on English
 /// Wikipedia: [Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
+/// # References
+///
+/// Method: `docs/methods/bloch.md#density_from_bloch`.
+/// Kind: derived.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result<(), Error> {
     if !r.iter().all(|v| v.is_finite()) {
         return Err(invalid("r", "each entry must be finite"));
@@ -187,6 +201,13 @@ pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result
 /// It is the building block behind [`bloch_vector`] for one qubit. For the
 /// coordinates of larger systems see [`gell_mann_vector`]. Read more about
 /// the method on English Wikipedia: [Pauli matrix](https://en.wikipedia.org/wiki/Pauli_matrices).
+///
+/// # References
+///
+/// Method: `docs/methods/bloch.md#pauli_expectation`.
+/// Kind: derived.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn pauli_expectation<T: Float>(paulis: &[Pauli], rho: &[Complex<T>]) -> Result<T, Error> {
     let n = paulis.len();
     if !(1..=6).contains(&n) {
@@ -272,6 +293,13 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
 /// [`density_from_gell_mann`] turns the coordinates back into a
 /// table. Read more about the method on English Wikipedia: [Gell-Mann
 /// matrices](https://en.wikipedia.org/wiki/Gell-Mann_matrices).
+///
+/// # References
+///
+/// Method: `docs/methods/bloch.md#gell_mann_vector`.
+/// Kind: textbook.
+/// Nielsen and Chuang: formula, locator missing, not read.
+/// Gap: Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived.
 pub fn gell_mann_vector<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -321,6 +349,13 @@ pub fn gell_mann_vector<T: Float>(
 /// [`density_from_bloch`]. Pass the result to [`purity`](crate::state::purity)
 /// or [`von_neumann_entropy`](crate::entropy::von_neumann_entropy). Read more about the method on English
 /// Wikipedia: [Gell-Mann matrix](https://en.wikipedia.org/wiki/Gell-Mann_matrices).
+///
+/// # References
+///
+/// Method: `docs/methods/bloch.md#density_from_gell_mann`.
+/// Kind: textbook.
+/// Nielsen and Chuang: formula, locator missing, not read.
+/// Gap: Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived.
 pub fn density_from_gell_mann<T: Float>(
     d: usize,
     r: &[T],

@@ -12,6 +12,7 @@ formula: "R[(i da + k), (j db + l)] = rho[(i db + j), (k db + l)]; ccnr_norm = s
 range_note: "da, db positive; da db and da^2 at most MAX_DIM; rho finite Hermitian of size (da db)^2, lower triangle and real diagonal used; out at least da^2 db^2; work at least da^2 db^2 + 2 da^4. Checks in argument order; trace and PSD not checked. Norm <= 1 for separable states. InvalidInput rho for Gram eigenvalues below -c; NoValue for nonconvergence."
 citations:
   - source: "Watrous, J., The Theory of Quantum Information (not read)"
+    work: watrous
     locator: missing
     read: none
 validation:
