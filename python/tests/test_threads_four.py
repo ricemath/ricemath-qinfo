@@ -38,5 +38,5 @@ def test_import_keeps_the_gil_state() -> None:
         "if before is False:\n"
         "    assert not sys._is_gil_enabled()\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)  # noqa: S603 - fixed argv
     verify(done.returncode == 0, f"The import changed the GIL state: {done.stderr}")
