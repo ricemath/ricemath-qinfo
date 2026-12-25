@@ -129,7 +129,7 @@ def check_names(text: str, mine: dict, ref: dict, names: list[str]) -> list[str]
 
 
 def check_page(
-    rel: str, text: str, ref: dict, names: list[str], strict: bool = False
+    rel: str, text: str, ref: dict, names: list[str], *, strict: bool = False
 ) -> list[str]:
     """Return the faults of one page; a page without the user-page line is skipped.
 
@@ -172,7 +172,7 @@ def run() -> list[str]:
         if path.is_file():
             strict = rel in STRICT_PAGES
             page_names = all_names if strict else names
-            faults += check_page(rel, path.read_text(), ref, page_names, strict)
+            faults += check_page(rel, path.read_text(), ref, page_names, strict=strict)
     return faults
 
 
