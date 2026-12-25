@@ -99,6 +99,14 @@ class Register:
             return self.funcs[name]
         return self.funcs.get(name.split("::", maxsplit=1)[0] + "::*") if "::" in name else None
 
+    def need(self, name: str) -> dict:
+        """Return the entry of a function that must exist."""
+        e = self.entry(name)
+        if e is None:
+            msg = f"no entry for {name}"
+            raise KeyError(msg)
+        return e
+
     def section(self, entry: dict) -> str | None:
         """Return the text of the method section, or None when it is missing."""
         file, _, anchor = entry.get("method", "").partition("#")
@@ -152,7 +160,7 @@ class Register:
 
     def work_read(self, key: str) -> int:
         """Return the highest read rank of the refs to a work."""
-        ranks = [READ.get(r.get("read"), 0) for _, r in self.users(key)]
+        ranks = [READ.get(str(r.get("read")), 0) for _, r in self.users(key)]
         return max(ranks, default=0)
 
     def users(self, key: str) -> list[tuple[str, dict]]:
@@ -342,7 +350,7 @@ def render_page(reg: Register) -> str:
 
 def refs_lines(reg: Register, name: str) -> list[str]:
     """Return the text lines of the `# References` part of a function."""
-    e = reg.entry(name)
+    e = reg.need(name)
     if e["kind"] == "same-as":
         lines = [f"Method: the same as `{e['of']}`."]
     else:
@@ -376,7 +384,10 @@ def rewrite_rust(reg: Register, text: str, names: list[str]) -> str:
         idx = find_fn(lines, name)
         if idx is None:
             continue
-        pad = FN.match(lines[idx]).group(1)
+        hit = FN.match(lines[idx])
+        if hit is None:
+            continue
+        pad = hit.group(1)
         top = idx
         while top > 0 and lines[top - 1].lstrip().startswith("#["):
             top -= 1
@@ -400,7 +411,7 @@ def rewrite_rust(reg: Register, text: str, names: list[str]) -> str:
 
 def sources_line(reg: Register, name: str) -> str:
     """Return the `Sources` paragraph of a function for docs/pages/functions.md."""
-    e = reg.entry(name)
+    e = reg.need(name)
     parts = [f"same as `{e['of']}`"] if e["kind"] == "same-as" else []
     parts += [
         f"{short(reg.works.get(r['work'], {}))} ({r['role']}; {READ_WORDS[r['read']]})"
