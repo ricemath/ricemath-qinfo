@@ -23,7 +23,7 @@ def load_generator() -> object:
 
 def test_keep_file_is_current() -> None:
     """Given the header, when gen_keep runs with --check, then it exits 0."""
-    done = subprocess.run([sys.executable, "-I", str(SCRIPT), "--check"], check=False)  # noqa: S603
+    done = subprocess.run([sys.executable, "-I", str(SCRIPT), "--check"], check=False)
     if done.returncode != 0:
         msg = "python/pyo3/src/keep.rs is stale"
         raise AssertionError(msg)
