@@ -70,6 +70,13 @@ use crate::types::MAX_DIM;
 /// Pass the ket to [`density_from_ket`](crate::state::density_from_ket). For a random rotation use
 /// [`haar_unitary`]. Read more about the method on English Wikipedia: [Haar
 /// measure](https://en.wikipedia.org/wiki/Haar_measure).
+///
+/// # References
+///
+/// Method: `docs/methods/haar.md#haar_state`.
+/// Kind: algorithm.
+/// Mezzadri (2007): algorithm, locator missing, not read.
+/// Gap: Mezzadri (2007) not read (read none).
 pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_normals(normals, 2 * d)?;
@@ -124,6 +131,13 @@ pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> 
 /// [`process_fidelity`](crate::channel::process_fidelity). For a random ket use
 /// [`haar_state`]. Read more about the method on English Wikipedia:
 /// [Gram-Schmidt process](https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process).
+///
+/// # References
+///
+/// Method: `docs/methods/haar.md#haar_unitary`.
+/// Kind: algorithm.
+/// Mezzadri (2007): algorithm, locator missing, not read.
+/// Gap: Mezzadri (2007) not read (read none).
 pub fn haar_unitary<T: Float>(
     d: usize,
     normals: &[T],

@@ -122,6 +122,13 @@ fn pt_b_values<T: Float>(
 /// negative value. [`negativity`] and [`log_negativity`]
 /// do both steps for you. Read more about the method on English Wikipedia: [partial
 /// transpose](https://en.wikipedia.org/wiki/Peres%E2%80%93Horodecki_criterion).
+///
+/// # References
+///
+/// Method: `docs/methods/ppt.md#partial_transpose`.
+/// Kind: definition.
+/// Peres (1996): see-also, locator missing, not read.
+/// Complete.
 pub fn partial_transpose<T: Float>(
     da: usize,
     db: usize,
@@ -184,6 +191,13 @@ pub fn partial_transpose<T: Float>(
 /// [`log_negativity`] gives it in bits. For two qubits compare it with
 /// [`concurrence`](crate::concurrence::concurrence). Read more about the method on English Wikipedia:
 /// [negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
+///
+/// # References
+///
+/// Method: `docs/methods/ppt.md#negativity`.
+/// Kind: published.
+/// Vidal and Werner (2002): formula, locator missing, not read.
+/// Gap: Vidal and Werner (2002) not read (read none).
 pub fn negativity<T: Float>(
     da: usize,
     db: usize,
@@ -239,6 +253,13 @@ pub fn negativity<T: Float>(
 /// use [`entanglement_of_formation`](crate::concurrence::entanglement_of_formation). Read more about the method
 /// on English Wikipedia: [logarithmic
 /// negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
+///
+/// # References
+///
+/// Method: `docs/methods/ppt.md#log_negativity`.
+/// Kind: published.
+/// Vidal and Werner (2002): formula, locator missing, not read.
+/// Gap: Vidal and Werner (2002) not read (read none).
 pub fn log_negativity<T: Float>(
     da: usize,
     db: usize,
@@ -297,6 +318,13 @@ fn realign_dims(da: usize, db: usize) -> Result<usize, Error> {
 /// [`partial_transpose`], which is a different test. Read more about the
 /// method on English Wikipedia: [realignment
 /// criterion](https://en.wikipedia.org/wiki/Quantum_entanglement).
+///
+/// # References
+///
+/// Method: `docs/methods/ppt.md#realign`.
+/// Kind: definition.
+/// Watrous: see-also, locator missing, not read.
+/// Complete.
 pub fn realign<T: Float>(
     da: usize,
     db: usize,
@@ -351,6 +379,13 @@ pub fn realign<T: Float>(
 /// [`negativity`] misses, so use both. Read more about the method on English
 /// Wikipedia: [computable cross norm or
 /// realignment](https://en.wikipedia.org/wiki/Quantum_entanglement).
+///
+/// # References
+///
+/// Method: `docs/methods/ppt.md#ccnr_norm`.
+/// Kind: definition.
+/// Watrous: see-also, locator missing, not read.
+/// Complete.
 pub fn ccnr_norm<T: Float>(
     da: usize,
     db: usize,

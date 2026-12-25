@@ -22,6 +22,13 @@ pub(crate) const CHUNK: usize = 64;
 /// # See also
 ///
 /// - [`bloch_vector_batch`](crate::batch::bloch_vector_batch): a batch function.
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+/// Kind: definition.
+/// Note: Names the kernel that the batch functions use; no formula.
+/// Complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

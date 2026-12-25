@@ -75,6 +75,13 @@ const MAX_SWEEPS: usize = 64;
 /// Other functions call this step for you. When you also need the eigenvectors use
 /// [`hermitian_eigen`]. Read more about the method on English Wikipedia:
 /// [Jacobi eigenvalue method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
+///
+/// # References
+///
+/// Method: `docs/methods/eigen.md#hermitian_eigenvalues`.
+/// Kind: algorithm.
+/// Golub and Van Loan: algorithm, locator missing, not read.
+/// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -136,6 +143,13 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// [`kraus_from_choi`](crate::represent::kraus_from_choi) use the same idea. Read more about the method on
 /// English Wikipedia: [Jacobi eigenvalue
 /// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
+///
+/// # References
+///
+/// Method: `docs/methods/eigen.md#hermitian_eigen`.
+/// Kind: algorithm.
+/// Golub and Van Loan: algorithm, locator missing, not read.
+/// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
 pub fn hermitian_eigen<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -198,6 +212,13 @@ pub fn hermitian_eigen<T: Float>(
 /// [`hermitian_eigen`] when you need the pieces. Read more about the method
 /// on English Wikipedia: [matrix square
 /// root](https://en.wikipedia.org/wiki/Square_root_of_a_matrix).
+///
+/// # References
+///
+/// Method: `docs/methods/eigen.md#psd_sqrt`.
+/// Kind: algorithm.
+/// Golub and Van Loan: algorithm, locator missing, not read.
+/// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
 pub fn psd_sqrt<T: Float>(
     d: usize,
     a: &[Complex<T>],

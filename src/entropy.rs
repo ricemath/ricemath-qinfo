@@ -73,6 +73,13 @@ use crate::types::MAX_DIM;
 /// For a family of entropies with a setting see [`renyi_entropy`]. Read more
 /// about the method on English Wikipedia: [Shannon
 /// entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)).
+///
+/// # References
+///
+/// Method: `docs/methods/entropy.md#shannon_entropy`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
     if p.is_empty() || p.iter().any(|x| !x.is_finite() || *x < T::ZERO) {
         return Err(invalid("p", "must be nonempty, finite and nonnegative"));
@@ -117,6 +124,13 @@ pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
 /// two parts see [`conditional_entropy`] and
 /// [`mutual_information`]. Read more about the method on English
 /// Wikipedia: [von Neumann entropy](https://en.wikipedia.org/wiki/Von_Neumann_entropy).
+///
+/// # References
+///
+/// Method: `docs/methods/entropy.md#von_neumann_entropy`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn von_neumann_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -174,6 +188,13 @@ pub fn von_neumann_entropy<T: Float>(
 /// For the standard entropy use [`von_neumann_entropy`]. With `alpha` =
 /// 2 the result is linked to [`purity`](crate::state::purity). Read more about the method on English
 /// Wikipedia: [Rényi entropy](https://en.wikipedia.org/wiki/R%C3%A9nyi_entropy).
+///
+/// # References
+///
+/// Method: `docs/methods/entropy.md#renyi_entropy`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn renyi_entropy<T: Float>(
     d: usize,
     alpha: T,
@@ -242,6 +263,13 @@ pub fn renyi_entropy<T: Float>(
 /// [`mutual_information`] is a relative entropy too. Read more about the
 /// method on English Wikipedia: [quantum relative
 /// entropy](https://en.wikipedia.org/wiki/Quantum_relative_entropy).
+///
+/// # References
+///
+/// Method: `docs/methods/entropy.md#relative_entropy`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn relative_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -332,6 +360,13 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// [`partial_trace`](crate::composite::partial_trace). [`mutual_information`] is
 /// the related symmetric number. Read more about the method on English Wikipedia: [conditional
 /// quantum entropy](https://en.wikipedia.org/wiki/Conditional_quantum_entropy).
+///
+/// # References
+///
+/// Method: `docs/methods/entropy.md#conditional_entropy`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn conditional_entropy<T: Float>(
     da: usize,
     db: usize,
@@ -366,6 +401,13 @@ pub fn conditional_entropy<T: Float>(
 /// [`conditional_entropy`] and [`negativity`](crate::ppt::negativity). Read
 /// more about the method on English Wikipedia: [quantum mutual
 /// information](https://en.wikipedia.org/wiki/Quantum_mutual_information).
+///
+/// # References
+///
+/// Method: `docs/methods/entropy.md#mutual_information`.
+/// Kind: definition.
+/// Nielsen and Chuang: see-also, locator missing, not read.
+/// Complete.
 pub fn mutual_information<T: Float>(
     da: usize,
     db: usize,

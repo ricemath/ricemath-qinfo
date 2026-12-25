@@ -59,6 +59,12 @@ use crate::types::MAX_DIM;
 /// Use it when you have a ket. For a mixed state use [`concurrence`]. For
 /// larger parts use [`i_concurrence`]. Read more about the method on English
 /// Wikipedia: [concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
+///
+/// # References
+///
+/// Method: `docs/methods/concurrence.md#concurrence_pure`.
+/// Kind: published.
+/// Gap: the formula has no named source that was read and no derivation yet; mpmath only checks values.
 pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
     check_values("psi", psi, 4)?;
     let mut norm = T::ZERO;
@@ -93,6 +99,12 @@ pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
 /// For two qubits it matches [`concurrence_pure`]. For mixed states use
 /// [`negativity`](crate::ppt::negativity). Read more about the method on English Wikipedia:
 /// [I-concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
+///
+/// # References
+///
+/// Method: `docs/methods/concurrence.md#i_concurrence`.
+/// Kind: published.
+/// Gap: the formula has no named source that was read and no derivation yet; mpmath only checks values.
 pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Result<T, Error> {
     check_dim("da", da)?;
     check_dim("db", db)?;
@@ -169,6 +181,13 @@ pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Resu
 /// a pure state [`concurrence_pure`] is faster, and for larger parts use
 /// [`negativity`](crate::ppt::negativity). Read more about the method on English Wikipedia:
 /// [concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
+///
+/// # References
+///
+/// Method: `docs/methods/concurrence.md#concurrence`.
+/// Kind: published.
+/// Wootters (1998): formula, locator missing, not read.
+/// Gap: Wootters (1998) not read (read none).
 pub fn concurrence<T: Float>(rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error> {
     check_hermitian("rho", 4, rho)?;
     check_room("work", work.len(), 64)?;
@@ -268,6 +287,13 @@ fn spin_flip<T: Float>(rho: &[Complex<T>], i: usize, j: usize) -> Complex<T> {
 /// larger than a qubit use [`log_negativity`](crate::ppt::log_negativity). Read more about the method on
 /// English Wikipedia: [entanglement of
 /// formation](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
+///
+/// # References
+///
+/// Method: `docs/methods/concurrence.md#entanglement_of_formation`.
+/// Kind: published.
+/// Wootters (1998): formula, locator missing, not read.
+/// Gap: Wootters (1998) not read (read none).
 pub fn entanglement_of_formation<T: Float>(
     rho: &[Complex<T>],
     work: &mut [Complex<T>],

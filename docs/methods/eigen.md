@@ -26,8 +26,8 @@ Cyclic complex Jacobi method for a Hermitian matrix. The code reads the lower tr
 
 **Calculates:** the square root of a positive semidefinite matrix, `V diag(sqrt(lambda_k) for lambda_k > c, else 0) V^dagger`, `c = 8 d eps max|lambda|`.
 
-**Steps:** the code calls `hermitian_eigen`, and an eigenvalue below `-c` gives `InvalidInput` named `a`. It writes the product above to `out`.
+**Steps:** the code calls `eigen_lower` with vectors (work: a copy and the vectors, `2 d*d` entries). The cutoff is `c = 8 d eps max|lambda|`. An eigenvalue below `-c` gives `InvalidInput` named `a`; the other eigenvalues become `sqrt(lambda)` for `lambda > c` and 0 otherwise. Then `out_ij = sum_k scale(v_ik conj(v_jk), sqrt(lambda_k))` with `k` ascending.
 
-**Range and errors:** as for `hermitian_eigen`; `out` and `work` long enough.
+**Range and errors:** `d` in `1..=MAX_DIM`; `a` Hermitian with `d*d` finite entries; `out` at least `d*d` and `work` at least `2 d*d` entries; `NoValue` for non-convergence.
 
 **Source:** not complete. Golub and Van Loan was not read (read none).
