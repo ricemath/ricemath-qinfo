@@ -121,17 +121,17 @@ mod tests {
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
         let mut count = 0;
-        for line in report.lines().filter(|line| line.starts_with("  \"")) {
-            let (name, values) = line.trim().split_once("\": ").ok_or("report name")?;
-            let name = name.trim_start_matches('"');
-            let row = readme
+        for row in readme.lines().filter(|row| row.starts_with("- [`")) {
+            let name = row
+                .strip_prefix("- [`")
+                .and_then(|rest| rest.split_once("`](#"))
+                .map(|(name, _)| name)
+                .ok_or("README name")?;
+            let key = format!("  \"{name}\": ");
+            let values = report
                 .lines()
-                .find(|row| {
-                    row.strip_prefix("- [`")
-                        .and_then(|rest| rest.strip_prefix(name))
-                        .is_some_and(|rest| rest.starts_with("`](#"))
-                })
-                .ok_or("missing README function")?;
+                .find_map(|line| line.strip_prefix(key.as_str()))
+                .ok_or("missing report function")?;
             let (_, numbers) = row.split_once(" f64 error ").ok_or("README numbers")?;
             let numbers = numbers.strip_suffix('.').ok_or("README full stop")?;
             let mut cells = numbers
