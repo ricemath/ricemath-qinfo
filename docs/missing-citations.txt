@@ -2,7 +2,7 @@ average_gate_fidelity	Nielsen and Chuang not read (read none); the fidelity rela
 bures_distance	Uhlmann (1976) not read (read none)
 concurrence	Wootters (1998) not read (read none)
 concurrence_pure	the formula has no named source that was read and no derivation yet; mpmath only checks values
-concurrence_pure_batch	same as concurrence_pure, which has no named source that was read and no derivation yet
+concurrence_pure_batch	same as `concurrence_pure`, which has no named source that was read and no derivation yet
 density_from_gell_mann	Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived
 entanglement_of_formation	Wootters (1998) not read (read none)
 fidelity	Uhlmann (1976) not read (read none)
