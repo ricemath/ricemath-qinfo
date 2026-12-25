@@ -40,7 +40,7 @@ def pairs(values: list[float]) -> list[complex]:
     return [complex(values[i], values[i + 1]) for i in range(0, len(values) - 1, 2)]
 
 
-def split(ints: list[int], z: list[complex], at: int) -> tuple[list[complex], list[complex]]:
+def split(z: list[complex], at: int) -> tuple[list[complex], list[complex]]:
     """Cut the complex input in two at a length given in the row."""
     return z[:at], z[at:]
 
@@ -52,19 +52,19 @@ def composite(ints: list[int], z: list[complex]) -> tuple[list[int], list[int], 
 
 
 ARGUMENTS = {
-    "process_fidelity": lambda i, z, a: (i[0], *split(i, z, i[1])),
-    "average_gate_fidelity": lambda i, z, a: (i[0], *split(i, z, i[1])),
-    "hilbert_schmidt_distance": lambda i, z, a: (i[0], *split(i, z, i[1])),
-    "jensen_shannon_divergence": lambda i, z, a: (i[0], *split(i, z, i[1])),
-    "complementary_channel": lambda i, z, a: (i[0], *split(i, z, i[2])),
-    "stinespring_from_kraus": lambda i, z, a: (i[0], z),
-    "kraus_from_stinespring": lambda i, z, a: (i[0], i[1], z),
-    "concurrence_pure": lambda i, z, a: (z,),
-    "density_from_gell_mann": lambda i, z, a: (i[0], a),
-    "pauli_channel_kraus": lambda i, z, a: tuple(a),
-    "generalized_amplitude_damping_kraus": lambda i, z, a: tuple(a),
-    "partial_trace_multi": lambda i, z, a: composite(i, z),
-    "permute_subsystems": lambda i, z, a: composite(i, z),
+    "process_fidelity": lambda i, z, _a: (i[0], *split(z, i[1])),
+    "average_gate_fidelity": lambda i, z, _a: (i[0], *split(z, i[1])),
+    "hilbert_schmidt_distance": lambda i, z, _a: (i[0], *split(z, i[1])),
+    "jensen_shannon_divergence": lambda i, z, _a: (i[0], *split(z, i[1])),
+    "complementary_channel": lambda i, z, _a: (i[0], *split(z, i[2])),
+    "stinespring_from_kraus": lambda i, z, _a: (i[0], z),
+    "kraus_from_stinespring": lambda i, z, _a: (i[0], i[1], z),
+    "concurrence_pure": lambda _i, z, _a: (z,),
+    "density_from_gell_mann": lambda i, _z, a: (i[0], a),
+    "pauli_channel_kraus": lambda _i, _z, a: tuple(a),
+    "generalized_amplitude_damping_kraus": lambda _i, _z, a: tuple(a),
+    "partial_trace_multi": lambda i, z, _a: composite(i, z),
+    "permute_subsystems": lambda i, z, _a: composite(i, z),
 }
 TWO_DIMENSIONS = {
     "ccnr_norm",
@@ -81,7 +81,7 @@ def call(name: str, ints: list[int], args: list[float], suffix: str) -> object:
     if name in TWO_DIMENSIONS:
         arguments = (ints[0], ints[1], z)
     else:
-        arguments = ARGUMENTS.get(name, lambda i, z, a: (i[0], z))(ints, z, args)
+        arguments = ARGUMENTS.get(name, lambda i, z, _a: (i[0], z))(ints, z, args)
     return getattr(q, name + suffix)(*arguments)
 
 
