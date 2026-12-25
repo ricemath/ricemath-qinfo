@@ -203,6 +203,122 @@ fn evaluate_3<T: Float>(f: &str, d: usize, a: &[T]) -> Values<T> {
     }
 }
 
+fn head<T>(out: &[T], n: usize) -> core::result::Result<&[T], Error> {
+    out.get(..n).ok_or_else(invalid)
+}
+fn evaluate_ext<T: Float>(f: &str, case: &str, i: &[usize], a: &[T]) -> Option<Values<T>> {
+    let n = |k: usize| i.get(k).copied().unwrap_or(0);
+    Some(match f {
+        "gell_mann_vector" => {
+            let mut out = vec![T::ZERO; n(1)];
+            q::bloch::gell_mann_vector(n(0), &cm(a), &mut out).map(|()| out)
+        }
+        "density_from_gell_mann" => {
+            let mut out = zeros(n(1));
+            q::bloch::density_from_gell_mann(n(0), a, &mut out).map(|()| flat(&out))
+        }
+        "process_fidelity" | "average_gate_fidelity" => {
+            let z = cm(a);
+            let (kraus, target) = split(&z, n(1));
+            if f == "process_fidelity" {
+                q::channel::process_fidelity(n(0), kraus, target)
+            } else {
+                q::channel::average_gate_fidelity(n(0), kraus, target)
+            }
+            .map(|x| vec![x])
+        }
+        "pauli_channel_kraus" | "generalized_amplitude_damping_kraus" => {
+            let mut out = zeros(16);
+            let r = if f == "pauli_channel_kraus" {
+                at(a, 0).and_then(|x| {
+                    q::channel::pauli_channel_kraus(x, at(a, 1)?, at(a, 2)?, &mut out)
+                })
+            } else {
+                at(a, 0).and_then(|x| {
+                    q::channel::generalized_amplitude_damping_kraus(x, at(a, 1)?, &mut out)
+                })
+            };
+            r.map(|_| flat(&out))
+        }
+        "partial_trace_multi" | "permute_subsystems" => {
+            let (dims, sel) = i.get(1..).map_or((&[][..], &[][..]), |r| split(r, n(0)));
+            let rho = cm(a);
+            let mut out = zeros(64 * 64);
+            let len = if f == "partial_trace_multi" {
+                let keep: Vec<bool> = sel.iter().map(|&v| v == 1).collect();
+                let room = if case == "out-short" { 3 } else { out.len() };
+                out.get_mut(..room)
+                    .ok_or_else(invalid)
+                    .and_then(|o| q::composite::partial_trace_multi(dims, &keep, &rho, o))
+                    .map(|k| k * k)
+            } else {
+                q::composite::permute_subsystems(dims, sel, &rho, &mut out).map(|()| rho.len())
+            };
+            len.and_then(|l| head(&out, l).map(flat))
+        }
+        "hilbert_schmidt_distance" | "jensen_shannon_divergence" => {
+            let (l, r) = split(a, 2 * n(1));
+            let (l, r) = (cm(l), cm(r));
+            if f == "hilbert_schmidt_distance" {
+                q::distance::hilbert_schmidt_distance(n(0), &l, &r)
+            } else {
+                q::distance::jensen_shannon_divergence(n(0), &l, &r, &mut zeros(n(2)))
+            }
+            .map(|x| vec![x])
+        }
+        "conditional_entropy" | "mutual_information" => {
+            let (rho, mut work) = (cm(a), zeros(n(2)));
+            if f == "conditional_entropy" {
+                q::entropy::conditional_entropy(n(0), n(1), &rho, &mut work)
+            } else {
+                q::entropy::mutual_information(n(0), n(1), &rho, &mut work)
+            }
+            .map(|x| vec![x])
+        }
+        "concurrence_pure" => q::concurrence::concurrence_pure(&cm(a)).map(|x| vec![x]),
+        "i_concurrence" => q::concurrence::i_concurrence(n(0), n(1), &cm(a)).map(|x| vec![x]),
+        "realign" => {
+            let mut out = zeros(n(2));
+            q::ppt::realign(n(0), n(1), &cm(a), &mut out)
+                .and_then(|()| head(&out, n(0) * n(0) * n(1) * n(1)).map(flat))
+        }
+        "ccnr_norm" => q::ppt::ccnr_norm(n(0), n(1), &cm(a), &mut zeros(n(2))).map(|x| vec![x]),
+        "superoperator_from_choi" | "choi_from_superoperator" => {
+            let mut out = zeros(n(1));
+            let z = cm(a);
+            if f == "superoperator_from_choi" {
+                q::represent::superoperator_from_choi(n(0), &z, &mut out)
+            } else {
+                q::represent::choi_from_superoperator(n(0), &z, &mut out)
+            }
+            .and_then(|()| head(&out, n(0).pow(4)).map(flat))
+        }
+        "trace_preserving_defect" => {
+            q::represent::trace_preserving_defect(n(0), &cm(a)).map(|x| vec![x])
+        }
+        "unital_defect" => q::represent::unital_defect(n(0), &cm(a)).map(|x| vec![x]),
+        "stinespring_from_kraus" | "kraus_from_stinespring" | "complementary_channel" => {
+            let z = cm(a);
+            let (mut out, mut work) = (zeros(n(4)), zeros(n(5)));
+            match f {
+                "stinespring_from_kraus" => {
+                    q::represent::stinespring_from_kraus(n(0), &z, &mut out).map(|_| ())
+                }
+                "kraus_from_stinespring" => {
+                    q::represent::kraus_from_stinespring(n(0), n(1), &z, &mut out)
+                }
+                _ => {
+                    let (k, rho) = split(&z, n(2));
+                    q::represent::complementary_channel(n(0), k, rho, &mut out, &mut work)
+                        .map(|_| ())
+                }
+            }
+            .map(|()| flat(&out))
+        }
+        _ => return None,
+    })
+}
+
 #[derive(Default)]
 struct Report {
     rows: usize,
@@ -236,12 +352,12 @@ fn difference(a: &[f64], b: &[f64]) -> f64 {
     })
 }
 fn check<T: Float>(r: &[&str], report: &mut Report) -> Result<()> {
-    let [f, v, _, ints, args, error, oracle, scale, k, x] = r else {
+    let [f, v, case, ints, args, error, oracle, scale, k, x] = r else {
         return Err("bad columns".into());
     };
     let i = numbers::<usize>(ints)?;
     let a: Vec<T> = numbers::<f64>(args)?.into_iter().map(T::from_f64).collect();
-    let got = evaluate_0(f, v, &i, &a);
+    let got = evaluate_ext(f, case, &i, &a).unwrap_or_else(|| evaluate_0(f, v, &i, &a));
     report.rows += 1;
     if *error != "-" {
         report.error_rows += 1;
@@ -274,12 +390,8 @@ fn check<T: Float>(r: &[&str], report: &mut Report) -> Result<()> {
     }
     Ok(())
 }
-fn replay<T: Float>(file: &str) -> Result<BTreeMap<String, Report>> {
-    let text = fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures")
-            .join(file),
-    )?;
+fn replay<T: Float>(dir: &str, file: &str, count: usize) -> Result<BTreeMap<String, Report>> {
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(dir).join(file))?;
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     if lines.next() != Some("function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx") {
         return Err("bad header".into());
@@ -291,11 +403,24 @@ fn replay<T: Float>(file: &str) -> Result<BTreeMap<String, Report>> {
         check::<T>(&fields, reports.entry((*f).to_string()).or_default())
             .map_err(|e| format!("{file}: {e}: {line}"))?;
     }
-    if reports.len() != 31 {
-        return Err("expected all 31 functions".into());
+    if reports.len() != count {
+        return Err(format!("{file}: expected {count} functions").into());
     }
     Ok(reports)
 }
+// Reference files of later releases: name and number of functions in each.
+const EXTRA_FILES: &[(&str, usize)] = &[
+    ("bipartite_entropy", 2),
+    ("choi_superop", 4),
+    ("gate_fidelity", 2),
+    ("gell_mann", 2),
+    ("hs_jensen_shannon", 2),
+    ("multipartite", 2),
+    ("pauli_channels", 2),
+    ("pure_concurrence", 2),
+    ("realignment", 2),
+    ("stinespring", 3),
+];
 fn json(r: &Report) -> String {
     format!(
         "{{\"error_rows\": {}, \"k\": {:.3}, \"rows\": {}, \"worst\": {:.3}, \"x_rows\": {}}}",
@@ -303,8 +428,12 @@ fn json(r: &Report) -> String {
     )
 }
 fn main() -> Result<()> {
-    let wide = replay::<f64>("values.tsv")?;
-    let narrow = replay::<f32>("values_f32.tsv")?;
+    let mut wide = replay::<f64>("tests/fixtures", "values.tsv", 31)?;
+    let mut narrow = replay::<f32>("tests/fixtures", "values_f32.tsv", 31)?;
+    for (file, count) in EXTRA_FILES {
+        wide.extend(replay::<f64>("tests/data", &format!("{file}.tsv"), *count)?);
+        narrow.extend(replay::<f32>("tests/data", &format!("{file}_f32.tsv"), *count)?);
+    }
     let mut out = io::stdout().lock();
     writeln!(out, "{{")?;
     for (n, (f, r)) in wide.iter().enumerate() {
