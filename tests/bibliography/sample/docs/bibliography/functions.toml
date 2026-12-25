@@ -1,0 +1,9 @@
+["add"]
+kind = "definition"
+method = "docs/methods/m.md#add"
+refs = [{ work = "w1", locator = "missing", read = "none", role = "see-also" }]
+
+["sub"]
+kind = "published"
+method = "docs/methods/m.md#sub"
+refs = [{ work = "w1", locator = "missing", read = "none", role = "formula" }]
