@@ -1,8 +1,10 @@
 //! Compile and run each C example of docs/c-api.md and compare its output with the block after it.
+#[cfg(unix)]
 mod tool_present;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+#[cfg(unix)]
 use tool_present::tool_present;
 
 /// Returns the pairs (C source, expected output) of the page: a `c` block, a blank line, a `text` block.
@@ -36,7 +38,9 @@ fn examples(page: &str) -> Vec<(String, String)> {
     found
 }
 
+#[cfg(unix)]
 /// Returns the static library of the C layer, and builds it when it is missing.
+#[cfg(unix)]
 fn library(root: &Path) -> Result<PathBuf, Box<dyn core::error::Error>> {
     let name = "libricemath_qinfo_capi.a";
     for profile in ["release", "debug"] {
