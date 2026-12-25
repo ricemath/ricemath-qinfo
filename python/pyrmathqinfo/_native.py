@@ -78,8 +78,17 @@ partial_trace_multi:ZzIzCzCzZE permute_subsystems:ZzZzCzCzE
 PROTOTYPES = dict(item.split(":") for item in ABI_TABLE.split())
 
 
+def module_file() -> str | None:
+    """Return the file of the pyo3 module, found without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return spec.origin if spec is not None else None
+
+
 def load() -> ct.CDLL:
-    """Load the override, the wheel library, or the repository release library."""
+    """Load the override, the wheel library, the repository library or the pyo3 module file."""
     filename = {"darwin": "libricemath_qinfo_capi.dylib", "win32": "ricemath_qinfo_capi.dll"}
     name = filename.get(sys.platform, "libricemath_qinfo_capi.so")
     bundled = Path(__file__).resolve().parent / "_lib" / name
