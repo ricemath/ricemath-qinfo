@@ -542,7 +542,7 @@ Output:
 ```java
 double[] quarter = {0.25, 0, 0, 0, 0, 0, 0.25, 0};
 double[] root = Qinfo.psdSqrt(2, quarter);
-System.out.printf("%%.4f%%n", root[0]);
+System.out.printf("%.4f%n", root[0]);
 ```
 
 Output:
@@ -668,7 +668,7 @@ Output:
 ```java
 double[] normals = {1, 0, 0, 0};   // 2*d numbers for d = 2
 double[] ket = Qinfo.haarState(2, normals);
-System.out.printf("%%.4f%%n", ket[0]);
+System.out.printf("%.4f%n", ket[0]);
 ```
 
 Output:
@@ -814,7 +814,7 @@ Output:
 ```java
 double[] identity = {1, 0, 0, 0, 0, 0, 1, 0};   // one Kraus operator
 double[] choi = Qinfo.choiFromKraus(2, identity);
-System.out.printf("%%.4f%%n", Qinfo.tracePreservingDefect(2, choi));
+System.out.printf("%.4f%n", Qinfo.tracePreservingDefect(2, choi));
 ```
 
 Output:
@@ -851,7 +851,7 @@ Output:
 
 ```java
 double[] rho = Qinfo.densityFromKet(2, new double[] {1, 0, 0, 0});
-System.out.printf("%%.4f%%n", Qinfo.purity(2, rho));
+System.out.printf("%.4f%n", Qinfo.purity(2, rho));
 ```
 
 Output:
