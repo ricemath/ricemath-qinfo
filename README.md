@@ -8,14 +8,13 @@ The crate has these features:
 
 - `no_std`: the default feature is `std`, and you can disable it.
 - No allocation: you give the output and work slices.
-- No unsafe code with the default features.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Generic over `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
 
 ## Install
 
-Perl users can install `Math::RiceMath::Qinfo` with `cpanm Math::RiceMath::Qinfo`.
-See the [Perl install guide](docs/perl.md) for the required C library.
+The Perl package `Math::RiceMath::Qinfo` is not on CPAN yet. See the [Perl install guide](docs/perl.md) for the steps to build it from the source.
 
 Run this command in your project:
 
@@ -1775,7 +1774,7 @@ The functions are generic over the sealed trait `Float`. Only `f32` and `f64` im
 Choose the type with a suffix on an input, for example `1.0_f32` or `1.0_f64`.
 All slices in one call use that type.
 The default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
-The crate allocates nothing and uses no unsafe code. You give the output and work slices.
+The crate allocates nothing. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. You give the output and work slices.
 All transcendental math goes through `libm`.
 
 ## Accuracy
@@ -1811,7 +1810,7 @@ Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo
 
 - Rust 0.1.2 (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. New module `batch` in the Rust library only. No change to the other functions or their results.
 - Rust 0.1.1 (2026-12-08): a new README that explains the library for users. It has install steps, an example, a function index, input rules and accuracy.
-- Rust 0.1.0 (2026-12-08): first release of `ricemath-qinfo` on crates.io. It has the 31 functions, `f32` and `f64` support, no unsafe code and no allocation.
+- Rust 0.1.0 (2026-12-08): first release of `ricemath-qinfo` on crates.io. It has the 31 functions, `f32` and `f64` support, no unsafe code in the default build and no allocation.
 
 ## Help
 

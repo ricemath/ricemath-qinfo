@@ -8,7 +8,8 @@ Package `com.ricemath.qinfo` is the Java binding. It calls the C library of this
 
 ## Install
 
-The Maven coordinates are `com.ricemath:ricemath-qinfo:0.1.2` (the owner publishes the first release).
+The Maven coordinates are `com.ricemath:ricemath-qinfo:0.1.2`.
+When the package is on Maven Central, this command installs it:
 With Maven:
 
 ```xml
@@ -35,8 +36,16 @@ On an unsupported platform the error names the platform and the `ricemath.qinfo.
 To use a separately built native library, set that property or `RICEMATH_QINFO_LIB` to its file path;
 the property takes precedence.
 
-For a source checkout, build the C library with `cargo build --release -p ricemath-qinfo-capi`
-and compile `java/src/main/java` with `javac --release 22`.
+Until then, build it from the source. Run these steps from the root of the repository:
+
+```
+cargo build --release -p ricemath-qinfo-capi
+mkdir -p target/java-classes
+javac --release 22 -d target/java-classes $(find java/src/main/java -name '*.java')
+jar --create --file target/ricemath-qinfo.jar -C target/java-classes .
+```
+
+Put the jar on your class path. Set the system property `ricemath.qinfo.lib` (or the environment variable `RICEMATH_QINFO_LIB`) to the full path of the C library file in `target/release/`.
 
 ## Quick start
 
