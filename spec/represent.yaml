@@ -15,12 +15,15 @@ formula: "J = sum_ij |i><j| x E(|i><j|); S = sum_m conj(K_m) x K_m (column stack
 range_note: "d >= 1 with d^2 <= MAX_DIM (else InvalidInput d); n_qubits in 1..=3 (else InvalidInput n_qubits); kraus a non-empty multiple of d*d finite entries (else InvalidInput kraus); choi Hermitian and positive semidefinite (else InvalidInput choi); out and work long enough"
 citations:
   - source: "Watrous, J., The Theory of Quantum Information (book, free online; not read in the seed session)"
+    work: watrous
     locator: "missing"
     read: none
   - source: "toqito (Python package, MIT; named by the plan as a reference; its code and documentation were not read)"
+    work: toqito
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

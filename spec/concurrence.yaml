@@ -13,9 +13,11 @@ formula: "C = max(0, l1 - l2 - l3 - l4), l = sqrt of the eigenvalues of sqrt(rho
 range_note: "rho Hermitian with 16 finite entries and no eigenvalue below the cutoff (else InvalidInput rho); work at least 64 entries"
 citations:
   - source: "Wootters, W. K., Entanglement of formation of an arbitrary state of two qubits (1998; not read in the seed session)"
+    work: wootters1998
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

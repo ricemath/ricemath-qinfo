@@ -12,6 +12,7 @@ formula: "S(A|B) = S(AB) - S(B); I(A:B) = (S(A) + S(B)) - S(AB); C7 cutoff for e
 range_note: "Check da in 1..=MAX_DIM, then db in that range with da*db <= MAX_DIM, then finite Hermitian rho with n*n entries, then work >= 3*n*n. Reject negative eigenvalues below cutoff as InvalidInput rho; nonconvergence gives NoValue. No trace normalization or clamping. Copy rho via herm_at before partial traces."
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    work: nielsen_chuang
     locator: missing
     read: none
 validation:

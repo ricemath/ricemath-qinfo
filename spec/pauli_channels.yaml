@@ -12,6 +12,7 @@ formula: "Pauli: sqrt(1 - px - py - pz) I, sqrt(px) X, sqrt(py) Y, sqrt(pz) Z; g
 range_note: "px, py, pz, gamma, p finite in [0, 1] (else InvalidInput with that name); ((1 - px) - py) - pz not below 0 (else InvalidInput pz); out at least 16 entries (else InvalidInput out)"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    work: nielsen_chuang
     locator: "missing"
     read: none
 validation:
