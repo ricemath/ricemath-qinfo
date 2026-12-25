@@ -1780,7 +1780,7 @@ All transcendental math goes through `libm`.
 
 ## Accuracy
 
-Each function was compared with a high-precision calculation. The comparison covers all 31 functions, in `f64` and in `f32`.
+Each function was compared with a high-precision calculation. The comparison covers the functions that have reference data, in `f64` and in `f32`.
 Each precision has 505 test cases. The reference values come from a calculation with 60 digits.
 A second, independent calculation checked those values. The numpy and scipy libraries gave a third check in `float64` where they have the function.
 The Rust tests also check identities and round trips.

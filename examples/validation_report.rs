@@ -256,6 +256,12 @@ fn evaluate_ext<T: Float>(f: &str, case: &str, i: &[usize], a: &[T]) -> Option<V
             };
             len.and_then(|l| head(&out, l).map(flat))
         }
+        _ => return evaluate_ext2(f, i, a),
+    })
+}
+fn evaluate_ext2<T: Float>(f: &str, i: &[usize], a: &[T]) -> Option<Values<T>> {
+    let n = |k: usize| i.get(k).copied().unwrap_or(0);
+    Some(match f {
         "hilbert_schmidt_distance" | "jensen_shannon_divergence" => {
             let (l, r) = split(a, 2 * n(1));
             let (l, r) = (cm(l), cm(r));
@@ -432,7 +438,11 @@ fn main() -> Result<()> {
     let mut narrow = replay::<f32>("tests/fixtures", "values_f32.tsv", 31)?;
     for (file, count) in EXTRA_FILES {
         wide.extend(replay::<f64>("tests/data", &format!("{file}.tsv"), *count)?);
-        narrow.extend(replay::<f32>("tests/data", &format!("{file}_f32.tsv"), *count)?);
+        narrow.extend(replay::<f32>(
+            "tests/data",
+            &format!("{file}_f32.tsv"),
+            *count,
+        )?);
     }
     let mut out = io::stdout().lock();
     writeln!(out, "{{")?;
