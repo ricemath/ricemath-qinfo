@@ -3,6 +3,7 @@
 mod tool_present;
 
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
 #[cfg(unix)]
 use tool_present::tool_present;
@@ -38,7 +39,6 @@ fn examples(page: &str) -> Vec<(String, String)> {
     found
 }
 
-#[cfg(unix)]
 /// Returns the static library of the C layer, and builds it when it is missing.
 #[cfg(unix)]
 fn library(root: &Path) -> Result<PathBuf, Box<dyn core::error::Error>> {
