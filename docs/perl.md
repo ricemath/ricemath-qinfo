@@ -5,14 +5,15 @@
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
 `Math::RiceMath::Qinfo` 0.1.2 provides 54 functions and their single precision twins.
-Install it with `cpanm Math::RiceMath::Qinfo`. The source is also in this repository.
+The package is not on CPAN yet. Build it from the source steps in the Install section.
 
 ## Install
 
 Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
 Install the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-qinfo/releases).
 Set `RICEMATH_QINFO_LIB` to its full file path, or install the library in a system search path.
-Install the Perl module with `cpanm Math::RiceMath::Qinfo` from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qinfo). `cpanm` installs the C library through the prerequisite `Alien::RiceMath`; the loader takes from it only the file of this module.
+Until then, build it from the source with the steps below: build the C library with `cargo build --release -p ricemath-qinfo-capi`, add `perl/lib` to `PERL5LIB`, and set `RICEMATH_QINFO_LIB` to the C library file.
+When the package is on CPAN, this command installs it: `cpanm Math::RiceMath::Qinfo` from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qinfo). `cpanm` installs the C library through the prerequisite `Alien::RiceMath`; the loader takes from it only the file of this module.
 Use Rust 1.85 or newer and Cargo to build the C library on Linux or macOS.
 On Windows, use the Windows Subsystem for Linux with these Linux steps.
 Test2::V0 is needed only to run tests.
