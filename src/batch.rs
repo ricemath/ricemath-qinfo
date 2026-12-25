@@ -155,7 +155,7 @@ pub fn bloch_vector_batch<T: Float>(
 /// # References
 ///
 /// Method: the same as `concurrence_pure`.
-/// Gap: same as concurrence_pure, which has no named source that was read and no derivation yet.
+/// Gap: same as `concurrence_pure`, which has no named source that was read and no derivation yet.
 pub fn concurrence_pure_batch<T: Float>(
     psi: &[Complex<T>],
     out: &mut [T],
