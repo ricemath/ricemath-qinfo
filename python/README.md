@@ -22,6 +22,12 @@ pip install pyrmathqinfo
 import pyrmathqinfo as q
 ```
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS, Windows (CPython 3.11 and later) | wheels | on PyPI |
+| Any other platform with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | free-threaded wheel | built by the release workflow, not on PyPI yet |
+
 Read the [install guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/python-notes.md). The [Python guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/python.md) describes how the package works inside.
 
 ## Quick start

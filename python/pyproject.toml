@@ -9,7 +9,6 @@ version = "0.1.2"
 description = "Calculate entropy, fidelity, entanglement and noise for small quantum systems, with no dependency."
 keywords = ["quantum", "quantum-information", "density-matrix", "entropy", "fidelity", "entanglement", "kraus", "qubit"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
@@ -48,8 +47,7 @@ bindings = "pyo3"
 module-name = "pyrmathqinfo._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-# abi3: one wheel per platform for CPython 3.11 and later (pyo3 feature abi3-py311).
-features = ["pyo3/abi3-py311"]
+# abi3 (default feature of python/pyo3): one wheel per platform for CPython 3.11 and later.
 locked = true
 # The ctypes layer: the C library of capi/, copied to pyrmathqinfo/_lib/ before the build.
 include = [{ path = "pyrmathqinfo/_lib/*", format = "wheel" }]

@@ -91,17 +91,33 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, then publish, found {names}")
         return
-    if "id-token" in "\n".join(jobs[0][1]):
+    if "id-token" in "\n".join("\n".join(lines) for _, lines in jobs[:3]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    check_extra_jobs(jobs[1:3], errors)
+    publish_lines = jobs[3][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
         errors.append("publish must not use a token or a secret")
     check_publish_steps(publish_lines, errors)
+
+
+def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
+    """Check that the artifacts of sdist and freethreaded start with extra-."""
+    for name, lines in jobs:
+        text = "\n".join(lines)
+        uploads = text.count("actions/upload-artifact@")
+        named = len(re.findall(r"^\s+name: extra-.+$", text, ML))
+        if not uploads or uploads != named or "name: wheels-" in text:
+            errors.append(f"the artifacts of {name} must have names that start with extra-")
+    free = "\n".join(jobs[1][1])
+    needles = ("fail-fast: false", '["3.14t"]', "--features free-threaded")
+    errors.extend(f"freethreaded must have {n}" for n in needles if n not in free)
+    if "_lib" in "\n".join(jobs[0][1]) or "capi" in "\n".join(jobs[0][1]).lower():
+        errors.append("no step of sdist may build or copy the C library")
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
@@ -248,6 +264,10 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("name: extra-sdist", "name: wheels-sdist"),
+    ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
+    ('python: ["3.14t"]', 'python: ["3.13t"]'),
+    ("cp LICENSE-MIT LICENSE-APACHE python/\n", "mkdir -p python/pyrmathqinfo/_lib\n"),
     ("          - os: macos-15-intel", "          - os: macos-13"),
 )
 
