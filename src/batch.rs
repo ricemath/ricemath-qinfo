@@ -99,6 +99,11 @@ fn check_len(
 ///
 /// - [`bloch_vector`]: the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
+///
+/// # References
+///
+/// Method: the same as `bloch_vector`.
+/// Complete.
 pub fn bloch_vector_batch<T: Float>(
     rho: &[Complex<T>],
     out: &mut [T],
@@ -146,6 +151,11 @@ pub fn bloch_vector_batch<T: Float>(
 ///
 /// - [`concurrence_pure`]: the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
+///
+/// # References
+///
+/// Method: the same as `concurrence_pure`.
+/// Gap: same as concurrence_pure, which has no named source that was read and no derivation yet.
 pub fn concurrence_pure_batch<T: Float>(
     psi: &[Complex<T>],
     out: &mut [T],
