@@ -94,7 +94,10 @@ fn gap_name_missing_from_src_fails() {
     let text = broken("ghost_gap", "docs/missing-citations.txt", |s| {
         format!("{s}ghost\treason\n")
     });
-    assert!(text.contains("ghost: gap name does not exist in src/"), "{text}");
+    assert!(
+        text.contains("ghost: gap name does not exist in src/"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -116,7 +119,11 @@ fn ref_with_unknown_work_fails() {
 #[test]
 fn via_ref_without_via_key_fails() {
     let text = broken("no_via", "docs/bibliography/functions.toml", |s| {
-        s.replacen("locator = \"missing\", read = \"none\"", "locator = \"p. 1\", read = \"via\"", 1)
+        s.replacen(
+            "locator = \"missing\", read = \"none\"",
+            "locator = \"p. 1\", read = \"via\"",
+            1,
+        )
     });
     assert!(text.contains("needs `via`"), "{text}");
 }
@@ -155,7 +162,9 @@ fn spec_read_above_the_register_fails() {
 
 #[test]
 fn spec_citation_without_work_key_fails() {
-    let text = broken("spec_work", "spec/s.yaml", |s| s.replace("    work: w1\n", ""));
+    let text = broken("spec_work", "spec/s.yaml", |s| {
+        s.replace("    work: w1\n", "")
+    });
     assert!(text.contains("needs `work: <key>`"), "{text}");
 }
 

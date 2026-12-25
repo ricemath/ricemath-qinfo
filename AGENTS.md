@@ -8,7 +8,7 @@
    oracle; no text source was read for the formulas). To add a source: check its licence, then add a row
    to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names toqito (MIT) as a reference: it was not installed and not read, and a row does not write
    toqito, Qiskit or QuTiP code from memory. numpy and scipy were called for route X values only.
@@ -75,6 +75,7 @@
    locator is written `missing`. In the seed every citation is `read: none`: the books of Nielsen and
    Chuang and of Watrous, and the papers of Peres, Vidal and Werner, Uhlmann, Wootters and Mezzadri were
    not read (they were not on the machine of the seed session).
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`, or with a line in `docs/missing-citations.txt` (`docs/bibliography/first-gaps.txt` is never extended). `python3 -I tools/bibliography.py --check` runs in the gate and `--write` makes the generated files. The form is in `docs/bibliography/README.md`.
 
 ## 6. Quality rules
 

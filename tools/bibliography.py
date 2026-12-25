@@ -475,6 +475,7 @@ def main(argv: list[str]) -> int:
     if "--write" in argv:
         for _ in range(2):
             for path, text in generate(Register(root)).items():
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
         return 0
     if "--check" not in argv:
