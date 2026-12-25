@@ -106,7 +106,7 @@ def check_jobs(jobs: Jobs, errors: list[str]) -> None:
 
 
 def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
-    """Check that the artifacts of sdist and freethreaded are named extra-, so publish skips them."""
+    """Check that the artifacts of sdist and freethreaded start with extra-."""
     for name, lines in jobs:
         text = "\n".join(lines)
         uploads = text.count("actions/upload-artifact@")
@@ -114,9 +114,8 @@ def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
         if not uploads or uploads != named or "name: wheels-" in text:
             errors.append(f"the artifacts of {name} must have names that start with extra-")
     free = "\n".join(jobs[1][1])
-    for needle in ("fail-fast: false", '["3.14t"]', "--features free-threaded"):
-        if needle not in free:
-            errors.append(f"freethreaded must have {needle}")
+    needles = ("fail-fast: false", '["3.14t"]', "--features free-threaded")
+    errors.extend(f"freethreaded must have {n}" for n in needles if n not in free)
     if "_lib" in "\n".join(jobs[0][1]) or "capi" in "\n".join(jobs[0][1]).lower():
         errors.append("no step of sdist may build or copy the C library")
 
@@ -268,7 +267,7 @@ MUTATIONS = (
     ("name: extra-sdist", "name: wheels-sdist"),
     ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
     ('python: ["3.14t"]', 'python: ["3.13t"]'),
-    ("          cp LICENSE-MIT LICENSE-APACHE python/\n", "          cp LICENSE-MIT LICENSE-APACHE python/\n          mkdir -p python/pyrmathqinfo/_lib\n"),
+    ("cp LICENSE-MIT LICENSE-APACHE python/\n", "mkdir -p python/pyrmathqinfo/_lib\n"),
     ("          - os: macos-15-intel", "          - os: macos-13"),
 )
 
