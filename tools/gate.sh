@@ -519,7 +519,7 @@ python3 -I tools/gen_keep.py --check
 {
   SDIST_OUT=target/sdist-out
   mkdir -p "$SDIST_OUT" && find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathqinfo-*.tar.gz' -delete
-  (cd python && maturin sdist --quiet --out "../$SDIST_OUT") || fail "maturin could not build the source package"
+  (cd python && maturin sdist --out "../$SDIST_OUT" >/dev/null 2>&1) || fail "maturin could not build the source package"
   python3 -I - "$SDIST_OUT" <<'SDIST_CHECK'
 import pathlib, sys, tarfile
 archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathqinfo-*.tar.gz"))
