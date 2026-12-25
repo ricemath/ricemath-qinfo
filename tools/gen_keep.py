@@ -12,7 +12,16 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_qinfo.h"
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
+WIDTH = 100
 FUNCTION = re.compile(r"^(?:int32_t|const char \*) (rm_qinfo_\w+)\(", re.MULTILINE)
+
+
+def row(name: str) -> str:
+    """Render one pointer in the layout that rustfmt gives (a long row is split)."""
+    line = f"    AtomicPtr::new(ricemath_qinfo_capi::{name} as *mut ()),\n"
+    if len(line) <= WIDTH + 1:
+        return line
+    return f"    AtomicPtr::new(\n        ricemath_qinfo_capi::{name} as *mut (),\n    ),\n"
 
 
 def generate(header: str) -> str:
@@ -21,9 +30,7 @@ def generate(header: str) -> str:
     if not names:
         msg = "no function in the header"
         raise ValueError(msg)
-    rows = "".join(
-        f"    AtomicPtr::new(ricemath_qinfo_capi::{name} as *mut ()),\n" for name in names
-    )
+    rows = "".join(row(name) for name in names)
     return (
         "//! Keeps the exported C functions in the module file.\n"
         "//!\n"

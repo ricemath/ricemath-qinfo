@@ -116,7 +116,10 @@ fn raise_core(module: &Bound<'_, PyModule>, kind: &str, position: i32) -> PyResu
 /// The module `pyrmathqinfo._native_pyo3`. Each class gets the bases named in its row, looked up
 /// first in the module and then in `builtins`.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let builtins = py.import("builtins")?;

@@ -78,7 +78,9 @@ pub(crate) static KEEP: [AtomicPtr<()>; 111] = [
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_pauli_channel_kraus as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_pauli_channel_kraus_f32 as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_generalized_amplitude_damping_kraus as *mut ()),
-    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_generalized_amplitude_damping_kraus_f32 as *mut ()),
+    AtomicPtr::new(
+        ricemath_qinfo_capi::rm_qinfo_generalized_amplitude_damping_kraus_f32 as *mut (),
+    ),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_process_fidelity as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_process_fidelity_f32 as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_average_gate_fidelity as *mut ()),
