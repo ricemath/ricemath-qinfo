@@ -54,6 +54,7 @@ fn library(root: &Path) -> Result<PathBuf, Box<dyn core::error::Error>> {
     Ok(root.join("target").join("debug").join(name))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn core::error::Error>> {
     // Given each example of docs/c-api.md, when it is compiled and run, then its output is the block after it.
@@ -62,6 +63,9 @@ fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn core::error::
     let list = examples(&page);
     assert!(list.len() >= 56, "found {} examples", list.len());
     let lib = library(&root)?;
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let dir = std::env::temp_dir().join(format!("rm_qinfo_page_{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     for (n, (code, want)) in list.iter().enumerate() {
