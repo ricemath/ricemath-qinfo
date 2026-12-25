@@ -127,10 +127,13 @@ mod tests {
                 .and_then(|rest| rest.split_once("`](#"))
                 .map(|(name, _)| name)
                 .ok_or("README name")?;
-            let key = format!("  \"{name}\": ");
             let values = report
                 .lines()
-                .find_map(|line| line.strip_prefix(key.as_str()))
+                .find_map(|line| {
+                    line.strip_prefix("  \"")
+                        .and_then(|rest| rest.strip_prefix(name))
+                        .and_then(|rest| rest.strip_prefix("\": "))
+                })
                 .ok_or("missing report function")?;
             let (_, numbers) = row.split_once(" f64 error ").ok_or("README numbers")?;
             let numbers = numbers.strip_suffix('.').ok_or("README full stop")?;
