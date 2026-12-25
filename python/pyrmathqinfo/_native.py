@@ -2,6 +2,7 @@
 """C ABI types, prototypes, loading, and per-call errors."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -94,18 +95,22 @@ def load() -> ct.CDLL:
     bundled = Path(__file__).resolve().parent / "_lib" / name
     fallback = Path(__file__).resolve().parents[2] / "target/release" / name
     override = os.environ.get("RICEMATH_QINFO_LIB")
+    module = module_file()
     if override:
         path = override
     elif bundled.is_file():
         path = str(bundled)
-    else:
+    elif fallback.is_file() or module is None:
         path = str(fallback)
+    else:
+        # The source package has no separate C library: the module file exports the functions.
+        path = module
     try:
         library = ct.CDLL(path)
     except OSError as exc:
         message = (
             f"RICEMATH_QINFO_LIB={override!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}: {exc}"
+            f"repository library: {fallback}; pyo3 module file: {module}: {exc}"
         )
         raise LibraryNotFoundError(message) from exc
     for suffix, real, entry in (("", ct.c_double, Complex), ("_f32", ct.c_float, ComplexF32)):
