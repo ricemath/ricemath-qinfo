@@ -5,12 +5,13 @@ import importlib.util
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "tools/gen_keep.py"
 
 
-def load_generator() -> object:
+def load_generator() -> Any:
     """Load tools/gen_keep.py as a module."""
     spec = importlib.util.spec_from_file_location("gen_keep", SCRIPT)
     if spec is None or spec.loader is None:
