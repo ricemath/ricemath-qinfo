@@ -851,13 +851,14 @@ Output:
 
 ```java
 double[] rho = Qinfo.densityFromKet(2, new double[] {1, 0, 0, 0});
-System.out.printf("%.4f%n", Qinfo.purity(2, rho));
+double[] zero = {1, 0, 0, 0, 0, 0, 0, 0};
+System.out.printf("%.4f %.4f%n", rho[0], Qinfo.purity(2, zero));
 ```
 
 Output:
 
 ```
-1.0000
+1.0000 1.0000
 ```
 
 ## Errors

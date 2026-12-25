@@ -815,13 +815,14 @@ Output:
 
 ```csharp
 double[] rho = Qinfo.DensityFromKet(2, new double[] { 1, 0, 0, 0 });
-Console.WriteLine(Qinfo.Purity(2, rho).ToString("F4"));
+double[] zero = { 1, 0, 0, 0, 0, 0, 0, 0 };
+Console.WriteLine(rho[0].ToString("F4") + " " + Qinfo.Purity(2, zero).ToString("F4"));
 ```
 
 Output:
 
 ```
-1.0000
+1.0000 1.0000
 ```
 
 ## F#
