@@ -109,7 +109,9 @@ def test_pyproject_uses_maturin() -> None:
     tool = data["tool"]["maturin"]
     ensure(tool["bindings"] == "pyo3", "bindings is not pyo3")
     ensure(tool["module-name"] == "pyrmathqinfo._native_pyo3", "wrong module-name")
-    ensure("pyo3/abi3-py311" in tool["features"], "abi3 is not set")
+    cargo = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    ensure("features" not in tool, "free-threaded builds need no feature list here")
+    ensure(cargo["features"]["default"] == ["abi3"], "abi3 is not the default feature")
 
 
 def test_wheels_workflow_publishes_on_py_tag() -> None:
