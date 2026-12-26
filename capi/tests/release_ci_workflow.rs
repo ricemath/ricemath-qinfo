@@ -57,6 +57,9 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
 fn windows_path_goes_through_cygpath() {
     let j = workflow();
     let native = job(&j, "native");
-    assert!(native
-        .contains(r#"if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi"#));
+    assert!(
+        native.contains(
+            r#"if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi"#
+        )
+    );
 }
