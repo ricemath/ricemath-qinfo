@@ -353,9 +353,14 @@ fn common_helpers_are_used() {
     assert!(within(num("1.5"), 2.0) && eps::<f32>() > eps::<f64>());
     assert_eq!(nums("-").len() + ints("-").len(), 0);
     assert_eq!(ints("2;3"), vec![2, 3]);
+    assert_eq!(args::<f64>("1;2.5").len(), 2);
+}
+
+/// Names the replay helpers and the seed reader (`ints` above `u32::MAX`).
+#[test]
+fn common_replay_helpers_are_used() {
     assert_eq!(ints("4294967296"), vec![4_294_967_296_u64]);
     assert_eq!(sizes("18446744073709551615"), vec![usize::MAX]);
-    assert_eq!(args::<f64>("1;2.5").len(), 2);
     let z = cm(&[1.0_f64, 2.0, 3.0, 4.0, 5.0]);
     assert_eq!(z.len(), 2);
     assert_eq!(flat(&z), vec![1.0, 2.0, 3.0, 4.0]);
