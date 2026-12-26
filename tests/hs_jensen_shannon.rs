@@ -28,7 +28,7 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
         assert_eq!(r.len(), 10);
-        let ints = common::ints(r[3]);
+        let ints = common::sizes(r[3]);
         let a = common::args::<T>(r[4]);
         let (left, right) = a.split_at(2 * ints[1]);
         let (rho, sigma) = (common::cm(left), common::cm(right));

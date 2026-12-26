@@ -11,7 +11,7 @@ fn replay<T: Float>(text: &str) {
     let mut counts = [0; 4];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
-        let ints = common::ints(r[3]);
+        let ints = common::sizes(r[3]);
         let a = common::cm(&common::args::<T>(r[4]));
         let sentinel = Complex::new(T::from_f64(17.0), T::from_f64(-19.0));
         let mut out = vec![sentinel; ints[1]];

@@ -33,7 +33,7 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 10);
-        let got = evaluate::<T>(c[0], c[2], &common::ints(c[3]), &common::args(c[4]));
+        let got = evaluate::<T>(c[0], c[2], &common::sizes(c[3]), &common::args(c[4]));
         if let Some(want) = c[5].strip_prefix("InvalidInput:") {
             counts[1] += 1;
             let ok = matches!(got, Err(Error::InvalidInput { name, .. }) if name == want);

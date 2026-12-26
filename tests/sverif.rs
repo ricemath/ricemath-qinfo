@@ -113,7 +113,7 @@ fn near_one<T: Float>() {
         if factor <= 1.0 {
             continue;
         }
-        let dims = common::ints(&row[ci]);
+        let dims = common::sizes(&row[ci]);
         let oracle = common::nums(&row[co])[0];
         let got = run::<T>("renyi_entropy", &row[table.col("variant")], &dims, &args).unwrap()[0]
             .to_f64();
@@ -281,7 +281,7 @@ fn fresh<T: Float>() -> usize {
     for r in &t.rows {
         let a = common::args::<T>(&r[ca]);
         let o = common::nums(&r[co]);
-        let got = run::<T>(&r[cf], &r[cv], &common::ints(&r[ci]), &a);
+        let got = run::<T>(&r[cf], &r[cv], &common::sizes(&r[ci]), &a);
         let y: Vec<f64> = match got {
             Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
             Err(e) => {

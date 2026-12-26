@@ -40,7 +40,7 @@ fn channel_properties() {
 fn check_row<T: Float>(line: &str) {
     let r: Vec<&str> = line.split('\t').collect();
     assert_eq!(r.len(), 10, "{line}");
-    let ints = common::ints(r[3]);
+    let ints = common::sizes(r[3]);
     let a = common::cm(&common::args::<T>(r[4]));
     let (kraus, target) = a.split_at(ints[1]);
     let got = match r[0] {

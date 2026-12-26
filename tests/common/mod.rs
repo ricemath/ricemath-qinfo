@@ -95,8 +95,9 @@ pub(crate) fn nums(field: &str) -> Vec<f64> {
     field.split(';').map(num).collect()
 }
 
-/// The integer arguments of the field `ints` (`-` is none).
-pub(crate) fn ints(field: &str) -> Vec<usize> {
+/// The integer arguments of the field `ints` (`-` is none), each read as `u64` so that a seed
+/// above `u32::MAX` parses on every platform.
+pub(crate) fn ints(field: &str) -> Vec<u64> {
     if field == "-" {
         return Vec::new();
     }
@@ -106,6 +107,17 @@ pub(crate) fn ints(field: &str) -> Vec<usize> {
             v.parse()
                 .unwrap_or_else(|e| panic!("bad integer {v:?}: {e}"))
         })
+        .collect()
+}
+
+/// The integer arguments of the field `ints` as sizes or dimensions. A value above `usize::MAX`
+/// (only possible on a 32-bit target) becomes `usize::MAX`, which the function under test
+/// rejects as an invalid dimension, so the row keeps its expected result on every platform.
+/// Use [`ints`] for a seed.
+pub(crate) fn sizes(field: &str) -> Vec<usize> {
+    ints(field)
+        .into_iter()
+        .map(|v| usize::try_from(v).unwrap_or(usize::MAX))
         .collect()
 }
 
@@ -278,7 +290,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[usize], &[T]) -> Result<Vec<T>, Err
             "{} {function} variant={} case={} ints={}",
             t.name, r[cv], r[cc], r[ci]
         );
-        let got = f(&r[cv], &ints(&r[ci]), &a);
+        let got = f(&r[cv], &sizes(&r[ci]), &a);
         let error = r[ce].as_str();
         if error != "-" {
             report.error_rows += 1;
@@ -341,6 +353,8 @@ fn common_helpers_are_used() {
     assert!(within(num("1.5"), 2.0) && eps::<f32>() > eps::<f64>());
     assert_eq!(nums("-").len() + ints("-").len(), 0);
     assert_eq!(ints("2;3"), vec![2, 3]);
+    assert_eq!(ints("4294967296"), vec![4_294_967_296_u64]);
+    assert_eq!(sizes("18446744073709551615"), vec![usize::MAX]);
     assert_eq!(args::<f64>("1;2.5").len(), 2);
     let z = cm(&[1.0_f64, 2.0, 3.0, 4.0, 5.0]);
     assert_eq!(z.len(), 2);
