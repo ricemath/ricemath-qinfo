@@ -456,7 +456,8 @@ mod tests {
         // C-only exports may extend the header after the numbered functions.
         assert!(names.len() >= 32);
         assert_eq!(FUNCTION_NAMES.iter().take(32).map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..32]);
-        assert_eq!(kind_name(100), c"bad_call".as_ptr());
+        // SAFETY: kind_name returns a static NUL-terminated string.
+        assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }.to_str().unwrap(), "bad_call");
         // SAFETY: the C library returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(c::rm_qinfo_version()) }.to_str().unwrap(), q::VERSION);
         assert_eq!(rm_qinfo_wasm_function_count(), 54); assert_eq!(rm_qinfo_wasm_function_name(54), 0);
