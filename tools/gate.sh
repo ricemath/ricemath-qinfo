@@ -213,6 +213,10 @@ from pathlib import Path
 
 repo = Path.cwd()
 target = repo / "target" / "package-test"
+# A reused target folder can hold a test binary built from an earlier unpacked copy: the
+# fixture path is baked in with env!("CARGO_MANIFEST_DIR") and the unpacked files keep their
+# archive mtimes, so cargo does not rebuild it. Start from a clean folder every run.
+shutil.rmtree(target, ignore_errors=True)
 tmp = Path(tempfile.mkdtemp(prefix="qinfo-package-test-"))
 
 
