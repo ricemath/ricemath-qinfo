@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use overload q{""} => \&message, fallback => 1;
 
-our $VERSION = 'v0.1.2';
+our $VERSION = 'v0.2.0';
 
 my @KIND_NAMES = qw(ok invalid_input no_value null_pointer panic unknown_error);
 

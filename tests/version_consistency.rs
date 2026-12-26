@@ -1,0 +1,131 @@
+//! Every package file of the repository names the same version.
+
+use std::fs;
+
+fn read(path: &str) -> String {
+    fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default()
+}
+
+/// The value after `key` on the first line that starts with `key`, without quotes and tags.
+fn after(path: &str, key: &str) -> String {
+    let text = read(path);
+    text.lines()
+        .find_map(|line| line.trim_start().strip_prefix(key))
+        .map(|v| {
+            v.trim()
+                .trim_matches(|c| c == '"' || c == ',' || c == '\'' || c == ';')
+                .trim_start_matches('v')
+                .to_string()
+        })
+        .unwrap_or_default()
+}
+
+/// The text between `open` and `close` on the first occurrence.
+fn between(path: &str, open: &str, close: &str) -> String {
+    let text = read(path);
+    text.split_once(open)
+        .and_then(|(_, rest)| rest.split_once(close))
+        .map(|(v, _)| v.to_string())
+        .unwrap_or_default()
+}
+
+#[test]
+fn given_package_files_when_versions_read_then_all_equal_the_crate_version() {
+    let want = env!("CARGO_PKG_VERSION");
+    let found = [
+        ("Cargo.toml", after("Cargo.toml", "version =")),
+        ("capi/Cargo.toml", after("capi/Cargo.toml", "version =")),
+        ("wasm/Cargo.toml", after("wasm/Cargo.toml", "version =")),
+        (
+            "python/pyo3/Cargo.toml",
+            after("python/pyo3/Cargo.toml", "version ="),
+        ),
+        (
+            "python/pyproject.toml",
+            after("python/pyproject.toml", "version ="),
+        ),
+        (
+            "wasm/js/package.json",
+            after("wasm/js/package.json", "\"version\":"),
+        ),
+        (
+            "excel/package.json",
+            after("excel/package.json", "\"version\":"),
+        ),
+        ("go/qinfo.go", after("go/qinfo.go", "const Version =")),
+        (
+            "matlab/pkg/DESCRIPTION",
+            after("matlab/pkg/DESCRIPTION", "Version:"),
+        ),
+        ("r/DESCRIPTION", after("r/DESCRIPTION", "Version:")),
+        (
+            "perl Qinfo.pm",
+            after("perl/lib/Math/RiceMath/Qinfo.pm", "our $VERSION   ="),
+        ),
+        (
+            "perl Error.pm",
+            after("perl/lib/Math/RiceMath/Qinfo/Error.pm", "our $VERSION ="),
+        ),
+        (
+            "perl FFI.pm",
+            after("perl/lib/Math/RiceMath/Qinfo/FFI.pm", "our $VERSION ="),
+        ),
+        (
+            "java/pom.xml",
+            between("java/pom.xml", "<version>", "</version>"),
+        ),
+        (
+            "csharp csproj",
+            between(
+                "csharp/src/RiceMath.Qinfo.csproj",
+                "<Version>",
+                "</Version>",
+            ),
+        ),
+        (
+            "excel manifest (four parts)",
+            between("excel/manifest.xml", "<Version>", ".0</Version>"),
+        ),
+        (
+            "capi CORE_VERSION",
+            between(
+                "capi/src/lib.rs",
+                "CORE_VERSION: &core::ffi::CStr = c\"",
+                "\"",
+            ),
+        ),
+    ];
+    for (file, version) in &found {
+        assert_eq!(
+            version, want,
+            "{file} names version {version:?}, not {want}"
+        );
+    }
+}
+
+#[test]
+fn given_lock_files_when_read_then_workspace_packages_have_the_crate_version() {
+    let want = env!("CARGO_PKG_VERSION");
+    for lock in ["Cargo.lock", "python/pyo3/Cargo.lock"] {
+        let text = read(lock);
+        for name in [
+            "ricemath-qinfo",
+            "ricemath-qinfo-capi",
+            "ricemath-qinfo-wasm",
+            "pyrmathqinfo-pyo3",
+        ] {
+            let head = format!("name = \"{name}\"\nversion = \"");
+            if let Some((_, rest)) = text.split_once(&head) {
+                let version = rest.split('"').next().unwrap_or_default();
+                assert_eq!(version, want, "{lock}: {name}");
+            }
+        }
+    }
+}
+
+#[test]
+fn given_changelog_when_read_then_it_has_the_section_0_2_0_with_breaking_changes() {
+    let text = read("CHANGELOG.md");
+    assert!(text.contains("\n## 0.2.0\n"));
+    assert!(text.contains("### Breaking changes"));
+}

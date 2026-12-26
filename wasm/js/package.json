@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/qinfo",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "JavaScript wrapper of the ricemath-qinfo WebAssembly module.",
   "license": "MIT OR Apache-2.0",
   "type": "module",

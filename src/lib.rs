@@ -111,11 +111,11 @@ mod tests {
     #[test]
     fn version_is_set() -> Result<(), &'static str> {
         // Given release inputs, when built, then metadata and the README agree with the report.
-        assert_eq!(super::VERSION, "0.1.2");
+        assert_eq!(super::VERSION, "0.2.0");
         assert!(!include_str!("../Cargo.toml").contains("publish = false"));
         assert!(
             include_str!("../Cargo.lock")
-                .contains("name = \"ricemath-qinfo\"\nversion = \"0.1.2\"")
+                .contains("name = \"ricemath-qinfo\"\nversion = \"0.2.0\"")
         );
         assert!(include_str!("../CITATION.cff").contains("version: 0.1.2"));
         let readme = include_str!("../README.md");

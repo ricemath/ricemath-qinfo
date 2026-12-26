@@ -2,7 +2,11 @@
 
 These notes list what is new for a user of each release. The newest release is first.
 
-## Unreleased
+## 0.2.0
+
+### Breaking changes
+
+- Rust: `ricemath_qinfo::batch::batch_kernel` was `pub const fn batch_kernel() -> &'static str` and is now `pub fn batch_kernel() -> &'static str`. A call in a `const` context no longer compiles; a normal call is the same. The tag v0.1.2 is not in this clone, so this list compares with `py-v0.1.2` and with the section 0.1.2 below.
 
 - Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t as `extra-` artifacts; the pyo3 module has the features `abi3` (default) and `free-threaded`.
 - C: the release has archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archive stays baseline, and each archive is replayed against the baseline results.
@@ -11,7 +15,7 @@ These notes list what is new for a user of each release. The newest release is f
 - Fortran and COBOL: both have a user page now (fortran/README.md, cobol/README.md). The COBOL tests now replay 23 more C functions (gate fidelity, Choi and superoperator, Stinespring, Gell-Mann, channels, entropies, realignment, multipartite) and the gate runs the Fortran and COBOL tests.
 - Java: the binding has a page (java/README.md), and the gate now compiles it with warnings as errors and runs its tests, including 4 threads. A work buffer that the library calls too short now grows and the call is repeated.
 
-Changes after the last release. These parts are in this repository and in no package registry yet. Build them from a checkout.
+New in this release (before 0.2.0, these parts were in no package registry):
 
 - C library: a static and a shared library with a header file. Each function is there for `f64` and for `f32`. Errors come back in a struct that you own.
 - Optional `simd` feature: runtime AVX2 batch kernels with scalar result bits. ARM64 uses NEON kernels, also without `std`. Other targets use scalar kernels without `std`.
