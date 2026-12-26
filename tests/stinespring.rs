@@ -31,7 +31,7 @@ fn replay<T: Float>() {
     for line in source.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 10);
-        let got = run(c[0], &common::ints(c[3]), &common::args::<T>(c[4]));
+        let got = run(c[0], &common::sizes(c[3]), &common::args::<T>(c[4]));
         if c[5] != "-" {
             counts.1 += 1;
             assert!(

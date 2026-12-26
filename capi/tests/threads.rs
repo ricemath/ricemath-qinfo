@@ -75,7 +75,7 @@ macro_rules! threads {
                     let args = *fields.get(col("args")).unwrap();
                     Some(Row { function, variant: *fields.get(col("variant")).unwrap(), case: *fields.get(col("case")).unwrap(),
                         error: *fields.get(col("error")).unwrap(),
-                        ints: if ints == "-" { vec![] } else { ints.split(';').map(|n| n.parse().unwrap()).collect() },
+                        ints: if ints == "-" { vec![] } else { ints.split(';').map(|n| { let v: u64 = n.parse().unwrap(); usize::try_from(v).expect("dimension does not fit usize on this target") }).collect() },
                         args: if args == "-" { vec![] } else { args.split(';').map(|n| <$t as Float>::from_f64(n.parse::<f64>().unwrap())).collect() },
                     })
                 }).collect()
