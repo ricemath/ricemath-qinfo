@@ -1,6 +1,6 @@
 # Sources of the methods
 
-This page is written by `tools/bibliography.py --write`. 31 of 66 public functions are complete: a function is complete when its method is a definition or a derivation written in `docs/methods/`, or when a source that was read gives it. The other functions are in `docs/missing-citations.txt` with a reason.
+This page is written by `tools/bibliography.py --write`. 45 of 66 public functions are complete: a function is complete when its method is a definition or a derivation written in `docs/methods/`, or when a source that was read gives it. The other functions are in `docs/missing-citations.txt` with a reason.
 
 ## nielsen_chuang
 

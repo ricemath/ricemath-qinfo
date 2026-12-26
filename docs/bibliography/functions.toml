@@ -257,3 +257,76 @@ refs = [{ work = "watrous", locator = "missing", read = "none", role = "see-also
 kind = "definition"
 method = "docs/methods/ppt.md#ccnr_norm"
 refs = [{ work = "watrous", locator = "missing", read = "none", role = "see-also" }]
+
+["superoperator_from_choi"]
+kind = "derived"
+method = "docs/methods/represent.md#superoperator_from_choi"
+refs = []
+
+["choi_from_superoperator"]
+kind = "derived"
+method = "docs/methods/represent.md#choi_from_superoperator"
+refs = []
+
+["trace_preserving_defect"]
+kind = "definition"
+method = "docs/methods/represent.md#trace_preserving_defect"
+refs = []
+
+["unital_defect"]
+kind = "definition"
+method = "docs/methods/represent.md#unital_defect"
+refs = []
+
+["choi_from_kraus"]
+kind = "definition"
+method = "docs/methods/represent.md#choi_from_kraus"
+refs = []
+
+["superoperator_from_kraus"]
+kind = "definition"
+method = "docs/methods/represent.md#superoperator_from_kraus"
+refs = []
+
+["ptm_from_kraus"]
+kind = "definition"
+method = "docs/methods/represent.md#ptm_from_kraus"
+refs = []
+
+["kraus_from_choi"]
+kind = "derived"
+method = "docs/methods/represent.md#kraus_from_choi"
+refs = []
+
+["stinespring_from_kraus"]
+kind = "definition"
+method = "docs/methods/represent.md#stinespring_from_kraus"
+refs = []
+
+["kraus_from_stinespring"]
+kind = "definition"
+method = "docs/methods/represent.md#kraus_from_stinespring"
+refs = []
+
+["complementary_channel"]
+kind = "definition"
+method = "docs/methods/represent.md#complementary_channel"
+refs = []
+
+["density_from_ket"]
+kind = "definition"
+method = "docs/methods/state.md#density_from_ket"
+refs = []
+
+["purity"]
+kind = "definition"
+method = "docs/methods/state.md#purity"
+refs = []
+
+["bloch_vector_batch"]
+kind = "same-as"
+of = "bloch_vector"
+
+["concurrence_pure_batch"]
+kind = "same-as"
+of = "concurrence_pure"

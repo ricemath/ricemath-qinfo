@@ -855,6 +855,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It sums, for each operator, the outer product of the operator with its conjugate.
 
+**Sources:** a definition. [How the function works](../methods/represent.md#choi_from_kraus). Complete.
+
 ### superoperator_from_kraus
 
 **In plain words:** Turns the Kraus operators of a channel into a table that you can multiply by a state. You need it when you want to apply a channel as one multiplication.
@@ -870,6 +872,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is less than 1 or `d*d` is more than 64, `kraus` is empty, incomplete or not finite, or `out` is too short.
 
 **Method:** It sums, for each operator, the product of the conjugate of the operator and the operator.
+
+**Sources:** a definition. [How the function works](../methods/represent.md#superoperator_from_kraus). Complete.
 
 ### ptm_from_kraus
 
@@ -887,6 +891,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It applies the channel to each Pauli string and reads off the part of each Pauli string in the result.
 
+**Sources:** a definition. [How the function works](../methods/represent.md#ptm_from_kraus). Complete.
+
 ### kraus_from_choi
 
 **In plain words:** Turns the Choi matrix of a channel back into Kraus operators. You need it when you have the big table and want operators.
@@ -902,6 +908,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is less than 1 or `d*d` is more than 64, `choi` has the wrong size, has an entry that is not finite, is not Hermitian, or has a clearly negative eigenvalue, `out` or `work` is too short, or the steps do not converge.
 
 **Method:** It finds the eigenvalues and eigenvectors of the Choi matrix and scales each eigenvector by the root of its eigenvalue.
+
+**Sources:** a definition. [How the function works](../methods/represent.md#kraus_from_choi). Complete.
 
 ### superoperator_from_choi
 
@@ -919,6 +927,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It copies each entry to a new place by a fixed rule.
 
+**Sources:** a definition. [How the function works](../methods/represent.md#superoperator_from_choi). Complete.
+
 ### choi_from_superoperator
 
 **In plain words:** Changes the superoperator of a channel into its Choi matrix. It is the inverse of `superoperator_from_choi`. This function is in the module `represent`.
@@ -934,6 +944,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is not valid, `superop` has the wrong size or an entry that is not finite, or `out` is too short.
 
 **Method:** It copies each entry to a new place by a fixed rule.
+
+**Sources:** a definition. [How the function works](../methods/represent.md#choi_from_superoperator). Complete.
 
 ### trace_preserving_defect
 
@@ -951,6 +963,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It takes the output partial trace of the Choi matrix, subtracts the identity and reports the largest entry size.
 
+**Sources:** a definition. [How the function works](../methods/represent.md#trace_preserving_defect). Complete.
+
 ### unital_defect
 
 **In plain words:** Tells you how far a channel is from keeping the fully mixed state unchanged. 0 means that it does. This function is in the module `represent`.
@@ -966,6 +980,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is not valid, or `choi` has the wrong size or an entry that is not finite.
 
 **Method:** It takes the input partial trace of the Choi matrix, subtracts the identity and reports the largest entry size.
+
+**Sources:** a definition. [How the function works](../methods/represent.md#unital_defect). Complete.
 
 ### stinespring_from_kraus
 
@@ -983,6 +999,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It places the operators one above the other in a fixed order.
 
+**Sources:** a definition. [How the function works](../methods/represent.md#stinespring_from_kraus). Complete.
+
 ### kraus_from_stinespring
 
 **In plain words:** Takes the Kraus operators back out of the tall table of `stinespring_from_kraus`. This function is in the module `represent`.
@@ -999,6 +1017,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It cuts the tall table into blocks of `d` rows.
 
+**Sources:** a definition. [How the function works](../methods/represent.md#kraus_from_stinespring). Complete.
+
 ### complementary_channel
 
 **In plain words:** Tells you what the surroundings of a system learn when a channel acts on it. This function is in the module `represent`.
@@ -1014,6 +1034,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** an input is not valid, or `out` or `work` is too short.
 
 **Method:** It computes the trace of K_m times `rho` times the conjugate transpose of K_l for each pair of operators.
+
+**Sources:** a definition. [How the function works](../methods/represent.md#complementary_channel). Complete.
 
 ## States
 
@@ -1033,6 +1055,8 @@ The library does not make random numbers and does not use a network. You give it
 
 **Method:** It multiplies the ket by its own conjugate, entry by entry.
 
+**Sources:** a definition. [How the function works](../methods/state.md#density_from_ket). Complete.
+
 ### purity
 
 **In plain words:** Tells you how pure a state is. 1 means that you know the state exactly. You need it as a quick check of how much noise a state has.
@@ -1048,6 +1072,8 @@ The library does not make random numbers and does not use a network. You give it
 **It fails when:** `d` is outside 1 to 64, or `rho` has the wrong size, has an entry that is not finite, or is not Hermitian.
 
 **Method:** It takes the trace of `rho` times `rho`.
+
+**Sources:** a definition. [How the function works](../methods/state.md#purity). Complete.
 
 ## Release notes
 

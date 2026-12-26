@@ -44,6 +44,12 @@ use crate::matrix::{get, herm_at, set};
 /// [`von_neumann_entropy`](crate::entropy::von_neumann_entropy). [`haar_state`](crate::haar::haar_state) gives a
 /// random ket. Read more about the method on English Wikipedia: [density
 /// matrix](https://en.wikipedia.org/wiki/Density_matrix).
+///
+/// # References
+///
+/// Method: `docs/methods/state.md#density_from_ket`.
+/// Kind: definition.
+/// Complete.
 pub fn density_from_ket<T: Float>(
     d: usize,
     ket: &[Complex<T>],
@@ -95,6 +101,12 @@ pub fn density_from_ket<T: Float>(
 /// loss. [`von_neumann_entropy`](crate::entropy::von_neumann_entropy) gives a finer measure. Read more about
 /// the method on English Wikipedia:
 /// [purity](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)).
+///
+/// # References
+///
+/// Method: `docs/methods/state.md#purity`.
+/// Kind: definition.
+/// Complete.
 pub fn purity<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("rho", d, rho)?;
