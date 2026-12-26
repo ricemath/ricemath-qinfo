@@ -7,7 +7,9 @@ use std::path::PathBuf;
 type TestResult = Result<(), String>;
 
 fn repo_file(rel: &str) -> Result<String, String> {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join(rel);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(rel);
     fs::read_to_string(&p).map_err(|e| format!("cannot read {}: {e}", p.display()))
 }
 
