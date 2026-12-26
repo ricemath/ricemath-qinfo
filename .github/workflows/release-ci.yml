@@ -154,5 +154,6 @@ jobs:
           pkg_dir="$RUNNER_TEMP/unpacked"
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          if [ -f .github/cross.toml ]; then export CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml"; fi
+          : "${CROSS_CONFIG:=$GITHUB_WORKSPACE/.github/cross.toml}"
+          export CROSS_CONFIG
           (cd "$pkg_dir"/"$LIB_CRATE"-* && cross test --release --target ${{ matrix.target }})
