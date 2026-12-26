@@ -4,7 +4,7 @@
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
-`Math::RiceMath::Qinfo` 0.1.2 provides 54 functions and their single precision twins.
+`Math::RiceMath::Qinfo` 0.2.0 provides 54 functions and their single precision twins.
 The package is not on CPAN yet. Build it from the source steps in the Install section.
 
 ## Install

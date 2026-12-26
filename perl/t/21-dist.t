@@ -54,7 +54,7 @@ is( $extra,   [], 'every copied file is in the manifest' );
     }
     alarm 0;
 }
-my @archives = glob 'Math-RiceMath-Qinfo-v0.1.2.tar.gz';
+my @archives = glob 'Math-RiceMath-Qinfo-v0.2.0.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was made' );
 if (@archives) {
     my $tar   = Archive::Tar->new( $archives[0], 1 );

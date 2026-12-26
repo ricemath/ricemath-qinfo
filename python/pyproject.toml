@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathqinfo"
-version = "0.1.2"
+version = "0.2.0"
 description = "Calculate entropy, fidelity, entanglement and noise for small quantum systems, with no dependency."
 keywords = ["quantum", "quantum-information", "density-matrix", "entropy", "fidelity", "entanglement", "kraus", "qubit"]
 license = "MIT OR Apache-2.0"
