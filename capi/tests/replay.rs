@@ -240,7 +240,7 @@ macro_rules! replay {
                     let args = fields[col("args")];
                     let $r = Row {
                         variant: fields[col("variant")], error: fields[col("error")],
-                        ints: if ints == "-" { vec![] } else { ints.split(';').map(|n| n.parse().unwrap()).collect() },
+                        ints: if ints == "-" { vec![] } else { ints.split(';').map(|n| usize::try_from(n.parse::<u64>().unwrap()).unwrap_or(usize::MAX)).collect() },
                         args: if args == "-" { vec![] } else { args.split(';').map(|n| <$t as Float>::from_f64(n.parse::<f64>().unwrap())).collect() },
                     };
                     let (is_error, failures) = match function {
