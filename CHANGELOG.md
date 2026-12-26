@@ -5,6 +5,7 @@ These notes list what is new for a user of each release. The newest release is f
 ## Unreleased
 
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push.
+- Tests: the gate and the platform run test the unpacked crate package, as a user gets it; tests of the repository itself (documents, version files, bibliography tool) are not in the package.
 
 ## 0.2.0
 
