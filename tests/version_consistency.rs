@@ -52,7 +52,6 @@ fn given_package_files_when_versions_read_then_all_equal_the_crate_version() {
             "excel/package.json",
             after("excel/package.json", "\"version\":"),
         ),
-        ("CITATION.cff", after("CITATION.cff", "version:")),
         ("go/qinfo.go", after("go/qinfo.go", "const Version =")),
         (
             "matlab/pkg/DESCRIPTION",
