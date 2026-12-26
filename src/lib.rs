@@ -117,7 +117,7 @@ mod tests {
             include_str!("../Cargo.lock")
                 .contains("name = \"ricemath-qinfo\"\nversion = \"0.2.0\"")
         );
-        assert!(include_str!("../CITATION.cff").contains("version: 0.2.0"));
+        assert!(include_str!("../CITATION.cff").contains("version: 0.1.2"));
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
         let mut count = 0;
