@@ -1,14 +1,14 @@
 //! Static checks for `.github/cross.toml` and the job `emulated` of `.github/workflows/release-ci.yml`:
-//! s390x and powerpc64le run on the native runner, each job target has a table, and the job sets CROSS_CONFIG.
+//! s390x and powerpc64le run on the native runner, each job target has a table, and the job sets `CROSS_CONFIG`.
 
 use std::fs;
 use std::path::PathBuf;
 
-fn repo_file(rel: &str) -> String {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(rel);
-    fs::read_to_string(&p).unwrap_or_else(|e| panic!("cannot read {}: {e}", p.display()))
+type TestResult = Result<(), String>;
+
+fn repo_file(rel: &str) -> Result<String, String> {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join(rel);
+    fs::read_to_string(&p).map_err(|e| format!("cannot read {}: {e}", p.display()))
 }
 
 /// Lines of the table `[target.<target>]` up to the next table header.
@@ -25,9 +25,11 @@ fn table<'a>(toml: &'a str, target: &str) -> Option<Vec<&'a str>> {
 }
 
 /// The text of the job `emulated`: from its header to the next job header or the end.
-fn emulated_job() -> String {
-    let w = repo_file(".github/workflows/release-ci.yml");
-    let start = w.find("\n  emulated:\n").expect("job emulated exists");
+fn emulated_job() -> Result<String, String> {
+    let w = repo_file(".github/workflows/release-ci.yml")?;
+    let start = w
+        .find("\n  emulated:\n")
+        .ok_or("job emulated does not exist")?;
     let rest = &w[start + 1..];
     let end = rest
         .match_indices("\n  ")
@@ -38,7 +40,7 @@ fn emulated_job() -> String {
             line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':')
         })
         .unwrap_or(rest.len());
-    rest[..end].to_string()
+    Ok(rest[..end].to_string())
 }
 
 const TARGETS: [&str; 5] = [
@@ -50,39 +52,42 @@ const TARGETS: [&str; 5] = [
 ];
 
 #[test]
-fn s390x_and_powerpc64le_run_on_the_native_runner() {
-    let toml = repo_file(".github/cross.toml");
+fn s390x_and_powerpc64le_run_on_the_native_runner() -> TestResult {
+    let toml = repo_file(".github/cross.toml")?;
     for t in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let body = table(&toml, t).unwrap_or_else(|| panic!("no table for {t}"));
-        assert!(
-            body.contains(&"runner = \"native\""),
-            "{t} lost runner = \"native\": {body:?}"
-        );
+        let body = table(&toml, t).ok_or(format!("no table for {t}"))?;
+        if !body.contains(&"runner = \"native\"") {
+            return Err(format!("{t} lost runner = \"native\": {body:?}"));
+        }
     }
+    Ok(())
 }
 
 #[test]
-fn every_job_target_has_a_table() {
-    let toml = repo_file(".github/cross.toml");
+fn every_job_target_has_a_table() -> TestResult {
+    let toml = repo_file(".github/cross.toml")?;
     for t in TARGETS {
-        assert!(
-            table(&toml, t).is_some(),
-            "no [target.{t}] table in cross.toml"
-        );
+        if table(&toml, t).is_none() {
+            return Err(format!("no [target.{t}] table in cross.toml"));
+        }
     }
+    Ok(())
 }
 
 #[test]
-fn job_emulated_sets_cross_config_to_the_file() {
-    let job = emulated_job();
-    assert!(
-        job.contains("CROSS_CONFIG") && job.contains("$GITHUB_WORKSPACE/.github/cross.toml"),
-        "job emulated does not set CROSS_CONFIG to .github/cross.toml"
-    );
-    let qemu = job.find("Install QEMU handlers").expect("QEMU step exists");
-    let cross = job.find("cross test").expect("cross test step exists");
-    assert!(
-        qemu < cross,
-        "QEMU handler step must come before cross test"
-    );
+fn job_emulated_sets_cross_config_to_the_file() -> TestResult {
+    let job = emulated_job()?;
+    if !(job.contains("CROSS_CONFIG") && job.contains("$GITHUB_WORKSPACE/.github/cross.toml")) {
+        return Err("job emulated does not set CROSS_CONFIG to .github/cross.toml".into());
+    }
+    let qemu = job
+        .find("Install QEMU handlers")
+        .ok_or("QEMU step does not exist")?;
+    let cross = job
+        .find("cross test")
+        .ok_or("cross test step does not exist")?;
+    if qemu >= cross {
+        return Err("QEMU handler step must come before cross test".into());
+    }
+    Ok(())
 }
