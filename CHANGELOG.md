@@ -2,6 +2,10 @@
 
 These notes list what is new for a user of each release. The newest release is first.
 
+## Unreleased
+
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push.
+
 ## 0.2.0
 
 ### Breaking changes
