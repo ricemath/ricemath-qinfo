@@ -31,7 +31,10 @@ fn each_job_tests_the_unpacked_package() {
     for name in ["native", "musl", "emulated"] {
         let j = job(&w, name);
         assert!(!j.is_empty(), "job {name} missing");
-        assert!(j.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: no package");
+        assert!(
+            j.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: no package"
+        );
         assert!(j.contains("tar -xzf"), "{name}: no unpack");
         assert!(j.contains("unpacked"), "{name}: no unpacked folder");
     }
@@ -54,5 +57,6 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
 fn windows_path_goes_through_cygpath() {
     let j = workflow();
     let native = job(&j, "native");
-    assert!(native.contains(r#"if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi"#));
+    assert!(native
+        .contains(r#"if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi"#));
 }
