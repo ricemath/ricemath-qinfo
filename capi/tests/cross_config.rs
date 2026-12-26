@@ -5,7 +5,9 @@ use std::fs;
 use std::path::PathBuf;
 
 fn repo_file(rel: &str) -> String {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join(rel);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(rel);
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("cannot read {}: {e}", p.display()))
 }
 
@@ -63,7 +65,10 @@ fn s390x_and_powerpc64le_run_on_the_native_runner() {
 fn every_job_target_has_a_table() {
     let toml = repo_file(".github/cross.toml");
     for t in TARGETS {
-        assert!(table(&toml, t).is_some(), "no [target.{t}] table in cross.toml");
+        assert!(
+            table(&toml, t).is_some(),
+            "no [target.{t}] table in cross.toml"
+        );
     }
 }
 
@@ -76,5 +81,8 @@ fn job_emulated_sets_cross_config_to_the_file() {
     );
     let qemu = job.find("Install QEMU handlers").expect("QEMU step exists");
     let cross = job.find("cross test").expect("cross test step exists");
-    assert!(qemu < cross, "QEMU handler step must come before cross test");
+    assert!(
+        qemu < cross,
+        "QEMU handler step must come before cross test"
+    );
 }

@@ -1,0 +1,4 @@
+- Gate red: cargo fmt --check flags capi/tests/cross_config.rs (line wrapping only).
+- Action: run rustfmt on that one file; no logic change.
+- Next: run the cross_config test and fmt check on the changed file; commit.
+- Done: rustfmt applied; cross_config 3/3 pass; cargo fmt --check rc shown above. Committing.
