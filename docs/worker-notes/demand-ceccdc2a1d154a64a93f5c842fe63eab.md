@@ -1,0 +1,1 @@
+- Plan: gate is red at package test: unpacked crate lacks tests/fixtures/values.tsv. Find the crate include/exclude rule and the generator, fix packaging so fixture ships, run focused tests only.
