@@ -1,1 +1,3 @@
 - Plan: gate is red at package test: unpacked crate lacks tests/fixtures/values.tsv. Find the crate include/exclude rule and the generator, fix packaging so fixture ships, run focused tests only.
+- Repro: unpacked .crate passes batch tests on its own (6/6). Rerunning gate package-test block to check whether failure is stale state.
+- Root cause: stale binary in shared target/package-test (CARGO_MANIFEST_DIR baked, archive mtimes 2006 so no rebuild). Fix: gate package block rmtree's target/package-test first. Rerunning block.
