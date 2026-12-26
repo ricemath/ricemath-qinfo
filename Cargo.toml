@@ -17,6 +17,11 @@ include = [
     "/docs/validation-report.json", "/docs/release-checklist-0.1.md",
     # Tests that check the repository, not the crate's functions (named in the checklist).
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/sverif.rs",
+    # More repository tests: python3 (bibliography) and files outside the package (docs, README
+    # pages, package files of other languages); support files only these tests use.
+    "!/tests/bibliography.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/version_consistency.rs", "!/tests/bibliography/**", "!/tests/sverif/**",
+    "!/tests/tool_present/**", "!/tests/gate-java.mjs", "!/tests/gate-neon.mjs",
 ]
 
 [lib]

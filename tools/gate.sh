@@ -201,6 +201,71 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "crates.io package: unpack the .crate file and run its tests with no python3, node or git"
+python3 -I <<'PACKAGE_TEST'
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+repo = Path.cwd()
+target = repo / "target" / "package-test"
+tmp = Path(tempfile.mkdtemp(prefix="qinfo-package-test-"))
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: package test: {message}")
+
+
+try:
+    packed = subprocess.run(
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if packed.returncode != 0:
+        fail(f"cargo package failed:\n{packed.stderr}")
+    crates = sorted((repo / "target" / "package").glob("ricemath-qinfo-*.crate"))
+    if len(crates) != 1:
+        fail(f"expected exactly one .crate file, found {len(crates)}")
+    unpack = tmp / "unpacked"
+    unpack.mkdir()
+    shutil.unpack_archive(str(crates[0]), str(unpack), "gztar")
+    dirs = [d for d in unpack.iterdir() if d.is_dir()]
+    if len(dirs) != 1:
+        fail("the .crate file does not hold one folder")
+    # PATH with links to the build tools and stubs for the tools that the package must not need.
+    bin_dir = tmp / "bin"
+    bin_dir.mkdir()
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            (bin_dir / name).symlink_to(found)
+    for name in ("python3", "node", "git"):
+        stub = bin_dir / name
+        stub.write_text(f"#!/bin/sh\necho '{name} is not available in the package test' >&2\nexit 127\n")
+        stub.chmod(0o755)
+    env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target))
+    env["RUSTUP_HOME"] = env.get("RUSTUP_HOME", str(Path.home() / ".rustup"))
+    env["CARGO_HOME"] = env.get("CARGO_HOME", str(Path.home() / ".cargo"))
+    result = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode != 0:
+        sys.stdout.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        fail("cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+PACKAGE_TEST
+
 step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
