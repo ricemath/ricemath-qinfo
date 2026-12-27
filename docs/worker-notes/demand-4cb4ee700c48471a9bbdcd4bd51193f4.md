@@ -1,3 +1,4 @@
 - Found branch already holds perl/LICENSE Apache text (identical to LICENSE-APACHE), test in perl/t/21-dist.t, CHANGELOG line. Plan: verify by running perl/t/21-dist.t and tools/gate.sh; no edits unless they fail.
 - 2026-12-27T17:55:25Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4cb4ee700c48471a9bbdcd4bd51193f4.md.
 - 2026-12-27T17:56:26Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-4cb4ee700c48471a9bbdcd4bd51193f4.md.
+- 2026-12-27T17:57:26Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-4cb4ee700c48471a9bbdcd4bd51193f4.md.
