@@ -1,0 +1,1 @@
+- Attempt: vulture flagged bare class annotation 'position' (_native.py:44). Moved the type into __init__ as self.position: int; same value, same name. Next: run python tests and gate.

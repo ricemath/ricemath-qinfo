@@ -41,7 +41,6 @@ class QinfoError(Exception):
     # Set only when the ctypes path builds the error; the pyo3 path sets none of them.
     code: int
     kind: int
-    position: int
     kind_name: str
     field: str
     reason: str
@@ -51,7 +50,8 @@ class QinfoError(Exception):
             # The pyo3 module gives the message and then sets the fields itself.
             super().__init__(code)
             return
-        self.code, self.kind, self.position = code, code & 255, (code >> 8) - 1
+        self.code, self.kind = code, code & 255
+        self.position: int = (code >> 8) - 1
         self.kind_name = LIB.rm_qinfo_error_kind_name(self.kind).decode()
         self.field, self.reason = detail.field.decode(), detail.reason.decode()
         super().__init__(f"{self.kind_name}: {self.field}: {self.reason} (code {code})")
