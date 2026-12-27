@@ -72,7 +72,7 @@ final class Core
     /** Return the version text of the native library. */
     public static function version(): string
     {
-        return \FFI::string(self::ffi()->rm_qinfo_version());
+        return (string) self::ffi()->rm_qinfo_version();
     }
 
     /**
@@ -89,7 +89,7 @@ final class Core
         $sizes = [];
         foreach ($slots as $slot) {
             if ($slot[0] === 'cout' || $slot[0] === 'rout') {
-                $sizes[$slot[1]] = 16;
+                $sizes[$slot[1]] = 0; // the library names the size that it needs
             }
         }
         for ($try = 0; $try < self::MAX_TRIES; ++$try) {
@@ -137,13 +137,13 @@ final class Core
                         break;
                     case 'cout':
                         $n = $sizes[$slot[1]];
-                        $outs[$slot[1]] = ['c', $buf = $ffi->new($cplx . '[' . $n . ']'), $n];
+                        $outs[$slot[1]] = ['c', $buf = $ffi->new($cplx . '[' . max(1, $n) . ']'), $n];
                         $args[] = $buf;
                         $args[] = $n;
                         break;
                     case 'rout':
                         $n = $sizes[$slot[1]];
-                        $outs[$slot[1]] = ['r', $buf = $ffi->new($real . '[' . $n . ']'), $n];
+                        $outs[$slot[1]] = ['r', $buf = $ffi->new($real . '[' . max(1, $n) . ']'), $n];
                         $args[] = $buf;
                         $args[] = $n;
                         break;
@@ -177,7 +177,7 @@ final class Core
                 && ((($set & 1) !== 0 && $expected > $have) || str_contains($reason, 'too short'))
             ) {
                 // the library names the size when it knows it; otherwise the buffer doubles
-                $sizes[$field] = (($set & 1) !== 0 && $expected > $have) ? $expected : $have * 2;
+                $sizes[$field] = (($set & 1) !== 0 && $expected > $have) ? $expected : max(1, $have * 2);
                 continue;
             }
             throw new QinfoException(

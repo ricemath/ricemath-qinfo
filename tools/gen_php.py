@@ -70,7 +70,7 @@ def slots_of(name: str, params: list[tuple]) -> list[tuple[str, str, str]]:
         if not ptr:
             kind = "size" if ctype == "size_t" else "i32" if ctype == "int32_t" else "real"
         elif pair:
-            kind = array_kind(const, ctype)
+            kind = array_kind(ctype, const=const)
             i += 1
         elif ctype == "size_t":
             kind = "cnt"
@@ -84,7 +84,7 @@ def slots_of(name: str, params: list[tuple]) -> list[tuple[str, str, str]]:
     return slots
 
 
-def array_kind(const: bool, ctype: str) -> str:
+def array_kind(ctype: str, *, const: bool) -> str:
     """Return the slot kind of a pointer with a length."""
     complex_type = ctype.startswith("rm_qinfo_complex")
     if const:
@@ -120,7 +120,8 @@ def php_params(fn: dict) -> list[tuple[str, str, str]]:
 
 def outputs(fn: dict) -> list[tuple[str, str]]:
     """Return the returned outputs (kind, name); work buffers stay inside."""
-    return [(k, n) for k, n, _ in fn["slots"] if k in ("cout", "rout", "res", "cnt") and n != "work"]
+    kinds = ("cout", "rout", "res", "cnt")
+    return [(k, n) for k, n, _ in fn["slots"] if k in kinds and n != "work"]
 
 
 def return_type(fn: dict) -> str:
