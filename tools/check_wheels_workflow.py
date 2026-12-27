@@ -267,7 +267,7 @@ MUTATIONS = (
     ("name: extra-sdist", "name: wheels-sdist"),
     ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
     ('python: ["3.14t"]', 'python: ["3.13t"]'),
-    ("cp LICENSE-MIT LICENSE-APACHE python/\n", "mkdir -p python/pyrmathqinfo/_lib\n"),
+    ("cp LICENSE-MIT LICENSE-APACHE NOTICE python/\n", "mkdir -p python/pyrmathqinfo/_lib\n"),
     ("          - os: macos-15-intel", "          - os: macos-13"),
 )
 
