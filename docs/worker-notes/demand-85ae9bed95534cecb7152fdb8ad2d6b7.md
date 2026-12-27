@@ -1,2 +1,3 @@
 - Attempt: vulture flagged bare class annotation 'position' (_native.py:44). Moved the type into __init__ as self.position: int; same value, same name. Next: run python tests and gate.
 - 2026-12-27T04:33:12Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
+- 2026-12-27T04:34:12Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
