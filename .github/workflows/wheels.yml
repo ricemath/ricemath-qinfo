@@ -69,6 +69,7 @@ jobs:
           cp "target/release/lib${LIB_CAPI_FILE}.so" python/pyrmathqinfo/_lib/
           mkdir -p target/python
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
+          bash tools/python/stage_licences.sh
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -106,8 +107,7 @@ jobs:
             macOS) cp "target/release/lib${LIB_CAPI_FILE}.dylib" python/pyrmathqinfo/_lib/ ;;
             *) cp "target/release/${LIB_CAPI_FILE}.dll" python/pyrmathqinfo/_lib/ ;;
           esac
-          cp LICENSE-MIT LICENSE-APACHE python/
-          cp NOTICE python/
+          bash tools/python/stage_licences.sh
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -128,6 +128,9 @@ jobs:
           cd "$RUNNER_TEMP"
           "$VENV_PYTHON" -m pytest -q -p no:cacheprovider \
             "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/pyo3/tests/test_wheel.py"
+      - name: Check wheel licence files
+        shell: bash
+        run: python3 -I tools/python/check_wheel_licences.py wheelhouse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
@@ -196,6 +199,7 @@ jobs:
             macOS) cp "target/release/lib${LIB_CAPI_FILE}.dylib" python/pyrmathqinfo/_lib/ ;;
             *) cp "target/release/${LIB_CAPI_FILE}.dll" python/pyrmathqinfo/_lib/ ;;
           esac
+          bash tools/python/stage_licences.sh
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel with the replay and four threads
         shell: bash
@@ -213,6 +217,9 @@ jobs:
           "$VENV_PYTHON" -c "import sys, pyrmathqinfo; assert not sys._is_gil_enabled()"
           "$VENV_PYTHON" -m pytest -q -p no:cacheprovider \
             "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_threads_four.py"
+      - name: Check free-threaded wheel licence files
+        shell: bash
+        run: python3 -I tools/python/check_wheel_licences.py wheelhouse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}
