@@ -617,7 +617,12 @@ python3 -I tools/gen_keep.py --check
 {
   SDIST_OUT=target/sdist-out
   mkdir -p "$SDIST_OUT" && find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathqinfo-*.tar.gz' -delete
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  cp NOTICE python/NOTICE
+  python3 -I -c 'from pathlib import Path
+for name in ("LICENSE-MIT", "LICENSE-APACHE"):
+    path = Path("python") / name
+    if path.is_file() and path.read_bytes() == Path(name).read_bytes():
+        path.unlink()'
   (cd python && maturin sdist --out "../$SDIST_OUT" >/dev/null 2>&1) || fail "maturin could not build the source package"
   python3 -I - "$SDIST_OUT" <<'SDIST_CHECK'
 import pathlib, sys, tarfile
