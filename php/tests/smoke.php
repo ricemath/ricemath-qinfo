@@ -26,13 +26,13 @@ foreach ([0, 3] as $r) {
 $id = [1.0, 0, 0, 0, 0, 0, 1.0, 0];
 
 $tr = Qinfo::partialTraceMulti([2, 2], [true, false], $bell);
-if ($tr->count !== 1 || count($tr->out) < 8) {
+if ($tr->count !== 2 || count($tr->out) !== 8) {
     fail('partialTraceMulti shape');
 }
 near('partialTraceMulti', $tr->out[0], 0.5);
 $perm = Qinfo::permuteSubsystems([2, 2], [1, 0], $bell);
 near('permuteSubsystems', $perm[0], 0.5);
-near('conditionalEntropy', Qinfo::conditionalEntropy(2, 2, $bell), 0.0);
+near('conditionalEntropy', Qinfo::conditionalEntropy(2, 2, $bell), -1.0);
 near('mutualInformation', Qinfo::mutualInformation(2, 2, $bell), 2.0);
 near('concurrencePure', Qinfo::concurrencePure([M_SQRT1_2, 0, 0, 0, 0, 0, M_SQRT1_2, 0]), 1.0);
 near('iConcurrence', Qinfo::iConcurrence(2, 2, [M_SQRT1_2, 0, 0, 0, 0, 0, M_SQRT1_2, 0]), 1.0);
