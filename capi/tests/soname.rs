@@ -24,20 +24,25 @@ fn build_library() -> PathBuf {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args(["build", "--offline", "-p", CRATE])
         .status()
-        .expect("cargo build could not start");
+        .unwrap_or_else(|e| panic!("cargo build could not start: {e}"));
     assert!(status.success(), "cargo build -p {CRATE} failed");
     target_dir().join("debug").join(SONAME)
 }
 
-/// The value of `Library soname` from `readelf -d` of one file.
-fn soname(file: &Path) -> String {
+/// The text of `readelf -d` for one file.
+fn readelf_d(file: &Path) -> String {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(file)
         .output()
-        .expect("readelf could not start");
-    let text = String::from_utf8_lossy(&out.stdout).into_owned();
-    text.lines()
+        .unwrap_or_else(|e| panic!("readelf could not start: {e}"));
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+/// The value of `Library soname` in `readelf -d` of one file, or an empty text.
+fn soname(file: &Path) -> String {
+    readelf_d(file)
+        .lines()
         .find_map(|l| {
             l.split_once("Library soname: [")
                 .and_then(|(_, rest)| rest.strip_suffix(']'))
@@ -46,14 +51,9 @@ fn soname(file: &Path) -> String {
         .unwrap_or_default()
 }
 
-/// The `NEEDED` entries from `readelf -d` of one file.
+/// The `NEEDED` entries in `readelf -d` of one file.
 fn needed(file: &Path) -> Vec<String> {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(file)
-        .output()
-        .expect("readelf could not start");
-    String::from_utf8_lossy(&out.stdout)
+    readelf_d(file)
         .lines()
         .filter(|l| l.contains("(NEEDED)"))
         .filter_map(|l| {
@@ -75,9 +75,10 @@ fn shared_library_has_short_soname() {
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = build_library();
     let dir = target_dir().join("soname-test");
-    fs::create_dir_all(&dir).expect("create the test folder");
+    fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("create the test folder: {e}"));
     let src = dir.join("main.c");
-    fs::write(&src, "int main(void) { return 0; }\n").expect("write the test program");
+    fs::write(&src, "int main(void) { return 0; }\n")
+        .unwrap_or_else(|e| panic!("write the test program: {e}"));
     let exe = dir.join("main");
     // The program uses no symbol of the library: --no-as-needed keeps the library in NEEDED.
     let status = Command::new("cc")
@@ -88,7 +89,7 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .arg("-o")
         .arg(&exe)
         .status()
-        .expect("cc could not start");
+        .unwrap_or_else(|e| panic!("cc could not start: {e}"));
     assert!(status.success(), "linking by full path failed");
     let names = needed(&exe);
     assert!(names.iter().any(|n| n == SONAME), "NEEDED is {names:?}");
