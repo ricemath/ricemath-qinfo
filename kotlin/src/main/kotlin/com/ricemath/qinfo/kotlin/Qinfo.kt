@@ -4,7 +4,7 @@ package com.ricemath.qinfo.kotlin
 
 import com.ricemath.qinfo.Qinfo as JavaQinfo
 
-/** The functions of the library. Each one calls the Java class and does no work itself. */
+/** The functions of the library. Each one calls the Java class. */
 object Qinfo {
     /**
      * Returns the version of the native library.
