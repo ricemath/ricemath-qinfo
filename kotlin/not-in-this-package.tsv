@@ -1,0 +1,2 @@
+rm_qinfo_error_kind	The exception has kind().
+rm_qinfo_error_kind_name	The enum ErrorKind has the names.
