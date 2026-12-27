@@ -96,6 +96,9 @@ step "versions: python/pyproject.toml has the version of the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates (--check)"
+python3 -I tools/third_party_notices.py --check
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'RELEASE_FILES'
 import json
@@ -563,6 +566,7 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   find target/wheels -maxdepth 1 -name 'pyrmathqinfo-*.whl' -delete
   # The ctypes layer: the C library that the gate built above, in the package folder (git ignores it).
   cp target/release/libricemath_qinfo_capi.so python/pyrmathqinfo/_lib/
+  cp NOTICE python/NOTICE
   # maturin reads python/pyproject.toml in its working folder (manifest-path: python/pyo3).
   (cd python && PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
     --target-dir ../target/maturin -o ../target/wheels) \
@@ -591,6 +595,7 @@ python3 -I tools/gen_keep.py --check
 {
   SDIST_OUT=target/sdist-out
   mkdir -p "$SDIST_OUT" && find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathqinfo-*.tar.gz' -delete
+  cp NOTICE python/NOTICE
   (cd python && maturin sdist --out "../$SDIST_OUT" >/dev/null 2>&1) || fail "maturin could not build the source package"
   python3 -I - "$SDIST_OUT" <<'SDIST_CHECK'
 import pathlib, sys, tarfile
@@ -604,7 +609,7 @@ for suffix in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
     if bad:
         sys.exit(f"the source package holds a built file: {bad}")
 for part in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if not any(n.endswith("/" + part) for n in names):
         sys.exit(f"the source package misses {part}")
 SDIST_CHECK

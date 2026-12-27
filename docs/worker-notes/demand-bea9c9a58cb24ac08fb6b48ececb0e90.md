@@ -1,2 +1,3 @@
 - Plan: add tools/third_party_notices.py (text from row), run --write, gate step --check, fix libm licence line in NOTICE, copy NOTICE into python/ and go/fortran, add test.
 - wrote tools/third_party_notices.py; trying --write
+- edits done: gate step, sdist NOTICE, wheels.yml cp, gitignore, go/NOTICE, NOTICE libm fix. next: run gate
