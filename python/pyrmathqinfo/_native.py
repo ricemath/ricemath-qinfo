@@ -38,6 +38,14 @@ class LibraryNotFoundError(OSError):
 class QinfoError(Exception):
     """Native failure with the argument position and core explanation."""
 
+    # Set only when the ctypes path builds the error; the pyo3 path sets none of them.
+    code: int
+    kind: int
+    position: int
+    kind_name: str
+    field: str
+    reason: str
+
     def __init__(self, code: int | str, detail: Detail | None = None) -> None:
         if isinstance(code, str) or detail is None:
             # The pyo3 module gives the message and then sets the fields itself.
