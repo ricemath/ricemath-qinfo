@@ -28,18 +28,14 @@ my $source = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, '..' ) );
     open my $licence, '<', $licence_path or croak "open $licence_path: $!";
     my $licence_text = do { local $/ = undef; <$licence> };
     close $licence or croak "close $licence_path: $!";
-    my @lines = split /\n/msx, $licence_text;
+    my @lines          = split /\n/msx, $licence_text;
     my $apache_heading = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
-    ok(
-        scalar( grep { $_ eq $apache_heading } @lines ),
-        'LICENSE has the full Apache License 2.0 terms'
-    );
-    ok(
-        scalar( grep { index( $_, 'Permission is hereby granted, free of charge' ) == 0 } @lines ),
-        'LICENSE has the full MIT licence'
-    );
+    ok( scalar( grep { $_ eq $apache_heading } @lines ),
+        'LICENSE has the full Apache License 2.0 terms' );
+    ok( scalar( grep { index( $_, 'Permission is hereby granted, free of charge' ) == 0 } @lines ),
+        'LICENSE has the full MIT licence' );
 }
-my $temp   = tempdir( 'qinfo-perl-dist-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
+my $temp = tempdir( 'qinfo-perl-dist-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
 
 # Copy distribution sources only, so a local make run cannot leak build products.
 open my $manifest, '<', File::Spec->catfile( $source, 'MANIFEST' )
