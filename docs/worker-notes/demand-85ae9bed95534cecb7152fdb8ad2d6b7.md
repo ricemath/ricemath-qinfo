@@ -3,3 +3,4 @@ turn: fixed QinfoError annotations; checking pyright result
 turn: added pyright gate step; running gate in bg to /tmp/gate-188349.log
 - 2026-12-27T04:16:46Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
 - 2026-12-27T04:17:46Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
+- 2026-12-27T04:18:47Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
