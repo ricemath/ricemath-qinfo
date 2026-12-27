@@ -1,6 +1,6 @@
 # ricemath-qinfo: languages under construction
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qinfo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qinfo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-qinfo/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qinfo/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qinfo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qinfo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qinfo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-qinfo/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-qinfo/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qinfo/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qinfo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-qinfo/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-qinfo/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-qinfo/blob/main/vb/README.md)
 
 These languages do not have a package yet. Each section says which page to use now.
 
@@ -9,30 +9,6 @@ These languages do not have a package yet. Each section says which page to use n
 ## Ada
 
 Under construction. When the package is ready, Ada users can call the same functions from an Ada package. Until then, use the [C page](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md). The library works the same way on every page.
-
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction. When the package is ready, Kotlin users can call the same functions from a Kotlin library. Until then, use the [C page](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) or the [Python page](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md). The library works the same way on every page.
-
-<a id="php"></a>
-
-## PHP
-
-Under construction. When the package is ready, PHP users can call the same functions from a PHP extension. Until then, use the [C page](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md). The library works the same way on every page.
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction. When the package is ready, Swift users can call the same functions from a Swift package. Until then, use the [C page](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md). The library works the same way on every page.
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction. When the package is ready, Visual Basic users can call the same functions from a .NET package. Until then, use the [Excel page](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md). The library works the same way on every page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

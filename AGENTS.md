@@ -123,3 +123,7 @@
 - The code gives the C argument position; `field` gives the core name of the input.
 - `set` stays 0, because the core `Error` holds no number.
 - The library stores nothing between calls: no thread-local, static or lock.
+
+## Language folders kotlin, php, swift, vb
+
+- Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in tools/.
