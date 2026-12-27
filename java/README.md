@@ -869,10 +869,6 @@ Every error is one `QinfoException` with the kind (`ErrorKind`), the position of
 
 Each call uses its own memory and keeps none, so many threads can call at once. The test `ErrorTest` runs 4 threads.
 
-## Tests
-
-The gate compiles the Java code with warnings as errors, and runs the tests both with an explicit native path and from a jar with no native path: `CoverageTest` (the C list and the Java list agree), `ReplayTest` (every row of the reference table within its tolerance) and `ErrorTest` (errors and 4 threads). Run them from the root of the repository with `tools/gate.sh`.
-
 ## Maven Central workflow
 
 `.github/workflows/maven.yml` builds native libraries on the five platform runners above,
@@ -881,10 +877,10 @@ A manual run builds and tests only. A `v<version>` tag may publish after every r
 through the protected `maven-central` environment. The tag must match `Cargo.toml` and `pom.xml`.
 A version already present on Maven Central is skipped. No publish was run for this change.
 
-The owner supplies environment secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`
+The maker of this library supplies environment secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`
 (the Central user token), `MAVEN_GPG_PRIVATE_KEY` (an armored signing key), and
 `MAVEN_GPG_PASSPHRASE`. Missing secrets stop publication with a clear message.
-The project gate uses `javac`, `java` and `jar` offline; Maven runs only in the release workflow.
+Maven runs only in the release workflow.
 
 ## Release notes
 
@@ -894,6 +890,11 @@ The project gate uses `javac`, `java` and `jar` offline; Maven runs only in the 
 
 - The tests are plain Java programs with a `main` method and no test framework, so the library has no Java dependency.
 - Restricted-method warnings of `javac` are off in the gate (`-Xlint:-restricted`) because the binding must call the native linker; the run uses `--enable-native-access`.
+- The project gate uses `javac`, `java` and `jar` offline.
+
+### Tests
+
+The gate compiles the Java code with warnings as errors, and runs the tests both with an explicit native path and from a jar with no native path: `CoverageTest` (the C list and the Java list agree), `ReplayTest` (every row of the reference table within its tolerance) and `ErrorTest` (errors and 4 threads). Run them from the root of the repository with `tools/gate.sh`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
