@@ -201,36 +201,49 @@ def check_retired(text: str, name: str, errors: list[str]) -> None:
             )
 
 
+def check_build_steps(job_name: str, steps: list[list[str]], errors: list[str]) -> None:
+    """Require staging before each maturin build step."""
+    for block in steps:
+        text = "\n".join(block)
+        if "maturin build" not in text:
+            continue
+        build_line = next(i for i, line in enumerate(block) if "maturin build" in line)
+        if not any("tools/python/stage_licences.sh" in line for line in block[:build_line]):
+            errors.append(f"{job_name}: each maturin build step must stage licence files first")
+
+
+def check_upload_steps(job_name: str, steps: list[list[str]], errors: list[str]) -> None:
+    """Require wheel archive validation before each wheel artifact upload."""
+    for index, block in enumerate(steps):
+        text = "\n".join(block)
+        if "actions/upload-artifact@" not in text:
+            continue
+        artifact_name = next((line for line in block if "name:" in line), "")
+        if (
+            "name: wheels-" not in artifact_name
+            and "name: extra-freethreaded-" not in artifact_name
+        ):
+            continue
+        preceding = "\n".join("\n".join(part) for part in steps[:index])
+        if "tools/python/check_wheel_licences.py" not in preceding:
+            errors.append(f"{job_name}: wheel artifact upload must follow licence check")
+
+
 def check_wheel_licence_steps(lines: list[str], errors: list[str]) -> None:
-    """Require staging before each wheel build and archive checks before wheel uploads."""
+    """Require staging before wheel builds and checks before wheel uploads."""
     _, jobs = split_jobs(lines)
     for job_name, job_lines in jobs:
-        steps: list[tuple[int, list[str]]] = []
+        steps: list[list[str]] = []
         number = 0
         while number < len(job_lines):
             if job_lines[number].startswith("      - "):
                 block = step_lines(job_lines, number)
-                steps.append((number, block))
+                steps.append(block)
                 number += len(block)
             else:
                 number += 1
-        for _, block in steps:
-            text = "\n".join(block)
-            if "maturin build" not in text:
-                continue
-            build_line = next(i for i, line in enumerate(block) if "maturin build" in line)
-            if not any("tools/python/stage_licences.sh" in line for line in block[:build_line]):
-                errors.append(f"{job_name}: each maturin build step must stage licence files first")
-        for index, (_, block) in enumerate(steps):
-            text = "\n".join(block)
-            if "actions/upload-artifact@" not in text:
-                continue
-            artifact_name = next((line for line in block if "name:" in line), "")
-            if "name: wheels-" not in artifact_name and "name: extra-freethreaded-" not in artifact_name:
-                continue
-            preceding = "\n".join("\n".join(part) for _, part in steps[:index])
-            if "tools/python/check_wheel_licences.py" not in preceding:
-                errors.append(f"{job_name}: wheel artefact upload must follow licence check")
+        check_build_steps(job_name, steps, errors)
+        check_upload_steps(job_name, steps, errors)
 
 
 def check(text: str) -> list[str]:

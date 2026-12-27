@@ -3,3 +3,4 @@ I will add licence staging and archive validation, then wire every wheel build a
 I will add focused workflow tests and run those plus the project gate where feasible.
 This prevents release wheels from omitting the required licence texts.
 Focused workflow and archive checks pass; gate checker rejects missing staging and validation. Next I run the project gate and review its result.
+Gate stopped at lint standard: new Python lint findings include complexity, import order, and docstrings. I will fix those findings, rerun focused checks, then rerun the gate.

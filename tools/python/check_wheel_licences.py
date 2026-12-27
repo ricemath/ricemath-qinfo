@@ -6,7 +6,6 @@ import sys
 import zipfile
 from pathlib import Path
 
-
 FILES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
@@ -15,9 +14,10 @@ def normalized(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
-def check(folder: Path, root: Path = Path(".")) -> list[str]:
+def check(folder: Path, root: Path | None = None) -> list[str]:
     """Return errors for wheels missing or differing from root licence files."""
     errors: list[str] = []
+    root = root or Path.cwd()
     expected = {name: normalized((root / name).read_bytes()) for name in FILES}
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
@@ -36,6 +36,7 @@ def check(folder: Path, root: Path = Path(".")) -> list[str]:
 
 
 def main() -> int:
+    """Check wheel files from the command line."""
     if len(sys.argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
