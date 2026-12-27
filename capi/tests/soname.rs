@@ -10,6 +10,8 @@ use std::process::Command;
 const CRATE: &str = env!("CARGO_PKG_NAME");
 const SONAME: &str = "libricemath_qinfo_capi.so";
 
+type TestResult = Result<(), String>;
+
 fn target_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
@@ -19,41 +21,43 @@ fn target_dir() -> PathBuf {
     }
 }
 
-fn build_library() -> PathBuf {
+fn build_library() -> Result<PathBuf, String> {
     let status = Command::new(env!("CARGO"))
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args(["build", "--offline", "-p", CRATE])
         .status()
-        .unwrap_or_else(|e| panic!("cargo build could not start: {e}"));
-    assert!(status.success(), "cargo build -p {CRATE} failed");
-    target_dir().join("debug").join(SONAME)
+        .map_err(|e| format!("cargo build could not start: {e}"))?;
+    if !status.success() {
+        return Err(format!("cargo build -p {CRATE} failed"));
+    }
+    Ok(target_dir().join("debug").join(SONAME))
 }
 
 /// The text of `readelf -d` for one file.
-fn readelf_d(file: &Path) -> String {
+fn readelf_d(file: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(file)
         .output()
-        .unwrap_or_else(|e| panic!("readelf could not start: {e}"));
-    String::from_utf8_lossy(&out.stdout).into_owned()
+        .map_err(|e| format!("readelf could not start: {e}"))?;
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 /// The value of `Library soname` in `readelf -d` of one file, or an empty text.
-fn soname(file: &Path) -> String {
-    readelf_d(file)
+fn soname(file: &Path) -> Result<String, String> {
+    Ok(readelf_d(file)?
         .lines()
         .find_map(|l| {
             l.split_once("Library soname: [")
                 .and_then(|(_, rest)| rest.strip_suffix(']'))
                 .map(str::to_owned)
         })
-        .unwrap_or_default()
+        .unwrap_or_default())
 }
 
 /// The `NEEDED` entries in `readelf -d` of one file.
-fn needed(file: &Path) -> Vec<String> {
-    readelf_d(file)
+fn needed(file: &Path) -> Result<Vec<String>, String> {
+    Ok(readelf_d(file)?
         .lines()
         .filter(|l| l.contains("(NEEDED)"))
         .filter_map(|l| {
@@ -61,24 +65,30 @@ fn needed(file: &Path) -> Vec<String> {
                 .and_then(|(_, rest)| rest.strip_suffix(']'))
                 .map(str::to_owned)
         })
-        .collect()
+        .collect())
 }
 
 #[test]
-fn shared_library_has_short_soname() {
-    let lib = build_library();
-    assert!(lib.is_file(), "missing {}", lib.display());
-    assert_eq!(soname(&lib), SONAME);
+fn shared_library_has_short_soname() -> TestResult {
+    let lib = build_library()?;
+    if !lib.is_file() {
+        return Err(format!("missing {}", lib.display()));
+    }
+    let name = soname(&lib)?;
+    if name != SONAME {
+        return Err(format!("SONAME is {name:?}, expected {SONAME}"));
+    }
+    Ok(())
 }
 
 #[test]
-fn program_linked_by_full_path_needs_only_the_short_name() {
-    let lib = build_library();
+fn program_linked_by_full_path_needs_only_the_short_name() -> TestResult {
+    let lib = build_library()?;
     let dir = target_dir().join("soname-test");
-    fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("create the test folder: {e}"));
+    fs::create_dir_all(&dir).map_err(|e| format!("create the test folder: {e}"))?;
     let src = dir.join("main.c");
     fs::write(&src, "int main(void) { return 0; }\n")
-        .unwrap_or_else(|e| panic!("write the test program: {e}"));
+        .map_err(|e| format!("write the test program: {e}"))?;
     let exe = dir.join("main");
     // The program uses no symbol of the library: --no-as-needed keeps the library in NEEDED.
     let status = Command::new("cc")
@@ -89,12 +99,16 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .arg("-o")
         .arg(&exe)
         .status()
-        .unwrap_or_else(|e| panic!("cc could not start: {e}"));
-    assert!(status.success(), "linking by full path failed");
-    let names = needed(&exe);
-    assert!(names.iter().any(|n| n == SONAME), "NEEDED is {names:?}");
-    assert!(
-        names.iter().all(|n| !n.contains('/')),
-        "NEEDED has a path: {names:?}"
-    );
+        .map_err(|e| format!("cc could not start: {e}"))?;
+    if !status.success() {
+        return Err("linking by full path failed".to_owned());
+    }
+    let names = needed(&exe)?;
+    if !names.iter().any(|n| n == SONAME) {
+        return Err(format!("NEEDED is {names:?}"));
+    }
+    if names.iter().any(|n| n.contains('/')) {
+        return Err(format!("NEEDED has a path: {names:?}"));
+    }
+    Ok(())
 }
