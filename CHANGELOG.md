@@ -4,6 +4,10 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
+### Added
+
+- Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
+
 ### Fixed
 
 - R package: `r/src/Makevars` links the static C library (`libricemath_qinfo_capi.a`) instead of the shared one, so `library(ricemathqinfo)` still loads after the build folder of the C library is moved or deleted. A test in `r/tests/testthat/test-readme-examples.R` runs the examples of `r/README.md` in order.
