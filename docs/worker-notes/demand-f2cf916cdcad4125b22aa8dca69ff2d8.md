@@ -21,3 +21,4 @@ Why: Perl dist licence lacks Apache full text; CPAN archive must carry it.
 - 2026-12-27T17:28:11Z launcher: no commit for 60 s; 1340 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-f2cf916cdcad4125b22aa8dca69ff2d8.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:29:12Z launcher: no commit for 61 s; 1402 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-f2cf916cdcad4125b22aa8dca69ff2d8.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:30:19Z launcher: no commit for 63 s; 1468 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-f2cf916cdcad4125b22aa8dca69ff2d8.md, perl/LICENSE, perl/t/21-dist.t.
+- 2026-12-27T17:31:20Z launcher: no commit for 60 s; 1529 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-f2cf916cdcad4125b22aa8dca69ff2d8.md, perl/LICENSE, perl/t/21-dist.t.
