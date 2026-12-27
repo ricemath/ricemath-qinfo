@@ -1,0 +1,1 @@
+- Found branch already holds perl/LICENSE Apache text (identical to LICENSE-APACHE), test in perl/t/21-dist.t, CHANGELOG line. Plan: verify by running perl/t/21-dist.t and tools/gate.sh; no edits unless they fail.
