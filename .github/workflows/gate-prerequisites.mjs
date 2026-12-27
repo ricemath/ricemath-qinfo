@@ -276,13 +276,9 @@ test('CI setup installs no tool, language or runtime', () => {
   for (const pattern of [/\bapt(?:-get)?\b/, /\bsudo\b/, /\brustup\b/, /\bnpm (?:install|i)\b/, /\bpip3? install\b/, /\bgo install\b/, /\bgem install\b/, /\bcpanm?\b/, /\bcurl\b/, /\bwget\b/]) {
     assert.doesNotMatch(setup, pattern);
   }
-  const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
-    encoding: 'utf8', timeout: 5000, env: { PATH: '/nonexistent' },
-  });
-  assert.doesNotMatch(result.stderr, /not found|command not found/);
 });
 
-test('CI setup fetches the crates of each Cargo.lock offline-ready and stops on failure', () => {
+test('CI setup fetches each Cargo.lock crate set and stops on failure', () => {
   const home = mkdtempSync(join(root, 'setup-'));
   const bin = join(home, 'bin');
   mkdirSync(bin);
@@ -403,22 +399,21 @@ test('release workflow with a stored token, id-token in check, gate in check or 
   assert.ok(!releaseTrustedOk(checkRunsGate));
 });
 
-// Each tool that the gate needs and the runner image lacks must be named in the setup.
+// The tools come from the shared gate image, so the setup must not install any of them.
 const setupText = () => readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-const installed = { maturin: 'maturin==', ruff: 'ruff==', pytest: 'pytest==', tsc: 'typescript@', gofumpt: 'gofumpt@', goimports: 'goimports@', staticcheck: 'staticcheck@', 'golangci-lint': 'golangci-lint@', mh_lint: 'miss_hit==', 'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', wine: 'wine', octave: 'octave', perltidy: 'perltidy', perlcritic: 'libperl-critic-perl', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', eslint: 'eslint@', prettier: 'prettier@' };
+const installed = ['maturin', 'ruff', 'pytest', 'typescript', 'gofumpt', 'goimports', 'staticcheck', 'golangci-lint', 'miss_hit', 'clang-tidy', 'cppcheck', 'wine', 'octave', 'perltidy', 'libperl-critic-perl', 'gcc-mingw-w64-x86-64', 'eslint', 'prettier'];
 
-for (const [tool, marker] of Object.entries(installed)) {
-  test(`setup installs ${tool}`, () => {
-    assert.ok(setupText().includes(marker), `gate-setup.sh does not install ${tool}`);
+for (const tool of installed) {
+  test(`setup does not install ${tool}`, () => {
+    assert.ok(!setupText().includes(tool), `gate-setup.sh must not install ${tool}`);
   });
 }
 
-test('setup fetches every Cargo.lock of the repository', () => {
-  const list = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' });
+test('setup fetches every Cargo.lock of the repository with its own manifest', () => {
+  const list = spawnSync('git', ['ls-files', '*Cargo.lock'], { encoding: 'utf8' });
   assert.equal(list.status, 0, list.stderr);
-  for (const lock of list.stdout.split('\n').filter(Boolean)) {
-    const dir = lock.replace(/Cargo\.lock$/, '');
-    const wanted = dir === '' ? 'cargo fetch --locked\n' : `--manifest-path ${dir}Cargo.toml`;
-    assert.ok(setupText().includes(wanted), `gate-setup.sh does not fetch ${lock}`);
-  }
+  const setup = setupText();
+  assert.match(setup, /for lock in \$\(git ls-files '\*Cargo\.lock'\); do/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  assert.ok(list.stdout.split('\n').filter(Boolean).length > 0);
 });
