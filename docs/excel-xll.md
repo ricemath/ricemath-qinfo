@@ -17,9 +17,9 @@ without a web server. Its native calls are intended to be faster on large sheets
 no comparative speed benchmark is supplied. Both routes use the same names,
 `QINFO.<ID>`, so load only one route in an Excel session.
 
-Build from the repository root with `nice -n 10 tools/gate.sh`. The tools below must be installed: Cargo, Python 3, mingw-w64, the Rust Windows GNU target and Wine. The output is `target/xll/ricemath_qinfo.xll`. See [build details](#technical-notes).
+Build it from the repository root. The tools below must be installed: Cargo, Python 3, mingw-w64, the Rust Windows GNU target and Wine. The output is `target/xll/ricemath_qinfo.xll`. See [build details](#technical-notes).
 
-These are **owner steps**, performed on the Windows desktop that will use Excel:
+Do these steps by hand on the Windows desktop that will use Excel:
 
 1. Copy `ricemath_qinfo.xll` to a trusted folder you control.
 2. Right-click the downloaded file, choose **Properties**, tick **Unblock** if

@@ -12,8 +12,7 @@ Choose one of these two add-ins. Load only one in each Excel session.
 ## Install
 
 Build from a checkout. There is no Excel package in a registry. Use an Excel installation that supports
-custom functions and the shared runtime. No sideload or online validation is performed
-by the gate.
+custom functions and the shared runtime.
 
 From the repository root, prepare Node 22 with TypeScript stripping support and the
 host tools below. Install the Rust target once if needed:
@@ -33,7 +32,7 @@ a missing wasm file produces a skip message and a distribution without the engin
 
 1. Serve `target/excel/dist` over HTTPS on `localhost:3000`, with a locally trusted
    certificate and the correct WebAssembly MIME type (`application/wasm`).
-2. The manifest URLs are placeholders for owner use. With the local server, the page
+2. The manifest URLs are placeholders for your own use. With the local server, the page
    is `https://localhost:3000/excel/src/functions.html`, metadata is
    `https://localhost:3000/excel/generated/functions.json`, and the page loads the wasm
    file beside `register.js`. Preserve this directory layout. For another origin,
@@ -41,8 +40,8 @@ a missing wasm file produces a skip message and a distribution without the engin
 3. In Excel choose **Insert > Add-ins > Upload My Add-in** and select
    `target/excel/dist/manifest.xml`. This route depends on the client's sideload support
    and tenant policy. Wait for the runtime to load before entering a `QINFO` formula.
-4. Online `office-addin-manifest validate target/excel/dist/manifest.xml` is an owner
-   check using a separately installed validation tool. It is not run by the gate.
+4. Online `office-addin-manifest validate target/excel/dist/manifest.xml` is a check
+   that you can run with a separately installed validation tool.
 
 No import statement is needed in Excel. After the runtime loads, type `=QINFO.PURITY(...)` in a cell.
 No minimum Excel build number has been verified. Your Excel client must support custom functions and the shared runtime.
