@@ -26,7 +26,7 @@ for f in php/src/*.php php/tests/*.php; do
 done
 
 PHP_RUN=(php -d ffi.enable=1 -d error_reporting=-1 -d display_errors=stderr)
-for t in coverage loader errors replay page; do
+for t in coverage loader errors replay smoke page; do
   "${PHP_RUN[@]}" "php/tests/$t.php"
 done
 

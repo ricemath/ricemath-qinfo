@@ -83,116 +83,155 @@ final class Core
      */
     public static function call(string $symbol, bool $f32, array $slots): array
     {
-        $ffi = self::ffi();
-        $real = $f32 ? 'float' : 'double';
-        $cplx = $f32 ? 'rm_qinfo_complex_f32' : 'rm_qinfo_complex';
         $sizes = [];
         foreach ($slots as $slot) {
             if ($slot[0] === 'cout' || $slot[0] === 'rout') {
                 $sizes[$slot[1]] = 0; // the library names the size that it needs
             }
         }
+        $short = [];
         for ($try = 0; $try < self::MAX_TRIES; ++$try) {
-            $args = [];
-            $outs = [];
-            $count = null;
-            foreach ($slots as $slot) {
-                $value = $slot[2] ?? null;
-                switch ($slot[0]) {
-                    case 'size':
-                    case 'i32':
-                        $args[] = (int) $value;
-                        break;
-                    case 'real':
-                        $args[] = (float) $value;
-                        break;
-                    case 'cin':
-                        $list = array_values((array) $value);
-                        if (count($list) % 2 !== 0) {
-                            $text = 'a complex array holds re, im pairs, so its length must be even';
-                            throw new QinfoException(ErrorKind::InvalidInput, $slot[1], $text);
-                        }
-                        $buf = $ffi->new($cplx . '[' . max(1, intdiv(count($list), 2)) . ']');
-                        for ($i = 0; $i + 1 < count($list); $i += 2) {
-                            $buf[$i >> 1]->re = (float) $list[$i];
-                            $buf[$i >> 1]->im = (float) $list[$i + 1];
-                        }
-                        $args[] = $buf;
-                        $args[] = intdiv(count($list), 2);
-                        break;
-                    case 'rin':
-                    case 'r3in':
-                    case 'i32in':
-                    case 'sizein':
-                        $type = ['rin' => $real, 'r3in' => $real, 'i32in' => 'int32_t', 'sizein' => 'size_t'][$slot[0]];
-                        $list = array_values((array) $value);
-                        $buf = $ffi->new($type . '[' . max(1, count($list)) . ']');
-                        foreach ($list as $i => $x) {
-                            $buf[$i] = $type === $real ? (float) $x : (int) $x;
-                        }
-                        $args[] = $buf;
-                        if ($slot[0] !== 'r3in') {
-                            $args[] = count($list);
-                        }
-                        break;
-                    case 'cout':
-                        $n = $sizes[$slot[1]];
-                        $outs[$slot[1]] = ['c', $buf = $ffi->new($cplx . '[' . max(1, $n) . ']'), $n];
-                        $args[] = $buf;
-                        $args[] = $n;
-                        break;
-                    case 'rout':
-                        $n = $sizes[$slot[1]];
-                        $outs[$slot[1]] = ['r', $buf = $ffi->new($real . '[' . max(1, $n) . ']'), $n];
-                        $args[] = $buf;
-                        $args[] = $n;
-                        break;
-                    case 'res':
-                        $n = (int) $value;
-                        $outs[$slot[1]] = ['r', $buf = $ffi->new($real . '[' . $n . ']'), $n];
-                        $args[] = $buf;
-                        break;
-                    case 'cnt':
-                        $count = $ffi->new('size_t[1]');
-                        $args[] = $count;
-                        break;
-                    default:
-                        throw new \LogicException('unknown slot ' . $slot[0]);
-                }
+            $r = self::once($symbol, $f32, $slots, $sizes);
+            if ($r['ok']) {
+                break;
             }
-            $detail = $ffi->new('rm_qinfo_error_detail[1]');
-            $args[] = $detail;
-            $status = $ffi->$symbol(...$args);
-            if ($status === 0) {
-                return self::collect($outs, $count);
-            }
-            $field = \FFI::string($detail[0]->field);
-            $reason = \FFI::string($detail[0]->reason);
-            $set = (int) $detail[0]->set;
-            $expected = (int) $detail[0]->expected;
-            $kind = ErrorKind::ofStatus($status);
-            $have = $sizes[$field] ?? null;
+            $e = $r['error'];
+            $have = $sizes[$e->field] ?? null;
+            $named = $e->expected > ($have ?? 0);
             if (
-                $kind === ErrorKind::InvalidInput && $have !== null && $have < self::MAX_ENTRIES
-                && ((($set & 1) !== 0 && $expected > $have) || str_contains($reason, 'too short'))
+                $e->kind === ErrorKind::InvalidInput && $have !== null && $have < self::MAX_ENTRIES
+                && ($named || str_contains($e->reason, 'too short'))
             ) {
                 // the library names the size when it knows it; otherwise the buffer doubles
-                $sizes[$field] = (($set & 1) !== 0 && $expected > $have) ? $expected : max(1, $have * 2);
+                if (!$named) {
+                    $short[$e->field] = $have;
+                }
+                $sizes[$e->field] = $named ? $e->expected : max(1, $have * 2);
                 continue;
             }
-            throw new QinfoException(
-                $kind,
-                $field,
-                $reason,
-                $status >= 256 ? ($status >> 8) - 1 : -1,
-                ($set & 1) !== 0 ? $expected : -1,
-                ($set & 2) !== 0 ? (int) $detail[0]->found : -1,
-                ($set & 4) !== 0 ? (int) $detail[0]->index : -1,
-                ($set & 8) !== 0 ? (float) $detail[0]->expected_value : NAN,
-                ($set & 16) !== 0 ? (float) $detail[0]->found_value : NAN,
-            );
+            throw $e;
         }
-        throw new QinfoException(ErrorKind::UnknownError, '', 'the buffer size did not settle');
+        if (!isset($r) || !$r['ok']) {
+            throw new QinfoException(ErrorKind::UnknownError, '', 'the buffer size did not settle');
+        }
+        // After doubling, find the smallest size that works, so that the result has no padding.
+        foreach ($short as $field => $low) {
+            $high = $sizes[$field];
+            while ($high - $low > 1) {
+                $sizes[$field] = intdiv($low + $high, 2);
+                $again = self::once($symbol, $f32, $slots, $sizes);
+                if ($again['ok']) {
+                    $high = $sizes[$field];
+                    $r = $again;
+                } else {
+                    $low = $sizes[$field];
+                }
+            }
+            $sizes[$field] = $high;
+        }
+
+        return $r['result'];
+    }
+
+    /**
+     * Make the buffers and call once.
+     *
+     * @param list<array{0: string, 1: string, 2?: mixed}> $slots
+     * @param array<string, int> $sizes
+     * @return array{ok: true, result: array{arrays: array<string, list<float>>, count: int}}|array{ok: false, error: QinfoException}
+     */
+    private static function once(string $symbol, bool $f32, array $slots, array $sizes): array
+    {
+        $ffi = self::ffi();
+        $real = $f32 ? 'float' : 'double';
+        $cplx = $f32 ? 'rm_qinfo_complex_f32' : 'rm_qinfo_complex';
+        $args = [];
+        $outs = [];
+        $count = null;
+        foreach ($slots as $slot) {
+            $value = $slot[2] ?? null;
+            switch ($slot[0]) {
+                case 'size':
+                case 'i32':
+                    $args[] = (int) $value;
+                    break;
+                case 'real':
+                    $args[] = (float) $value;
+                    break;
+                case 'cin':
+                    $list = array_values((array) $value);
+                    if (count($list) % 2 !== 0) {
+                        $text = 'a complex array holds re, im pairs, so its length must be even';
+                        throw new QinfoException(ErrorKind::InvalidInput, $slot[1], $text);
+                    }
+                    $buf = $ffi->new($cplx . '[' . max(1, intdiv(count($list), 2)) . ']');
+                    for ($i = 0; $i + 1 < count($list); $i += 2) {
+                        $buf[$i >> 1]->re = (float) $list[$i];
+                        $buf[$i >> 1]->im = (float) $list[$i + 1];
+                    }
+                    $args[] = $buf;
+                    $args[] = intdiv(count($list), 2);
+                    break;
+                case 'rin':
+                case 'r3in':
+                case 'i32in':
+                case 'sizein':
+                    $type = ['rin' => $real, 'r3in' => $real, 'i32in' => 'int32_t', 'sizein' => 'size_t'][$slot[0]];
+                    $list = array_values((array) $value);
+                    $buf = $ffi->new($type . '[' . max(1, count($list)) . ']');
+                    foreach ($list as $i => $x) {
+                        $buf[$i] = $type === $real ? (float) $x : (int) $x;
+                    }
+                    $args[] = $buf;
+                    if ($slot[0] !== 'r3in') {
+                        $args[] = count($list);
+                    }
+                    break;
+                case 'cout':
+                    $n = $sizes[$slot[1]];
+                    $outs[$slot[1]] = ['c', $buf = $ffi->new($cplx . '[' . max(1, $n) . ']'), $n];
+                    $args[] = $buf;
+                    $args[] = $n;
+                    break;
+                case 'rout':
+                    $n = $sizes[$slot[1]];
+                    $outs[$slot[1]] = ['r', $buf = $ffi->new($real . '[' . max(1, $n) . ']'), $n];
+                    $args[] = $buf;
+                    $args[] = $n;
+                    break;
+                case 'res':
+                    $n = (int) $value;
+                    $outs[$slot[1]] = ['r', $buf = $ffi->new($real . '[' . $n . ']'), $n];
+                    $args[] = $buf;
+                    break;
+                case 'cnt':
+                    $count = $ffi->new('size_t[1]');
+                    $args[] = $count;
+                    break;
+                default:
+                    throw new \LogicException('unknown slot ' . $slot[0]);
+            }
+        }
+        $detail = $ffi->new('rm_qinfo_error_detail[1]');
+        $args[] = $detail;
+        $status = $ffi->$symbol(...$args);
+        if ($status === 0) {
+            return ['ok' => true, 'result' => self::collect($outs, $count)];
+        }
+        $set = (int) $detail[0]->set;
+        $error = new QinfoException(
+            ErrorKind::ofStatus($status),
+            \FFI::string($detail[0]->field),
+            \FFI::string($detail[0]->reason),
+            $status >= 256 ? ($status >> 8) - 1 : -1,
+            ($set & 1) !== 0 ? (int) $detail[0]->expected : -1,
+            ($set & 2) !== 0 ? (int) $detail[0]->found : -1,
+            ($set & 4) !== 0 ? (int) $detail[0]->index : -1,
+            ($set & 8) !== 0 ? (float) $detail[0]->expected_value : NAN,
+            ($set & 16) !== 0 ? (float) $detail[0]->found_value : NAN,
+        );
+
+        return ['ok' => false, 'error' => $error];
     }
 
     /**
