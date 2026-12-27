@@ -588,10 +588,11 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   WHEEL="${WHEELS[0]}"
   python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmathqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
     || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmathqinfo/_lib/"
-  python3 -I -c 'import sys, zipfile
+  python3 -I -c 'import os, sys, zipfile
 z = zipfile.ZipFile(sys.argv[1])
-for name in sys.argv[2:]:
-    data = open(name, "rb").read()
+for path in sys.argv[2:]:
+    name = os.path.basename(path)
+    data = open(path, "rb").read()
     if not any(m.endswith(".dist-info/licenses/" + name) and z.read(m) == data for m in z.namelist()):
         sys.exit("wheel lacks " + name + " equal to the root file")' "$WHEEL" "$PWD/LICENSE-MIT" "$PWD/LICENSE-APACHE" "$PWD/NOTICE" \
   python3 -m venv --clear --system-site-packages target/wheel-venv
