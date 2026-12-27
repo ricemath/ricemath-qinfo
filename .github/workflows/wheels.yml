@@ -106,7 +106,8 @@ jobs:
             macOS) cp "target/release/lib${LIB_CAPI_FILE}.dylib" python/pyrmathqinfo/_lib/ ;;
             *) cp "target/release/${LIB_CAPI_FILE}.dll" python/pyrmathqinfo/_lib/ ;;
           esac
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cp NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
