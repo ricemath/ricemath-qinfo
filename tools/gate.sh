@@ -99,6 +99,17 @@ python3 -I tools/check_versions.py --self-test
 step "third-party notices: NOTICE holds the licence texts of the compiled crates (--check)"
 python3 -I tools/third_party_notices.py --check
 
+step "licence files: npm package and C archive carry NOTICE like the root"
+python3 -I - <<'NPM_C_NOTICE'
+import json
+from pathlib import Path
+
+package = json.loads(Path("wasm/js/package.json").read_text(encoding="utf-8"))
+assert "NOTICE" in package.get("files", []), "wasm/js/package.json files lacks NOTICE"
+assert "cp \"$root/$f\" \"$root/wasm/js/$f\"" in Path("wasm/build-npm.sh").read_text(encoding="utf-8")
+assert "NOTICE" in Path(".github/workflows/c-release.yml").read_text(encoding="utf-8")
+NPM_C_NOTICE
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'RELEASE_FILES'
 import json
@@ -577,6 +588,12 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   WHEEL="${WHEELS[0]}"
   python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmathqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
     || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmathqinfo/_lib/"
+  python3 -I -c 'import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for name in sys.argv[2:]:
+    data = open(name, "rb").read()
+    if not any(m.endswith(".dist-info/licenses/" + name) and z.read(m) == data for m in z.namelist()):
+        sys.exit("wheel lacks " + name + " equal to the root file")' "$WHEEL" LICENSE-MIT LICENSE-APACHE NOTICE \
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
   (
