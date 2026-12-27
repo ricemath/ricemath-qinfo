@@ -16,3 +16,4 @@
 - 2026-12-27T04:46:49Z launcher: no commit for 60 s; 907 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
 - 2026-12-27T04:47:50Z launcher: no commit for 60 s; 968 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
 - 2026-12-27T04:48:50Z launcher: no commit for 60 s; 1029 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
+- Gate GREEN (exit 0). Final: vulture finding addressed by moving position annotation into __init__. Stopping.
