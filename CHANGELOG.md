@@ -6,6 +6,8 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Fixed
 
+- R package: `r/src/Makevars` links the static C library (`libricemath_qinfo_capi.a`) instead of the shared one, so `library(ricemathqinfo)` still loads after the build folder of the C library is moved or deleted. A test in `r/tests/testthat/test-readme-examples.R` runs the examples of `r/README.md` in order.
+
 - Licence: the Perl distribution `perl/LICENSE` holds the full text of the Apache License 2.0 as well as the MIT licence, so the CPAN archive carries both (a test in `perl/t/21-dist.t` checks it).
 
 - The C shared library names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it where it is installed, not in the build folder of the machine that made it.
