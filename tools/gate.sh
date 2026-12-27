@@ -607,6 +607,10 @@ for name in sys.argv[2:]:
   )
 }
 
+step "Python: pyright --verifytypes: every public name of pyrmathqinfo has a complete type"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathqinfo --ignoreexternal
+
 step "Python: source package (keep.rs current, contents, install with no C library, free-threaded check)"
 python3 -I tools/gen_keep.py --check
 {
