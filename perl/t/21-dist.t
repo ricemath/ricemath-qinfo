@@ -28,14 +28,13 @@ my $source = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, '..' ) );
     open my $licence, '<', $licence_path or croak "open $licence_path: $!";
     my $licence_text = do { local $/ = undef; <$licence> };
     close $licence or croak "close $licence_path: $!";
-    like(
-        $licence_text,
-        qr/^TERMS[ ]AND[ ]CONDITIONS[ ]FOR[ ]USE,[ ]REPRODUCTION,[ ]AND[ ]DISTRIBUTION$/msx,
+    my @lines = split /\n/msx, $licence_text;
+    ok(
+        scalar( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines ),
         'LICENSE has the full Apache License 2.0 terms'
     );
-    like(
-        $licence_text,
-        qr/^Permission[ ]is[ ]hereby[ ]granted,[ ]free[ ]of[ ]charge/msx,
+    ok(
+        scalar( grep { index( $_, 'Permission is hereby granted, free of charge' ) == 0 } @lines ),
         'LICENSE has the full MIT licence'
     );
 }
