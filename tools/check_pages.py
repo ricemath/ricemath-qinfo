@@ -17,15 +17,15 @@ _LANGS = [
     ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"),
     ("Ada (under construction)", U + "ada"),
-    ("Kotlin (under construction)", U + "kotlin"),
+    ("Kotlin", B + "kotlin/README.md"),
     ("Fortran", B + "fortran/README.md"),
     ("COBOL", B + "cobol/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
+    ("PHP", B + "php/README.md"),
+    ("Swift", B + "swift/README.md"),
+    ("Visual Basic", B + "vb/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -54,6 +54,8 @@ MARK = "<!-- user-page -->"
 PLAIN = "**In plain words:**"
 NO_RELEASE = ("functions.md", "under-construction.md")
 STRICT_PAGES = ["java/README.md", "csharp/README.md"]
+PREP = "<!-- package: in preparation -->"
+PREP_PAGES = ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
 PAGES = [
     "README.md",
     "python/README.md",
@@ -64,6 +66,7 @@ PAGES = [
     "fortran/README.md",
     "cobol/README.md",
 ]
+PAGES += PREP_PAGES
 
 
 def norm(name: str) -> str:
@@ -139,6 +142,8 @@ def check_page(
     if MARK not in text:
         return []
     faults = []
+    if rel in PREP_PAGES and PREP not in text:
+        strict = True
     if LANGUAGES not in text:
         faults.append("Languages line missing or changed")
     if FOOTER not in text:
@@ -212,6 +217,10 @@ def self_test() -> None:
     assert check_page("a.md", gone, ref, names, strict=True)
     line = gone.replace("### x\n", "Not in this language: `kron`.\n### x\n")
     assert not check_page("a.md", line, ref, names, strict=True)
+    prep = bare.replace("x\n", f"{PREP}\nx\n", 1)
+    kot = "kotlin/README.md"
+    assert not check_page(kot, prep, ref, names)
+    assert check_page(kot, bare, ref, names)
     print("check_pages self-test ok")
 
 
