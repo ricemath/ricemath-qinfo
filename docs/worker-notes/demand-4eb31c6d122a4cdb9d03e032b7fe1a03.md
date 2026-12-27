@@ -5,3 +5,4 @@ This prevents release wheels from omitting the required licence texts.
 Focused workflow and archive checks pass; gate checker rejects missing staging and validation. Next I run the project gate and review its result.
 Gate stopped at lint standard: new Python lint findings include complexity, import order, and docstrings. I will fix those findings, rerun focused checks, then rerun the gate.
 Fixed Python lint findings and Ruff now passes on both changed checker files. Focused workflow self-test still rejects all 22 mutations; rerunning gate now.
+- 2026-12-27T14:33:37Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-4eb31c6d122a4cdb9d03e032b7fe1a03.md, python/LICENSE-APACHE, python/LICENSE-MIT, tools/check_wheels_workflow.py, tools/gate.sh, tools/python/check_wheel_licences.py, tools/python/stage_licences.sh.
