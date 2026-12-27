@@ -577,7 +577,7 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   find target/wheels -maxdepth 1 -name 'pyrmathqinfo-*.whl' -delete
   # The ctypes layer: the C library that the gate built above, in the package folder (git ignores it).
   cp target/release/libricemath_qinfo_capi.so python/pyrmathqinfo/_lib/
-  cp NOTICE python/NOTICE
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   # maturin reads python/pyproject.toml in its working folder (manifest-path: python/pyo3).
   (cd python && PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
     --target-dir ../target/maturin -o ../target/wheels) \
@@ -617,7 +617,7 @@ python3 -I tools/gen_keep.py --check
 {
   SDIST_OUT=target/sdist-out
   mkdir -p "$SDIST_OUT" && find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathqinfo-*.tar.gz' -delete
-  cp NOTICE python/NOTICE
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin sdist --out "../$SDIST_OUT" >/dev/null 2>&1) || fail "maturin could not build the source package"
   python3 -I - "$SDIST_OUT" <<'SDIST_CHECK'
 import pathlib, sys, tarfile
