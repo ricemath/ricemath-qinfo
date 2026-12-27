@@ -96,10 +96,9 @@ def array_kind(ctype: str, *, const: bool) -> str:
 
 def camel(name: str) -> str:
     """Return the PHP method name of a C name without the prefix."""
-    base = name.removeprefix(PREFIX)
-    f32 = base.endswith("_f32")
-    base = base.removesuffix("_f32")
-    parts = base.split("_")
+    full = name.removeprefix(PREFIX)
+    f32 = full.endswith("_f32")
+    parts = full.removesuffix("_f32").split("_")
     out = parts[0] + "".join(p.capitalize() for p in parts[1:])
     return out + ("F32" if f32 else "")
 
