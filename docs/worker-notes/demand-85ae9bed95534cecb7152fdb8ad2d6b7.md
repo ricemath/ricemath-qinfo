@@ -14,3 +14,4 @@ turn: added pyright gate step; running gate in bg to /tmp/gate-188349.log
 - 2026-12-27T04:26:52Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
 - 2026-12-27T04:27:53Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
 - 2026-12-27T04:28:53Z launcher: no commit for 60 s; 848 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
+- 2026-12-27T04:29:53Z launcher: no commit for 60 s; 908 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
