@@ -617,9 +617,8 @@ python3 -I tools/gen_keep.py --check
 {
   SDIST_OUT=target/sdist-out
   mkdir -p "$SDIST_OUT" && find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathqinfo-*.tar.gz' -delete
-  cp NOTICE python/NOTICE
   python3 -I -c 'from pathlib import Path
-for name in ("LICENSE-MIT", "LICENSE-APACHE"):
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     path = Path("python") / name
     if path.is_file() and path.read_bytes() == Path(name).read_bytes():
         path.unlink()'
