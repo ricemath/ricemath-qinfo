@@ -31,9 +31,11 @@ my $source = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, '..' ) );
     my @lines          = split /\n/msx, $licence_text;
     my $apache_heading = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
     ok( scalar( grep { $_ eq $apache_heading } @lines ),
-        'LICENSE has the full Apache License 2.0 terms' );
+        'LICENSE has the full Apache License 2.0 terms'
+    );
     ok( scalar( grep { index( $_, 'Permission is hereby granted, free of charge' ) == 0 } @lines ),
-        'LICENSE has the full MIT licence' );
+        'LICENSE has the full MIT licence'
+    );
 }
 my $temp = tempdir( 'qinfo-perl-dist-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
 
