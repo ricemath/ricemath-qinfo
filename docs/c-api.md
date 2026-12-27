@@ -38,6 +38,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_qinfo_capi -lm -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library records its short name (`libricemath_qinfo_capi.so`), not the build folder. A program finds it in the folder you give with `-L`, in `LD_LIBRARY_PATH`, or in a standard system folder once it is installed there.
+
 ## Quick start
 
 The first program reduces a Bell state to one qubit and prints the result. A Bell state is a state of two qubits that are fully linked. The reduced state of one qubit is the maximally mixed state, so the entropy is 1 bit.
