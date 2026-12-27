@@ -7,3 +7,4 @@
 - 2026-12-27T04:38:14Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
 - 2026-12-27T04:39:14Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
 - 2026-12-27T04:40:15Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-85ae9bed95534cecb7152fdb8ad2d6b7.md, python/pyrmathqinfo/_native.py, tools/gate.sh.
+- Gate took >500s in foreground; rerunning in background, log at /tmp/gate-188349.log.
