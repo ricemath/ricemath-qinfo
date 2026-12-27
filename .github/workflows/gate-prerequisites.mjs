@@ -248,50 +248,57 @@ test('release files reject malformed Zenodo JSON', () => {
   assert.match(result.stderr, /gate: ERROR: release files:/);
 });
 
-test('CI runs setup, prerequisite tests and gate on pushes and pull requests', () => {
+test('CI gate job runs in the shared image by its sha256 digest', () => {
   const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}\n/m);
+  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046\n/);
+  assert.doesNotMatch(workflow, /ricemath-gate:(?!\S*@sha256)/);
+  assert.match(workflow, /run: nice -n 10 tools\/gate\.sh\n?$/m);
   assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
   const result = workflowCheck(workflow);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-for (const failure of [undefined, 'rustup']) {
-  test(`CI setup ${failure ? 'stops on installation failure' : 'installs prerequisites before offline fetches'}`, () => {
-    const home = mkdtempSync(join(root, 'setup-'));
-    const bin = join(home, 'bin');
-    mkdirSync(bin);
-    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
-      executable(join(bin, tool), `printf '%s\\n' "${tool} $*"\n${tool === failure ? 'exit 7' : 'exit 0'}`);
-    }
-    const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
-      encoding: 'utf8', timeout: 5000, env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` },
-    });
-    assert.equal(result.error, undefined);
-    assert.equal(result.status, failure ? 7 : 0, result.stdout + result.stderr);
-    if (failure) {
-      assert.doesNotMatch(result.stdout, /cargo fetch/);
-      return;
-    }
-    for (const target of targets) assert.ok(result.stdout.includes(target), target);
-    assert.match(result.stdout, /sudo apt-get install -y .*libffi-platypus-perl.*libtest2-suite-perl.*wine64/);
-    assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 maturin==1\.9\.6 miss_hit==0\.9\.44/);
-    assert.match(result.stdout, /sudo npm install --global typescript@5\.9\.3/);
-    assert.match(result.stdout, /go install mvdan\.cc\/gofumpt@v0\.8\.0/);
-    assert.match(result.stdout, /go install golang\.org\/x\/tools\/cmd\/goimports@v0\.31\.0/);
-    assert.match(result.stdout, /go install honnef\.co\/go\/tools\/cmd\/staticcheck@v0\.8\.2/);
-    assert.match(result.stdout, /go install github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v2\.15\.0/);
-    assert.match(result.stdout, /npm install --prefix .*eslint@9 prettier@3 typescript-eslint@8 @types\/node@22/);
-    assert.match(result.stdout, /cargo fetch --locked\ncargo fetch --locked --manifest-path capi\/Cargo\.toml\ncargo fetch --locked --manifest-path python\/pyo3\/Cargo\.toml\n$/);
+test('CI checkout is a full clone and the workspace is a safe git directory', () => {
+  const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(workflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/);
+  assert.doesNotMatch(workflow, /fetch-depth: [1-9]/);
+});
+
+test('CI setup installs no tool, language or runtime', () => {
+  const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.doesNotMatch(workflow, /rustup|setup-node|setup-go|setup-python|dtolnay|apt-get|npm install|go install/);
+  const setup = setupText();
+  for (const pattern of [/\bapt(?:-get)?\b/, /\bsudo\b/, /\brustup\b/, /\bnpm (?:install|i)\b/, /\bpip3? install\b/, /\bgo install\b/, /\bgem install\b/, /\bcpanm?\b/, /\bcurl\b/, /\bwget\b/]) {
+    assert.doesNotMatch(setup, pattern);
+  }
+  const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
+    encoding: 'utf8', timeout: 5000, env: { PATH: '/nonexistent' },
   });
-}
+  assert.doesNotMatch(result.stderr, /not found|command not found/);
+});
+
+test('CI setup fetches the crates of each Cargo.lock offline-ready and stops on failure', () => {
+  const home = mkdtempSync(join(root, 'setup-'));
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  executable(join(bin, 'cargo'), `printf '%s\\n' "cargo $*"\nexit ${0}`);
+  const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
+    encoding: 'utf8', timeout: 5000, env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` },
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^cargo fetch --locked --manifest-path \S*Cargo\.toml$/m);
+  executable(join(bin, 'cargo'), 'exit 7');
+  const failed = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
+    encoding: 'utf8', timeout: 5000, env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` },
+  });
+  assert.equal(failed.status, 7, failed.stdout + failed.stderr);
+});
 
 const repositoryPackageList = () => {
   const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], { encoding: 'utf8', timeout: 30000 });
