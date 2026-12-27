@@ -21,6 +21,24 @@ my $make       = 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all('make is not installed') if !grep { -f $_ && -x $_ } @candidates;
 my $source = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, '..' ) );
+
+# The licence file of the distribution carries the full text of both licences.
+{
+    my $licence_path = File::Spec->catfile( $source, 'LICENSE' );
+    open my $licence, '<', $licence_path or croak "open $licence_path: $!";
+    my $licence_text = do { local $/ = undef; <$licence> };
+    close $licence or croak "close $licence_path: $!";
+    like(
+        $licence_text,
+        qr/^TERMS[ ]AND[ ]CONDITIONS[ ]FOR[ ]USE,[ ]REPRODUCTION,[ ]AND[ ]DISTRIBUTION$/msx,
+        'LICENSE has the full Apache License 2.0 terms'
+    );
+    like(
+        $licence_text,
+        qr/^Permission[ ]is[ ]hereby[ ]granted,[ ]free[ ]of[ ]charge/msx,
+        'LICENSE has the full MIT licence'
+    );
+}
 my $temp   = tempdir( 'qinfo-perl-dist-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
 
 # Copy distribution sources only, so a local make run cannot leak build products.
