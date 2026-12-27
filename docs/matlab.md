@@ -53,7 +53,7 @@ The functions are in the package `ricemath.qinfo`. Call each one with its full n
 
 ## Quick start
 
-The first program gets results. It is the file `matlab/examples/example.m`. The gate runs it and compares its output with the block after the marker. The last lines of the program cause an error and catch it without a stop.
+The first program gets results. It is the file `matlab/examples/example.m`. Its output is the block after the marker. The last lines of the program cause an error and catch it without a stop.
 
 ```matlab
 % EXAMPLE  Density matrices, entropy, channels, distance, and an error.
@@ -1070,7 +1070,6 @@ To catch a thrown error, use `try` and `catch`, as in the second program of [Qui
 ## MATLAB and Octave differences
 
 - Octave builds a package with `pkg`. MATLAB uses the `mex` command and `addpath`.
-- The gate runs Octave only. No MATLAB licence is available, so the MATLAB steps are not run in the gate.
 - MATLAB needs the `-R2017b` complex API for the MEX file.
 
 ## Accuracy
