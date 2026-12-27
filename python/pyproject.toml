@@ -10,6 +10,7 @@ description = "Calculate entropy, fidelity, entanglement and noise for small qua
 keywords = ["quantum", "quantum-information", "density-matrix", "entropy", "fidelity", "entanglement", "kraus", "qubit"]
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 readme = "README.md"
 dependencies = []
 classifiers = [

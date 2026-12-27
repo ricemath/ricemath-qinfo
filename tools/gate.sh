@@ -593,7 +593,7 @@ z = zipfile.ZipFile(sys.argv[1])
 for name in sys.argv[2:]:
     data = open(name, "rb").read()
     if not any(m.endswith(".dist-info/licenses/" + name) and z.read(m) == data for m in z.namelist()):
-        sys.exit("wheel lacks " + name + " equal to the root file")' "$WHEEL" LICENSE-MIT LICENSE-APACHE NOTICE \
+        sys.exit("wheel lacks " + name + " equal to the root file")' "$WHEEL" "$PWD/LICENSE-MIT" "$PWD/LICENSE-APACHE" "$PWD/NOTICE" \
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
   (
