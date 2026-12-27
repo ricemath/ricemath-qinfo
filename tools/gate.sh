@@ -577,7 +577,7 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   find target/wheels -maxdepth 1 -name 'pyrmathqinfo-*.whl' -delete
   # The ctypes layer: the C library that the gate built above, in the package folder (git ignores it).
   cp target/release/libricemath_qinfo_capi.so python/pyrmathqinfo/_lib/
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  bash tools/python/stage_licences.sh
   # maturin reads python/pyproject.toml in its working folder (manifest-path: python/pyo3).
   (cd python && PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
     --target-dir ../target/maturin -o ../target/wheels) \
@@ -595,6 +595,7 @@ for path in sys.argv[2:]:
     data = open(path, "rb").read()
     if not any(m.endswith(".dist-info/licenses/" + name) and z.read(m) == data for m in z.namelist()):
         sys.exit("wheel lacks " + name + " equal to the root file")' "$WHEEL" "$PWD/LICENSE-MIT" "$PWD/LICENSE-APACHE" "$PWD/NOTICE"
+  python3 -I tools/python/check_wheel_licences.py target/wheels
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
   (
