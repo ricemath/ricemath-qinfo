@@ -6,6 +6,8 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Fixed
 
+- The C shared library names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it where it is installed, not in the build folder of the machine that made it.
+
 - Licence: `NOTICE` holds the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`, checked by the gate). The wheel, the npm package and the C archive carry `NOTICE`. `libm` is listed as MIT only.
 
 - The replay tests read seeds as `u64`, so they run on 32-bit targets (armv7, i686). Sizes and dimensions convert to `usize` only where the function takes them.
