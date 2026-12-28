@@ -14,7 +14,7 @@ The package is `RiceMath.Qinfo`, version 0.2.0. It has the C library inside, so 
 dotnet add package RiceMath.Qinfo
 ```
 
-The package is not on nuget.org today. It is built and tested by `.github/workflows/nuget.yml` and by `csharp/pack.sh`, which packs the library and replays the fixtures against the package from a local folder. Upload is not part of this repository.
+The package is not on nuget.org today. It is built and tested by `.github/workflows/nuget.yml` and by `csharp/pack.sh`, which packs the library and runs the reference checks against the package from a local folder. Upload is not part of this repository.
 
 The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The loader finds that file with no setting. There is no library for `win-arm64`; on it, build the C library yourself and set `RICEMATH_QINFO_LIB`.
 
