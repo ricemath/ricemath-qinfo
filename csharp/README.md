@@ -8,15 +8,17 @@ The assembly `RiceMath.Qinfo` is the C# binding. It calls the C library of this 
 
 ## Install
 
-The package is `RiceMath.Qinfo`, version 0.1.2. It has the C library inside, so there is no library to install and no other package to add:
-
-When the package is on NuGet, this command installs it:
+The package is `RiceMath.Qinfo`, version 0.2.0. It has the C library inside, so there is no library to install and no other package to add. After a release is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.Qinfo
 ```
 
-Until then, build it from the source. Run these steps from the root of the repository:
+The package is not on nuget.org today. It is built and tested by `.github/workflows/nuget.yml` and by `csharp/pack.sh`, which packs the library and replays the fixtures against the package from a local folder. Upload is not part of this repository.
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The loader finds that file with no setting. There is no library for `win-arm64`; on it, build the C library yourself and set `RICEMATH_QINFO_LIB`.
+
+Until a release is on nuget.org, build from the source. Run these steps from the root of the repository:
 
 ```
 cargo build --release -p ricemath-qinfo-capi
@@ -24,14 +26,7 @@ dotnet build csharp/src/RiceMath.Qinfo.csproj -c Release
 dotnet add reference csharp/src/RiceMath.Qinfo.csproj
 ```
 
-Run `dotnet add reference` in the folder of your own project. Set the environment variable `RICEMATH_QINFO_LIB` to the full path of the C library file in `target/release/`.
-
-The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. There is no library for `win-arm64`, because the release workflows do not build that platform yet; on it, build the C library yourself and set `RICEMATH_QINFO_LIB`. The package is built and tested on real runners by `.github/workflows/nuget.yml`, and a `v*` tag publishes it from the environment `nuget` (secret `NUGET_API_KEY`). Until the first release is on nuget.org, build from the source:
-
-```
-cargo build --release -p ricemath-qinfo-capi
-dotnet build csharp/src/RiceMath.Qinfo.csproj -c Release
-```
+Run `dotnet add reference` in the folder of your own project. Set the environment variable `RICEMATH_QINFO_LIB` to the full path of the C library file in `target/release/`. To build the package, run `bash csharp/pack.sh`.
 
 With a source build, the assembly finds the native library in this order:
 
