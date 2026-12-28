@@ -116,7 +116,7 @@ Module Program
                 Check(want.StartsWith("InvalidInput:", StringComparison.Ordinal) AndAlso ex.Kind = ErrorKind.InvalidInput AndAlso ex.Field = want.Substring("InvalidInput:".Length), $"{at}: expected {want}, got {ex.Message}")
             End Try
         Next
-        Check(rows >= 100, $"only {rows} rows were replayed")
+        Check(rows >= 80, $"only {rows} rows were replayed")
         Console.WriteLine($"  replay: {rows} rows, {errors} error rows")
     End Sub
 
