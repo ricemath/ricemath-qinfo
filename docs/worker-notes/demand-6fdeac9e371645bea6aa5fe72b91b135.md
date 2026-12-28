@@ -6,3 +6,4 @@ t1: read kotlin pipeline + Java Core retry design; writing tools/gen_swift.py (p
 t2: generator + Core.swift written, building
 t3: tests written (Support, Replay x2, Coverage, Errors, Threads); next run swift test, then gate.sh, page
 t4: swift test green (10 tests, replay 505 rows x2). next: gate.sh, page, check_pages
+t5: gate.sh green (10 tests, example matches), check_pages, lints ok. Done.
