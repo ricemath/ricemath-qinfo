@@ -1,0 +1,2 @@
+rm_qinfo_error_kind	the exception carries the kind: use $e->kind
+rm_qinfo_error_kind_name	the enum ErrorKind has the names of the kinds
