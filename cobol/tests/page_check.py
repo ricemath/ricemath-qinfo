@@ -8,23 +8,13 @@ Lines are compared byte by byte, except that trailing spaces and the line end ar
 """
 import re
 import sys
+from pathlib import Path
 
 FLAGS = re.DOTALL | re.MULTILINE
 
 
-def read_bytes(path):
-    with open(path, "rb") as handle:
-        return handle.read()
-
-
-def write_text(path, text):
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
-
-
 def extract(page, cob_path, expected_path):
-    with open(page, encoding="utf-8") as handle:
-        text = handle.read()
+    text = Path(page).read_text(encoding="utf-8")
     prog = re.search(r"^```cobol\n(.*?)^```\n", text, FLAGS)
     if prog is None:
         sys.exit("page_check: the page has no cobol program block")
@@ -34,12 +24,12 @@ def extract(page, cob_path, expected_path):
     out = re.search(r"^```text\n(.*?)^```\n", text[marker:], FLAGS)
     if out is None:
         sys.exit("page_check: the page has no output block after the program")
-    write_text(cob_path, prog.group(1))
-    write_text(expected_path, out.group(1))
+    Path(cob_path).write_text(prog.group(1), encoding="utf-8")
+    Path(expected_path).write_text(out.group(1), encoding="utf-8")
 
 
 def lines(path):
-    data = read_bytes(path)
+    data = Path(path).read_bytes()
     if b"\0" in data:
         sys.exit(f"page_check: {path} has a NUL byte")
     return [line.rstrip(b" \r\n") for line in data.split(b"\n")]
