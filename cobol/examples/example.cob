@@ -33,6 +33,7 @@
                BY REFERENCE RM-QINFO-ERROR-DETAIL
                RETURNING STATUS-CODE
            END-CALL
+           INSPECT RM-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
            DISPLAY "status " STATUS-CODE " field "
                FUNCTION TRIM(RM-DETAIL-FIELD)
            STOP RUN.

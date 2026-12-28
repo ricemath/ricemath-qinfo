@@ -55,6 +55,7 @@ Copy the two files in `cobol/copy` (`RMQCONST.cpy`, `RMQSTRUCT.cpy`) into your p
                BY REFERENCE RM-QINFO-ERROR-DETAIL
                RETURNING STATUS-CODE
            END-CALL
+           INSPECT RM-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
            DISPLAY "status " STATUS-CODE " field "
                FUNCTION TRIM(RM-DETAIL-FIELD)
            STOP RUN.
@@ -73,7 +74,7 @@ Each function returns a status code. The code 0 means success. A code that is no
 
 The last argument of each function is an error detail record, or a null pointer when you do not want it. The record names the input at fault, the expected and found sizes, and a short reason.
 
-In COBOL, take the low byte of the status with `FUNCTION MOD(STATUS-CODE, 256)`. Pass `RM-QINFO-ERROR-DETAIL` (from `RMQSTRUCT.cpy`) by reference as the last argument to read `RM-DETAIL-FIELD` and `RM-DETAIL-REASON`. The example above shows a rejected input: the status is 513 and the field is `rho`.
+In COBOL, take the low byte of the status with `FUNCTION MOD(STATUS-CODE, 256)`. Pass `RM-QINFO-ERROR-DETAIL` (from `RMQSTRUCT.cpy`) by reference as the last argument to read `RM-DETAIL-FIELD` and `RM-DETAIL-REASON`. The example above shows a rejected input: the status is 513 and the field is `rho`. The texts of the error record end with NUL bytes (low-value bytes), so the example changes them to spaces before it displays the field, with `INSPECT RM-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE`, and `FUNCTION TRIM` removes the spaces at the end.
 
 ## Functions
 

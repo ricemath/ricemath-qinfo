@@ -16,6 +16,11 @@ cobc -x -free -I cobol/copy -o "$out/replay" cobol/tests/replay.cob -L"$lib" -lr
 "$out/replay" "$out/values.flat"
 cobc -x -free -I cobol/copy -o "$out/example" cobol/examples/example.cob -L"$lib" -lricemath_qinfo_capi -Q "-Wl,-rpath,$lib" -fstatic-call
 "$out/example" | tee "$out/example.actual"
+# The program of the page must compile, run, and print the output block of the page.
+python3 -I cobol/tests/page_check.py extract cobol/README.md "$out/page.cob" "$out/page.expected"
+cobc -x -fstatic-call -I cobol/copy -o "$out/page" "$out/page.cob" -L"$lib" -lricemath_qinfo_capi -Q "-Wl,-rpath,$lib"
+"$out/page" > "$out/page.actual"
+python3 -I cobol/tests/page_check.py compare "$out/page.expected" "$out/page.actual"
 for data in "$root"/tests/data/*.tsv; do
   name="$(basename "$data" .tsv)"
   case "$name" in *_f32) continue ;; esac

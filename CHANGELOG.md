@@ -10,6 +10,7 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Fixed
 
+- The COBOL page: its program changes the NUL bytes of the error texts to spaces before it displays them, and a test runs the page program and compares its output with the page.
 - R package: `r/src/Makevars` links the static C library (`libricemath_qinfo_capi.a`) instead of the shared one, so `library(ricemathqinfo)` still loads after the build folder of the C library is moved or deleted. A test in `r/tests/testthat/test-readme-examples.R` runs the examples of `r/README.md` in order.
 
 - Licence: the Perl distribution `perl/LICENSE` holds the full text of the Apache License 2.0 as well as the MIT licence, so the CPAN archive carries both (a test in `perl/t/21-dist.t` checks it).
