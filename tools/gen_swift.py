@@ -9,6 +9,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_kotlin import replace_between
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_qinfo.h"
 OUT = ROOT / "swift/Sources/RiceMathQinfo"
@@ -249,8 +252,12 @@ def render_function(func: Func, plain: str) -> list[str]:
         else:
             add_output(em, p, func)
     result_type, result = return_parts(em, func)
-    lines = [f"    /// {plain}", "    ///", f"    /// Calls `{func.cname}`."]
-    lines.append("    /// - Throws: ``QinfoError``.")
+    lines = [
+        f"    /// {plain}",
+        "    ///",
+        f"    /// Calls `{func.cname}`.",
+        "    /// - Throws: ``QinfoError``.",
+    ]
     lines.append(
         f"    public static func {func.name}({', '.join(em.inputs)}) throws -> {result_type} {{"
     )
@@ -384,14 +391,6 @@ def section_lines(funcs: list[Func], docs: dict[str, tuple[str, str]]) -> list[s
     return lines
 
 
-def replace_between(text: str, marks: tuple[str, str], body: list[str]) -> str:
-    """Return text with the lines between two marker lines replaced."""
-    start, end = marks
-    head, _, rest = text.partition(start)
-    _, _, tail = rest.partition(end)
-    return head + start + "\n\n" + "\n".join(body).rstrip("\n") + "\n\n" + end + tail
-
-
 def build() -> dict[Path, str]:
     """Return the text that each generated file must have."""
     header = HEADER.read_text()
@@ -410,18 +409,21 @@ def build() -> dict[Path, str]:
     }
 
 
+def differing(wanted: dict[Path, str]) -> list[str]:
+    """Return the names of the files that differ from the wanted text."""
+    return [
+        str(p.relative_to(ROOT)) for p, t in wanted.items() if not p.is_file() or p.read_text() != t
+    ]
+
+
 def main(argv: list[str]) -> int:
     """Write the files, or with --check compare them; return the exit code."""
     wanted = build()
     if "--check" in argv:
-        bad = [
-            str(p.relative_to(ROOT))
-            for p, t in wanted.items()
-            if not p.is_file() or p.read_text() != t
-        ]
+        bad = differing(wanted)
         for name in bad:
             sys.stderr.write(f"gen_swift: {name} differs from the generator output\n")
-        return 1 if bad else 0
+        return int(bool(bad))
     OUT.mkdir(parents=True, exist_ok=True)
     for path, text in wanted.items():
         path.write_text(text)
