@@ -6,7 +6,7 @@ import CRiceMathQinfo
 enum Core {
     private static let maxEntries = 1 << 26
     private static let maxTries = 40
-    private static let initialSize = 16
+    private static let initialSize = 0
 
     /// Make the C complex array of a list of re, im pairs.
     static func complexIn(_ list: [Double], _ field: String) throws -> [rm_qinfo_complex] {
@@ -76,7 +76,7 @@ enum Core {
             let hasExpected = detail.set & UInt32(RM_QINFO_DETAIL_EXPECTED) != 0
             if kind == .invalidInput, let at = names.firstIndex(of: field), sizes[at] < maxEntries,
                hasExpected && expected > sizes[at] || reason.contains("too short") {
-                sizes[at] = hasExpected && expected > sizes[at] ? expected : sizes[at] * 2
+                sizes[at] = hasExpected && expected > sizes[at] ? expected : max(sizes[at] * 2, 1)
                 continue
             }
             throw makeError(kind, status, detail, field, reason)

@@ -5,7 +5,7 @@ enum Repo {
     /// The root folder of the repository, found from the path of this file.
     static let root: URL = {
         var url = URL(fileURLWithPath: #filePath)
-        for _ in 0..<5 { url.deleteLastPathComponent() }
+        for _ in 0..<4 { url.deleteLastPathComponent() }
         return url
     }()
 

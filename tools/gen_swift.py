@@ -97,7 +97,8 @@ def parse_params(text: str) -> list[Param]:
         if name.endswith("_len") and found and found[-1].name == camel(name[:-4]):
             found[-1].has_len = True
             continue
-        found.append(Param(camel(name), ctype.removeprefix("const ").replace(" *", "*"), "*" in ctype))
+        plain = ctype.removeprefix("const ").replace(" *", "*")
+        found.append(Param(camel(name), plain, "*" in ctype))
     return found
 
 
