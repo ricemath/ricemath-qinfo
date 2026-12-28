@@ -5,3 +5,4 @@ Plan: model Swift package on kotlin (gen_kotlin.py, kotlin/gate.sh); write tools
 t1: read kotlin pipeline + Java Core retry design; writing tools/gen_swift.py (parses C header), Core.swift hand-written, tests, gate, page.
 t2: generator + Core.swift written, building
 t3: tests written (Support, Replay x2, Coverage, Errors, Threads); next run swift test, then gate.sh, page
+t4: swift test green (10 tests, replay 505 rows x2). next: gate.sh, page, check_pages
