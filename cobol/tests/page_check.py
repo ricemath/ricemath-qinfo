@@ -9,26 +9,39 @@ Lines are compared byte by byte, except that trailing spaces and the line end ar
 import re
 import sys
 
+FLAGS = re.DOTALL | re.MULTILINE
+
+
+def read_bytes(path):
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
 
 def extract(page, cob_path, expected_path):
-    text = open(page, encoding="utf-8").read()
-    prog = re.search(r"^```cobol\n(.*?)^```\n", text, re.S | re.M)
+    with open(page, encoding="utf-8") as handle:
+        text = handle.read()
+    prog = re.search(r"^```cobol\n(.*?)^```\n", text, FLAGS)
     if prog is None:
         sys.exit("page_check: the page has no cobol program block")
     marker = text.find("The program prints:")
     if marker < 0:
         sys.exit("page_check: the page has no 'The program prints:' line")
-    out = re.search(r"^```text\n(.*?)^```\n", text[marker:], re.S | re.M)
+    out = re.search(r"^```text\n(.*?)^```\n", text[marker:], FLAGS)
     if out is None:
         sys.exit("page_check: the page has no output block after the program")
-    open(cob_path, "w", encoding="utf-8").write(prog.group(1))
-    open(expected_path, "w", encoding="utf-8").write(out.group(1))
+    write_text(cob_path, prog.group(1))
+    write_text(expected_path, out.group(1))
 
 
 def lines(path):
-    data = open(path, "rb").read()
+    data = read_bytes(path)
     if b"\0" in data:
-        sys.exit("page_check: %s has a NUL byte" % path)
+        sys.exit(f"page_check: {path} has a NUL byte")
     return [line.rstrip(b" \r\n") for line in data.split(b"\n")]
 
 
@@ -40,10 +53,10 @@ def compare(expected_path, actual_path):
     while act and act[-1] == b"":
         act.pop()
     if exp != act:
-        sys.exit("page_check: output differs from the page\nexpected: %r\nactual:   %r" % (exp, act))
+        sys.exit(f"page_check: output differs from the page\nexpected: {exp!r}\nactual:   {act!r}")
     if not exp:
         sys.exit("page_check: the page output is empty")
-    print("page_check ok: %d lines" % len(exp))
+    print(f"page_check ok: {len(exp)} lines")
 
 
 if __name__ == "__main__":
