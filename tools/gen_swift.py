@@ -48,6 +48,13 @@ PARAM_DOC = {
     "which": "the part to transpose",
     "channel": "the named channel",
 }
+ERROR_KINDS = (
+    ("invalidInput", 1),
+    ("noValue", 2),
+    ("nullPointer", 3),
+    ("panic", 4),
+    ("unknownError", 5),
+)
 BITS_WORDS = ("entropy", "information", "log_negativity", "divergence")
 
 
@@ -144,7 +151,7 @@ class Emitter:
 
 def add_input(em: Emitter, p: Param) -> None:
     """Add one input parameter to the emitter."""
-    real, cx = em.real, em.cx
+    real = em.real
     if not p.pointer:
         if p.ctype == "int32_t":
             kind = ENUM_PARAMS.get(p.name, "Int32")
@@ -241,7 +248,8 @@ def render_function(func: Func, plain: str) -> list[str]:
         else:
             add_output(em, p, func)
     result_type, result = return_parts(em, func)
-    lines = [f"    /// {plain}", "    ///", f"    /// Calls `{func.cname}`.", "    /// - Throws: ``QinfoError``."]
+    lines = [f"    /// {plain}", "    ///", f"    /// Calls `{func.cname}`."]
+    lines.append("    /// - Throws: ``QinfoError``.")
     lines.append(
         f"    public static func {func.name}({', '.join(em.inputs)}) throws -> {result_type} {{"
     )
@@ -249,7 +257,7 @@ def render_function(func: Func, plain: str) -> list[str]:
     names = ", ".join(f'"{n}"' for n in em.names)
     lines.append(f"        try Core.retry([{names}]) {{ sizes, detail in")
     lines += [f"            {line}" for line in em.closure]
-    lines.append(f"            return {func.cname}({', '.join(em.args + ['detail'])})")
+    lines.append(f"            return {func.cname}({', '.join([*em.args, 'detail'])})")
     lines += ["        }", f"        return {result}", "    }", ""]
     return lines
 
@@ -278,10 +286,10 @@ def render_wrapper(funcs: list[Func], plain: dict[str, str]) -> str:
 
 def render_types(enums: dict[str, list[tuple[str, int]]]) -> str:
     """Return the text of Types.swift."""
-    lines = [BANNER, "", "import CRiceMathQinfo", ""]
-    kinds = [("invalidInput", 1), ("noValue", 2), ("nullPointer", 3), ("panic", 4), ("unknownError", 5)]
-    lines += ["/// The kind of an error of the library.", "public enum ErrorKind: Int32, Sendable {"]
-    lines += [f"    case {n} = {v}" for n, v in kinds] + ["}", ""]
+    lines = [BANNER, ""]
+    lines += ["/// The kind of an error of the library."]
+    lines += ["public enum ErrorKind: Int32, Sendable {"]
+    lines += [f"    case {n} = {v}" for n, v in ERROR_KINDS] + ["}", ""]
     for name, cases in enums.items():
         lines += [f"/// {ENUM_DOC[name]}", f"public enum {name}: Int32, Sendable, CaseIterable {{"]
         lines += [f"    case {n} = {v}" for n, v in cases] + ["}", ""]
