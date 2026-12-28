@@ -84,7 +84,7 @@ Module Program
             Dim a As Double() = Nums(c(4))
             Dim want As String = c(5)
             Dim o As Double() = Nums(c(6))
-            Dim bound As Double = Number(c(8)) * eps * Number(c(7))
+            Dim bound As Double = If(want = "-", Number(c(8)) * eps * Number(c(7)), 0.0)
             Try
                 Dim y As Double()
                 Select Case name
