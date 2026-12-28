@@ -94,10 +94,10 @@ def parse_params(text: str) -> list[Param]:
     for item in (p.strip() for p in text.split(",")):
         ctype, _, name = item.replace("*", "* ").rpartition(" ")
         ctype = ctype.strip()
-        if name.endswith("_len") and found and found[-1].name == name[:-4]:
+        if name.endswith("_len") and found and found[-1].name == camel(name[:-4]):
             found[-1].has_len = True
             continue
-        found.append(Param(name, ctype.removeprefix("const ").replace(" *", "*"), "*" in ctype))
+        found.append(Param(camel(name), ctype.removeprefix("const ").replace(" *", "*"), "*" in ctype))
     return found
 
 

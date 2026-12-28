@@ -841,7 +841,7 @@ public enum Qinfo {
     ///
     /// Calls `rm_qinfo_ptm_from_kraus`.
     /// - Throws: ``QinfoError``.
-    public static func ptmFromKraus(n_qubits: Int, kraus: [Double]) throws -> [Double] {
+    public static func ptmFromKraus(nQubits: Int, kraus: [Double]) throws -> [Double] {
         let krausC = try Core.complexIn(kraus, "kraus")
         var out = [Double]()
         try Core.retry(["out", "work"]) { sizes, detail in
@@ -849,7 +849,7 @@ public enum Qinfo {
             let outN = sizes[0]
             var work = [rm_qinfo_complex](repeating: rm_qinfo_complex(), count: sizes[1])
             let workN = sizes[1]
-            return rm_qinfo_ptm_from_kraus(n_qubits, krausC, krausC.count, &out, outN, &work, workN, detail)
+            return rm_qinfo_ptm_from_kraus(nQubits, krausC, krausC.count, &out, outN, &work, workN, detail)
         }
         return out
     }
@@ -858,7 +858,7 @@ public enum Qinfo {
     ///
     /// Calls `rm_qinfo_ptm_from_kraus_f32`.
     /// - Throws: ``QinfoError``.
-    public static func ptmFromKraus(n_qubits: Int, kraus: [Float]) throws -> [Float] {
+    public static func ptmFromKraus(nQubits: Int, kraus: [Float]) throws -> [Float] {
         let krausC = try Core.complexIn(kraus, "kraus")
         var out = [Float]()
         try Core.retry(["out", "work"]) { sizes, detail in
@@ -866,7 +866,7 @@ public enum Qinfo {
             let outN = sizes[0]
             var work = [rm_qinfo_complex_f32](repeating: rm_qinfo_complex_f32(), count: sizes[1])
             let workN = sizes[1]
-            return rm_qinfo_ptm_from_kraus_f32(n_qubits, krausC, krausC.count, &out, outN, &work, workN, detail)
+            return rm_qinfo_ptm_from_kraus_f32(nQubits, krausC, krausC.count, &out, outN, &work, workN, detail)
         }
         return out
     }

@@ -48,7 +48,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `Qinfo.depolarize` | `d: Int` size of the matrix (d by d), a count; `p: Double` probability, 0 to 1, no unit; `rho: [Double]` density matrix, 2*d*d numbers (re, im pairs, row by row) (the `Float` form takes `Float` in place of `Double`) | `[Double]`, no unit |
 | `Qinfo.choiFromKraus` | `d: Int` size of the matrix (d by d), a count; `kraus: [Double]` Kraus operators, one after the other (re, im pairs) (the `Float` form takes `Float` in place of `Double`) | `[Double]`, no unit |
 | `Qinfo.superoperatorFromKraus` | `d: Int` size of the matrix (d by d), a count; `kraus: [Double]` Kraus operators, one after the other (re, im pairs) (the `Float` form takes `Float` in place of `Double`) | `[Double]`, no unit |
-| `Qinfo.ptmFromKraus` | `n_qubits: Int` numbers, no unit; `kraus: [Double]` Kraus operators, one after the other (re, im pairs) (the `Float` form takes `Float` in place of `Double`) | `[Double]`, no unit |
+| `Qinfo.ptmFromKraus` | `nQubits: Int` numbers, no unit; `kraus: [Double]` Kraus operators, one after the other (re, im pairs) (the `Float` form takes `Float` in place of `Double`) | `[Double]`, no unit |
 | `Qinfo.krausFromChoi` | `d: Int` size of the matrix (d by d), a count; `choi: [Double]` Choi matrix (re, im pairs) (the `Float` form takes `Float` in place of `Double`) | `Counted<Double>`, no unit |
 | `Qinfo.haarState` | `d: Int` size of the matrix (d by d), a count; `normals: [Double]` random normal numbers, no unit (the `Float` form takes `Float` in place of `Double`) | `[Double]`, no unit |
 | `Qinfo.haarUnitary` | `d: Int` size of the matrix (d by d), a count; `normals: [Double]` random normal numbers, no unit (the `Float` form takes `Float` in place of `Double`) | `[Double]`, no unit |
@@ -340,7 +340,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Turns the Kraus operators of a channel on qubits into a table of real numbers, the Pauli transfer matrix. You need it to see what a channel does to X, Y and Z.
 
-**Call:** `Qinfo.ptmFromKraus(n_qubits: Int, kraus: [Double]) throws -> [Double]`
+**Call:** `Qinfo.ptmFromKraus(nQubits: Int, kraus: [Double]) throws -> [Double]`
 
 ### kraus_from_choi
 
