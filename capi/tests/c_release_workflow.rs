@@ -138,3 +138,45 @@ fn docs_table_has_normal_archive_first() {
     assert!(a.is_some() && b.is_some() && a < b);
     assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
 }
+
+/// Names of the `LIB_...` variables that the workflow reads (`$LIB_X`, `${LIB_X}`,
+/// `$env:LIB_X`) and that the `env:` block at the top of the file does not define.
+fn undefined_lib_names(w: &str) -> Vec<String> {
+    let (head, _) = w.split_once("\nconcurrency:").unwrap_or((w, ""));
+    let env_block = head.split_once("\nenv:\n").map(|x| x.1).unwrap_or("");
+    // Each definition is one line `  LIB_NAME: value` at the two-space indent of the block.
+    let defined: Vec<&str> = env_block
+        .lines()
+        .filter_map(|l| l.strip_prefix("  "))
+        .filter(|l| l.starts_with("LIB_"))
+        .filter_map(|l| l.split(':').next())
+        .collect();
+    let mut missing = Vec::new();
+    let mut rest = w;
+    while let Some(i) = rest.find("LIB_") {
+        let before = &rest[..i];
+        let used = before.ends_with('$') || before.ends_with('{') || before.ends_with("env:");
+        let name: String = rest[i..]
+            .chars()
+            .take_while(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == '_')
+            .collect();
+        if used && !defined.contains(&name.as_str()) && !missing.contains(&name) {
+            missing.push(name.clone());
+        }
+        rest = &rest[i + name.len()..];
+    }
+    missing
+}
+
+#[test]
+fn every_lib_name_used_is_defined() {
+    let w = read(".github/workflows/c-release.yml");
+    assert_eq!(undefined_lib_names(&w), Vec::<String>::new());
+}
+
+#[test]
+fn lib_check_fails_when_a_name_is_not_defined() {
+    let w = read(".github/workflows/c-release.yml")
+        .replace("  LIB_WASM_PACKAGE: ricemath-qinfo-wasm\n", "");
+    assert_eq!(undefined_lib_names(&w), vec!["LIB_WASM_PACKAGE".to_string()]);
+}
