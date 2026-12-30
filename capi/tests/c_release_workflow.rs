@@ -143,7 +143,7 @@ fn docs_table_has_normal_archive_first() {
 /// `$env:LIB_X`) and that the `env:` block at the top of the file does not define.
 fn undefined_lib_names(w: &str) -> Vec<String> {
     let (head, _) = w.split_once("\nconcurrency:").unwrap_or((w, ""));
-    let env_block = head.split_once("\nenv:\n").map(|x| x.1).unwrap_or("");
+    let env_block = head.split_once("\nenv:\n").map_or("", |x| x.1);
     // Each definition is one line `  LIB_NAME: value` at the two-space indent of the block.
     let defined: Vec<&str> = env_block
         .lines()
