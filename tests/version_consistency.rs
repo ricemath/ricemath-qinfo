@@ -3,7 +3,18 @@
 use std::fs;
 
 fn read(path: &str) -> String {
-    fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default()
+    let root = env!("CARGO_MANIFEST_DIR");
+    // A joined file (CHANGELOG.md) is not in git: its text comes from `tools/parts.py --show`.
+    let (stem, ext) = path.rsplit_once('.').unwrap_or((path, ""));
+    if std::path::Path::new(&format!("{root}/{stem}.d/_frame.{ext}")).is_file() {
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", path])
+            .current_dir(root)
+            .output()
+            .expect("python3 runs");
+        return String::from_utf8_lossy(&out.stdout).into_owned();
+    }
+    fs::read_to_string(format!("{root}/{path}")).unwrap_or_default()
 }
 
 /// The value after `key` on the first line that starts with `key`, without quotes and tags.
