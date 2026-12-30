@@ -69,7 +69,9 @@ fn lib_names(text: &str) -> Vec<String> {
         let start_ok = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_');
         if start_ok && text[i..].starts_with("LIB_") {
             let mut j = i + 4;
-            while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit() || bytes[j] == b'_') {
+            while j < bytes.len()
+                && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit() || bytes[j] == b'_')
+            {
                 j += 1;
             }
             out.push(text[i..j].to_string());
@@ -87,7 +89,8 @@ fn undefined_libs(text: &str) -> Vec<String> {
     for name in lib_names(text) {
         let defined = text.lines().any(|l| {
             let t = l.trim_start();
-            t.strip_prefix(name.as_str()).is_some_and(|r| r.starts_with(':'))
+            t.strip_prefix(name.as_str())
+                .is_some_and(|r| r.starts_with(':'))
         });
         if !defined && !bad.contains(&name) {
             bad.push(name);
@@ -104,7 +107,10 @@ fn calls(line: &str, tool: &str) -> bool {
     }
     let t = t.trim_start_matches("run:").trim_start_matches('|').trim();
     let first = t.split_whitespace().next().unwrap_or("");
-    first == tool || t.contains(&format!(" {tool} ")) || t.contains(&format!("&& {tool} ")) || t.contains(&format!("; {tool} "))
+    first == tool
+        || t.contains(&format!(" {tool} "))
+        || t.contains(&format!("&& {tool} "))
+        || t.contains(&format!("; {tool} "))
 }
 
 /// Calls of `pytest` as a module or a command (not the word in `pip install`).
@@ -134,14 +140,22 @@ fn job_problems(name: &str, job: &str) -> Vec<String> {
         }
     }
     if job.contains("cpanm --") || lines.iter().any(|l| calls(l, "cpanm")) {
-        let env = job.lines().any(|l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
+        let env = job
+            .lines()
+            .any(|l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
         if !env {
-            out.push(format!("job `{name}` calls cpanm but PERL5LIB is not in GITHUB_ENV"));
+            out.push(format!(
+                "job `{name}` calls cpanm but PERL5LIB is not in GITHUB_ENV"
+            ));
         }
     }
-    let java = lines.iter().any(|l| calls(l, "javac") || calls(l, "java") || calls(l, "mvn"));
+    let java = lines
+        .iter()
+        .any(|l| calls(l, "javac") || calls(l, "java") || calls(l, "mvn"));
     if java && !job.contains("actions/setup-java@") {
-        out.push(format!("job `{name}` uses java, javac or mvn with no setup-java step"));
+        out.push(format!(
+            "job `{name}` uses java, javac or mvn with no setup-java step"
+        ));
     }
     out
 }
@@ -172,15 +186,26 @@ fn every_job_installs_what_it_calls() {
 #[test]
 fn java_jobs_use_only_the_setup_java_home() {
     let Some(all) = workflows() else { return };
-    let text = &all.iter().find(|(n, _)| n == "maven.yml").expect("maven.yml").1;
-    assert!(!text.contains("JAVA_HOME_"), "maven.yml names a runner JDK variable");
+    let text = &all
+        .iter()
+        .find(|(n, _)| n == "maven.yml")
+        .expect("maven.yml")
+        .1;
+    assert!(
+        !text.contains("JAVA_HOME_"),
+        "maven.yml names a runner JDK variable"
+    );
     assert!(text.contains("java-version: '25'") && text.contains("distribution: temurin"));
 }
 
 #[test]
 fn c_release_makes_target_before_cpu_level() {
     let Some(all) = workflows() else { return };
-    let text = &all.iter().find(|(n, _)| n == "c-release.yml").expect("c-release.yml").1;
+    let text = &all
+        .iter()
+        .find(|(n, _)| n == "c-release.yml")
+        .expect("c-release.yml")
+        .1;
     let mk = text.find("mkdir -p target\n").expect("mkdir -p target");
     let rc = text.find("-o target/cpu-level").expect("cpu-level build");
     assert!(mk < rc);
