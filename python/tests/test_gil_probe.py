@@ -15,8 +15,12 @@ def same(pair: tuple[bool, bool]) -> bool:
 
 def probe() -> tuple[bool, bool]:
     """Run the probe in a fresh process."""
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-I", str(PROBE)], capture_output=True, text=True, check=True
+    done = subprocess.run(
+        ["/usr/bin/env", sys.executable, "gil_probe.py"],
+        cwd=PROBE.parent,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     before, after = (word == "True" for word in done.stdout.split())
     return before, after
