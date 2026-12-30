@@ -4,12 +4,11 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
-- A review with `SKYBUILD_REVIEW_BASE` runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); the merge gate runs every step.
-
 ## 0.2.0
 
 ### Added
 
+- A review with `SKYBUILD_REVIEW_BASE` runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); the merge gate runs every step.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
 
 ### Changed
