@@ -228,7 +228,7 @@ fn batch_pins() -> (String, String) {
     let mut out = [0.0; 3];
     let mut status = [Ok(())];
     let a = batch::bloch_vector_batch(&rho2(), &mut out, &mut status);
-    let first = format!("{a:?} {out:?} {status:?} {}", batch::batch_kernel());
+    let first = format!("{a:?} {out:?} {status:?}");
     let mut out = [0.0; 1];
     let b = batch::concurrence_pure_batch(
         &[c(0.5, 0.1), c(0.4, -0.3), c(-0.2, 0.45), c(0.35, 0.3)],

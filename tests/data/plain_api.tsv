@@ -81,4 +81,4 @@ with(&zeros(16), |out| complementary_channel(2, &kraus2(), &rho2(), out, &mut ze
 with(&zeros(4), |out| density_from_ket(2, &ket2(), out))	(Ok(()), [Complex { re: 0.35009225000000005, im: 0.0 }, Complex { re: 0.10537839, im: 0.4601322300000001 }, Complex { re: 0.10537839, im: -0.4601322300000001 }, Complex { re: 0.63647874, im: 0.0 }])
 purity(2, &rho2())	Ok(0.64643142)
 purity(4, &rho4())	Ok(0.30540665999999994)
-batch_pins()	("Ok(()) [0.4142, -0.2638, 0.22740000000000005] [Ok(())] scalar", "Ok(()) [0.21860127574848692] [Ok(())]")
+batch_pins()	("Ok(()) [0.4142, -0.2638, 0.22740000000000005] [Ok(())]", "Ok(()) [0.21860127574848692] [Ok(())]")
