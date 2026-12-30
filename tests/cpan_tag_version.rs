@@ -74,12 +74,12 @@ fn verify_step_accepts_matching_tags_and_rejects_other_versions() {
         .arg("-c")
         .arg("true")
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
+        .is_ok_and(|s| s.success());
     if !has_bash {
-        if std::env::var("RICEMATH_REPO_TESTS").as_deref() == Ok("1") {
-            panic!("bash is required when RICEMATH_REPO_TESTS=1");
-        }
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "bash is required when RICEMATH_REPO_TESTS=1"
+        );
         eprintln!("SKIP: bash is missing; cpan tag version test not run");
         return;
     }
