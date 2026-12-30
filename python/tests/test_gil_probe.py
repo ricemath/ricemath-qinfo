@@ -5,8 +5,6 @@ import sys
 import sysconfig
 from pathlib import Path
 
-PROBE = Path(__file__).with_name("gil_probe.py")
-
 
 def same(pair: tuple[bool, bool]) -> bool:
     """Return True when the import did not change the lock."""
@@ -16,8 +14,8 @@ def same(pair: tuple[bool, bool]) -> bool:
 def probe() -> tuple[bool, bool]:
     """Run the probe in a fresh process."""
     done = subprocess.run(
-        ["/usr/bin/env", sys.executable, "gil_probe.py"],
-        cwd=PROBE.parent,
+        ["/usr/bin/env", sys.executable, "python/tests/gil_probe.py"],
+        cwd=Path(__file__).resolve().parents[2],
         capture_output=True,
         text=True,
         check=True,
