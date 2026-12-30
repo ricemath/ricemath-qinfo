@@ -5,9 +5,12 @@
   "description": "Quantum information math for f32 and f64: Hermitian eigen decomposition, density matrices, partial trace and transpose, entropies, fidelity and trace distance, concurrence and negativity, Pauli and Bloch helpers, qubit channels and channel representations, Haar random states.",
   "creators": [
     {
-      "name": "Rice, Kevin J."
+      "name": "Rice, Kevin J.",
+      "orcid": ""
     }
   ],
   "license": "MIT OR Apache-2.0",
-  "keywords": ["quantum", "density-matrix", "entropy", "fidelity", "no-std"]
+  "keywords": ["quantum", "density-matrix", "entropy", "fidelity", "no-std"],
+  "doi": "",
+  "publication_date": ""
 }
