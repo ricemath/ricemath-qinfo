@@ -58,6 +58,7 @@ fn given_package_files_when_versions_read_then_all_equal_the_crate_version() {
             after("matlab/pkg/DESCRIPTION", "Version:"),
         ),
         ("r/DESCRIPTION", after("r/DESCRIPTION", "Version:")),
+        ("fortran/fpm.toml", after("fortran/fpm.toml", "version =")),
         (
             "perl Qinfo.pm",
             after("perl/lib/Math/RiceMath/Qinfo.pm", "our $VERSION   ="),
@@ -128,4 +129,53 @@ fn given_changelog_when_read_then_it_has_the_section_0_2_0_with_breaking_changes
     let text = read("CHANGELOG.md");
     assert!(text.contains("\n## 0.2.0\n"));
     assert!(text.contains("### Breaking changes"));
+}
+
+#[test]
+fn given_changelog_when_read_then_unreleased_is_empty_and_its_lines_are_in_0_2_0() {
+    let text = read("CHANGELOG.md");
+    let (_, after_unreleased) = text.split_once("\n## Unreleased\n").unwrap_or_default();
+    let (unreleased, rest) = after_unreleased.split_once("\n## ").unwrap_or_default();
+    assert!(
+        unreleased.trim().is_empty(),
+        "Unreleased has lines: {unreleased:?}"
+    );
+    let (release, _) = rest.split_once("\n## ").unwrap_or_default();
+    assert!(release.starts_with("0.2.0\n"));
+    for line in [
+        "- Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation",
+        "- The COBOL page: its program changes the NUL bytes",
+        "- R package: `r/src/Makevars` links the static C library",
+        "- Licence: the Perl distribution `perl/LICENSE` holds the full text",
+        "- The C shared library names itself",
+        "- Licence: `NOTICE` holds the licence texts",
+        "- The replay tests read seeds as `u64`",
+        "- CI: the `gate` workflow runs on pushes",
+        "- Tests: the replay helpers read every integer",
+        "- Tests: the gate and the platform run test the unpacked crate package",
+    ] {
+        assert!(release.contains(line), "0.2.0 lacks: {line}");
+    }
+}
+
+#[test]
+fn given_cpan_workflow_when_read_then_each_job_installs_cpanm_before_its_first_call() {
+    let text = read(".github/workflows/cpan.yml");
+    let mut calling_jobs = 0;
+    for job in text.split("runs-on:").skip(1) {
+        let Some(call) = job.find("cpanm --notest") else {
+            continue;
+        };
+        calling_jobs += 1;
+        let install = job.find("name: Install cpanm");
+        assert!(
+            install.is_some(),
+            "a job calls cpanm but has no Install cpanm step"
+        );
+        assert!(
+            install < Some(call),
+            "cpanm is called before its install step"
+        );
+    }
+    assert_eq!(calling_jobs, 2);
 }
