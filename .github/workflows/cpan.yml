@@ -68,6 +68,7 @@ jobs:
           test -n "$tarball"
           dist_version=${tarball##*Math-RiceMath-Qinfo-}
           dist_version=${dist_version%.tar.gz}
+          dist_version=${dist_version#v}
           if [ "$version" != "$dist_version" ]; then
             echo "tag version '$version' differs from distribution version '$dist_version'" >&2
             exit 1
