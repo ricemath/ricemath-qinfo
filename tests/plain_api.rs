@@ -4,9 +4,7 @@
 
 use core::fmt::Debug;
 use ricemath_qinfo::*;
-use ricemath_qinfo::{
-    batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*,
-};
+use ricemath_qinfo::{batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*};
 use ricemath_qinfo::{entropy::*, ppt::*, represent::*};
 use std::collections::BTreeMap;
 

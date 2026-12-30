@@ -1,10 +1,8 @@
 //! Property tests with a fixed seed: laws, symmetry and round trips. A failure gives the seed case.
 
 use ricemath_qinfo::*;
-use ricemath_qinfo::{
-    batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*,
-};
-use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
+use ricemath_qinfo::{batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*};
+use ricemath_qinfo::{entropy::*, ppt::*, represent::*};
 
 type C = Complex<f64>;
 
@@ -150,7 +148,7 @@ fn bloch_gell_mann_and_pauli_agree() {
 fn channels_keep_the_trace_and_do_not_raise_the_purity() {
     law(19, limits_mixed::<9>(), |x| {
         let rho = mixed(&x);
-        let p = (x[0] + 1.0) / 2.0;
+        let p = f64::midpoint(x[0], 1.0);
         let mut out = zeros(4);
         depolarize(2, p, &rho, &mut out).unwrap();
         near("trace", (out[0] + out[3]).re, 1.0, DIRECT);
