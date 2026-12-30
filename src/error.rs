@@ -106,6 +106,33 @@ pub(crate) fn check_hermitian<T: Float>(
 }
 
 /// Checks that an output or work slice has at least `need` entries.
+/// A result that overflowed to infinity or NaN is an error of the named input, never a value.
+pub(crate) fn finite_result<T: Float>(name: &'static str, x: T) -> Result<T, Error> {
+    if x.is_finite() {
+        Ok(x)
+    } else {
+        Err(invalid(name, "is too large: the result overflows"))
+    }
+}
+
+/// The first `n` entries written to an output are finite; an overflow is an error of the named input.
+pub(crate) fn finite_out<T: Float>(name: &'static str, out: &[Complex<T>], n: usize) -> Result<(), Error> {
+    if out.iter().take(n).all(|z| z.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid(name, "is too large: the result overflows"))
+    }
+}
+
+/// The same for an output of real numbers.
+pub(crate) fn finite_out_real<T: Float>(name: &'static str, out: &[T], n: usize) -> Result<(), Error> {
+    if out.iter().take(n).all(|x| x.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid(name, "is too large: the result overflows"))
+    }
+}
+
 pub(crate) fn check_room(name: &'static str, len: usize, need: usize) -> Result<(), Error> {
     if len >= need {
         Ok(())

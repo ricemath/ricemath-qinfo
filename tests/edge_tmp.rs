@@ -112,14 +112,18 @@ fn rho4(a: f64, b: f64, d: f64, x: f64) -> [C; 16] {
     m
 }
 
-fn kraus2(px: f64, py: f64) -> Vec<C> {
+/// The Kraus operators of a Pauli channel; `p` and `q` scale two entries, so 1.0 and 1.0 give the good input.
+fn kraus2(p: f64, q: f64) -> Vec<C> {
     let mut out = zeros(16);
-    pauli_channel_kraus(px, py, 0.03, &mut out).map(|_| out).unwrap_or_default()
+    pauli_channel_kraus(0.01, 0.02, 0.03, &mut out).unwrap();
+    out[0] = out[0].scale(p);
+    out[5] = out[5].scale(q);
+    out
 }
 
 fn choi(p: f64) -> Vec<C> {
     let mut out = zeros(16);
-    let _ = choi_from_kraus(2, &kraus2(p, 0.02), &mut out);
+    choi_from_kraus(2, &kraus2(p, 1.0), &mut out).unwrap();
     out
 }
 
@@ -172,21 +176,21 @@ fn channels() {
             let mut out = zeros(16);
             qubit_channel_kraus(QubitChannel::AmplitudeDamping, p, &mut out).map(|n| (n, out))
         };
-        apply_kraus(p = 0.01, q = 0.6, r = 0.2, s = 0.1) => {
+        apply_kraus(p = 1.0, q = 0.6, r = 0.2, s = 0.1) => {
             let mut out = zeros(4);
-            apply_kraus(2, &kraus2(p, 0.02), &rho2(q, r, s, 0.4), &mut out, &mut zeros(64)).map(|()| out)
+            apply_kraus(2, &kraus2(p, 1.0), &rho2(q, r, s, 0.4), &mut out, &mut zeros(64)).map(|()| out)
         };
         depolarize(p = 0.2, q = 0.6, r = 0.2, s = 0.1) => {
             let mut out = zeros(4);
             depolarize(2, p, &rho2(q, r, s, 0.4), &mut out).map(|()| out)
         };
-        process_fidelity(p = 0.01, q = 0.4, r = 0.1) => {
+        process_fidelity(p = 1.0, q = 0.4, r = 0.1) => {
             let target = [c(q, 0.0), c(r, 0.0), c(-r, 0.0), c(q, 0.0)];
-            process_fidelity(2, &kraus2(p, 0.02), &target)
+            process_fidelity(2, &kraus2(p, 1.0), &target)
         };
-        average_gate_fidelity(p = 0.01, q = 0.4, r = 0.1) => {
+        average_gate_fidelity(p = 1.0, q = 0.4, r = 0.1) => {
             let target = [c(q, 0.0), c(r, 0.0), c(-r, 0.0), c(q, 0.0)];
-            average_gate_fidelity(2, &kraus2(p, 0.02), &target)
+            average_gate_fidelity(2, &kraus2(p, 1.0), &target)
         };
     }
 }
@@ -303,58 +307,62 @@ fn transposes_and_representations() {
         };
         ccnr_norm(a = 0.4, b = 0.3, d = 0.2, x = 0.1) => ccnr_norm(2, 2, &rho4(a, b, d, x), &mut zeros(128));
         superoperator_from_choi(p = 0.01, q = 0.1) => {
-            let mut m = choi(0.01);
+            let mut m = choi(1.0);
             m[1] = c(p, q);
             let mut out = zeros(16);
             superoperator_from_choi(2, &m, &mut out).map(|()| out)
         };
         choi_from_superoperator(p = 0.01, q = 0.1) => {
-            let mut m = choi(0.01);
+            let mut m = choi(1.0);
             m[1] = c(p, q);
             let mut out = zeros(16);
             choi_from_superoperator(2, &m, &mut out).map(|()| out)
         };
         trace_preserving_defect(p = 0.01, q = 0.1) => {
-            let mut m = choi(0.01);
+            let mut m = choi(1.0);
             m[1] = c(p, q);
             trace_preserving_defect(2, &m)
         };
         unital_defect(p = 0.01, q = 0.1) => {
-            let mut m = choi(0.01);
+            let mut m = choi(1.0);
             m[1] = c(p, q);
             unital_defect(2, &m)
         };
-        choi_from_kraus(p = 0.01, q = 0.02) => {
+        choi_from_kraus(p = 1.0, q = 1.0) => {
             let mut out = zeros(16);
             choi_from_kraus(2, &kraus2(p, q), &mut out).map(|()| out)
         };
-        superoperator_from_kraus(p = 0.01, q = 0.02) => {
+        superoperator_from_kraus(p = 1.0, q = 1.0) => {
             let mut out = zeros(16);
             superoperator_from_kraus(2, &kraus2(p, q), &mut out).map(|()| out)
         };
-        ptm_from_kraus(p = 0.01, q = 0.02) => {
+        ptm_from_kraus(p = 1.0, q = 1.0) => {
             let mut out = [0.0; 16];
             ptm_from_kraus(1, &kraus2(p, q), &mut out, &mut zeros(64)).map(|()| out)
         };
-        kraus_from_choi(p = 0.01, q = 0.02) => {
-            let m = choi(p + q);
+        kraus_from_choi(p = 1.0, q = 1.0) => {
+            let mut m = choi(1.0);
+            m[0] = m[0].scale(p);
+            m[5] = m[5].scale(q);
             let mut out = zeros(32);
             kraus_from_choi(2, &m, &mut out, &mut zeros(64)).map(|n| (n, out))
         };
-        stinespring_from_kraus(p = 0.01, q = 0.02) => {
+        stinespring_from_kraus(p = 1.0, q = 1.0) => {
             let mut out = zeros(64);
             stinespring_from_kraus(2, &kraus2(p, q), &mut out).map(|n| (n, out))
         };
-        kraus_from_stinespring(p = 0.01, q = 0.02) => {
+        kraus_from_stinespring(p = 1.0, q = 1.0) => {
             let mut v = zeros(64);
-            let n = stinespring_from_kraus(2, &kraus2(p, q), &mut v).unwrap_or(4);
+            let n = stinespring_from_kraus(2, &kraus2(1.0, 1.0), &mut v).unwrap();
             v.truncate(4 * n);
+            v[0] = v[0].scale(p);
+            v[3] = v[3].scale(q);
             let mut out = zeros(16);
             kraus_from_stinespring(2, n, &v, &mut out).map(|()| out)
         };
-        complementary_channel(p = 0.01, q = 0.6) => {
+        complementary_channel(p = 1.0, q = 0.6) => {
             let mut out = zeros(16);
-            complementary_channel(2, &kraus2(p, 0.02), &rho2(q, 0.2, 0.1, 0.4), &mut out, &mut zeros(64))
+            complementary_channel(2, &kraus2(p, 1.0), &rho2(q, 0.2, 0.1, 0.4), &mut out, &mut zeros(64))
                 .map(|n| (n, out))
         };
     }

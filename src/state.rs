@@ -3,7 +3,7 @@
 //! Status: implemented in the seed (spec `spec/state.yaml`).
 
 use crate::complex::Complex;
-use crate::error::{Error, check_dim, check_hermitian, check_room, check_values};
+use crate::error::{Error, check_dim, check_hermitian, check_room, check_values, finite_result};
 use crate::float::Float;
 use crate::matrix::{get, herm_at, set};
 
@@ -60,7 +60,10 @@ pub fn density_from_ket<T: Float>(
     check_room("out", out.len(), d * d)?;
     for i in 0..d {
         for j in 0..d {
-            set(out, i * d + j, get(ket, i) * get(ket, j).conj());
+            let z = get(ket, i) * get(ket, j).conj();
+            finite_result("ket", z.re)?;
+            finite_result("ket", z.im)?;
+            set(out, i * d + j, z);
         }
     }
     Ok(())
