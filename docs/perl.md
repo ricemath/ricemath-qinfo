@@ -1,18 +1,19 @@
 # Math::RiceMath::Qinfo, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qinfo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qinfo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-qinfo/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-qinfo/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qinfo/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qinfo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-qinfo/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-qinfo/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-qinfo/blob/main/vb/README.md)
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
-`Math::RiceMath::Qinfo` 0.1.2 provides 54 functions and their single precision twins.
-The source is in this repository. It is not on CPAN.
+`Math::RiceMath::Qinfo` 0.2.0 provides 54 functions and their single precision twins.
+The package is not on CPAN yet. Build it from the source steps in the Install section.
 
 ## Install
 
 Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
 Install the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-qinfo/releases).
 Set `RICEMATH_QINFO_LIB` to its full file path, or install the library in a system search path.
-Install the Perl module with `cpanm Math::RiceMath::Qinfo` from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qinfo).
+Until then, build it from the source with the steps below: build the C library with `cargo build --release -p ricemath-qinfo-capi`, add `perl/lib` to `PERL5LIB`, and set `RICEMATH_QINFO_LIB` to the C library file.
+When the package is on CPAN, this command installs it: `cpanm Math::RiceMath::Qinfo` from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qinfo). `cpanm` installs the C library through the prerequisite `Alien::RiceMath`; the loader takes from it only the file of this module.
 Use Rust 1.85 or newer and Cargo to build the C library on Linux or macOS.
 On Windows, use the Windows Subsystem for Linux with these Linux steps.
 Test2::V0 is needed only to run tests.
@@ -2564,7 +2565,7 @@ The [accuracy report](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/
 
 ## Release notes
 
-### Unreleased
+### 0.2.0
 
 The Perl module is available as source in this repository.
 It calls the C library and provides both number precisions.

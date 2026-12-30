@@ -1,0 +1,21 @@
+average_gate_fidelity	Nielsen and Chuang not read (read none); the fidelity relations are not derived
+bures_distance	Uhlmann (1976) not read (read none)
+concurrence	Wootters (1998) not read (read none)
+concurrence_pure	the formula has no named source that was read and no derivation yet; mpmath only checks values
+concurrence_pure_batch	same as `concurrence_pure`, which has no named source that was read and no derivation yet
+density_from_gell_mann	Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived
+entanglement_of_formation	Wootters (1998) not read (read none)
+fidelity	Uhlmann (1976) not read (read none)
+gell_mann_vector	Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived
+generalized_amplitude_damping_kraus	Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived
+haar_state	Mezzadri (2007) not read (read none)
+haar_unitary	Mezzadri (2007) not read (read none)
+hermitian_eigen	Golub and Van Loan not read (read none); the Jacobi method is not derived
+hermitian_eigenvalues	Golub and Van Loan not read (read none); the Jacobi method is not derived
+i_concurrence	the formula has no named source that was read and no derivation yet; mpmath only checks values
+log_negativity	Vidal and Werner (2002) not read (read none)
+negativity	Vidal and Werner (2002) not read (read none)
+pauli_channel_kraus	Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived
+process_fidelity	Nielsen and Chuang not read (read none); the fidelity relations are not derived
+psd_sqrt	Golub and Van Loan not read (read none); the Jacobi method is not derived
+qubit_channel_kraus	Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived

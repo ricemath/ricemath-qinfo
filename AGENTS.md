@@ -8,7 +8,7 @@
    oracle; no text source was read for the formulas). To add a source: check its licence, then add a row
    to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names toqito (MIT) as a reference: it was not installed and not read, and a row does not write
    toqito, Qiskit or QuTiP code from memory. numpy and scipy were called for route X values only.
@@ -75,6 +75,7 @@
    locator is written `missing`. In the seed every citation is `read: none`: the books of Nielsen and
    Chuang and of Watrous, and the papers of Peres, Vidal and Werner, Uhlmann, Wootters and Mezzadri were
    not read (they were not on the machine of the seed session).
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`, or with a line in `docs/missing-citations.txt` (`docs/bibliography/first-gaps.txt` is never extended). `python3 -I tools/bibliography.py --check` runs in the gate and `--write` makes the generated files. The form is in `docs/bibliography/README.md`.
 
 ## 6. Quality rules
 
@@ -96,6 +97,7 @@
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `QINFO`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+12. The C# binding `csharp/` (assembly `RiceMath.Qinfo`, `net10.0`, source-generated P/Invoke over the C library; NuGet package `RiceMath.Qinfo` with the C library in `runtimes/<rid>/native/`, built by `.github/workflows/nuget.yml`) has a console test program in `csharp/tests/`; C# rows edit only `csharp/` (the document row also the Languages line of the user pages), add at most 30 new files, put build output under `target/`, and keep the C# steps of `tools/gate.sh` green (they pack for this platform and replay against that package).
 
 ## 7. Where things are
 
@@ -121,3 +123,7 @@
 - The code gives the C argument position; `field` gives the core name of the input.
 - `set` stays 0, because the core `Error` holds no number.
 - The library stores nothing between calls: no thread-local, static or lock.
+
+## Language folders kotlin, php, swift, vb
+
+- Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in tools/.

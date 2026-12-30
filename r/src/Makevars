@@ -1,0 +1,6 @@
+# RICEMATH_QINFO_LIBDIR: folder of libricemath_qinfo_capi (set it when you install).
+# RICEMATH_QINFO_INCLUDE: folder of ricemath_qinfo.h (default: capi/include of this repository).
+# The static library is linked, so the installed package does not need the build folder at run time.
+RICEMATH_QINFO_INCLUDE ?= ../../capi/include
+PKG_CPPFLAGS = -I"$(RICEMATH_QINFO_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_QINFO_LIBDIR)/libricemath_qinfo_capi.a" -ldl -lpthread -lm

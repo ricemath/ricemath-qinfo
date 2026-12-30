@@ -1,6 +1,6 @@
 # ricemath-qinfo, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qinfo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qinfo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-qinfo/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-qinfo/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qinfo/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qinfo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-qinfo/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-qinfo/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-qinfo/blob/main/vb/README.md)
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
@@ -12,8 +12,7 @@ Choose one of these two add-ins. Load only one in each Excel session.
 ## Install
 
 Build from a checkout. There is no Excel package in a registry. Use an Excel installation that supports
-custom functions and the shared runtime. No sideload or online validation is performed
-by the gate.
+custom functions and the shared runtime.
 
 From the repository root, prepare Node 22 with TypeScript stripping support and the
 host tools below. Install the Rust target once if needed:
@@ -33,7 +32,7 @@ a missing wasm file produces a skip message and a distribution without the engin
 
 1. Serve `target/excel/dist` over HTTPS on `localhost:3000`, with a locally trusted
    certificate and the correct WebAssembly MIME type (`application/wasm`).
-2. The manifest URLs are placeholders for owner use. With the local server, the page
+2. The manifest URLs are placeholders for your own use. With the local server, the page
    is `https://localhost:3000/excel/src/functions.html`, metadata is
    `https://localhost:3000/excel/generated/functions.json`, and the page loads the wasm
    file beside `register.js`. Preserve this directory layout. For another origin,
@@ -41,8 +40,8 @@ a missing wasm file produces a skip message and a distribution without the engin
 3. In Excel choose **Insert > Add-ins > Upload My Add-in** and select
    `target/excel/dist/manifest.xml`. This route depends on the client's sideload support
    and tenant policy. Wait for the runtime to load before entering a `QINFO` formula.
-4. Online `office-addin-manifest validate target/excel/dist/manifest.xml` is an owner
-   check using a separately installed validation tool. It is not run by the gate.
+4. Online `office-addin-manifest validate target/excel/dist/manifest.xml` is a check
+   that you can run with a separately installed validation tool.
 
 No import statement is needed in Excel. After the runtime loads, type `=QINFO.PURITY(...)` in a cell.
 No minimum Excel build number has been verified. Your Excel client must support custom functions and the shared runtime.
@@ -1829,7 +1828,7 @@ The Office binding and XLL are also checked against native results bit for bit. 
 
 ## Release notes
 
-### Unreleased
+### 0.2.0
 
 The Excel add-ins are in this repository. Build them from a checkout. There is no registry package. They provide the quantum-information functions described above.
 

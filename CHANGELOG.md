@@ -4,7 +4,44 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
-Changes after the last release. These parts are in this repository and in no package registry yet. Build them from a checkout.
+## 0.2.0 (2026-12-30)
+
+### Added
+
+- Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
+
+### Fixed
+
+- CI: the CPAN workflow (`.github/workflows/cpan.yml`) puts `~/perl5` on `PERL5LIB` and `PATH` after it installs cpanminus, so the Perl modules are found when cpanm is not root. `tests/cpan_workflow.rs` fails when a job calls `cpanm` and does not write `PERL5LIB` to `GITHUB_ENV`.
+- CI: the C archive workflow (`.github/workflows/c-release.yml`) defines `LIB_WASM_PACKAGE` and `LIB_REPLAY_EXAMPLE` in its `env:` block, so the fixture replay no longer stops with "package name cannot be empty", and it installs Python on every runner, so the packing step finds `python`. A test in `capi/tests/c_release_workflow.rs` fails when a `$LIB_...` name is used and not defined.
+
+- The COBOL page: its program changes the NUL bytes of the error texts to spaces before it displays them, and a test runs the page program and compares its output with the page.
+- R package: `r/src/Makevars` links the static C library (`libricemath_qinfo_capi.a`) instead of the shared one, so `library(ricemathqinfo)` still loads after the build folder of the C library is moved or deleted. A test in `r/tests/testthat/test-readme-examples.R` runs the examples of `r/README.md` in order.
+
+- Licence: the Perl distribution `perl/LICENSE` holds the full text of the Apache License 2.0 as well as the MIT licence, so the CPAN archive carries both (a test in `perl/t/21-dist.t` checks it).
+
+- The C shared library names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it where it is installed, not in the build folder of the machine that made it.
+
+- Licence: `NOTICE` holds the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`, checked by the gate). The wheel, the npm package and the C archive carry `NOTICE`. `libm` is listed as MIT only.
+
+- The replay tests read seeds as `u64`, so they run on 32-bit targets (armv7, i686). Sizes and dimensions convert to `usize` only where the function takes them.
+
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push.
+- Tests: the replay helpers read every integer of a fixture as `u64` and convert a size or a dimension to `usize` with a saturating conversion, so the replay tests run on 32-bit targets (the armv7 and i686 jobs no longer stop with "bad integer"). The data and the tolerances are unchanged.
+- Tests: the gate and the platform run test the unpacked crate package, as a user gets it; tests of the repository itself (documents, version files, bibliography tool) are not in the package.
+
+### Breaking changes
+
+- Rust: `ricemath_qinfo::batch::batch_kernel` was `pub const fn batch_kernel() -> &'static str` and is now `pub fn batch_kernel() -> &'static str`. A call in a `const` context no longer compiles; a normal call is the same.
+
+- Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t as `extra-` artifacts; the pyo3 module has the features `abi3` (default) and `free-threaded`.
+- C: the release has archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archive stays baseline, and each archive is replayed against the baseline results.
+- Python and R: 23 more functions of the C library (channel fidelities, realignment, Choi and superoperator forms, Stinespring and complementary channel, pure and I-concurrence, conditional entropy and mutual information, Gell-Mann form, Pauli and generalized amplitude damping channels, Hilbert-Schmidt and Jensen-Shannon distances, multi-part partial trace and permutation). Python also has the `_f32` forms. Each has a section and an example on its page.
+- C#: the NuGet package `RiceMath.Qinfo` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. `.github/workflows/nuget.yml` builds it on real runners, replays the tests from the package on each platform and uploads the artifact `nuget-package`. It publishes nothing; `ricemath/ricemath-publish` does the upload. `csharp/pack.sh` packs, checks the package and replays against it; the gate runs it.
+- Fortran and COBOL: both have a user page now (fortran/README.md, cobol/README.md). The COBOL tests now replay 23 more C functions (gate fidelity, Choi and superoperator, Stinespring, Gell-Mann, channels, entropies, realignment, multipartite) and the gate runs the Fortran and COBOL tests.
+- Java: the binding has a page (java/README.md), and the gate now compiles it with warnings as errors and runs its tests, including 4 threads. A work buffer that the library calls too short now grows and the call is repeated.
+
+New in this release (before 0.2.0, these parts were in no package registry):
 
 - C library: a static and a shared library with a header file. Each function is there for `f64` and for `f32`. Errors come back in a struct that you own.
 - Optional `simd` feature: runtime AVX2 batch kernels with scalar result bits. ARM64 uses NEON kernels, also without `std`. Other targets use scalar kernels without `std`.

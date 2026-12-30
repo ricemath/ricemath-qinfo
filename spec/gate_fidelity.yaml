@@ -12,6 +12,7 @@ formula: "t_m = sum_ij conj(target_ij) K_m,ij, i then j ascending; F_pro = sum_m
 range_note: "d in 1..=MAX_DIM; kraus a nonempty multiple of d*d finite entries; target exactly d*d finite entries; errors name the first invalid argument. Unitarity and Kraus completeness are not checked."
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    work: nielsen_chuang
     locator: "missing"
     read: none
 validation:

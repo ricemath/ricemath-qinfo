@@ -13,9 +13,11 @@ formula: "kron: out[(i db + k), (j db + l)] = a_ij b_kl; partial trace over B: o
 range_note: "da, db >= 1 with da db <= MAX_DIM (else InvalidInput da or db); a, b, rho finite with the right length (else InvalidInput with their name); out long enough"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen_chuang
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

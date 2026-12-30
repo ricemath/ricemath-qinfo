@@ -13,9 +13,11 @@ formula: "out_ij = psi_i conj(psi_j); purity = sum_ij |rho_ij|^2 = Tr(rho^2) for
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); ket d finite entries (else InvalidInput ket); rho Hermitian with d*d finite entries (else InvalidInput rho); out at least d*d entries"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen_chuang
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

@@ -7,7 +7,7 @@ use Exporter 'import';
 use Math::RiceMath::Qinfo::Error;
 use Math::RiceMath::Qinfo::FFI;
 
-our $VERSION   = 'v0.1.2';
+our $VERSION   = 'v0.2.0';
 our @EXPORT_OK = ();
 
 # One line for each function: name, one letter for each argument, the result letter, the arguments.
@@ -221,7 +221,7 @@ Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer. Install the prebuilt 
 
     cpanm Math::RiceMath::Qinfo
 
-Use C<libricemath_qinfo_capi.so> on Linux, C<libricemath_qinfo_capi.dylib> on macOS, or C<ricemath_qinfo_capi.dll> on Windows. The loader checks C<RICEMATH_QINFO_LIB>, C<Alien::RiceMath>, the distribution share folder, system locations, then the repository C<target/release> folder. A set override that names a missing file fails immediately. Tests need L<Test2::V0>. Builds and tests do not download the native library.
+Use C<libricemath_qinfo_capi.so> on Linux, C<libricemath_qinfo_capi.dylib> on macOS, or C<ricemath_qinfo_capi.dll> on Windows. The loader checks C<RICEMATH_QINFO_LIB>, C<Alien::RiceMath>, the distribution share folder, system locations, then the repository C<target/release> folder. A set override that names a missing file fails immediately. Tests need L<Test2::V0>. C<cpanm> installs the C library through the prerequisite L<Alien::RiceMath>; the loader takes only a file named for this module from it. Builds and tests do not download the native library.
 
 =head1 EXPORTS
 

@@ -91,17 +91,33 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, then publish, found {names}")
         return
-    if "id-token" in "\n".join(jobs[0][1]):
+    if "id-token" in "\n".join("\n".join(lines) for _, lines in jobs[:3]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    check_extra_jobs(jobs[1:3], errors)
+    publish_lines = jobs[3][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
         errors.append("publish must not use a token or a secret")
     check_publish_steps(publish_lines, errors)
+
+
+def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
+    """Check that the artifacts of sdist and freethreaded start with extra-."""
+    for name, lines in jobs:
+        text = "\n".join(lines)
+        uploads = text.count("actions/upload-artifact@")
+        named = len(re.findall(r"^\s+name: extra-.+$", text, ML))
+        if not uploads or uploads != named or "name: wheels-" in text:
+            errors.append(f"the artifacts of {name} must have names that start with extra-")
+    free = "\n".join(jobs[1][1])
+    needles = ("fail-fast: false", '["3.14t"]', "--features free-threaded")
+    errors.extend(f"freethreaded must have {n}" for n in needles if n not in free)
+    if "_lib" in "\n".join(jobs[0][1]) or "capi" in "\n".join(jobs[0][1]).lower():
+        errors.append("no step of sdist may build or copy the C library")
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
@@ -185,6 +201,51 @@ def check_retired(text: str, name: str, errors: list[str]) -> None:
             )
 
 
+def check_build_steps(job_name: str, steps: list[list[str]], errors: list[str]) -> None:
+    """Require staging before each maturin build step."""
+    for block in steps:
+        text = "\n".join(block)
+        if "maturin build" not in text:
+            continue
+        build_line = next(i for i, line in enumerate(block) if "maturin build" in line)
+        if not any("tools/python/stage_licences.sh" in line for line in block[:build_line]):
+            errors.append(f"{job_name}: each maturin build step must stage licence files first")
+
+
+def check_upload_steps(job_name: str, steps: list[list[str]], errors: list[str]) -> None:
+    """Require wheel archive validation before each wheel artifact upload."""
+    for index, block in enumerate(steps):
+        text = "\n".join(block)
+        if "actions/upload-artifact@" not in text:
+            continue
+        artifact_name = next((line for line in block if "name:" in line), "")
+        if (
+            "name: wheels-" not in artifact_name
+            and "name: extra-freethreaded-" not in artifact_name
+        ):
+            continue
+        preceding = "\n".join("\n".join(part) for part in steps[:index])
+        if "tools/python/check_wheel_licences.py" not in preceding:
+            errors.append(f"{job_name}: wheel artifact upload must follow licence check")
+
+
+def check_wheel_licence_steps(lines: list[str], errors: list[str]) -> None:
+    """Require staging before wheel builds and checks before wheel uploads."""
+    _, jobs = split_jobs(lines)
+    for job_name, job_lines in jobs:
+        steps: list[list[str]] = []
+        number = 0
+        while number < len(job_lines):
+            if job_lines[number].startswith("      - "):
+                block = step_lines(job_lines, number)
+                steps.append(block)
+                number += len(block)
+            else:
+                number += 1
+        check_build_steps(job_name, steps, errors)
+        check_upload_steps(job_name, steps, errors)
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -192,6 +253,7 @@ def check(text: str) -> list[str]:
     top, jobs = split_jobs(lines)
     check_trigger(top, errors)
     check_jobs(jobs, errors)
+    check_wheel_licence_steps(lines, errors)
     check_pins(lines, errors)
     check_retired(text, str(WORKFLOW), errors)
     return errors
@@ -248,6 +310,11 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("name: extra-sdist", "name: wheels-sdist"),
+    ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
+    ('python: ["3.14t"]', 'python: ["3.13t"]'),
+    ("bash tools/python/stage_licences.sh\n", "# licence staging removed\n"),
+    ("run: python3 -I tools/python/check_wheel_licences.py wheelhouse\n", "run: echo skipped\n"),
     ("          - os: macos-15-intel", "          - os: macos-13"),
 )
 

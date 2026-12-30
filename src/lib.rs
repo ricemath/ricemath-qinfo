@@ -111,26 +111,30 @@ mod tests {
     #[test]
     fn version_is_set() -> Result<(), &'static str> {
         // Given release inputs, when built, then metadata and the README agree with the report.
-        assert_eq!(super::VERSION, "0.1.2");
+        assert_eq!(super::VERSION, "0.2.0");
+        assert!(!include_str!("../Cargo.toml").contains("publish = false"));
         assert!(
             include_str!("../Cargo.lock")
-                .contains("name = \"ricemath-qinfo\"\nversion = \"0.1.2\"")
+                .contains("name = \"ricemath-qinfo\"\nversion = \"0.2.0\"")
         );
         assert!(include_str!("../CITATION.cff").contains("version: 0.1.2"));
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
         let mut count = 0;
-        for line in report.lines().filter(|line| line.starts_with("  \"")) {
-            let (name, values) = line.trim().split_once("\": ").ok_or("report name")?;
-            let name = name.trim_start_matches('"');
-            let row = readme
+        for row in readme.lines().filter(|row| row.starts_with("- [`")) {
+            let name = row
+                .strip_prefix("- [`")
+                .and_then(|rest| rest.split_once("`](#"))
+                .map(|(name, _)| name)
+                .ok_or("README name")?;
+            let values = report
                 .lines()
-                .find(|row| {
-                    row.strip_prefix("- [`")
+                .find_map(|line| {
+                    line.strip_prefix("  \"")
                         .and_then(|rest| rest.strip_prefix(name))
-                        .is_some_and(|rest| rest.starts_with("`](#"))
+                        .and_then(|rest| rest.strip_prefix("\": "))
                 })
-                .ok_or("missing README function")?;
+                .ok_or("missing report function")?;
             let (_, numbers) = row.split_once(" f64 error ").ok_or("README numbers")?;
             let numbers = numbers.strip_suffix('.').ok_or("README full stop")?;
             let mut cells = numbers

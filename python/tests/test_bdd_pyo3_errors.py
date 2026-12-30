@@ -105,7 +105,10 @@ def test_pyo3_package_manifest_is_correct() -> None:
     ensure(manifest["lib"]["crate-type"] == ["cdylib"])
     pyo3 = manifest["dependencies"]["pyo3"]
     ensure(re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]))
-    ensure(sorted(pyo3["features"]) == ["abi3-py311", "extension-module"])
+    ensure(pyo3["features"] == ["extension-module"])
+    ensure(manifest["features"]["default"] == ["abi3"])
+    ensure(manifest["features"]["abi3"] == ["pyo3/abi3-py311"])
+    ensure("free-threaded" in manifest["features"])
     ensure(manifest["dependencies"]["ricemath-qinfo"] == {"path": "../.."})
     ensure(manifest["workspace"]["lints"] == root["workspace"]["lints"])
     ensure(manifest["lints"] == {"workspace": True})

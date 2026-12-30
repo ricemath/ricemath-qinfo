@@ -2,6 +2,7 @@
 """C ABI types, prototypes, loading, and per-call errors."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -37,12 +38,20 @@ class LibraryNotFoundError(OSError):
 class QinfoError(Exception):
     """Native failure with the argument position and core explanation."""
 
+    # Set only when the ctypes path builds the error; the pyo3 path sets none of them.
+    code: int
+    kind: int
+    kind_name: str
+    field: str
+    reason: str
+
     def __init__(self, code: int | str, detail: Detail | None = None) -> None:
         if isinstance(code, str) or detail is None:
             # The pyo3 module gives the message and then sets the fields itself.
             super().__init__(code)
             return
-        self.code, self.kind, self.position = code, code & 255, (code >> 8) - 1
+        self.code, self.kind = code, code & 255
+        self.position: int = (code >> 8) - 1
         self.kind_name = LIB.rm_qinfo_error_kind_name(self.kind).decode()
         self.field, self.reason = detail.field.decode(), detail.reason.decode()
         super().__init__(f"{self.kind_name}: {self.field}: {self.reason} (code {code})")
@@ -66,29 +75,50 @@ entanglement_of_formation:CzCzRE bloch_vector:CzRE density_from_bloch:RCzE
 pauli_expectation:IzCzRE qubit_channel_kraus:irCzZE apply_kraus:zCzCzCzCzE depolarize:zrCzCzE
 choi_from_kraus:zCzCzE superoperator_from_kraus:zCzCzE ptm_from_kraus:zCzRzCzE
 kraus_from_choi:zCzCzCzZE haar_state:zRzCzE haar_unitary:zRzCzE
+average_gate_fidelity:zCzCzRE process_fidelity:zCzCzRE ccnr_norm:zzCzCzRE realign:zzCzCzE
+choi_from_superoperator:zCzCzE superoperator_from_choi:zCzCzE trace_preserving_defect:zCzRE
+unital_defect:zCzRE complementary_channel:zCzCzCzCzZE stinespring_from_kraus:zCzCzZE
+kraus_from_stinespring:zzCzCzE concurrence_pure:CzRE i_concurrence:zzCzRE
+conditional_entropy:zzCzCzRE mutual_information:zzCzCzRE density_from_gell_mann:zRzCzE
+gell_mann_vector:zCzRzE generalized_amplitude_damping_kraus:rrCzZE pauli_channel_kraus:rrrCzZE
+hilbert_schmidt_distance:zCzCzRE jensen_shannon_divergence:zCzCzCzRE
+partial_trace_multi:ZzIzCzCzZE permute_subsystems:ZzZzCzCzE
 """
 PROTOTYPES = dict(item.split(":") for item in ABI_TABLE.split())
 
 
+def module_file() -> str | None:
+    """Return the file of the pyo3 module, found without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return spec.origin if spec is not None else None
+
+
 def load() -> ct.CDLL:
-    """Load the override, the wheel library, or the repository release library."""
+    """Load the override, the wheel library, the repository library or the pyo3 module file."""
     filename = {"darwin": "libricemath_qinfo_capi.dylib", "win32": "ricemath_qinfo_capi.dll"}
     name = filename.get(sys.platform, "libricemath_qinfo_capi.so")
     bundled = Path(__file__).resolve().parent / "_lib" / name
     fallback = Path(__file__).resolve().parents[2] / "target/release" / name
     override = os.environ.get("RICEMATH_QINFO_LIB")
+    module = module_file()
     if override:
         path = override
     elif bundled.is_file():
         path = str(bundled)
-    else:
+    elif fallback.is_file() or module is None:
         path = str(fallback)
+    else:
+        # The source package has no separate C library: the module file exports the functions.
+        path = module
     try:
         library = ct.CDLL(path)
     except OSError as exc:
         message = (
             f"RICEMATH_QINFO_LIB={override!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}: {exc}"
+            f"repository library: {fallback}; pyo3 module file: {module}: {exc}"
         )
         raise LibraryNotFoundError(message) from exc
     for suffix, real, entry in (("", ct.c_double, Complex), ("_f32", ct.c_float, ComplexF32)):

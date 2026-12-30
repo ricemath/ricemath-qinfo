@@ -1,6 +1,12 @@
 //! Compile and run each C example of docs/c-api.md and compare its output with the block after it.
+#[cfg(unix)]
+mod tool_present;
+
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 /// Returns the pairs (C source, expected output) of the page: a `c` block, a blank line, a `text` block.
 fn examples(page: &str) -> Vec<(String, String)> {
@@ -34,6 +40,7 @@ fn examples(page: &str) -> Vec<(String, String)> {
 }
 
 /// Returns the static library of the C layer, and builds it when it is missing.
+#[cfg(unix)]
 fn library(root: &Path) -> Result<PathBuf, Box<dyn core::error::Error>> {
     let name = "libricemath_qinfo_capi.a";
     for profile in ["release", "debug"] {
@@ -51,6 +58,7 @@ fn library(root: &Path) -> Result<PathBuf, Box<dyn core::error::Error>> {
     Ok(root.join("target").join("debug").join(name))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn core::error::Error>> {
     // Given each example of docs/c-api.md, when it is compiled and run, then its output is the block after it.
@@ -59,6 +67,9 @@ fn page_examples_print_what_the_page_shows() -> Result<(), Box<dyn core::error::
     let list = examples(&page);
     assert!(list.len() >= 56, "found {} examples", list.len());
     let lib = library(&root)?;
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let dir = std::env::temp_dir().join(format!("rm_qinfo_page_{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     for (n, (code, want)) in list.iter().enumerate() {

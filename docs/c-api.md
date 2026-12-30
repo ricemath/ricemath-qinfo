@@ -1,6 +1,6 @@
 # ricemath-qinfo, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qinfo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qinfo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-qinfo/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-qinfo/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qinfo/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qinfo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-qinfo/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-qinfo/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-qinfo/blob/main/vb/README.md)
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
@@ -37,6 +37,8 @@ Or link the shared library and tell the system where it is when you run the prog
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_qinfo_capi -lm -o prog
 LD_LIBRARY_PATH=target/release ./prog
 ```
+
+The shared library records its short name (`libricemath_qinfo_capi.so`), not the build folder. A program finds it in the folder you give with `-L`, in `LD_LIBRARY_PATH`, or in a standard system folder once it is installed there.
 
 ## Quick start
 
@@ -95,6 +97,32 @@ Prebuilt C archives are on GitHub Releases: https://github.com/ricemath/ricemath
 
 Each archive is named `ricemath-qinfo-capi-<version>-<target>.tar.gz`.
 On Windows, the name ends in `.zip`.
+Archives for a fixed processor level have the level at the end of the name:
+`ricemath-qinfo-capi-<version>-<target>-<level>`.
+
+Use the normal archive (the first row of each target) unless you know that all your processors have a higher level.
+Every normal archive is built for the baseline processor of its target.
+The level builds have no fused multiply-add, so their results have the same bits as the normal archive.
+
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-qinfo-capi-<version>-x86_64-unknown-linux-gnu` | Linux, x86-64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-aarch64-unknown-linux-gnu` | Linux, ARM64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-x86_64-apple-darwin` | macOS, Intel | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-aarch64-apple-darwin` | macOS, Apple silicon | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-x86_64-pc-windows-msvc` | Windows, x86-64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-aarch64-pc-windows-msvc` | Windows, ARM64 | baseline | normal, recommended |
+| `ricemath-qinfo-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86-64 | x86-64-v3 | processors with AVX2 |
+| `ricemath-qinfo-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86-64 | x86-64-v4 | processors with AVX-512 |
+| `ricemath-qinfo-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86-64 | x86-64-v3 | processors with AVX2 |
+| `ricemath-qinfo-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64 | x86-64-v4 | processors with AVX-512 |
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The end of the output lists `x86-64-v2`, `x86-64-v3` and `x86-64-v4` with the word `supported` for each level that the processor has.
+
+A program stops on a processor that is below the level of its archive.
+Do not use a level archive on a processor that you have not checked.
+A level build that the release runner could not run is marked `built and not run` in the release text.
 
 The supported targets are:
 
@@ -103,6 +131,7 @@ The supported targets are:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each archive holds `include/ricemath_qinfo.h`, the shared and static libraries in `lib/`, and the license files.
 
@@ -2821,7 +2850,7 @@ Each function was compared with a high-precision calculation (60 digits) made in
 
 Newest first. These notes list only what a user of the C library can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.2.0
 
 - C library: a static and a shared library with a header file. Each function is there for `f64` and for `f32`. Errors come back in a struct that you own.
 - The library is in this repository and in no package registry. Build it from a checkout.

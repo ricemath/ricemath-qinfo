@@ -1,0 +1,73 @@
+# One table for each work. `checked` says where the data were checked; "no" means that nobody checked them.
+# The titles, authors and years come from the citations in spec/*.yaml. No work in this file was read
+# for the specs; the read state of each work is in functions.toml.
+
+[nielsen_chuang]
+kind = "book"
+authors = ["Nielsen, M. A.", "Chuang, I. L."]
+title = "Quantum Computation and Quantum Information"
+year = "unknown"
+checked = "no"
+
+[watrous]
+kind = "book"
+authors = ["Watrous, J."]
+title = "The Theory of Quantum Information"
+year = "unknown"
+checked = "no"
+
+[peres1996]
+kind = "paper"
+authors = ["Peres, A."]
+title = "Separability criterion for density matrices"
+year = 1996
+checked = "no"
+
+[vidal2002]
+kind = "paper"
+authors = ["Vidal, G.", "Werner, R. F."]
+title = "Computable measure of entanglement"
+year = 2002
+checked = "no"
+
+[wootters1998]
+kind = "paper"
+authors = ["Wootters, W. K."]
+title = "Entanglement of formation of an arbitrary state of two qubits"
+year = 1998
+checked = "no"
+
+[uhlmann1976]
+kind = "paper"
+authors = ["Uhlmann, A."]
+title = "The transition probability in the state space of a *-algebra"
+year = 1976
+checked = "no"
+
+[mezzadri2007]
+kind = "paper"
+authors = ["Mezzadri, F."]
+title = "How to generate random matrices from the classical compact groups"
+year = 2007
+checked = "no"
+
+[golub_van_loan]
+kind = "book"
+authors = ["Golub, G. H.", "Van Loan, C. F."]
+title = "Matrix Computations"
+year = "unknown"
+checked = "no"
+
+[mpmath]
+kind = "code"
+authors = ["mpmath development team"]
+title = "mpmath 1.4.1 (BSD-3-Clause), a value source for the oracle routes O and S"
+year = "unknown"
+checked = "no"
+
+[toqito]
+kind = "code"
+authors = ["toqito developers"]
+title = "toqito (Python package, MIT), named by the plan as a reference; its code and documentation were not read"
+year = "unknown"
+checked = "no"

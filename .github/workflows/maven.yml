@@ -1,0 +1,219 @@
+name: Maven Central
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_qinfo_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_qinfo_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_qinfo_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_qinfo_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_qinfo_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked --target '${{ matrix.target }}'
+      - name: Build native library on its real runner
+        run: cargo build --offline --locked --release -j 2 --target '${{ matrix.target }}' -p ricemath-qinfo-capi
+      - name: Stage native resource
+        run: |
+          mkdir -p 'bundle/native/${{ matrix.platform }}'
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'bundle/native/${{ matrix.platform }}/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.platform }}
+          path: bundle/native
+          if-no-files-found: error
+
+  jar:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the runner JDK 25
+        run: |
+          test -n "$JAVA_HOME_25_X64" || { echo 'JDK 25 is required' >&2; exit 1; }
+          echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_25_X64/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Check versions, resources and build the jar with source and javadoc jars
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import tomllib
+          import xml.etree.ElementTree as ET
+          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          pom = ET.parse('java/pom.xml').getroot()
+          assert pom.findtext('{*}version') == version
+          platforms = ['linux-x86_64', 'linux-aarch64', 'macos-x86_64', 'macos-aarch64', 'windows-x86_64']
+          root = pathlib.Path('java/src/main/resources/native')
+          assert sorted(p.name for p in root.iterdir()) == sorted(platforms)
+          assert all(len(list((root / p).iterdir())) == 1 for p in platforms)
+          PY
+          mvn -B -ntp -f java/pom.xml package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-jars
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the runner JDK 25
+        run: |
+          if [[ "$RUNNER_ARCH" == ARM64 ]]; then jdk="$JAVA_HOME_25_ARM64"; else jdk="$JAVA_HOME_25_X64"; fi
+          test -n "$jdk" || { echo 'JDK 25 is required' >&2; exit 1; }
+          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jars
+          path: jars
+      - name: Replay the assembled jar without a native library override
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          library="jars/ricemath-qinfo-$version.jar"
+          separator=:
+          if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; fi
+          mkdir -p classes
+          javac -Xlint:all,-restricted -Werror --release 22 -cp "$library" -d classes $(find java/src/test -name '*.java')
+          unset RICEMATH_QINFO_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          for test in CoverageTest ReplayTest ErrorTest; do
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$library${separator}classes" "com.ricemath.qinfo.$test"
+          done
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$library${separator}classes" com.ricemath.qinfo.ErrorTest missing-platform
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check tag and skip a version already on Maven Central
+        id: central
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import tomllib
+          import urllib.error
+          import urllib.request
+          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          if os.environ['TAG'] != 'v' + version:
+              raise SystemExit('Tag does not match Cargo.toml')
+          url = f'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-qinfo/{version}/ricemath-qinfo-{version}.pom'
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  exists = response.status == 200
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              exists = False
+          if exists:
+              print('Version already on Maven Central; nothing to publish')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'publish={str(not exists).lower()}\n')
+          PY
+      - name: Require Maven Central and signing secrets
+        if: steps.central.outputs.publish == 'true'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          for name in CENTRAL_USERNAME CENTRAL_PASSWORD SIGNING_KEY SIGNING_PASSWORD; do
+            if [[ -z "${!name}" ]]; then echo "Maven Central publish requires secret $name (see java/README.md)" >&2; exit 1; fi
+          done
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.central.outputs.publish == 'true'
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Sign and publish the verified version
+        if: steps.central.outputs.publish == 'true'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export GNUPGHOME=$(mktemp -d)
+          chmod 700 "$GNUPGHOME"
+          printf '%s' "$SIGNING_KEY" | gpg --batch --import
+          settings="$RUNNER_TEMP/maven-settings.xml"
+          cat > "$settings" <<'XML'
+          <settings><servers><server><id>central</id><username>${env.CENTRAL_USERNAME}</username><password>${env.CENTRAL_PASSWORD}</password></server></servers></settings>
+          XML
+          chmod 600 "$settings"
+          mvn -B -ntp -s "$settings" -f java/pom.xml -Pcentral deploy

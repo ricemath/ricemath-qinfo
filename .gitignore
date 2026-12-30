@@ -14,3 +14,8 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+/python/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

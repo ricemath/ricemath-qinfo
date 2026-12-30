@@ -14,6 +14,7 @@ formula: "D=d*d; S[(j*d+i)*D+l*d+k]=J[(k*d+i)*D+l*d+j]; defects are maximum magn
 range_note: "Check d>=1 and d*d<=MAX_DIM first, then exactly d^4 finite input entries, then at least d^4 output entries. No Hermitian check; output tails untouched."
 citations:
   - source: "Watrous, The Theory of Quantum Information (not read)"
+    work: watrous
     locator: "missing"
     read: none
 validation:

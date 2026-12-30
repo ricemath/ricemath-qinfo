@@ -14,12 +14,15 @@ formula: "F = (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2; T = (1/2) Tr|rho - sigma|;
 range_note: "d in 1..=MAX_DIM; rho, sigma Hermitian with d*d finite entries (else InvalidInput rho or sigma); fidelity and bures_distance: InvalidInput rho or sigma for a negative eigenvalue below the cutoff; work long enough"
 citations:
   - source: "Uhlmann, A., The transition probability in the state space of a *-algebra (1976; not read in the seed session)"
+    work: uhlmann1976
     locator: "missing"
     read: none
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen_chuang
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "routes O and S of the generator; documentation only"
     read: none
 validation:

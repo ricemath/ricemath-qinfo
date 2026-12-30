@@ -19,7 +19,7 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 10);
-        let i = common::ints(c[3]);
+        let i = common::sizes(c[3]);
         let result = evaluate::<T>(c[0], &i, c[4]);
         if let Some(name) = c[5].strip_prefix("InvalidInput:") {
             assert!(

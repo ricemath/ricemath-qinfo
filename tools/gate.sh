@@ -4,10 +4,12 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+# A missing program is an error in the gate, not a skip (see tests/tool_present/mod.rs).
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -25,7 +27,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
+  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -34,6 +36,14 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+if ! Rscript -e 'library(testthat)' >/dev/null 2>&1 && [ -x "$HOME/.local/rlang/bin/Rscript" ]; then
+  # the R in $HOME/.local/rlang has testthat: put only R and Rscript first, not its compilers
+  R_SHIM="$(mktemp -d)"
+  ln -s "$HOME/.local/rlang/bin/R" "$R_SHIM/R"
+  ln -s "$HOME/.local/rlang/bin/Rscript" "$R_SHIM/Rscript"
+  export PATH="$R_SHIM:$PATH"
+fi
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 for package in @types/node typescript-eslint; do
@@ -48,8 +58,13 @@ for target in aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 
+# Java tools are checked separately so each prerequisite group can be tested in isolation.
+for tool in javac java jar; do
+  require_tool "$tool"
+done
+
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs tests/gate-neon.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/gate-neon.mjs tests/gate-java.mjs
 
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'WORKFLOW_PINS'
@@ -80,6 +95,20 @@ python3 -I tools/check_wheels_workflow.py --self-test
 step "versions: python/pyproject.toml has the version of the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
+
+step "third-party notices: NOTICE holds the licence texts of the compiled crates (--check)"
+python3 -I tools/third_party_notices.py --check
+
+step "licence files: npm package and C archive carry NOTICE like the root"
+python3 -I - <<'NPM_C_NOTICE'
+import json
+from pathlib import Path
+
+package = json.loads(Path("wasm/js/package.json").read_text(encoding="utf-8"))
+assert "NOTICE" in package.get("files", []), "wasm/js/package.json files lacks NOTICE"
+assert "cp \"$root/$f\" \"$root/wasm/js/$f\"" in Path("wasm/build-npm.sh").read_text(encoding="utf-8")
+assert "NOTICE" in Path(".github/workflows/c-release.yml").read_text(encoding="utf-8")
+NPM_C_NOTICE
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'RELEASE_FILES'
@@ -186,6 +215,75 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "crates.io package: unpack the .crate file and run its tests with no python3, node or git"
+python3 -I <<'PACKAGE_TEST'
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+repo = Path.cwd()
+target = repo / "target" / "package-test"
+# A reused target folder can hold a test binary built from an earlier unpacked copy: the
+# fixture path is baked in with env!("CARGO_MANIFEST_DIR") and the unpacked files keep their
+# archive mtimes, so cargo does not rebuild it. Start from a clean folder every run.
+shutil.rmtree(target, ignore_errors=True)
+tmp = Path(tempfile.mkdtemp(prefix="qinfo-package-test-"))
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: package test: {message}")
+
+
+try:
+    packed = subprocess.run(
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if packed.returncode != 0:
+        fail(f"cargo package failed:\n{packed.stderr}")
+    crates = sorted((repo / "target" / "package").glob("ricemath-qinfo-*.crate"))
+    if len(crates) != 1:
+        fail(f"expected exactly one .crate file, found {len(crates)}")
+    unpack = tmp / "unpacked"
+    unpack.mkdir()
+    shutil.unpack_archive(str(crates[0]), str(unpack), "gztar")
+    dirs = [d for d in unpack.iterdir() if d.is_dir()]
+    if len(dirs) != 1:
+        fail("the .crate file does not hold one folder")
+    # PATH with links to the build tools and stubs for the tools that the package must not need.
+    bin_dir = tmp / "bin"
+    bin_dir.mkdir()
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            (bin_dir / name).symlink_to(found)
+    for name in ("python3", "node", "git"):
+        stub = bin_dir / name
+        stub.write_text(f"#!/bin/sh\necho '{name} is not available in the package test' >&2\nexit 127\n")
+        stub.chmod(0o755)
+    env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target))
+    env["RUSTUP_HOME"] = env.get("RUSTUP_HOME", str(Path.home() / ".rustup"))
+    env["CARGO_HOME"] = env.get("CARGO_HOME", str(Path.home() / ".cargo"))
+    result = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode != 0:
+        sys.stdout.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        fail("cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+PACKAGE_TEST
+
 step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -195,6 +293,7 @@ python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
+python3 -I tools/bibliography.py --check
 
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
@@ -289,6 +388,81 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Java: compile with warnings as errors, then CoverageTest, ReplayTest and ErrorTest (4 threads) over the C library"
+mkdir -p target/java
+JAVA_CLASSES=$(mktemp -d "$PWD/target/java/classes-XXXXXX")
+mkdir -p "$JAVA_CLASSES/main" "$JAVA_CLASSES/test"
+# -restricted is off: the binding must call the native linker (the run uses --enable-native-access)
+javac -Xlint:all,-restricted -Werror --release 22 -d "$JAVA_CLASSES/main" $(find java/src/main -name '*.java')
+javac -Xlint:all,-restricted -Werror --release 22 -cp "$JAVA_CLASSES/main" -d "$JAVA_CLASSES/test" $(find java/src/test -name '*.java')
+for java_test in CoverageTest ReplayTest ErrorTest; do
+  timeout 60 java --enable-native-access=ALL-UNNAMED -Dricemath.qinfo.lib="$PWD/target/release/libricemath_qinfo_capi.so" \
+    -cp "$JAVA_CLASSES/main:$JAVA_CLASSES/test" "com.ricemath.qinfo.$java_test"
+done
+
+step "Java: POM metadata and version match Cargo.toml"
+python3 -I <<'JAVA_POM'
+import pathlib
+import tomllib
+import xml.etree.ElementTree as ET
+
+pom = ET.parse('java/pom.xml').getroot()
+ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
+def value(path):
+    return (pom.findtext('/'.join('m:' + part for part in path.split('/')), namespaces=ns) or '').strip()
+version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+for field, expected in [('modelVersion', '4.0.0'), ('groupId', 'com.ricemath'),
+                        ('artifactId', 'ricemath-qinfo'), ('version', version),
+                        ('url', 'https://ricemath.com'), ('packaging', 'jar')]:
+    assert value(field) == expected, f'POM {field} must be {expected}'
+for field in ['name', 'description', 'developers/developer/name', 'developers/developer/id',
+              'scm/connection', 'scm/developerConnection', 'scm/url']:
+    assert value(field), f'POM missing {field}'
+licenses = pom.findall('m:licenses/m:license', ns)
+assert {item.findtext('m:name', namespaces=ns) for item in licenses} == {'MIT', 'Apache-2.0'}
+assert all(item.findtext('m:url', namespaces=ns) for item in licenses)
+assert not pom.findall('.//m:dependency', ns), 'Java binding must contain no dependency'
+plugins = {item.findtext('m:artifactId', namespaces=ns): item for item in pom.findall('m:build/m:plugins/m:plugin', ns)}
+for plugin, goal in [('maven-source-plugin', 'jar-no-fork'), ('maven-javadoc-plugin', 'jar')]:
+    assert plugin in plugins, f'POM missing {plugin}'
+    assert goal in [item.text for item in plugins[plugin].findall('.//m:goal', ns)]
+print('Java POM metadata and version ok')
+JAVA_POM
+
+step "Java: jar bundles this platform; replay without library overrides; cleanup at process exit"
+JAVA_PLATFORM=$(uname -m)
+case "$JAVA_PLATFORM" in
+  x86_64|amd64) JAVA_PLATFORM=linux-x86_64 ;;
+  aarch64|arm64) JAVA_PLATFORM=linux-aarch64 ;;
+  *) fail "unsupported gate Java platform $JAVA_PLATFORM" ;;
+esac
+mkdir -p "$JAVA_CLASSES/resources/native/$JAVA_PLATFORM" "$JAVA_CLASSES/tmp"
+cp target/release/libricemath_qinfo_capi.so "$JAVA_CLASSES/resources/native/$JAVA_PLATFORM/"
+jar --create --file "$JAVA_CLASSES/ricemath-qinfo.jar" -C "$JAVA_CLASSES/main" . -C "$JAVA_CLASSES/resources" .
+for java_test in CoverageTest ReplayTest ErrorTest; do
+  env -u RICEMATH_QINFO_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    timeout 60 java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$JAVA_CLASSES/tmp" \
+    -cp "$JAVA_CLASSES/ricemath-qinfo.jar:$JAVA_CLASSES/test" "com.ricemath.qinfo.$java_test"
+done
+env -u RICEMATH_QINFO_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  timeout 60 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp "$JAVA_CLASSES/ricemath-qinfo.jar:$JAVA_CLASSES/test" com.ricemath.qinfo.ErrorTest missing-platform
+test -z "$(find "$JAVA_CLASSES/tmp" -mindepth 1 -print -quit)" || fail "Java native extraction was not cleaned"
+
+step "C#: build with warnings as errors and no package source, format check, then the console tests (replay, errors, 4 threads) over the C library"
+require_tool dotnet
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+mkdir -p target/csharp/no-package-source
+for csharp_project in csharp/src/RiceMath.Qinfo.csproj csharp/tests/RiceMath.Qinfo.Tests.csproj; do
+  dotnet build "$csharp_project" -c Release --nologo -warnaserror "-p:RestoreSources=$PWD/target/csharp/no-package-source"
+  dotnet format "$csharp_project" --verify-no-changes --no-restore
+done
+RICEMATH_QINFO_LIB="$PWD/target/release/libricemath_qinfo_capi.so" \
+  timeout 60 dotnet target/csharp/bin/RiceMath.Qinfo.Tests/RiceMath.Qinfo.Tests.dll
+
+step "C#: NuGet package for this platform (csharp/pack.sh), checked, then the replay built and run against that package from a local folder, no library variable"
+bash csharp/pack.sh
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-qinfo-wasm
 mkdir -p target/wasm
@@ -336,16 +510,25 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   find target/wheels -maxdepth 1 -name 'pyrmathqinfo-*.whl' -delete
   # The ctypes layer: the C library that the gate built above, in the package folder (git ignores it).
   cp target/release/libricemath_qinfo_capi.so python/pyrmathqinfo/_lib/
+  bash tools/python/stage_licences.sh
   # maturin reads python/pyproject.toml in its working folder (manifest-path: python/pyo3).
   (cd python && PYO3_PYTHON=python3 maturin build --quiet --release --offline --locked -i python3 \
     --target-dir ../target/maturin -o ../target/wheels) \
     || fail "maturin could not build the wheel"
   find python/pyrmathqinfo/_lib -maxdepth 1 -type f -delete
-  WHEELS=(target/wheels/pyrmathqinfo-0.1.2-cp311-abi3-*.whl)
-  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathqinfo-0.1.2-cp311-abi3-*.whl"
+  WHEELS=(target/wheels/pyrmathqinfo-0.2.0-cp311-abi3-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathqinfo-0.2.0-cp311-abi3-*.whl"
   WHEEL="${WHEELS[0]}"
   python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathqinfo/_lib/") and "ricemath_qinfo_capi" in n for n in names) or not any(n.startswith("pyrmathqinfo/_native_pyo3.") for n in names))' "$WHEEL" \
     || fail "the wheel $WHEEL does not hold both the pyo3 module and the C library in pyrmathqinfo/_lib/"
+  python3 -I -c 'import os, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for path in sys.argv[2:]:
+    name = os.path.basename(path)
+    data = open(path, "rb").read()
+    if not any(m.endswith(".dist-info/licenses/" + name) and z.read(m) == data for m in z.namelist()):
+        sys.exit("wheel lacks " + name + " equal to the root file")' "$WHEEL" "$PWD/LICENSE-MIT" "$PWD/LICENSE-APACHE" "$PWD/NOTICE"
+  python3 -I tools/python/check_wheel_licences.py target/wheels
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
   (
@@ -359,14 +542,62 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin (pip in
   )
 }
 
+step "Python: pyright --verifytypes: every public name of pyrmathqinfo has a complete type"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathqinfo --ignoreexternal
+
+step "Python: source package (keep.rs current, contents, install with no C library, free-threaded check)"
+python3 -I tools/gen_keep.py --check
+{
+  SDIST_OUT=target/sdist-out
+  mkdir -p "$SDIST_OUT" && find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathqinfo-*.tar.gz' -delete
+  python3 -I -c 'from pathlib import Path
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    path = Path("python") / name
+    if path.is_file() and path.read_bytes() == Path(name).read_bytes():
+        path.unlink()'
+  (cd python && maturin sdist --out "../$SDIST_OUT" >/dev/null 2>&1) || fail "maturin could not build the source package"
+  python3 -I - "$SDIST_OUT" <<'SDIST_CHECK'
+import pathlib, sys, tarfile
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathqinfo-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {archives}")
+with tarfile.open(archives[0]) as archive:
+    names = archive.getnames()
+for suffix in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    bad = [n for n in names if n.endswith(suffix)]
+    if bad:
+        sys.exit(f"the source package holds a built file: {bad}")
+for part in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if not any(n.endswith("/" + part) for n in names):
+        sys.exit(f"the source package misses {part}")
+SDIST_CHECK
+  SDIST_START=$SECONDS
+  bash tools/python/sdist_install_check.sh "$SDIST_OUT" target/python/fixture_results.tsv \
+    || fail "the source package does not install and replay without a C library"
+  [ $((SECONDS - SDIST_START)) -lt 120 ] || fail "the source package check took 120 s or more"
+  PYO3_PYTHON=python3 cargo check --offline --locked --quiet --manifest-path python/pyo3/Cargo.toml \
+    --target-dir target/pyo3 --no-default-features --features free-threaded \
+    || fail "python/pyo3 does not check with the free-threaded feature"
+}
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # Keep Go tool caches in the workspace. A shared home cache is not always
 # writable, and golangci-lint's lock lives there, so two gates exit 3.
 export GOCACHE="$PWD/target/go-build"
 export STATICCHECK_CACHE="$PWD/target/staticcheck"
 export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint"
 mkdir -p "$GOCACHE" "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
+step "Fortran: fpm build and tests over the C library (fpm, gfortran required)"
+require_tool fpm
+require_tool gfortran
+bash fortran/test.sh
+
+step "COBOL: cobc build and tests over the C library (cobc 3 or later required)"
+require_tool cobc
+bash cobol/test.sh
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
@@ -448,9 +679,23 @@ cpan_src=$(mktemp -d)
 cpan_out=$(mktemp -d)
 cp -R perl/. "$cpan_src/"
 (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist) || fail "CPAN tarball build failed"
-tar -xzf "$cpan_src/Math-RiceMath-Qinfo-v0.1.2.tar.gz" -C "$cpan_out"
-(cd "$cpan_out/Math-RiceMath-Qinfo-v0.1.2" && perl Makefile.PL && RICEMATH_QINFO_LIB="$cpan_lib" make test) \
+tar -xzf "$cpan_src/Math-RiceMath-Qinfo-v0.2.0.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Qinfo-v0.2.0" && perl Makefile.PL && RICEMATH_QINFO_LIB="$cpan_lib" make test) \
   || fail "standalone CPAN tarball test failed"
+
+step "R: install the package from a copy of r/ and run its testthat tests (r/)"
+cargo build --offline --locked $J --release -p ricemath-qinfo-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-qinfo-wasm --example fixture_results > target/perl/fixture_results.tsv
+r_src=$(mktemp -d)
+r_lib=$(mktemp -d)
+cp -R r/. "$r_src/"
+rm -f "$r_src"/src/*.o "$r_src"/src/*.so
+RICEMATH_QINFO_LIBDIR="$PWD/target/release" RICEMATH_QINFO_INCLUDE="$PWD/capi/include" \
+  R CMD INSTALL --no-test-load -l "$r_lib" "$r_src" || fail "R package install failed"
+R_LIBS="$r_lib" RICEMATH_QINFO_RESULTS="$PWD/target/perl/fixture_results.tsv" \
+  Rscript -e 'library(testthat); library(ricemathqinfo); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)' \
+  || fail "R tests failed"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -577,5 +822,17 @@ XLL_WINE_START=$SECONDS
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_qinfo.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL wine harness: $((SECONDS - XLL_WINE_START)) s"
 echo "XLL steps: $((SECONDS - XLL_START)) s"
+
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+
+step "PHP package tests"
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
 printf '\nGATE GREEN\n'

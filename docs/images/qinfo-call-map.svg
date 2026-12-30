@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img">
+<title>Usual call order in ricemath-qinfo</title>
+<desc>Four boxes in a row: a ket goes into density_from_ket, which gives a density matrix. The density matrix goes to the measuring functions: concurrence, negativity, purity, fidelity and the entropies, which give one number. A second path starts with a noise function that gives Kraus operators. apply_kraus uses them on the density matrix to give a new density matrix.</desc>
+<rect width="720" height="300" fill="#ffffff"/>
+<g fill="#ffffff" stroke="#000000" stroke-width="2">
+<rect x="10" y="30" width="130" height="50"/>
+<rect x="195" y="30" width="170" height="50"/>
+<rect x="420" y="10" width="290" height="110"/>
+<rect x="10" y="200" width="200" height="50"/>
+<rect x="260" y="200" width="170" height="50"/>
+</g>
+<g font-family="sans-serif" font-size="14" fill="#000000" text-anchor="middle">
+<text x="75" y="60">ket (list)</text>
+<text x="280" y="60">density_from_ket</text>
+<text x="565" y="35">Measure the state:</text>
+<text x="565" y="57">concurrence, negativity,</text>
+<text x="565" y="79">purity, fidelity,</text>
+<text x="565" y="101">entropies</text>
+<text x="110" y="230">qubit_channel_kraus</text>
+<text x="345" y="230">apply_kraus</text>
+<text x="565" y="230">new density matrix</text>
+<text x="280" y="150">density matrix rho</text>
+<text x="565" y="150">one number</text>
+<text x="360" y="285">Illustration, not to scale.</text>
+</g>
+<g stroke="#000000" stroke-width="2" fill="none">
+<path d="M140 55 H195"/><path d="M365 55 H420"/><path d="M210 225 H260"/><path d="M430 225 H470"/>
+<path d="M280 80 V135"/><path d="M345 200 V160 H280"/><path d="M565 120 V135"/>
+</g>
+</svg>

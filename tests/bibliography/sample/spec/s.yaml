@@ -1,0 +1,8 @@
+name: s
+citations:
+  - source: "A sample paper"
+    work: w1
+    locator: "missing"
+    read: none
+validation:
+  - route: P

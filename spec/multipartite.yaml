@@ -13,6 +13,7 @@ formula: "partial trace: out[a, b] = sum_c rho[(a, c), (b, c)] with a, b over th
 range_note: "dims non-empty, each >= 1, product <= MAX_DIM (else InvalidInput dims); keep and perm as long as dims, perm a permutation (keep, perm); rho finite n x n (rho); out long enough (out)"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    work: nielsen_chuang
     locator: "missing"
     read: none
 validation:

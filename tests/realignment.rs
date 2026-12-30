@@ -14,7 +14,7 @@ fn replay<T: Float>(text: &str) {
     for spare in [0, 1] {
         for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
             let r: Vec<_> = line.split('\t').collect();
-            let ints: Vec<usize> = r[3].split(';').map(|s| s.parse().unwrap()).collect();
+            let ints = common::sizes(r[3]);
             let (da, db) = (ints[0], ints[1]);
             let rho = common::cm(&common::args::<T>(r[4]));
             let sentinel = Complex::new(T::from_f64(17.0), T::from_f64(-19.0));

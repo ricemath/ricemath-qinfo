@@ -140,3 +140,7 @@ They have no random number generator.
 `ptm_from_kraus` takes a number of qubits and not a matrix dimension.
 `pauli_expectation` takes a string of 1 to 6 characters from `IXYZ`, such as `"XZ"`.
 `partial_trace` and `partial_transpose` take a `Subsystem` value or the integer 0 or 1.
+
+## Source package and free-threaded wheels
+
+The source package holds the Rust sources of the root crate, `capi/` and `python/pyo3/`, and no built C library: the pyo3 module links the C crate as a Rust library and keeps every exported C function in its own file, so the ctypes layer loads the functions from the module file when it finds no other library. The free-threaded wheel is built with `--no-default-features --features free-threaded`, which leaves out abi3 and declares the module safe without the GIL, because PyO3 supports free-threaded Python only from 3.14 and only without abi3. The release workflow builds both as `extra-` artifacts, and the publish job does not take them.

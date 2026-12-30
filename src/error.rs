@@ -15,7 +15,7 @@ use crate::types::MAX_DIM;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
-    /// An input is not valid: a dimension of 0 or above [`MAX_DIM`](crate::MAX_DIM), a slice
+    /// An input is not valid: a dimension of 0 or above [`MAX_DIM`], a slice
     /// of the wrong length, a NaN or infinite entry, a matrix that is not Hermitian, a state
     /// with a negative eigenvalue, or a parameter outside its range.
     InvalidInput {

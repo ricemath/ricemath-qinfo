@@ -12,6 +12,7 @@ formula: "2 times the square root of the sum of squared 2 by 2 minors divided by
 range_note: "da and db in 1..=MAX_DIM and product <= MAX_DIM; ket finite, correct length and positive norm"
 citations:
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    work: mpmath
     locator: "route O generator"
     read: none
 validation:

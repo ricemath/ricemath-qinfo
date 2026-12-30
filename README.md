@@ -1,6 +1,6 @@
 # ricemath-qinfo
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qinfo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qinfo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qinfo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qinfo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qinfo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qinfo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-qinfo/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-qinfo/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qinfo/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qinfo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-qinfo/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-qinfo/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-qinfo/blob/main/vb/README.md)
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. This page is for Rust programmers.
 
@@ -8,14 +8,14 @@ The crate has these features:
 
 - `no_std`: the default feature is `std`, and you can disable it.
 - No allocation: you give the output and work slices.
-- No unsafe code with the default features.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Generic over `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
+- Sources: 45 of 66 public functions have a complete method record; the rest are listed with a reason in [the bibliography](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/bibliography.md).
 
 ## Install
 
-Perl users can install `Math::RiceMath::Qinfo` with `cpanm Math::RiceMath::Qinfo`.
-See the [Perl install guide](docs/perl.md) for the required C library.
+The Perl package `Math::RiceMath::Qinfo` is not on CPAN yet. See the [Perl install guide](docs/perl.md) for the steps to build it from the source.
 
 Run this command in your project:
 
@@ -1775,12 +1775,12 @@ The functions are generic over the sealed trait `Float`. Only `f32` and `f64` im
 Choose the type with a suffix on an input, for example `1.0_f32` or `1.0_f64`.
 All slices in one call use that type.
 The default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
-The crate allocates nothing and uses no unsafe code. You give the output and work slices.
+The crate allocates nothing. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. You give the output and work slices.
 All transcendental math goes through `libm`.
 
 ## Accuracy
 
-Each function was compared with a high-precision calculation. The comparison covers all 31 functions, in `f64` and in `f32`.
+Each function was compared with a high-precision calculation. The comparison covers the functions that have reference data, in `f64` and in `f32`.
 Each precision has 505 test cases. The reference values come from a calculation with 60 digits.
 A second, independent calculation checked those values. The numpy and scipy libraries gave a third check in `float64` where they have the function.
 The Rust tests also check identities and round trips.
@@ -1809,9 +1809,9 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-qinfo/blob/main/PROVENA
 
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/blob/main/CHANGELOG.md) also lists the other languages.
 
-- Rust 0.1.2 (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. New module `batch`: `bloch_vector_batch` and `concurrence_pure_batch` take slices and write a slice of results, each lane with the same bits or error as the plain function; `batch_kernel` gives the name of the kernel and `BatchError` reports slices of different lengths. No change to the other functions or their results.
+- Rust 0.1.2 (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. New module `batch` in the Rust library only. No change to the other functions or their results.
 - Rust 0.1.1 (2026-12-08): a new README that explains the library for users. It has install steps, an example, a function index, input rules and accuracy.
-- Rust 0.1.0 (2026-12-08): first release of `ricemath-qinfo` on crates.io. It has the 31 functions, `f32` and `f64` support, no unsafe code and no allocation.
+- Rust 0.1.0 (2026-12-08): first release of `ricemath-qinfo` on crates.io. It has the 31 functions, `f32` and `f64` support, no unsafe code in the default build and no allocation.
 
 ## Help
 

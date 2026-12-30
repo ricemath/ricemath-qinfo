@@ -8,7 +8,7 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 10);
-        let i = common::ints(c[3]);
+        let i = common::sizes(c[3]);
         let args = common::args::<T>(c[4]);
         let mut real = vec![T::ONE; i[1] + 1];
         let mut matrix = vec![Complex::one(); i[1] + 1];

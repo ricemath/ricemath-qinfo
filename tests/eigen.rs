@@ -70,7 +70,7 @@ fn vectors_are_eigenvectors<T: Float>() {
         .iter()
         .filter(|r| r[f] == "hermitian_eigen" && r[e] == "-")
     {
-        let i = common::ints(&r[ci]);
+        let i = common::sizes(&r[ci]);
         let a = common::args::<T>(&r[ca]);
         let m = common::cm(&a);
         let d = i[0];

@@ -12,6 +12,7 @@ formula: "r_a=Tr(rho L_a); rho=I/d+sum_a r_a L_a/2; Tr(L_a L_b)=2 delta_ab; S_jk
 range_note: "d in 2..=MAX_DIM; rho finite Hermitian d*d; r exactly d*d-1 finite entries; out has room for the result. Checks in argument order. No positivity, trace or vector norm check. Lower triangle and real diagonal used; output suffix unchanged."
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    work: nielsen_chuang
     locator: "missing"
     read: none
 validation:
