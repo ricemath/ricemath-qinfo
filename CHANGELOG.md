@@ -4,7 +4,9 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
-## 0.2.0 (2026-12-30)
+## 0.2.0
+
+Date of the release: 2026-12-30.
 
 ### Added
 
