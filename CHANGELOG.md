@@ -4,6 +4,8 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
+## 0.2.0
+
 ### Added
 
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
@@ -24,8 +26,6 @@ These notes list what is new for a user of each release. The newest release is f
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push.
 - Tests: the replay helpers read every integer of a fixture as `u64` and convert a size or a dimension to `usize` with a saturating conversion, so the replay tests run on 32-bit targets (the armv7 and i686 jobs no longer stop with "bad integer"). The data and the tolerances are unchanged.
 - Tests: the gate and the platform run test the unpacked crate package, as a user gets it; tests of the repository itself (documents, version files, bibliography tool) are not in the package.
-
-## 0.2.0
 
 ### Breaking changes
 
