@@ -12,6 +12,8 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Fixed
 
+- CI: the C archive workflow (`.github/workflows/c-release.yml`) defines `LIB_WASM_PACKAGE` and `LIB_REPLAY_EXAMPLE` in its `env:` block, so the fixture replay no longer stops with "package name cannot be empty", and it installs Python on every runner, so the packing step finds `python`. A test in `capi/tests/c_release_workflow.rs` fails when a `$LIB_...` name is used and not defined.
+
 - The COBOL page: its program changes the NUL bytes of the error texts to spaces before it displays them, and a test runs the page program and compares its output with the page.
 - R package: `r/src/Makevars` links the static C library (`libricemath_qinfo_capi.a`) instead of the shared one, so `library(ricemathqinfo)` still loads after the build folder of the C library is moved or deleted. A test in `r/tests/testthat/test-readme-examples.R` runs the examples of `r/README.md` in order.
 
