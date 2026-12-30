@@ -8,3 +8,4 @@ Gate failed in unpacked crate (no .github): made test read file at run time, ret
 - 2026-12-30T07:02:38Z launcher: no commit for 73 s; 448 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.md, docs/worker-notes/demand-50f6b207990f4b41a6b04dfbcedfcd66.md, tests/cpan_workflow.rs.
 - 2026-12-30T07:03:41Z launcher: no commit for 62 s; 510 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.md, docs/worker-notes/demand-50f6b207990f4b41a6b04dfbcedfcd66.md, tests/cpan_workflow.rs.
 - 2026-12-30T07:04:41Z launcher: no commit for 60 s; 570 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.md, docs/worker-notes/demand-50f6b207990f4b41a6b04dfbcedfcd66.md, tests/cpan_workflow.rs.
+- 2026-12-30T07:05:42Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.md, docs/worker-notes/demand-50f6b207990f4b41a6b04dfbcedfcd66.md, tests/cpan_workflow.rs.
