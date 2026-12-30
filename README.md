@@ -15,7 +15,7 @@ The crate has these features:
 
 ## Install
 
-The Perl package `Math::RiceMath::Qinfo` is not on CPAN yet. See the [Perl install guide](docs/perl.md) for the steps to build it from the source.
+Install the Perl package `Math::RiceMath::Qinfo` from CPAN with `cpanm Math::RiceMath::Qinfo`. This also installs the C library through Alien::RiceMath. See the [Perl install guide](docs/perl.md) for the steps to build it from the source instead.
 
 Run this command in your project:
 
