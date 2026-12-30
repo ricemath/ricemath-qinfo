@@ -1,8 +1,10 @@
 //! Property tests with a fixed seed: laws, symmetry and round trips. A failure gives the seed case.
 
-use ricemath_qinfo::{batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*};
-use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
 use ricemath_qinfo::*;
+use ricemath_qinfo::{
+    batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*,
+};
+use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
 
 type C = Complex<f64>;
 
@@ -77,7 +79,10 @@ fn mixed(x: &[f64]) -> Vec<C> {
     let n = (x.len() - 1) / 4;
     let (a, b) = (density(&ket(&x[..2 * n])), density(&ket(&x[2 * n..4 * n])));
     let w = x[4 * n];
-    a.iter().zip(&b).map(|(p, q)| p.scale(1.0 - w) + q.scale(w)).collect()
+    a.iter()
+        .zip(&b)
+        .map(|(p, q)| p.scale(1.0 - w) + q.scale(w))
+        .collect()
 }
 
 fn limits<const N: usize>() -> [(f64, f64); N] {
@@ -116,11 +121,21 @@ fn bloch_gell_mann_and_pauli_agree() {
         // The Gell-Mann vector of a qubit is the Bloch vector times a fixed scale, the same for every state.
         let paulis = [Pauli::X, Pauli::Y, Pauli::Z];
         for (i, p) in paulis.into_iter().enumerate() {
-            near("pauli", pauli_expectation(&[p], &rho).unwrap(), r[i], DIRECT);
+            near(
+                "pauli",
+                pauli_expectation(&[p], &rho).unwrap(),
+                r[i],
+                DIRECT,
+            );
         }
         let ratio = g[0] / r[0];
         if r[0].abs() > 1e-3 {
-            near("gell-mann scale", g[1] / r[1], ratio, 1e-9 * ratio.abs().max(1.0) * 1e3);
+            near(
+                "gell-mann scale",
+                g[1] / r[1],
+                ratio,
+                1e-9 * ratio.abs().max(1.0) * 1e3,
+            );
         }
         // The round trip with the inverse function.
         let mut back = zeros(4);
@@ -154,7 +169,12 @@ fn channels_keep_the_trace_and_do_not_raise_the_purity() {
         pauli_channel_kraus(px, py, pz, &mut kraus).unwrap();
         let mut choi = zeros(16);
         choi_from_kraus(2, &kraus, &mut choi).unwrap();
-        near("defect", trace_preserving_defect(2, &choi).unwrap(), 0.0, DIRECT);
+        near(
+            "defect",
+            trace_preserving_defect(2, &choi).unwrap(),
+            0.0,
+            DIRECT,
+        );
         near("unital", unital_defect(2, &choi).unwrap(), 0.0, DIRECT);
         let f = process_fidelity(2, &kraus, &id).unwrap();
         assert!((0.0..=1.0 + DIRECT).contains(&f), "process fidelity {f}");
@@ -199,7 +219,12 @@ fn the_concurrence_of_a_pure_state_has_three_forms_and_a_product_has_none() {
     law(29, limits::<8>(), |x| {
         let psi = ket(&x);
         let one = concurrence_pure(&psi).unwrap();
-        near("i-concurrence", i_concurrence(2, 2, &psi).unwrap(), one, DIRECT);
+        near(
+            "i-concurrence",
+            i_concurrence(2, 2, &psi).unwrap(),
+            one,
+            DIRECT,
+        );
         assert!((0.0..=1.0 + DIRECT).contains(&one), "concurrence {one}");
         let rho = density(&psi);
         let mixed_form = concurrence(&rho, &mut zeros(64)).unwrap();
@@ -224,7 +249,10 @@ fn the_concurrence_of_a_pure_state_has_three_forms_and_a_product_has_none() {
 #[test]
 fn distances_are_symmetric_and_ordered() {
     law(31, limits_mixed::<9>(), |x| {
-        let (rho, sigma) = (mixed(&x), mixed(&[x[4], x[3], x[2], x[1], x[0], x[5], x[6], x[7], x[8]]));
+        let (rho, sigma) = (
+            mixed(&x),
+            mixed(&[x[4], x[3], x[2], x[1], x[0], x[5], x[6], x[7], x[8]]),
+        );
         let mut w = zeros(64);
         let (f1, f2) = (
             fidelity(2, &rho, &sigma, &mut w).unwrap(),
@@ -232,17 +260,30 @@ fn distances_are_symmetric_and_ordered() {
         );
         near("fidelity symmetry", f1, f2, EIGEN);
         assert!((-EIGEN..=1.0 + EIGEN).contains(&f1), "fidelity {f1}");
-        near("self fidelity", fidelity(2, &rho, &rho, &mut w).unwrap(), 1.0, EIGEN);
+        near(
+            "self fidelity",
+            fidelity(2, &rho, &rho, &mut w).unwrap(),
+            1.0,
+            EIGEN,
+        );
         let (t1, t2) = (
             trace_distance(2, &rho, &sigma, &mut w).unwrap(),
             trace_distance(2, &sigma, &rho, &mut w).unwrap(),
         );
         near("trace distance symmetry", t1, t2, EIGEN);
-        near("self distance", trace_distance(2, &rho, &rho, &mut w).unwrap(), 0.0, EIGEN);
+        near(
+            "self distance",
+            trace_distance(2, &rho, &rho, &mut w).unwrap(),
+            0.0,
+            EIGEN,
+        );
         // The Fuchs-van de Graaf order for the squared fidelity F: 1 - sqrt(F) <= T <= sqrt(1 - F).
         let root = f1.max(0.0).sqrt();
         assert!(1.0 - root <= t1 + EIGEN, "lower bound: {t1}");
-        assert!(t1 <= (1.0 - f1).max(0.0).sqrt() + EIGEN, "upper bound: {t1}");
+        assert!(
+            t1 <= (1.0 - f1).max(0.0).sqrt() + EIGEN,
+            "upper bound: {t1}"
+        );
         let (b1, b2) = (
             bures_distance(2, &rho, &sigma, &mut w).unwrap(),
             bures_distance(2, &sigma, &rho, &mut w).unwrap(),
@@ -308,7 +349,12 @@ fn entropies_have_bounds_and_the_unit_of_a_bit() {
         let two = renyi_entropy(2, 2.0, &rho, &mut w).unwrap();
         near("renyi 2", two, -purity(2, &rho).unwrap().log2(), EIGEN);
         assert!(two <= s + EIGEN, "renyi order: {two} above {s}");
-        near("self relative entropy", relative_entropy(2, &rho, &rho, &mut w).unwrap(), 0.0, EIGEN);
+        near(
+            "self relative entropy",
+            relative_entropy(2, &rho, &rho, &mut w).unwrap(),
+            0.0,
+            EIGEN,
+        );
         // The Shannon entropy of the eigenvalues is the von Neumann entropy.
         let mut values = [0.0; 2];
         hermitian_eigenvalues(2, &rho, &mut values, &mut w).unwrap();
@@ -326,9 +372,19 @@ fn a_product_state_has_no_mutual_information_and_a_conditional_entropy_of_one_fa
         let mut ab = zeros(16);
         kron(2, &a, 2, &b, &mut ab).unwrap();
         let mut w = zeros(256);
-        near("mutual", mutual_information(2, 2, &ab, &mut w).unwrap(), 0.0, EIGEN);
+        near(
+            "mutual",
+            mutual_information(2, 2, &ab, &mut w).unwrap(),
+            0.0,
+            EIGEN,
+        );
         let s_a = von_neumann_entropy(2, &a, &mut w).unwrap();
-        near("conditional", conditional_entropy(2, 2, &ab, &mut w).unwrap(), s_a, EIGEN);
+        near(
+            "conditional",
+            conditional_entropy(2, 2, &ab, &mut w).unwrap(),
+            s_a,
+            EIGEN,
+        );
     });
 }
 
@@ -337,7 +393,12 @@ fn haar_states_and_unitaries_are_normalized_and_orthogonal() {
     law(47, [(-3.0, 3.0); 8], |x| {
         let mut psi = zeros(2);
         haar_state(2, &x[..4], &mut psi).unwrap();
-        near("norm", psi.iter().map(|z| z.norm_sqr()).sum::<f64>(), 1.0, DIRECT);
+        near(
+            "norm",
+            psi.iter().map(|z| z.norm_sqr()).sum::<f64>(),
+            1.0,
+            DIRECT,
+        );
         let mut u = zeros(4);
         haar_unitary(2, &x, &mut u).unwrap();
         // The columns are orthonormal: `U^dagger U` is the unit matrix.
@@ -347,7 +408,12 @@ fn haar_states_and_unitaries_are_normalized_and_orthogonal() {
                 for k in 0..2 {
                     sum = sum + u[k * 2 + i].conj() * u[k * 2 + j];
                 }
-                near("unitary", (sum - if i == j { C::one() } else { C::zero() }).abs(), 0.0, DIRECT);
+                near(
+                    "unitary",
+                    (sum - if i == j { C::one() } else { C::zero() }).abs(),
+                    0.0,
+                    DIRECT,
+                );
             }
         }
     });
@@ -366,14 +432,29 @@ fn partial_transpose_is_an_involution_and_a_product_is_not_entangled() {
             near("twice", (twice[i] - ab[i]).abs(), 0.0, DIRECT);
         }
         let mut w = zeros(128);
-        near("negativity", negativity(2, 2, &ab, &mut w).unwrap(), 0.0, EIGEN);
-        near("log negativity", log_negativity(2, 2, &ab, &mut w).unwrap(), 0.0, EIGEN);
+        near(
+            "negativity",
+            negativity(2, 2, &ab, &mut w).unwrap(),
+            0.0,
+            EIGEN,
+        );
+        near(
+            "log negativity",
+            log_negativity(2, 2, &ab, &mut w).unwrap(),
+            0.0,
+            EIGEN,
+        );
         // The CCNR norm of a product is the product of the Hilbert-Schmidt norms: the roots of the purities.
         let want = (purity(2, &a).unwrap() * purity(2, &b).unwrap()).sqrt();
         near("ccnr", ccnr_norm(2, 2, &ab, &mut w).unwrap(), want, EIGEN);
         let mut realigned = zeros(16);
         realign(2, 2, &ab, &mut realigned).unwrap();
-        near("realign norm", realigned.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt(), want, DIRECT);
+        near(
+            "realign norm",
+            realigned.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt(),
+            want,
+            DIRECT,
+        );
     });
 }
 

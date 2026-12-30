@@ -3,9 +3,11 @@
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
 
 use core::fmt::Debug;
-use ricemath_qinfo::{batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*};
-use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
 use ricemath_qinfo::*;
+use ricemath_qinfo::{
+    batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*,
+};
+use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
 use std::collections::BTreeMap;
 
 // not here: error_kind: a helper of the C library that names an error; the Rust type has the variants
@@ -38,11 +40,21 @@ fn zeros(n: usize) -> Vec<C> {
 }
 
 fn rho2() -> [C; 4] {
-    [c(0.6137, 0.0), c(0.2071, 0.1319), c(0.2071, -0.1319), c(0.3863, 0.0)]
+    [
+        c(0.6137, 0.0),
+        c(0.2071, 0.1319),
+        c(0.2071, -0.1319),
+        c(0.3863, 0.0),
+    ]
 }
 
 fn sigma2() -> [C; 4] {
-    [c(0.2719, 0.0), c(-0.0913, 0.0377), c(-0.0913, -0.0377), c(0.7281, 0.0)]
+    [
+        c(0.2719, 0.0),
+        c(-0.0913, 0.0377),
+        c(-0.0913, -0.0377),
+        c(0.7281, 0.0),
+    ]
 }
 
 fn rho4() -> [C; 16] {

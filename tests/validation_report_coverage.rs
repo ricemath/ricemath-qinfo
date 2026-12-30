@@ -84,9 +84,14 @@ fn page_sentences_do_not_give_a_wrong_report_count() {
 /// The functions of the register of the sources (`docs/bibliography/functions.d/`), as written in the register.
 fn registered(folder: &str) -> BTreeSet<String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(folder);
-    let files = fs::read_dir(dir).into_iter().flatten().filter_map(|f| Some(f.ok()?.path()));
+    let files = fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .filter_map(|f| Some(f.ok()?.path()));
     let text: String = files.filter_map(|f| fs::read_to_string(f).ok()).collect();
-    let names = text.lines().filter_map(|l| l.strip_prefix("[\"")?.strip_suffix("\"]"));
+    let names = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("[\"")?.strip_suffix("\"]"));
     names.map(str::to_string).collect()
 }
 
@@ -101,18 +106,31 @@ fn every_registered_function_is_in_the_report_or_the_gaps() {
     let report = reported(&read("docs/validation-report.json"));
     let rows = gaps(&read("docs/validation-gaps.tsv"));
     let register = registered("docs/bibliography/functions.d");
-    assert!(register.len() >= 54, "register not read: {}", register.len());
+    assert!(
+        register.len() >= 54,
+        "register not read: {}",
+        register.len()
+    );
     for (name, reason) in &rows {
         assert!(!reason.trim().is_empty(), "{name}: reason missing");
-        assert!(!report.contains(name), "{name} is in the report and in the gaps");
-        assert!(register.contains(name), "{name} is in the gaps but not in the register");
+        assert!(
+            !report.contains(name),
+            "{name} is in the report and in the gaps"
+        );
+        assert!(
+            register.contains(name),
+            "{name} is in the gaps but not in the register"
+        );
     }
     let listed: Vec<&str> = rows.iter().map(|(n, _)| n.as_str()).collect();
     let lost: Vec<&String> = register
         .iter()
         .filter(|n| !report.contains(*n) && !listed.contains(&n.as_str()))
         .collect();
-    assert!(lost.is_empty(), "not in the report and not in the gaps: {lost:?}");
+    assert!(
+        lost.is_empty(),
+        "not in the report and not in the gaps: {lost:?}"
+    );
 }
 
 #[test]

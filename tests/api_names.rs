@@ -29,7 +29,10 @@ fn register() -> String {
         .filter_map(|file| Some(file.ok()?.path()))
         .collect();
     files.sort();
-    files.iter().filter_map(|path| fs::read_to_string(path).ok()).collect()
+    files
+        .iter()
+        .filter_map(|path| fs::read_to_string(path).ok())
+        .collect()
 }
 
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
@@ -54,9 +57,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))

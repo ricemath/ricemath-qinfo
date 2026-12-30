@@ -116,7 +116,11 @@ pub(crate) fn finite_result<T: Float>(name: &'static str, x: T) -> Result<T, Err
 }
 
 /// The first `n` entries written to an output are finite; an overflow is an error of the named input.
-pub(crate) fn finite_out<T: Float>(name: &'static str, out: &[Complex<T>], n: usize) -> Result<(), Error> {
+pub(crate) fn finite_out<T: Float>(
+    name: &'static str,
+    out: &[Complex<T>],
+    n: usize,
+) -> Result<(), Error> {
     if out.iter().take(n).all(|z| z.is_finite()) {
         Ok(())
     } else {
@@ -125,7 +129,11 @@ pub(crate) fn finite_out<T: Float>(name: &'static str, out: &[Complex<T>], n: us
 }
 
 /// The same for an output of real numbers.
-pub(crate) fn finite_out_real<T: Float>(name: &'static str, out: &[T], n: usize) -> Result<(), Error> {
+pub(crate) fn finite_out_real<T: Float>(
+    name: &'static str,
+    out: &[T],
+    n: usize,
+) -> Result<(), Error> {
     if out.iter().take(n).all(|x| x.is_finite()) {
         Ok(())
     } else {
