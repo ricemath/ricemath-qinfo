@@ -11,8 +11,10 @@ fn step_run(text: &str, step_name: &str) -> Option<String> {
     let marker = format!("- name: {step_name}");
     lines.by_ref().find(|l| l.trim() == marker)?;
     // Find the `run: |` line of this step; stop at the next step.
-    let run_line = lines.by_ref().take_while(|l| !l.trim_start().starts_with("- ")).find(|l| l.trim() == "run: |")?;
-    let _ = run_line;
+    lines
+        .by_ref()
+        .take_while(|l| !l.trim_start().starts_with("- "))
+        .find(|l| l.trim() == "run: |")?;
     let mut body = String::new();
     let mut indent: Option<usize> = None;
     for line in lines {
@@ -60,7 +62,20 @@ fn step_accepts(script: &str, tag: &str, tarball_version: &str) -> bool {
 
 #[test]
 fn verify_step_accepts_matching_tags_and_rejects_other_versions() {
-    let has_bash = Command::new("bash").arg("-c").arg("true").status().map(|s| s.success()).unwrap_or(false);
+    // An unpacked .crate has no `.github/` folder: there is no workflow to test.
+    let Ok(text) = std::fs::read_to_string(format!(
+        "{}/.github/workflows/cpan.yml",
+        env!("CARGO_MANIFEST_DIR")
+    )) else {
+        eprintln!("SKIP: no .github/workflows/cpan.yml in this package");
+        return;
+    };
+    let has_bash = Command::new("bash")
+        .arg("-c")
+        .arg("true")
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
     if !has_bash {
         if std::env::var("RICEMATH_REPO_TESTS").as_deref() == Ok("1") {
             panic!("bash is required when RICEMATH_REPO_TESTS=1");
@@ -68,13 +83,18 @@ fn verify_step_accepts_matching_tags_and_rejects_other_versions() {
         eprintln!("SKIP: bash is missing; cpan tag version test not run");
         return;
     }
-    let text = std::fs::read_to_string(format!(
-        "{}/.github/workflows/cpan.yml",
-        env!("CARGO_MANIFEST_DIR")
-    ))
-    .expect("read cpan.yml");
-    let script = step_run(&text, "Verify tag and distribution versions").expect("step has a run: text");
-    assert!(step_accepts(&script, "v0.2.0", "v0.2.0"), "tag v0.2.0 must pass");
-    assert!(step_accepts(&script, "perl-v0.2.0", "v0.2.0"), "tag perl-v0.2.0 must pass");
-    assert!(!step_accepts(&script, "v0.2.1", "v0.2.0"), "tag v0.2.1 must fail");
+    let script =
+        step_run(&text, "Verify tag and distribution versions").expect("step has a run: text");
+    assert!(
+        step_accepts(&script, "v0.2.0", "v0.2.0"),
+        "tag v0.2.0 must pass"
+    );
+    assert!(
+        step_accepts(&script, "perl-v0.2.0", "v0.2.0"),
+        "tag perl-v0.2.0 must pass"
+    );
+    assert!(
+        !step_accepts(&script, "v0.2.1", "v0.2.0"),
+        "tag v0.2.1 must fail"
+    );
 }
