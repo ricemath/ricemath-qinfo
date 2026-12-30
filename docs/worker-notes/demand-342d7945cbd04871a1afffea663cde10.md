@@ -1,0 +1,1 @@
+start: read AGENTS.md, pin libm, add tests plain_api/edge_inputs/properties/api_names
