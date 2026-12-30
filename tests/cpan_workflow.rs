@@ -1,5 +1,5 @@
 //! CPAN workflow: every job that calls `cpanm` must put its user-local library on PERL5LIB
-//! through GITHUB_ENV, because `cpanm` installs in ~/perl5 when it is not root.
+//! through `GITHUB_ENV`, because `cpanm` installs in ~/perl5 when it is not root.
 
 /// The workflow text, or None in an unpacked .crate, which has no `.github/` folder.
 fn workflow() -> Option<String> {
