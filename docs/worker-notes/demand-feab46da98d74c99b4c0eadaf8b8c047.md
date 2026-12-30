@@ -21,3 +21,4 @@ Removed machine-dependent batch kernel name from pin; gate running.
 - 2026-12-30T21:45:40Z launcher: no commit for 60 s; 1468 s elapsed. Files changed so far: docs/worker-notes/demand-feab46da98d74c99b4c0eadaf8b8c047.md, tests/data/plain_api.tsv, tests/plain_api.rs.
 - 2026-12-30T21:46:40Z launcher: no commit for 60 s; 1529 s elapsed. Files changed so far: docs/worker-notes/demand-feab46da98d74c99b4c0eadaf8b8c047.md, tests/data/plain_api.tsv, tests/plain_api.rs.
 - 2026-12-30T21:47:41Z launcher: no commit for 60 s; 1590 s elapsed. Files changed so far: docs/worker-notes/demand-feab46da98d74c99b4c0eadaf8b8c047.md, tests/data/plain_api.tsv, tests/plain_api.rs.
+cobol/test.sh skips plain_api.tsv; rerunning gate.
