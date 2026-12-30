@@ -379,6 +379,17 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_qinfo_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: parts list (SBOM) and pkg-config file of the archive"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-qinfo-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+mkdir -p "$sbom_dir/pkg/include" "$sbom_dir/pkg/lib"
+cp capi/include/*.h "$sbom_dir/pkg/include/"
+cp target/release/libricemath_qinfo_capi.so "$sbom_dir/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$sbom_dir/pkg" ricemath_qinfo_capi
+PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_qinfo_capi
+cc -std=c99 -Wall -Wextra -Werror -pedantic $(PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --cflags ricemath_qinfo_capi) capi/examples/example.c $(PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --libs ricemath_qinfo_capi) -o "$sbom_dir/example"
+LD_LIBRARY_PATH="$sbom_dir/pkg/lib" "$sbom_dir/example" >/dev/null
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-qinfo-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_qinfo_capi.a
@@ -850,6 +861,10 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "repository basics: files, versions, workflows, links, words, package (standard-library check)"
+python3 -I tools/parts.py --write >/dev/null
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 step "user pages: plain words, Languages line, footer, no banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
