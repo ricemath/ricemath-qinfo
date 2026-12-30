@@ -146,10 +146,10 @@ fn missing_heading_fails() {
 
 #[test]
 fn written_file_that_differs_fails() {
-    let text = broken("stale", "docs/bibliography/works.bib", |s| {
-        format!("{s}% edit by hand\n")
+    let text = broken("stale", "src/lib.rs", |s| {
+        s.replace("/// # References", "/// # Refs")
     });
-    assert!(text.contains("works.bib differs"), "{text}");
+    assert!(text.contains("src/lib.rs differs"), "{text}");
 }
 
 #[test]

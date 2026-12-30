@@ -21,6 +21,7 @@ READ_WORDS = {"direct": "read directly", "via": "read through another work", "no
 STATE_WORDS = ["not read", "read through another work", "read directly"]
 FN = re.compile(r"^(\s*)pub\s+(?:(?:const|unsafe)\s+)*fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*\{")
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 BIB_FIELDS = (
     ("container", "journal"),
     ("volume", "volume"),
@@ -253,7 +254,7 @@ def check_function(reg: Register, name: str) -> list[str]:
             (
                 f"{name}: has no entry and is not in the gap list; write an entry in "
                 f"functions.toml and a method section, or add `{name}<TAB>reason` "
-                "to docs/missing-citations.txt"
+                "to docs/missing-citations.d/"
             ),
         ]
     faults = []
@@ -262,10 +263,10 @@ def check_function(reg: Register, name: str) -> list[str]:
     elif bad and not ingap:
         faults.append(
             f"{name}: incomplete ({bad}); fix it or add `{name}<TAB>reason` "
-            "to docs/missing-citations.txt",
+            "to docs/missing-citations.d/",
         )
     if not bad and ingap:
-        faults.append(f"{name}: complete, remove it from docs/missing-citations.txt")
+        faults.append(f"{name}: complete, remove it from docs/missing-citations.d/")
     kinds = [reg.works.get(r.get("work"), {}).get("kind") for r in e.get("refs", [])]
     if ingap and kinds and set(kinds) == {"standard"} and OWNER_WORDS not in reg.gaps[name]:
         faults.append(f"{name}: only a paid standard; the reason must be {OWNER_WORDS!r}")
@@ -321,7 +322,7 @@ def render_page(reg: Register) -> str:
             f"This page is written by `tools/bibliography.py --write`. {done} of {len(reg.pub)} "
             "public functions are complete: a function is complete when its method is a definition "
             "or a derivation written in `docs/methods/`, or when a source that was read gives it. "
-            "The other functions are in `docs/missing-citations.txt` with a reason."
+            "The other functions are in `docs/missing-citations.d/` with a reason."
         ),
         "",
     ]
@@ -445,28 +446,12 @@ def rewrite_page(reg: Register, text: str) -> str:
     return "\n".join(lines)
 
 
-def rewrite_readme(reg: Register, text: str) -> str:
-    """Return the README with the one `Sources` line."""
-    done = sum(reg.complete(n) for n in reg.pub)
-    line = (
-        f"- Sources: {done} of {len(reg.pub)} public functions have a complete method record; "
-        "the rest are listed with a reason in [the bibliography]"
-        "(https://github.com/ricemath/ricemath-qinfo/blob/main/docs/pages/bibliography.md)."
-    )
-    lines = [t for t in text.split("\n") if not t.startswith("- Sources: ")]
-    at = next((i for i, t in enumerate(lines) if t.startswith("- Same bits")), None)
-    if at is None:
-        return text
-    lines.insert(at + 1, line)
-    return "\n".join(lines)
-
-
 def generate(reg: Register) -> dict[Path, str]:
     """Return the generated files that differ from the files on disk."""
     root = reg.root
     out = {
-        root / "docs/bibliography/works.bib": render_bib(reg),
-        root / "docs/pages/bibliography.md": render_page(reg),
+        root / MADE[0]: render_bib(reg),
+        root / MADE[1]: render_page(reg),
     }
     by_file: dict[Path, list[str]] = {}
     for name, path in reg.pub.items():
@@ -474,9 +459,9 @@ def generate(reg: Register) -> dict[Path, str]:
             by_file.setdefault(path, []).append(name)
     for path, names in by_file.items():
         out[path] = rewrite_rust(reg, read_text(path), names)
-    for rel, func in (("docs/pages/functions.md", rewrite_page), ("README.md", rewrite_readme)):
-        if (root / rel).is_file():
-            out[root / rel] = func(reg, read_text(root / rel))
+    page = root / "docs/pages/functions.md"
+    if page.is_file():
+        out[page] = rewrite_page(reg, read_text(page))
     return {p: t for p, t in out.items() if read_text(p) != t}
 
 
@@ -494,9 +479,14 @@ def main(argv: list[str]) -> int:
         return 2
     reg = Register(root)
     faults = check(reg)
+    made = {root / name for name in MADE}
+    changed = generate(reg)
+    for path in sorted(made & changed.keys()):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(changed[path], encoding="utf-8")
     faults += [
         f"{p.relative_to(root)} differs from `--write`; run tools/bibliography.py --write"
-        for p in sorted(generate(reg))
+        for p in sorted(changed.keys() - made)
     ]
     for f in dict.fromkeys(faults):
         print("bibliography:", f)

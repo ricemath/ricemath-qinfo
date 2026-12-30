@@ -12,6 +12,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Peres (1996), Vidal and Werner (2002), Uhlmann (1976), Wootters (1998), Mezzadri (2007) | as published | papers (cite) | text | partial transpose, negativity, fidelity, concurrence, Haar sampling; not read for the seed (`read: none`) |
 | Golub, G. H. and Van Loan, C. F., Matrix Computations | as published | book (cite) | text | the Jacobi method; not read for the seed (`read: none`) |
 | toqito | not installed | MIT | documentation | named by the plan as a reference; not installed, not read, not called |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions. The method details (the scaling by a
 power of two before the Jacobi sweeps, the complex rotation, the stop rule, the eigenvalue cutoff

@@ -4,6 +4,8 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
+<!-- parts -->
+
 ## 0.2.0
 
 ### Added
