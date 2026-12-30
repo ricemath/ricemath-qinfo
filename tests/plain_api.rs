@@ -225,6 +225,8 @@ fn stine() -> Vec<C> {
 
 /// The two batch forms: one lane each, with a wrong length of a slice as the second case.
 fn batch_pins() -> (String, String) {
+    // The kernel name depends on the processor, so it is checked but not pinned.
+    assert!(!batch::batch_kernel().is_empty());
     let mut out = [0.0; 3];
     let mut status = [Ok(())];
     let a = batch::bloch_vector_batch(&rho2(), &mut out, &mut status);
