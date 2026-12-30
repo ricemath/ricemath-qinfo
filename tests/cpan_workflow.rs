@@ -1,7 +1,14 @@
 //! CPAN workflow: every job that calls `cpanm` must put its user-local library on PERL5LIB
 //! through GITHUB_ENV, because `cpanm` installs in ~/perl5 when it is not root.
 
-const WORKFLOW: &str = include_str!("../.github/workflows/cpan.yml");
+/// The workflow text, or None in an unpacked .crate, which has no `.github/` folder.
+fn workflow() -> Option<String> {
+    std::fs::read_to_string(format!(
+        "{}/.github/workflows/cpan.yml",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .ok()
+}
 
 /// Splits the workflow into (job name, job text) pairs under the `jobs:` key.
 fn jobs(text: &str) -> Vec<(String, String)> {
@@ -45,7 +52,10 @@ fn writes_perl5lib_to_github_env(job: &str) -> bool {
 
 #[test]
 fn every_job_that_calls_cpanm_writes_perl5lib_to_github_env() {
-    let all = jobs(WORKFLOW);
+    let Some(text) = workflow() else {
+        return;
+    };
+    let all = jobs(&text);
     assert!(!all.is_empty(), "no jobs found in cpan.yml");
     let mut callers = 0;
     for (name, body) in &all {
@@ -62,8 +72,11 @@ fn every_job_that_calls_cpanm_writes_perl5lib_to_github_env() {
 
 #[test]
 fn install_cpanm_step_adds_user_local_paths() {
-    assert!(WORKFLOW.contains("echo \"PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""));
-    assert!(WORKFLOW.contains("echo \"$HOME/perl5/bin\" >> \"$GITHUB_PATH\""));
+    let Some(text) = workflow() else {
+        return;
+    };
+    assert!(text.contains("echo \"PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""));
+    assert!(text.contains("echo \"$HOME/perl5/bin\" >> \"$GITHUB_PATH\""));
 }
 
 #[test]
