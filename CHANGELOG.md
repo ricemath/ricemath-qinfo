@@ -12,6 +12,7 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Fixed
 
+- CI: the CPAN workflow (`.github/workflows/cpan.yml`) puts `~/perl5` on `PERL5LIB` and `PATH` after it installs cpanminus, so the Perl modules are found when cpanm is not root. `tests/cpan_workflow.rs` fails when a job calls `cpanm` and does not write `PERL5LIB` to `GITHUB_ENV`.
 - CI: the C archive workflow (`.github/workflows/c-release.yml`) defines `LIB_WASM_PACKAGE` and `LIB_REPLAY_EXAMPLE` in its `env:` block, so the fixture replay no longer stops with "package name cannot be empty", and it installs Python on every runner, so the packing step finds `python`. A test in `capi/tests/c_release_workflow.rs` fails when a `$LIB_...` name is used and not defined.
 
 - The COBOL page: its program changes the NUL bytes of the error texts to spaces before it displays them, and a test runs the page program and compares its output with the page.
