@@ -136,7 +136,10 @@ fn given_changelog_when_read_then_unreleased_is_empty_and_its_lines_are_in_0_2_0
     let text = read("CHANGELOG.md");
     let (_, after_unreleased) = text.split_once("\n## Unreleased\n").unwrap_or_default();
     let (unreleased, rest) = after_unreleased.split_once("\n## ").unwrap_or_default();
-    assert!(unreleased.trim().is_empty(), "Unreleased has lines: {unreleased:?}");
+    assert!(
+        unreleased.trim().is_empty(),
+        "Unreleased has lines: {unreleased:?}"
+    );
     let (release, _) = rest.split_once("\n## ").unwrap_or_default();
     assert!(release.starts_with("0.2.0\n"));
     for line in [
@@ -165,8 +168,14 @@ fn given_cpan_workflow_when_read_then_each_job_installs_cpanm_before_its_first_c
         };
         calling_jobs += 1;
         let install = job.find("name: Install cpanm");
-        assert!(install.is_some(), "a job calls cpanm but has no Install cpanm step");
-        assert!(install < Some(call), "cpanm is called before its install step");
+        assert!(
+            install.is_some(),
+            "a job calls cpanm but has no Install cpanm step"
+        );
+        assert!(
+            install < Some(call),
+            "cpanm is called before its install step"
+        );
     }
     assert_eq!(calling_jobs, 2);
 }
