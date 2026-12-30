@@ -4,10 +4,8 @@
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_qinfo::*;
-use ricemath_qinfo::{
-    batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*,
-};
-use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
+use ricemath_qinfo::{batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*};
+use ricemath_qinfo::{entropy::*, ppt::*, represent::*};
 use std::panic::catch_unwind;
 
 // not here: error_kind: a helper of the C library that names an error; the Rust type has the variants
@@ -15,6 +13,7 @@ use std::panic::catch_unwind;
 // not here: version: a helper of the C library that gives the version text
 
 type C = Complex<f64>;
+type Call = fn(C, f64) -> String;
 
 const SPECIAL: [f64; 12] = [
     f64::NAN,
@@ -380,7 +379,7 @@ fn transposes_and_representations() {
 /// The methods of `Complex`: plain arithmetic on the parts. NaN and infinity pass through them, so only a panic fails.
 #[test]
 fn complex_methods() {
-    let calls: [(&str, fn(C, f64) -> String); 9] = [
+    let calls: [(&str, Call); 9] = [
         ("new", |z, s| format!("{:?}", C::new(z.re, s))),
         ("real", |z, _| format!("{:?}", C::real(z.re))),
         ("zero", |_, _| format!("{:?}", C::zero())),
@@ -450,5 +449,5 @@ fn empty_lists_and_wrong_lengths() {
     assert!(batch::bloch_vector_batch(&rho, &mut [0.0; 3], &mut status).is_err());
     assert!(batch::concurrence_pure_batch(&empty, &mut [0.0; 2], &mut status).is_err());
     // `batch_kernel` has no argument: it gives the name of the kernel, a text that is never empty.
-    assert!(!batch::batch_kernel().to_string().is_empty());
+    assert_ne!(batch::batch_kernel().to_string(), "");
 }

@@ -7,7 +7,7 @@ use ricemath_qinfo::*;
 use ricemath_qinfo::{
     batch, bloch::*, channel::*, composite::*, concurrence::*, distance::*, eigen::*,
 };
-use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
+use ricemath_qinfo::{entropy::*, ppt::*, represent::*};
 use std::collections::BTreeMap;
 
 // not here: error_kind: a helper of the C library that names an error; the Rust type has the variants
