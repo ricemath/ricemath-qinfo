@@ -178,5 +178,8 @@ fn every_lib_name_used_is_defined() {
 fn lib_check_fails_when_a_name_is_not_defined() {
     let w = read(".github/workflows/c-release.yml")
         .replace("  LIB_WASM_PACKAGE: ricemath-qinfo-wasm\n", "");
-    assert_eq!(undefined_lib_names(&w), vec!["LIB_WASM_PACKAGE".to_string()]);
+    assert_eq!(
+        undefined_lib_names(&w),
+        vec!["LIB_WASM_PACKAGE".to_string()]
+    );
 }
