@@ -1,4 +1,0 @@
-- Fixed: `concurrence_pure` and `i_concurrence` gave NaN, with no error, for a ket with an entry near the largest number. They now give an error that names `psi`.
-- Fixed: `density_from_ket` wrote infinity and NaN into the matrix for a ket with an entry near the largest number. It now gives an error that names `ket`.
-- Fixed: `apply_kraus`, `complementary_channel` and `ptm_from_kraus` gave infinity or NaN for Kraus operators or states that overflow. They now give an error that names `kraus`.
-- Added: the version of `libm` is exact (`=0.2.16`), and new tests pin the bits of the plain calls on x86-64 and ARM64, try edge inputs on each plain function, check laws with a fixed seed, and check that each function has a test.

@@ -10,6 +10,7 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Added
 
+- The version of `libm` is exact (`=0.2.16`), and new tests pin the bits of the plain calls on x86-64 and ARM64, try edge inputs on each plain function, check laws with a fixed seed, and check that each function has a test.
 - A review with `SKYBUILD_REVIEW_BASE` runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); the merge gate runs every step.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
 
@@ -19,6 +20,9 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Fixed
 
+- `concurrence_pure` and `i_concurrence` gave NaN, with no error, for a ket with an entry near the largest number. They now give an error that names `psi`.
+- `density_from_ket` wrote infinity and NaN into the matrix for a ket with an entry near the largest number. It now gives an error that names `ket`.
+- `apply_kraus`, `complementary_channel` and `ptm_from_kraus` gave infinity or NaN for Kraus operators or states that overflow. They now give an error that names `kraus`.
 - CI: the CPAN workflow's tag check drops the letter v from the tarball version too, so tags `v0.2.0` and `perl-v0.2.0` pass for the tarball `Math-RiceMath-Qinfo-v0.2.0.tar.gz`; `tests/cpan_tag_version.rs` runs that step.
 - CI: the CPAN workflow (`.github/workflows/cpan.yml`) puts `~/perl5` on `PERL5LIB` and `PATH` after it installs cpanminus, so the Perl modules are found when cpanm is not root. `tests/cpan_workflow.rs` fails when a job calls `cpanm` and does not write `PERL5LIB` to `GITHUB_ENV`.
 - CI: the C archive workflow (`.github/workflows/c-release.yml`) defines `LIB_WASM_PACKAGE` and `LIB_REPLAY_EXAMPLE` in its `env:` block, so the fixture replay no longer stops with "package name cannot be empty", and it installs Python on every runner, so the packing step finds `python`. A test in `capi/tests/c_release_workflow.rs` fails when a `$LIB_...` name is used and not defined.
