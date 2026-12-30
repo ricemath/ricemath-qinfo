@@ -3,3 +3,4 @@ Edited cpan.yml both jobs; test file tests/cpan_workflow.rs written, failed on b
 Changelog added; test rerun. Next: gate.
 Gate failed in unpacked crate (no .github): made test read file at run time, return early when absent. Rerunning gate.
 - 2026-12-30T06:59:16Z launcher: no commit for 60 s; 246 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.md, docs/worker-notes/demand-50f6b207990f4b41a6b04dfbcedfcd66.md, tests/cpan_workflow.rs.
+- 2026-12-30T07:00:17Z launcher: no commit for 60 s; 307 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.md, docs/worker-notes/demand-50f6b207990f4b41a6b04dfbcedfcd66.md, tests/cpan_workflow.rs.
