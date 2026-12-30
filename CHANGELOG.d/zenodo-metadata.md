@@ -1,0 +1,1 @@
+- Metadata file `.zenodo.json` now has the version, the keywords and a description.
