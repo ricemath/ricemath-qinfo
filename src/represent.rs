@@ -47,7 +47,9 @@
 
 use crate::complex::Complex;
 use crate::eigen::{cutoff, eigen_lower};
-use crate::error::{Error, check_hermitian, check_room, check_values, invalid};
+use crate::error::{
+    Error, check_hermitian, check_room, check_values, finite_out, finite_out_real, invalid,
+};
 use crate::float::Float;
 use crate::matrix::{get, get_real, prefix_mut, set, set_real};
 use crate::types::MAX_DIM;
@@ -637,6 +639,7 @@ pub fn ptm_from_kraus<T: Float>(
     for b in 0..block {
         one_column(n_qubits, b, d, kraus, out, work);
     }
+    finite_out_real("kraus", out, block * block)?;
     Ok(())
 }
 
@@ -858,5 +861,6 @@ pub fn complementary_channel<T: Float>(
             set(out, m * n + l, sum);
         }
     }
+    finite_out("kraus", out, n * n)?;
     Ok(n)
 }

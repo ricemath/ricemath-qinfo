@@ -5,7 +5,7 @@ use core::arch::x86_64::{
     _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
 
-use crate::error::{check_hermitian, check_values, invalid};
+use crate::error::{check_hermitian, check_values, finite_result, invalid};
 use crate::matrix::{get, get_real, set_real};
 use crate::{Complex, Error, Float};
 
@@ -26,7 +26,7 @@ fn write_lane<T: Float>(
         if z <= T::ZERO {
             return Err(invalid("psi", "norm must be positive"));
         }
-        set_real(out, 0, T::TWO * x.hypot(y) / z);
+        set_real(out, 0, finite_result("psi", T::TWO * x.hypot(y) / z)?);
     }
     Ok(())
 }

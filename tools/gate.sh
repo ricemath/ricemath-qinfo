@@ -356,6 +356,7 @@ NEON_SYSROOT=$(dirname "$(dirname "$NEON_LIBC")")
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $NEON_SYSROOT"
 cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --test plain_api
 RICEMATH_QINFO_FORCE_SCALAR=1 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 

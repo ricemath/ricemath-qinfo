@@ -1,0 +1,13 @@
+# function, tab, reason: a function of the register that is not in docs/validation-report.json
+Complex::new	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::real	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::zero	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::one	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::conj	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::norm_sqr	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::abs	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::scale	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+Complex::is_finite	plain arithmetic on the two parts, no oracle value: tested in src/complex.rs
+batch_kernel	gives a text
+bloch_vector_batch	same bits as bloch_vector: compared bit for bit in tests/batch.rs
+concurrence_pure_batch	same bits as concurrence_pure: compared bit for bit in tests/batch.rs

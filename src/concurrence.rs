@@ -33,7 +33,9 @@
 
 use crate::complex::Complex;
 use crate::eigen::{cutoff, eigen_lower, psd_sqrt};
-use crate::error::{Error, check_dim, check_hermitian, check_room, check_values, invalid};
+use crate::error::{
+    Error, check_dim, check_hermitian, check_room, check_values, finite_result, invalid,
+};
 use crate::float::Float;
 use crate::matrix::{get, get_real, herm_at, prefix_mut, set};
 use crate::types::MAX_DIM;
@@ -75,7 +77,7 @@ pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
         return Err(invalid("psi", "norm must be positive"));
     }
     let det = get(psi, 0) * get(psi, 3) - get(psi, 1) * get(psi, 2);
-    Ok(T::TWO * det.abs() / norm)
+    finite_result("psi", T::TWO * det.abs() / norm)
 }
 
 /// I-concurrence of a pure bipartite ket from the sum of squared 2 by 2 minors.
@@ -132,7 +134,7 @@ pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Resu
             }
         }
     }
-    Ok(T::TWO * minors.sqrt() / norm)
+    finite_result("psi", T::TWO * minors.sqrt() / norm)
 }
 
 /// Wootters concurrence `max(0, l1 - l2 - l3 - l4)`, where `l` are the descending

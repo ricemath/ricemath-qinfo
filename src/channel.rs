@@ -44,7 +44,7 @@
 //! ```
 
 use crate::complex::Complex;
-use crate::error::{Error, check_dim, check_room, check_values, invalid};
+use crate::error::{Error, check_dim, check_room, check_values, finite_out, invalid};
 use crate::float::Float;
 use crate::matrix::{get, set};
 use crate::types::QubitChannel;
@@ -367,6 +367,7 @@ pub fn apply_kraus<T: Float>(
             }
         }
     }
+    finite_out("kraus", out, size)?;
     Ok(())
 }
 

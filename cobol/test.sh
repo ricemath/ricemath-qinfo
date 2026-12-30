@@ -23,7 +23,7 @@ cobc -x -fstatic-call -I cobol/copy -o "$out/page" "$out/page.cob" -L"$lib" -lri
 python3 -I cobol/tests/page_check.py compare "$out/page.expected" "$out/page.actual"
 for data in "$root"/tests/data/*.tsv; do
   name="$(basename "$data" .tsv)"
-  case "$name" in *_f32) continue ;; esac
+  case "$name" in *_f32 | plain_api) continue ;; esac
   python3 -I cobol/tests/flatten.py "$data" "$out/$name.flat"
   "$out/replay" "$out/$name.flat"
 done
