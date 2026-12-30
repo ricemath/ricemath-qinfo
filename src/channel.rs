@@ -53,7 +53,6 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
     if !p.is_finite() || p < T::ZERO || p > T::ONE {
         return Err(invalid("p", "must be finite and in [0, 1]"));
     }
-    finite_out("kraus", out, size)?;
     Ok(())
 }
 
@@ -368,6 +367,7 @@ pub fn apply_kraus<T: Float>(
             }
         }
     }
+    finite_out("kraus", out, size)?;
     Ok(())
 }
 
