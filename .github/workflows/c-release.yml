@@ -166,6 +166,7 @@ jobs:
       - name: Check the processor level of the runner
         id: cpu
         run: |
+          mkdir -p target
           rustc tests/c-archives/cpu.rs --edition 2021 -O -o target/cpu-level
           mkdir -p dist-notes
           if target/cpu-level "$TARGET" "$LEVEL"; then
