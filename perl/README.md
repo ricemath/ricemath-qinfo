@@ -6,8 +6,8 @@ conversions. It calls a C library through FFI::Platypus.
 
 ## Install
 
-Get the prebuilt C library from `https://github.com/ricemath/ricemath-qinfo/releases`.
-The module is not on CPAN yet. To build it from the source, see the [Perl install guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md).
+Install the module from CPAN with `cpanm Math::RiceMath::Qinfo`. This also installs the C library through Alien::RiceMath.
+To build it from the source instead, see the [Perl install guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/perl.md).
 
 Set `RICEMATH_QINFO_LIB` to the path of the C library file. Use `libricemath_qinfo_capi.so` on
 Linux, `libricemath_qinfo_capi.dylib` on macOS and `ricemath_qinfo_capi.dll` on Windows.

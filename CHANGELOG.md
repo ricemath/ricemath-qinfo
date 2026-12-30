@@ -10,6 +10,10 @@ These notes list what is new for a user of each release. The newest release is f
 
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
 
+### Changed
+
+- Perl pages: `cpanm Math::RiceMath::Qinfo` installs the module from CPAN and also installs the C library through Alien::RiceMath; the build from the source is the second way.
+
 ### Fixed
 
 - CI: the CPAN workflow's tag check drops the letter v from the tarball version too, so tags `v0.2.0` and `perl-v0.2.0` pass for the tarball `Math-RiceMath-Qinfo-v0.2.0.tar.gz`; `tests/cpan_tag_version.rs` runs that step.
