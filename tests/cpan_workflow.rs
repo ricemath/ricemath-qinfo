@@ -44,7 +44,7 @@ fn calls_cpanm(job: &str) -> bool {
     })
 }
 
-/// A job writes PERL5LIB to GITHUB_ENV when a line writes PERL5LIB into that file.
+/// A job writes `PERL5LIB` to `GITHUB_ENV` when a line writes `PERL5LIB` into that file.
 fn writes_perl5lib_to_github_env(job: &str) -> bool {
     job.lines()
         .any(|line| line.contains("PERL5LIB=") && line.contains("GITHUB_ENV"))
