@@ -8,6 +8,10 @@ use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
 use ricemath_qinfo::*;
 use std::panic::catch_unwind;
 
+// not here: error_kind: a helper of the C library that names an error; the Rust type has the variants
+// not here: error_kind_name: a helper of the C library that gives a text for an error kind
+// not here: version: a helper of the C library that gives the version text
+
 type C = Complex<f64>;
 
 const SPECIAL: [f64; 12] = [
@@ -443,4 +447,6 @@ fn empty_lists_and_wrong_lengths() {
     let mut status = [Ok(()); 2];
     assert!(batch::bloch_vector_batch(&rho, &mut [0.0; 3], &mut status).is_err());
     assert!(batch::concurrence_pure_batch(&empty, &mut [0.0; 2], &mut status).is_err());
+    // `batch_kernel` has no argument: it gives the name of the kernel, a text that is never empty.
+    assert!(!batch::batch_kernel().to_string().is_empty());
 }

@@ -80,3 +80,44 @@ fn page_sentences_do_not_give_a_wrong_report_count() {
     assert!(report >= 54);
     assert!(!read("README.md").contains("comparison covers all 31 functions"));
 }
+
+/// The functions of the register of the sources (`docs/bibliography/functions.d/`), as written in the register.
+fn registered(folder: &str) -> BTreeSet<String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(folder);
+    let files = fs::read_dir(dir).into_iter().flatten().filter_map(|f| Some(f.ok()?.path()));
+    let text: String = files.filter_map(|f| fs::read_to_string(f).ok()).collect();
+    let names = text.lines().filter_map(|l| l.strip_prefix("[\"")?.strip_suffix("\"]"));
+    names.map(str::to_string).collect()
+}
+
+/// The rows of `docs/validation-gaps.tsv`: the function, a tab and the reason. The first line is a comment.
+fn gaps(text: &str) -> Vec<(String, String)> {
+    let rows = text.lines().skip(1).filter_map(|l| l.split_once('\t'));
+    rows.map(|(f, r)| (f.to_string(), r.to_string())).collect()
+}
+
+#[test]
+fn every_registered_function_is_in_the_report_or_the_gaps() {
+    let report = reported(&read("docs/validation-report.json"));
+    let rows = gaps(&read("docs/validation-gaps.tsv"));
+    let register = registered("docs/bibliography/functions.d");
+    assert!(register.len() >= 54, "register not read: {}", register.len());
+    for (name, reason) in &rows {
+        assert!(!reason.trim().is_empty(), "{name}: reason missing");
+        assert!(!report.contains(name), "{name} is in the report and in the gaps");
+        assert!(register.contains(name), "{name} is in the gaps but not in the register");
+    }
+    let listed: Vec<&str> = rows.iter().map(|(n, _)| n.as_str()).collect();
+    let lost: Vec<&String> = register
+        .iter()
+        .filter(|n| !report.contains(*n) && !listed.contains(&n.as_str()))
+        .collect();
+    assert!(lost.is_empty(), "not in the report and not in the gaps: {lost:?}");
+}
+
+#[test]
+fn a_function_in_neither_the_report_nor_the_gaps_is_named() {
+    let text = "# comment\nalpha\tbecause\n";
+    assert_eq!(gaps(text), [("alpha".to_string(), "because".to_string())]);
+    assert_eq!(gaps("# comment only\n"), []);
+}

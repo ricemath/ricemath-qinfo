@@ -8,6 +8,10 @@ use ricemath_qinfo::{entropy::*, haar::*, ppt::*, represent::*, state::*};
 use ricemath_qinfo::*;
 use std::collections::BTreeMap;
 
+// not here: error_kind: a helper of the C library that names an error; the Rust type has the variants
+// not here: error_kind_name: a helper of the C library that gives a text for an error kind
+// not here: version: a helper of the C library that gives the version text
+
 type C = Complex<f64>;
 
 /// The call as text, and its result. A buffer that the call fills is a part of the result.
