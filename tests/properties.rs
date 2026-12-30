@@ -84,9 +84,12 @@ fn limits<const N: usize>() -> [(f64, f64); N] {
     [(-1.0, 1.0); N]
 }
 
+/// The limits of numbers for `mixed` with 9 numbers for each state: the last number of each is a weight.
 fn limits_mixed<const N: usize>() -> [(f64, f64); N] {
     let mut l = [(-1.0, 1.0); N];
-    l[N - 1] = (0.0, 1.0);
+    for i in (8..N).step_by(9) {
+        l[i] = (0.0, 1.0);
+    }
     l
 }
 
@@ -236,10 +239,10 @@ fn distances_are_symmetric_and_ordered() {
         );
         near("trace distance symmetry", t1, t2, EIGEN);
         near("self distance", trace_distance(2, &rho, &rho, &mut w).unwrap(), 0.0, EIGEN);
-        // The Fuchs-van de Graaf order: 1 - sqrt(F) <= T <= sqrt(1 - F^2) with F the root fidelity.
+        // The Fuchs-van de Graaf order for the squared fidelity F: 1 - sqrt(F) <= T <= sqrt(1 - F).
         let root = f1.max(0.0).sqrt();
         assert!(1.0 - root <= t1 + EIGEN, "lower bound: {t1}");
-        assert!(t1 <= (1.0 - f1 * f1).max(0.0).sqrt() + EIGEN || t1 <= 1.0, "upper bound: {t1}");
+        assert!(t1 <= (1.0 - f1).max(0.0).sqrt() + EIGEN, "upper bound: {t1}");
         let (b1, b2) = (
             bures_distance(2, &rho, &sigma, &mut w).unwrap(),
             bures_distance(2, &sigma, &rho, &mut w).unwrap(),
@@ -365,13 +368,12 @@ fn partial_transpose_is_an_involution_and_a_product_is_not_entangled() {
         let mut w = zeros(128);
         near("negativity", negativity(2, 2, &ab, &mut w).unwrap(), 0.0, EIGEN);
         near("log negativity", log_negativity(2, 2, &ab, &mut w).unwrap(), 0.0, EIGEN);
-        // A product state has the CCNR norm at most 1 (the separability bound).
-        assert!(ccnr_norm(2, 2, &ab, &mut w).unwrap() <= 1.0 + EIGEN);
-        // Realignment is linear: the realigned sum is the sum of the realigned matrices.
-        let (mut r1, mut r2) = (zeros(16), zeros(16));
-        realign(2, 2, &ab, &mut r1).unwrap();
-        realign(2, 2, &once, &mut r2).unwrap();
-        near("realign finite", r1.iter().chain(&r2).map(|z| z.abs()).sum::<f64>().min(1e9), r1.iter().chain(&r2).map(|z| z.abs()).sum::<f64>(), 0.0);
+        // The CCNR norm of a product is the product of the Hilbert-Schmidt norms: the roots of the purities.
+        let want = (purity(2, &a).unwrap() * purity(2, &b).unwrap()).sqrt();
+        near("ccnr", ccnr_norm(2, 2, &ab, &mut w).unwrap(), want, EIGEN);
+        let mut realigned = zeros(16);
+        realign(2, 2, &ab, &mut realigned).unwrap();
+        near("realign norm", realigned.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt(), want, DIRECT);
     });
 }
 
