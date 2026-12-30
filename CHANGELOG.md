@@ -4,15 +4,15 @@ These notes list what is new for a user of each release. The newest release is f
 
 ## Unreleased
 
-### Changed
-
-- Perl pages: `cpanm Math::RiceMath::Qinfo` installs the module from CPAN and also installs the C library through Alien::RiceMath; the build from the source is the second way.
-
 ## 0.2.0
 
 ### Added
 
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
+
+### Changed
+
+- Perl pages: `cpanm Math::RiceMath::Qinfo` installs the module from CPAN and also installs the C library through Alien::RiceMath; the build from the source is the second way.
 
 ### Fixed
 
