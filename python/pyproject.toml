@@ -51,4 +51,7 @@ python-source = "."
 # abi3 (default feature of python/pyo3): one wheel per platform for CPython 3.11 and later.
 locked = true
 # The ctypes layer: the C library of capi/, copied to pyrmathqinfo/_lib/ before the build.
-include = [{ path = "pyrmathqinfo/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathqinfo/_lib/*", format = "wheel" },
+    { path = "pyrmathqinfo/assistant.json", format = "wheel" },
+]
