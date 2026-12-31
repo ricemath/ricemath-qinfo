@@ -1,0 +1,1 @@
+- Add generated exact ratio and integer input forms for supported Bloch, channel, entropy and Haar functions; document native f32 forms and reasons for unavailable forms across the eleven assigned modules.
