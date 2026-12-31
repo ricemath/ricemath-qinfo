@@ -62,8 +62,8 @@ QINFO.SHANNON_ENTROPY(invalid) = #NUM!
 
 ## Functions
 
-The table lists all 54 registered UDFs, with arguments in worksheet order and the
-underlying f64 C function. The XLL supplies output and scratch buffers; do not
+The table lists all 55 registered UDFs, with arguments in worksheet order and the
+underlying C function. The XLL supplies output and scratch buffers; do not
 pass C pointer lengths, output pointers or error-detail pointers in Excel.
 All arguments are dimensionless: dimensions and counts are integers, channel
 parameters are probabilities, `alpha` is the Rényi order, and `normals` contains
@@ -74,7 +74,7 @@ units described in the [C library guide](https://github.com/ricemath/ricemath-qi
 
 | Excel name | Arguments (dimensionless) | C function |
 |---|---|---|
-| [QINFO.VERSION](../excel-xll/README.md) | `QINFO.VERSION()` | Version of the linked C library as text; no arguments. |
+| [QINFO.VERSION](../excel-xll/README.md) | none (returns text) | `rm_qinfo_version` |
 | [QINFO.BLOCH_VECTOR](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#bloch_vector) | `rho` | `rm_qinfo_bloch_vector` |
 | [QINFO.DENSITY_FROM_BLOCH](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#density_from_bloch) | `r` | `rm_qinfo_density_from_bloch` |
 | [QINFO.PAULI_EXPECTATION](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#pauli_expectation) | `paulis, rho` | `rm_qinfo_pauli_expectation` |
