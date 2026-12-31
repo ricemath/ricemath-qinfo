@@ -1,0 +1,35 @@
+How strongly are my two qubits entangled?	concurrence
+How many bits of entanglement does my two-qubit state hold?	entanglement_of_formation
+How alike are the state I built and the state I wanted?	fidelity
+How well can I tell two states apart?	trace_distance
+How mixed is my quantum state in bits?	von_neumann_entropy
+Is my state pure or mixed?	purity
+What is the state of one qubit when I ignore the other qubit?	partial_trace
+Where is my qubit in the Bloch ball?	bloch_vector
+Build a density matrix from a ket	density_from_ket
+How do I join two systems into one joint table?	kron
+How much does noise of a given strength change my state?	depolarize
+How do I apply Kraus operators to a state?	apply_kraus
+Give me a random pure state from random numbers	haar_state
+Give me a random unitary gate from random numbers	haar_unitary
+What is the average result of measuring ZZ on my state?	pauli_expectation
+Get the eigenvalues of a Hermitian table	hermitian_eigenvalues
+What is the square root of a density matrix?	psd_sqrt
+How uncertain is a list of chances in bits?	shannon_entropy
+How bad is it to take one state for another?	relative_entropy
+How much do part A and part B share?	mutual_information
+Uncertainty left in A when B is known	conditional_entropy
+Does the gate I built match the gate I wanted?	process_fidelity
+Give me the Choi matrix from my Kraus operators	choi_from_kraus
+What does a channel do to X, Y and Z?	ptm_from_kraus
+Swap the order of the qubits in my state	permute_subsystems
+Is my channel trace preserving?	trace_preserving_defect
+Is my channel unital?	unital_defect
+Kraus operators for bit flip noise on a qubit	qubit_channel_kraus
+Flip one part of a two-part state for the Peres test	partial_transpose
+How entangled are two qutrits?	negativity
+Entanglement in bits for parts of any size	log_negativity
+How different are two states on a scale from 0 to 1 bit?	jensen_shannon_divergence
+What is the Stinespring dilation of my channel?	stinespring_from_kraus
+Kraus operators from a Choi matrix	kraus_from_choi
+Entropy of order alpha for a state	renyi_entropy

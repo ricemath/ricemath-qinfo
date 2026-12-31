@@ -5,6 +5,7 @@ tools/gate.sh runs this file in the wheel virtual environment, with RICEMATH_QIN
 set to the built wheel. It is not under python/tests, so the source run does not collect it.
 """
 
+import importlib.resources
 import os
 import sys
 import tomllib
@@ -100,6 +101,24 @@ def test_wheel_holds_both_layers() -> None:
     ensure(library, f"no C library in the wheel: {names}")
     for part in ("_native.py", "_bind.py", "_measures.py", "_types.py", "__init__.py"):
         ensure(f"pyrmathqinfo/{part}" in names, f"the wheel has no pyrmathqinfo/{part}")
+
+
+def test_installed_wheel_has_assistant_json() -> None:
+    """Given the installed wheel, when its assistant data is opened, then it matches the docs."""
+    resource = importlib.resources.files("pyrmathqinfo").joinpath("assistant.json")
+    ensure(
+        Path(sys.prefix).resolve() in Path(str(resource)).resolve().parents,
+        "assistant.json is not from the installed wheel",
+    )
+    expected = (ROOT / "docs/assistant/functions.json").read_bytes()
+    ensure(resource.read_bytes() == expected, "installed assistant.json differs from the docs")
+    wheel = os.environ.get("RICEMATH_QINFO_WHEEL")
+    ensure(wheel, "RICEMATH_QINFO_WHEEL must name the built wheel")
+    with zipfile.ZipFile(str(wheel)) as archive:
+        ensure(
+            archive.read("pyrmathqinfo/assistant.json") == expected,
+            "wheel assistant.json differs from the docs",
+        )
 
 
 def test_pyproject_uses_maturin() -> None:
