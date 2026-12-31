@@ -3,12 +3,119 @@
 
 from __future__ import annotations
 
+import re
 import sys
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+NONCODE = re.compile(
+    r'//[^\n]*|/\*|(?:br|cr|r)(?P<hashes>\#*)"'
+    r'|(?:b|c)?"(?:\\[\s\S]|[^"\\])*"'
+    r"|b?'(?:\\(?:u\{[\da-fA-F_]+\}|x[\da-fA-F]{2}|[^\n])|[^'\\\n])'"
+    r"|[A-Za-z_][A-Za-z_0-9]*"
+)
+NUMBER = re.compile(
+    r"(?P<identifier>[A-Za-z_][A-Za-z_0-9]*)"
+    r"|(?P<base>0[xob][A-Za-z_0-9]+)"
+    r"|(?P<number>\d[\d_]*(?:\.(?![.A-Za-z_])[\d_]*)?"
+    r"(?:[eE][+-]?\d[\d_]*)?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))?)"
+)
+MARK = re.compile(r"(cited|exact-ok)(-begin)?:\s*(.*)")
+
+
+def block_end(text: str, start: int) -> int:
+    """Find the end of a Rust block comment, including nested block comments."""
+    depth = 1
+    position = start + 2
+    while depth:
+        match = re.search(r"/\*|\*/", text[position:])
+        if match is None:
+            return len(text)
+        position += match.end()
+        depth += 1 if match.group() == "/*" else -1
+    return position
+
+
+def mask_noncode(text: str) -> tuple[str, dict[int, str]]:
+    """Blank comments and literals, preserving newlines and real line comments."""
+    chunks: list[str] = []
+    comments: dict[int, str] = {}
+    position = 0
+    while (match := NONCODE.search(text, position)) is not None:
+        start, end = match.span()
+        token = match.group()
+        chunks.append(text[position:start])
+        if token == "/*":
+            end = block_end(text, start)
+        elif match.group("hashes") is not None:
+            closing = '"' + match.group("hashes")
+            found = text.find(closing, end)
+            end = len(text) if found == -1 else found + len(closing)
+        elif token.startswith("//"):
+            comments[text.count("\n", 0, start) + 1] = token[2:].strip()
+        elif re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", token):
+            chunks.append(token)
+            position = end
+            continue
+        chunks.append(re.sub(r"[^\n]", " ", text[start:end]))
+        position = end
+    chunks.append(text[position:])
+    return "".join(chunks), comments
+
+
+def rounded_literals(code: str) -> list[str]:
+    """Return decimal number tokens whose exact rational denominator is not dyadic."""
+    rounded: list[str] = []
+    for match in NUMBER.finditer(code):
+        literal = match.group("number")
+        if literal is None:
+            continue
+        prefix = code[:match.start()].rstrip()
+        if prefix.endswith(".") and not prefix.endswith(".."):
+            continue
+        if not any(char in literal for char in ".eEf"):
+            continue
+        value = re.sub(r"f(?:32|64)$", "", literal).replace("_", "")
+        denominator = Fraction(value).denominator
+        if denominator & (denominator - 1):
+            rounded.append(literal)
+    return rounded
+
+
+def apply_mark(comment: str, active: set[str], where: str, errors: list[str]) -> bool:
+    """Update marked regions and report empty citations or reasons."""
+    match = MARK.fullmatch(comment)
+    if match is not None:
+        kind, begin, reason = match.groups()
+        if not reason.strip():
+            errors.append(f"{where}: {kind}{begin or ''}: needs text after the colon")
+        elif begin:
+            active.add(kind)
+        else:
+            return True
+    elif comment in {"cited-end", "exact-ok-end"}:
+        active.discard(comment.removesuffix("-end"))
+    return False
 
 
 def check_text(text: str, path: str) -> list[str]:
     """Return diagnostics for nonexact decimals and empty marks in Rust text."""
-    return []
+    code, comments = mask_noncode(text)
+    errors: list[str] = []
+    active: set[str] = set()
+    for line_number, line in enumerate(code.splitlines(), 1):
+        if line.strip() == "#[cfg(test)]":
+            break
+        where = f"{path}:{line_number}"
+        marked = bool(active)
+        inline = apply_mark(comments.get(line_number, ""), active, where, errors)
+        if not marked and not inline:
+            errors.extend(
+                f"{where}: literal {literal} is not exact; use a fraction or mark"
+                for literal in rounded_literals(line)
+            )
+    return errors
 
 
 def self_test() -> None:
