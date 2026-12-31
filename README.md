@@ -15,6 +15,8 @@ The crate has these features:
 
 ## Install
 
+See the [worked examples](docs/pages/examples.md) for more calculations from daily work.
+
 Install the Perl package `Math::RiceMath::Qinfo` from CPAN with `cpanm Math::RiceMath::Qinfo`. This also installs the C library through Alien::RiceMath. See the [Perl install guide](docs/perl.md) for the steps to build it from the source instead.
 
 Run this command in your project:
