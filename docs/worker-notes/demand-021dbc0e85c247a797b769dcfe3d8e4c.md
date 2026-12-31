@@ -5,3 +5,4 @@ Run the focused self-test, scope check, and strict Ruff checks; leave the full g
 Repository has 23 tracked Rust sources outside generated folders; CodeGraph has no indexed symbols, so direct reads are necessary. Begin with failing in-memory regression tests.
 Required memory-only cases pass. Scope scan found usize mistaken for an exponent; fixed integer-suffix handling and added regression cases. Strict Ruff passes without exceptions.
 All 23 hand-written Rust sources pass; scope, gate step, two AGENTS lines, and change-log part are written. Expanded lexer regressions pass; corrected strict Ruff string-concatenation formatting. Next verify CLI diagnostics and gate-step execution.
+- 2026-12-31T21:55:05Z launcher: no commit for 60 s; 277 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.d/exact-numbers.md, docs/worker-notes/demand-021dbc0e85c247a797b769dcfe3d8e4c.md, tools/check_exact_numbers.py, tools/exact_scope.txt, tools/gate.d/15-exact-numbers.sh.
