@@ -163,8 +163,7 @@ fn given_changelog_when_read_then_task_additions_are_unreleased() {
     let additions = parts
         .iter()
         .map(|path| fs::read_to_string(path).unwrap())
-        .collect::<Vec<_>>()
-        .join("");
+        .collect::<String>();
     assert_eq!(
         unreleased.trim(),
         additions.trim(),
