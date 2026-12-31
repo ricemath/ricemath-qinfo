@@ -168,7 +168,7 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 
 def library_names(library: str) -> set[str]:
-    """Return the defined `rm_` names in the dynamic symbol table of a 64-bit little-endian ELF file."""
+    """Return the defined `rm_` names of a 64-bit little-endian ELF library."""
     data = Path(library).read_bytes()
     if data[:4] != b"\x7fELF" or data[4:6] != b"\x02\x01":
         sys.exit(f"{library}: not a 64-bit little-endian ELF library")
