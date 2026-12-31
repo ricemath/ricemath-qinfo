@@ -1,0 +1,1 @@
+- A check now compares each language folder with the C header, and the header with the compiled C library. The page docs/language-coverage.md lists the functions that a language cannot have.
