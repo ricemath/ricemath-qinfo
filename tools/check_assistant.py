@@ -80,7 +80,7 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
         return {
-            k: simple(v) for k, v in typing.cast(typing.Any, value)._asdict().items()
+            k: simple(v) for k, v in typing.cast("typing.Any", value)._asdict().items()
         }
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {
