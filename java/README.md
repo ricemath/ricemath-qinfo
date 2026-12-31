@@ -8,22 +8,21 @@ Package `com.ricemath.qinfo` is the Java binding. It calls the C library of this
 
 ## Install
 
-The Maven coordinates are `com.ricemath:ricemath-qinfo:0.1.2`.
-When the package is on Maven Central, this command installs it:
+The Maven coordinates are `com.ricemath:ricemath-qinfo:0.2.0`.
 With Maven:
 
 ```xml
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-qinfo</artifactId>
-  <version>0.1.2</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
 With Gradle:
 
 ```groovy
-implementation 'com.ricemath:ricemath-qinfo:0.1.2'
+implementation 'com.ricemath:ricemath-qinfo:0.2.0'
 ```
 
 The jar includes the native library for Linux x86_64 and aarch64, macOS x86_64 and aarch64,
@@ -36,7 +35,7 @@ On an unsupported platform the error names the platform and the `ricemath.qinfo.
 To use a separately built native library, set that property or `RICEMATH_QINFO_LIB` to its file path;
 the property takes precedence.
 
-Until then, build it from the source. Run these steps from the root of the repository:
+If the registry does not have this version, build it from the source:
 
 ```
 cargo build --release -p ricemath-qinfo-capi
@@ -884,7 +883,7 @@ Maven runs only in the release workflow.
 
 ## Release notes
 
-- Version 0.1 of the Java binding. Not on Maven Central yet.
+- Version 0.1 of the Java binding.
 
 ## Technical notes
 

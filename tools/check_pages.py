@@ -131,6 +131,12 @@ def check_names(text: str, mine: dict, ref: dict, names: list[str]) -> list[str]
     return faults
 
 
+_ABSENT_REGISTRY_RE = re.compile(
+    r"\bnot (?:yet )?(?:on|in)\b.*\b(?:nuget(?:\.org)?|maven central|npm|cpan|pypi|crates\.io)\b",
+    re.IGNORECASE,
+)
+
+
 def check_page(
     rel: str, text: str, ref: dict, names: list[str], *, strict: bool = False
 ) -> list[str]:
@@ -152,6 +158,9 @@ def check_page(
         faults.append("## Release notes missing")
     body = text.split("\n## Technical notes", 1)[0]
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
+    for line in body.splitlines():
+        if not line.lstrip().startswith("|") and _ABSENT_REGISTRY_RE.search(line):
+            faults.append(f"registry absence text: {line.strip()!r}")
     mine = sections(text)
     if strict and not mine:
         faults.append("page has no function sections")
@@ -197,6 +206,7 @@ def self_test() -> None:
         "changed words": good.replace("One.", "Uno."),
         "missing footer": good.replace("home page", "page"),
         "banned text": good.replace("x\n", "see PLAN.md\n", 1),
+        "absent registry": good.replace("x\n", "The package is not on NuGet yet.\n", 1),
         "missing languages": good.replace("**Languages:**", "**Tongues:**"),
         "missing release notes": good.replace("## Release notes", "## News"),
     }

@@ -2115,7 +2115,7 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qinfo/bl
 
 ### Unreleased
 
-This part is in this repository and not in npm yet.
+This part is in this repository.
 
 - The WebAssembly module and its JavaScript wrapper are built from the C library. Build them from a checkout: run `wasm/build-npm.sh`.
 

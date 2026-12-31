@@ -16,6 +16,7 @@ crate-type = ["cdylib"]
 ricemath-qinfo = { path = "../.." }
 ricemath-qinfo-capi = { path = "../../capi" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]
@@ -27,6 +28,10 @@ workspace = true
 
 # Its own workspace: the root workspace excludes python/pyo3.
 [workspace]
+
+# The shared number crate, the same patch as the root Cargo.toml (its own lock file).
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
 
 # Lint standard v1: a copy of the lint tables of the root Cargo.toml. Do not weaken them.
 [workspace.lints.rust]
@@ -61,3 +66,4 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+

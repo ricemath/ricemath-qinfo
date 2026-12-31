@@ -11,6 +11,8 @@
 //! states and unitaries from caller-supplied normal samples. Every function returns a value
 //! or an [`Error`]. The functions are generic over the sealed trait [`Float`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Matrices are row-major caller slices of [`Complex`] entries, `d x d` with `d` up to
 //! [`MAX_DIM`]; the functions take output and work slices from the caller. Entropies are in
 //! bits.
@@ -70,6 +72,7 @@ mod complex;
 mod error;
 mod float;
 mod matrix;
+mod number;
 mod types;
 
 pub mod batch;
@@ -88,6 +91,7 @@ pub mod state;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{MAX_DIM, Pauli, QubitChannel, Subsystem};
 
 // Root-level re-exports preserve the public module paths.

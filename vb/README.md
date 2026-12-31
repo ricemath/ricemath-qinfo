@@ -8,7 +8,11 @@ There is no second wrapper for Visual Basic. A Visual Basic (VB.NET) program cal
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Run these steps from the root of the repository:
+```
+dotnet add package RiceMath.Qinfo --version 0.2.0
+```
+
+If the registry does not have this version, build it from the source:
 
 ```
 cargo build --release -p ricemath-qinfo-capi
