@@ -230,7 +230,7 @@ def example_from_docs(f: Function) -> str:
 
 
 def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
-    """Return the function line. The formula, example and reason come from the old line."""
+    """Return the function line and its old formula, example and reason."""
     old = {k: v for k, v in old.items() if v != "?"}
     row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
     other = any(p.kind == "other" for p in f.params)
@@ -476,16 +476,20 @@ def ratio_form(f: Function, formula: str) -> str:
         )
         error = "`Invalid` for an integer that `f64` cannot hold (it is not rounded)"
     docs = [
-        f"/// [`{f.name}`](super::{f.name}) with exact numbers: integers and ratios. "
-        f"It {text}."
+        (
+            f"/// [`{f.name}`](super::{f.name}) with exact numbers: integers and ratios. "
+            f"It {text}."
+        )
     ]
     if any(p.kind == "list" for p in f.params):
         docs.append("/// `work` has a place for each number of the lists.")
     docs += [
         "///",
         "/// # Errors",
-        f"/// As the plain form, `Invalid` for a ratio with the denominator 0, "
-        f"and {error}.",
+        (
+            f"/// As the plain form, `Invalid` for a ratio with the denominator 0, "
+            f"and {error}."
+        ),
     ]
     return "\n".join(
         [*docs, signature(f, "ratio", params, f"Result<{inner}, Error>"), *lines, "}\n"]
