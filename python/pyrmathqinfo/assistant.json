@@ -1,0 +1,3336 @@
+{
+ "library": "ricemath-qinfo",
+ "groups": [
+  {
+   "id": "states",
+   "title": "States and qubit pictures"
+  },
+  {
+   "id": "channels",
+   "title": "Noise and channels"
+  },
+  {
+   "id": "composite",
+   "title": "Joining and splitting systems"
+  },
+  {
+   "id": "entanglement",
+   "title": "Entanglement of two parts"
+  },
+  {
+   "id": "distance",
+   "title": "Closeness of states"
+  },
+  {
+   "id": "linear",
+   "title": "Eigenvalues and matrix roots"
+  },
+  {
+   "id": "entropy",
+   "title": "Entropy"
+  },
+  {
+   "id": "random",
+   "title": "Random states"
+  },
+  {
+   "id": "forms",
+   "title": "Forms of a channel"
+  }
+ ],
+ "functions": [
+  {
+   "function": "apply_kraus",
+   "summary": "New state after noise given as Kraus operators acts on a state",
+   "other_names": [
+    "apply noise",
+    "apply channel",
+    "noisy state",
+    "quantum operation"
+   ],
+   "group": "channels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho_out",
+     "unit": "1",
+     "meaning": "new density matrix, row-major"
+    }
+   ],
+   "forms": [
+    "apply_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "kraus": [
+      0.7071067811865476,
+      0,
+      0,
+      0.7071067811865476,
+      0.7071067811865476,
+      0,
+      0,
+      -0.7071067811865476
+     ],
+     "rho": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    "result": [
+     "(0.5000000000000001+0j)",
+     "0j",
+     "0j",
+     "(0.5000000000000001+0j)"
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "average_gate_fidelity",
+   "summary": "Average score of how well a noisy gate matches the gate that you wanted",
+   "other_names": [
+    "gate fidelity",
+    "gate score",
+    "average fidelity of a gate",
+    "gate quality"
+   ],
+   "group": "channels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    },
+    {
+     "name": "target",
+     "unit": "1",
+     "meaning": "table of the wanted gate, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "average gate fidelity, 1 for a perfect gate"
+    }
+   ],
+   "forms": [
+    "average_gate_fidelity_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "kraus": [
+      0.9486832980505138,
+      0,
+      0,
+      0.9486832980505138,
+      0,
+      0.31622776601683794,
+      0.31622776601683794,
+      0
+     ],
+     "target": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": 0.9333333333333332
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "bloch_vector",
+   "summary": "Position of one qubit state in the Bloch ball as three numbers x, y, z",
+   "other_names": [
+    "bloch coordinates",
+    "bloch sphere point",
+    "qubit coordinates",
+    "pauli expectation values"
+   ],
+   "group": "states",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "vector",
+     "unit": "1",
+     "meaning": "x, y, z coordinates"
+    }
+   ],
+   "forms": [
+    "bloch_vector_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    "result": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "bures_distance",
+   "summary": "Distance between two states that follows how much they look alike",
+   "other_names": [
+    "bures metric",
+    "bures angle",
+    "fidelity distance",
+    "state distance"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    },
+    {
+     "name": "sigma",
+     "unit": "1",
+     "meaning": "second density matrix, same size as rho"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "distance from 0 to sqrt(2)"
+    }
+   ],
+   "forms": [
+    "bures_distance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "sigma": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.7653668647301795
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "ccnr_norm",
+   "summary": "Number above 1 that shows entanglement in a two-part state (realignment test)",
+   "other_names": [
+    "ccnr criterion",
+    "realignment criterion",
+    "cross norm test",
+    "computable cross norm"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "norm of the realigned table; more than 1 means entangled"
+    }
+   ],
+   "forms": [
+    "ccnr_norm_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 2.0
+   },
+   "source": "watrous"
+  },
+  {
+   "function": "choi_from_kraus",
+   "summary": "Choi matrix, one big table that holds a whole channel, from its Kraus operators",
+   "other_names": [
+    "choi state",
+    "choi jamiolkowski",
+    "channel to choi",
+    "choi from operators"
+   ],
+   "group": "forms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "choi",
+     "unit": "1",
+     "meaning": "Choi matrix, row-major, not divided by d"
+    }
+   ],
+   "forms": [
+    "choi_from_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "kraus": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "(1+0j)"
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "choi_from_superoperator",
+   "summary": "Choi matrix of a channel from its superoperator table",
+   "other_names": [
+    "superoperator to choi",
+    "liouville to choi",
+    "channel form change",
+    "reshuffle superoperator"
+   ],
+   "group": "forms",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "superop",
+     "unit": "1",
+     "meaning": "superoperator table, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "choi",
+     "unit": "1",
+     "meaning": "Choi matrix, row-major"
+    }
+   ],
+   "forms": [
+    "choi_from_superoperator_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "superop": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "complementary_channel",
+   "summary": "State that the surroundings get when a channel acts on a system",
+   "other_names": [
+    "environment channel",
+    "conjugate channel",
+    "what the environment learns",
+    "complement of a channel"
+   ],
+   "group": "channels",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho_env",
+     "unit": "1",
+     "meaning": "state of the surroundings, row-major"
+    }
+   ],
+   "forms": [
+    "complementary_channel_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "kraus": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     "(1+0j)"
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "concurrence",
+   "summary": "How strongly two qubits are linked, from 0 (not linked) to 1 (strongest link)",
+   "other_names": [
+    "entanglement of two qubits",
+    "wootters concurrence",
+    "two qubit entanglement",
+    "are two qubits entangled"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "concurrence from 0 to 1"
+    }
+   ],
+   "forms": [
+    "concurrence_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.9999999999999998
+   },
+   "source": "wootters1998"
+  },
+  {
+   "function": "concurrence_pure",
+   "summary": "How strongly two qubits in a pure state are linked, from 0 to 1",
+   "other_names": [
+    "pure state concurrence",
+    "concurrence of a ket",
+    "two qubit ket entanglement"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "psi",
+     "unit": "1",
+     "meaning": "ket, list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "concurrence from 0 to 1"
+    }
+   ],
+   "forms": [
+    "concurrence_pure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "psi": [
+      0.7071067811865476,
+      0,
+      0,
+      0.7071067811865476
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "conditional_entropy",
+   "summary": "Uncertainty left in part A when part B is known, in bits; it can be negative",
+   "other_names": [
+    "conditional quantum entropy",
+    "entropy of a given b",
+    "uncertainty of a given b"
+   ],
+   "group": "entropy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "conditional entropy"
+    }
+   ],
+   "forms": [
+    "conditional_entropy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": -1.0
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "density_from_bloch",
+   "summary": "Density matrix of one qubit from its three Bloch coordinates",
+   "other_names": [
+    "state from bloch vector",
+    "bloch to density matrix",
+    "qubit state from coordinates",
+    "bloch point to state"
+   ],
+   "group": "states",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "coordinates of the state"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix of one qubit, row-major"
+    }
+   ],
+   "forms": [
+    "density_from_bloch_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": [
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "-0j",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "density_from_gell_mann",
+   "summary": "Density matrix of a bigger system from its Gell-Mann coordinates",
+   "other_names": [
+    "state from gell mann vector",
+    "qutrit state from coordinates",
+    "generalized bloch to density matrix"
+   ],
+   "group": "states",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "coordinates of the state"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major"
+    }
+   ],
+   "forms": [
+    "density_from_gell_mann_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "r": [
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "-0j",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "density_from_ket",
+   "summary": "Density matrix of a pure state from its ket, a list of complex numbers",
+   "other_names": [
+    "state from ket",
+    "pure state to density matrix",
+    "outer product of a ket",
+    "wavefunction to density matrix"
+   ],
+   "group": "states",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "ket",
+     "unit": "1",
+     "meaning": "ket of a pure state, list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major"
+    }
+   ],
+   "forms": [
+    "density_from_ket_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "ket": [
+      0.7071067811865476,
+      0.7071067811865476
+     ]
+    },
+    "result": [
+     "(0.5000000000000001+0j)",
+     "(0.5000000000000001+0j)",
+     "(0.5000000000000001+0j)",
+     "(0.5000000000000001+0j)"
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "depolarize",
+   "summary": "State after white noise mixes it with the fully mixed state",
+   "other_names": [
+    "depolarizing noise",
+    "white noise",
+    "mix with maximally mixed state",
+    "depolarizing channel"
+   ],
+   "group": "channels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "chance or strength of the noise, from 0 to 1"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho_out",
+     "unit": "1",
+     "meaning": "new density matrix, row-major"
+    }
+   ],
+   "forms": [
+    "depolarize_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "p": 0.5,
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     "(0.75+0j)",
+     "0j",
+     "0j",
+     "(0.25+0j)"
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "entanglement_of_formation",
+   "summary": "Bits of entanglement that two qubits hold, from 0 to 1",
+   "other_names": [
+    "entanglement measure in bits",
+    "ebits of a two qubit state",
+    "wootters entanglement of formation"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "entanglement in bits"
+    }
+   ],
+   "forms": [
+    "entanglement_of_formation_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.9999999999999997
+   },
+   "source": "wootters1998"
+  },
+  {
+   "function": "fidelity",
+   "summary": "How much two states look alike, from 0 (different) to 1 (equal)",
+   "other_names": [
+    "state overlap",
+    "uhlmann fidelity",
+    "closeness of states",
+    "compare two states",
+    "state similarity"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    },
+    {
+     "name": "sigma",
+     "unit": "1",
+     "meaning": "second density matrix, same size as rho"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "fidelity from 0 to 1"
+    }
+   ],
+   "forms": [
+    "fidelity_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "sigma": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.5000000000000001
+   },
+   "source": "uhlmann1976"
+  },
+  {
+   "function": "gell_mann_vector",
+   "summary": "Coordinates of a state of any size in the basis of Gell-Mann matrices",
+   "other_names": [
+    "generalized bloch vector",
+    "qutrit coordinates",
+    "gell mann coordinates",
+    "coherence vector"
+   ],
+   "group": "states",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "vector",
+     "unit": "1",
+     "meaning": "d*d-1 coordinates"
+    }
+   ],
+   "forms": [
+    "gell_mann_vector_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 3,
+     "rho": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.5773502691896257
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "generalized_amplitude_damping_kraus",
+   "summary": "Kraus operators of a qubit that loses energy to a warm surrounding",
+   "other_names": [
+    "thermal relaxation",
+    "energy loss at finite temperature",
+    "warm amplitude damping",
+    "t1 relaxation noise"
+   ],
+   "group": "channels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "gamma",
+     "unit": "1",
+     "meaning": "damping, from 0 to 1"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "chance or strength of the noise, from 0 to 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "four 2 by 2 operators, each row-major"
+    }
+   ],
+   "forms": [
+    "generalized_amplitude_damping_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "gamma": 0.3,
+     "p": 0.5
+    },
+    "result": [
+     [
+      "(0.7071067811865476+0j)",
+      "0j",
+      "0j",
+      "(0.5916079783099617+0j)"
+     ],
+     [
+      "0j",
+      "(0.3872983346207417+0j)",
+      "0j",
+      "0j"
+     ],
+     [
+      "(0.5916079783099617+0j)",
+      "0j",
+      "0j",
+      "(0.7071067811865476+0j)"
+     ],
+     [
+      "0j",
+      "0j",
+      "(0.3872983346207417+0j)",
+      "0j"
+     ]
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "haar_state",
+   "summary": "Random pure state, chosen in the fairest way, from random numbers that you give",
+   "other_names": [
+    "random ket",
+    "random pure state",
+    "haar random state",
+    "random quantum state"
+   ],
+   "group": "random",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "normals",
+     "unit": "1",
+     "meaning": "random numbers from the standard normal distribution"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ket",
+     "unit": "1",
+     "meaning": "ket of length 1"
+    }
+   ],
+   "forms": [
+    "haar_state_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "normals": [
+      0.3,
+      -1.2,
+      0.8,
+      0.5
+     ]
+    },
+    "result": [
+     "(0.1928473039599675-0.77138921583987j)",
+     "(0.51425947722658+0.3214121732666125j)"
+    ]
+   },
+   "source": "mezzadri2007"
+  },
+  {
+   "function": "haar_unitary",
+   "summary": "Random rotation of a system, chosen in the fairest way, from random numbers that you give",
+   "other_names": [
+    "random unitary",
+    "haar random unitary",
+    "random gate",
+    "random rotation",
+    "random quantum gate"
+   ],
+   "group": "random",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "normals",
+     "unit": "1",
+     "meaning": "random numbers from the standard normal distribution"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "unitary",
+     "unit": "1",
+     "meaning": "unitary table, row-major"
+    }
+   ],
+   "forms": [
+    "haar_unitary_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "normals": [
+      0.3,
+      -1.2,
+      0.8,
+      0.5,
+      1.1,
+      -0.4,
+      0.9,
+      0.2
+     ]
+    },
+    "result": [
+     "(0.17616606585441102-0.7046642634176441j)",
+     "(0.05428411309761315+0.6851766401218403j)",
+     "(0.6459422414661738-0.23488808780588138j)",
+     "(0.5680597346986435-0.4526525651210411j)"
+    ]
+   },
+   "source": "mezzadri2007"
+  },
+  {
+   "function": "hermitian_eigen",
+   "summary": "Eigenvalues and eigenvectors of a Hermitian table, from small to large",
+   "other_names": [
+    "diagonalize",
+    "eigendecomposition",
+    "spectral decomposition",
+    "eigenvectors of a hermitian matrix"
+   ],
+   "group": "linear",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "a",
+     "unit": "any",
+     "meaning": "Hermitian table, row-major; the unit of its entries"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "any",
+     "meaning": "eigenvalues, from small to large; the unit of a"
+    },
+    {
+     "name": "vectors",
+     "unit": "1",
+     "meaning": "eigenvectors as columns, row-major"
+    }
+   ],
+   "forms": [
+    "hermitian_eigen_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "a": [
+      2,
+      1,
+      1,
+      2
+     ]
+    },
+    "result": {
+     "values": [
+      1.0,
+      3.0
+     ],
+     "vectors": [
+      "(0.7071067811865475+0j)",
+      "(0.7071067811865475+0j)",
+      "(-0.7071067811865475+0j)",
+      "(0.7071067811865475+0j)"
+     ]
+    }
+   },
+   "source": "golub_van_loan"
+  },
+  {
+   "function": "hermitian_eigenvalues",
+   "summary": "Eigenvalues of a Hermitian table, from small to large",
+   "other_names": [
+    "spectrum",
+    "eigenvalues of a hermitian matrix",
+    "spectrum of a state",
+    "eig"
+   ],
+   "group": "linear",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "a",
+     "unit": "any",
+     "meaning": "Hermitian table, row-major; the unit of its entries"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "any",
+     "meaning": "eigenvalues, from small to large; the unit of a"
+    }
+   ],
+   "forms": [
+    "hermitian_eigenvalues_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "a": [
+      2,
+      1,
+      1,
+      2
+     ]
+    },
+    "result": [
+     1.0,
+     3.0
+    ]
+   },
+   "source": "golub_van_loan"
+  },
+  {
+   "function": "hilbert_schmidt_distance",
+   "summary": "Distance between two tables, entry by entry, with no work space",
+   "other_names": [
+    "hs distance",
+    "frobenius distance",
+    "entrywise distance",
+    "squared difference of states"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    },
+    {
+     "name": "sigma",
+     "unit": "1",
+     "meaning": "second density matrix, same size as rho"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "distance, 0 or more"
+    }
+   ],
+   "forms": [
+    "hilbert_schmidt_distance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "sigma": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.7071067811865476
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "i_concurrence",
+   "summary": "How strongly two parts of a pure state are linked, for parts of any size",
+   "other_names": [
+    "i concurrence",
+    "pure state entanglement any size",
+    "rungta concurrence"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "psi",
+     "unit": "1",
+     "meaning": "ket, list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "i-concurrence"
+    }
+   ],
+   "forms": [
+    "i_concurrence_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "psi": [
+      0.7071067811865476,
+      0,
+      0,
+      0.7071067811865476
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "jensen_shannon_divergence",
+   "summary": "Symmetric difference of two states from 0 to 1 bit",
+   "other_names": [
+    "quantum jensen shannon",
+    "js divergence",
+    "symmetric divergence",
+    "difference in bits"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    },
+    {
+     "name": "sigma",
+     "unit": "1",
+     "meaning": "second density matrix, same size as rho"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "divergence from 0 to 1"
+    }
+   ],
+   "forms": [
+    "jensen_shannon_divergence_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "sigma": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.31127812445913283
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "kraus_from_choi",
+   "summary": "Kraus operators of a channel from its Choi matrix",
+   "other_names": [
+    "operators from choi",
+    "choi to kraus",
+    "operator sum representation",
+    "choi decomposition"
+   ],
+   "group": "forms",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "choi",
+     "unit": "1",
+     "meaning": "Choi matrix, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "operators, each row-major; they are not unique"
+    }
+   ],
+   "forms": [
+    "kraus_from_choi_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "choi": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     [
+      "(1+0j)",
+      "0j",
+      "0j",
+      "(1+0j)"
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kraus_from_stinespring",
+   "summary": "Kraus operators taken out of the tall table of a dilation",
+   "other_names": [
+    "stinespring to kraus",
+    "undo dilation",
+    "operators from isometry",
+    "unpack dilation"
+   ],
+   "group": "forms",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of Kraus operators"
+    },
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "tall table, n*d rows and d columns, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "operators, each row-major"
+    }
+   ],
+   "forms": [
+    "kraus_from_stinespring_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "n": 1,
+     "v": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j",
+     "(1+0j)"
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "kron",
+   "summary": "Joint table of two systems, from the table of each (Kronecker product)",
+   "other_names": [
+    "tensor product",
+    "kronecker product",
+    "join two systems",
+    "combine two qubits",
+    "product state"
+   ],
+   "group": "composite",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "first table, row-major"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "second table, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "joint",
+     "unit": "1",
+     "meaning": "joint table, row-major"
+    }
+   ],
+   "forms": [
+    "kron_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "a": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "db": 2,
+     "b": [
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "log_negativity",
+   "summary": "Entanglement of two parts in bits; it adds up for independent pairs",
+   "other_names": [
+    "logarithmic negativity",
+    "entanglement cost bound",
+    "entanglement in bits for any size"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "log negativity"
+    }
+   ],
+   "forms": [
+    "log_negativity_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "vidal2002"
+  },
+  {
+   "function": "mutual_information",
+   "summary": "Total information that part A and part B share, in bits",
+   "other_names": [
+    "quantum mutual information",
+    "correlation between two parts",
+    "shared information",
+    "total correlation"
+   ],
+   "group": "entropy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "mutual information"
+    }
+   ],
+   "forms": [
+    "mutual_information_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 2.0
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "negativity",
+   "summary": "How entangled two parts of any size are; 0 means the test finds none",
+   "other_names": [
+    "ppt negativity",
+    "partial transpose test",
+    "peres test",
+    "entanglement of any size",
+    "entanglement for qutrits"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "negativity, 0 or more"
+    }
+   ],
+   "forms": [
+    "negativity_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.5
+   },
+   "source": "vidal2002"
+  },
+  {
+   "function": "partial_trace",
+   "summary": "State of one part of a two-part system when you ignore the other part",
+   "other_names": [
+    "reduced state",
+    "reduced density matrix",
+    "trace out",
+    "ignore a subsystem",
+    "marginal state"
+   ],
+   "group": "composite",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "keep",
+     "unit": "1",
+     "meaning": "part to keep: 0 for A, 1 for B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho_kept",
+     "unit": "1",
+     "meaning": "density matrix of the kept part, row-major"
+    }
+   ],
+   "forms": [
+    "partial_trace_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "keep": 0,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": [
+     "(0.5+0j)",
+     "0j",
+     "0j",
+     "(0.5+0j)"
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "partial_trace_multi",
+   "summary": "State of chosen parts of a system with three or more parts",
+   "other_names": [
+    "trace out several parts",
+    "reduced state of many qubits",
+    "multipartite reduced state",
+    "keep some qubits"
+   ],
+   "group": "composite",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "dims",
+     "unit": "1",
+     "meaning": "size of each part of the system"
+    },
+    {
+     "name": "keep",
+     "unit": "1",
+     "meaning": "part to keep: 0 for A, 1 for B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho_kept",
+     "unit": "1",
+     "meaning": "density matrix of the kept parts, row-major"
+    }
+   ],
+   "forms": [
+    "partial_trace_multi_f32"
+   ],
+   "example": {
+    "arguments": {
+     "dims": [
+      2,
+      2
+     ],
+     "keep": [
+      1,
+      0
+     ],
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": [
+     "(0.5+0j)",
+     "0j",
+     "0j",
+     "(0.5+0j)"
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "partial_transpose",
+   "summary": "State table with one of its two parts flipped (transposed)",
+   "other_names": [
+    "partial transposition",
+    "peres transpose",
+    "flip one part",
+    "transpose one subsystem"
+   ],
+   "group": "entanglement",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "which",
+     "unit": "1",
+     "meaning": "part to flip: 0 for A, 1 for B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho_pt",
+     "unit": "1",
+     "meaning": "flipped table, row-major"
+    }
+   ],
+   "forms": [
+    "partial_transpose_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "which": 1,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": [
+     "(0.5+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(0.5+0j)",
+     "0j",
+     "0j",
+     "(0.5+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(0.5+0j)"
+    ]
+   },
+   "source": "peres1996"
+  },
+  {
+   "function": "pauli_channel_kraus",
+   "summary": "Kraus operators of noise that flips a qubit by X, Y or Z with chances that you choose",
+   "other_names": [
+    "pauli noise",
+    "pauli error channel",
+    "x y z error chances",
+    "pauli twirled noise"
+   ],
+   "group": "channels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "px",
+     "unit": "1",
+     "meaning": "chance of an X error"
+    },
+    {
+     "name": "py",
+     "unit": "1",
+     "meaning": "chance of a Y error"
+    },
+    {
+     "name": "pz",
+     "unit": "1",
+     "meaning": "chance of a Z error"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "four 2 by 2 operators, each row-major"
+    }
+   ],
+   "forms": [
+    "pauli_channel_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "px": 0.1,
+     "py": 0.0,
+     "pz": 0.2
+    },
+    "result": [
+     [
+      "(0.8366600265340756+0j)",
+      "0j",
+      "0j",
+      "(0.8366600265340756+0j)"
+     ],
+     [
+      "0j",
+      "(0.31622776601683794+0j)",
+      "(0.31622776601683794+0j)",
+      "0j"
+     ],
+     [
+      "0j",
+      "-0j",
+      "0j",
+      "0j"
+     ],
+     [
+      "(0.4472135954999579+0j)",
+      "0j",
+      "0j",
+      "(-0.4472135954999579+0j)"
+     ]
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "pauli_expectation",
+   "summary": "Average result of measuring a Pauli string, such as ZZ, on a state",
+   "other_names": [
+    "expectation of pauli string",
+    "pauli measurement mean",
+    "correlator",
+    "stabilizer expectation"
+   ],
+   "group": "states",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "paulis",
+     "unit": "1",
+     "meaning": "text of Pauli letters I, X, Y or Z, one for each qubit"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "mean value from -1 to 1"
+    }
+   ],
+   "forms": [
+    "pauli_expectation_f32"
+   ],
+   "example": {
+    "arguments": {
+     "paulis": "ZZ",
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "permute_subsystems",
+   "summary": "State table with its parts put in a new order",
+   "other_names": [
+    "swap qubits",
+    "reorder subsystems",
+    "swap subsystems",
+    "qubit order change",
+    "permute parts"
+   ],
+   "group": "composite",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "dims",
+     "unit": "1",
+     "meaning": "size of each part of the system"
+    },
+    {
+     "name": "perm",
+     "unit": "1",
+     "meaning": "new order of the parts"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho_out",
+     "unit": "1",
+     "meaning": "reordered table, row-major"
+    }
+   ],
+   "forms": [
+    "permute_subsystems_f32"
+   ],
+   "example": {
+    "arguments": {
+     "dims": [
+      2,
+      2
+     ],
+     "perm": [
+      1,
+      0
+     ],
+     "rho": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "process_fidelity",
+   "summary": "How close a noisy channel is to the gate that you wanted, from 0 to 1",
+   "other_names": [
+    "entanglement fidelity",
+    "gate fidelity",
+    "channel fidelity",
+    "score a gate",
+    "gate error"
+   ],
+   "group": "channels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    },
+    {
+     "name": "target",
+     "unit": "1",
+     "meaning": "table of the wanted gate, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "process fidelity, 1 for the exact gate"
+    }
+   ],
+   "forms": [
+    "process_fidelity_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "kraus": [
+      0.9486832980505138,
+      0,
+      0,
+      0.9486832980505138,
+      0,
+      0.31622776601683794,
+      0.31622776601683794,
+      0
+     ],
+     "target": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": 0.8999999999999999
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "psd_sqrt",
+   "summary": "Square root of a table that has no negative eigenvalue",
+   "other_names": [
+    "matrix square root",
+    "sqrtm",
+    "square root of a state",
+    "root of density matrix"
+   ],
+   "group": "linear",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "a",
+     "unit": "any",
+     "meaning": "Hermitian table, row-major; the unit of its entries"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "root",
+     "unit": "any",
+     "meaning": "square root table, row-major"
+    }
+   ],
+   "forms": [
+    "psd_sqrt_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "a": [
+      4,
+      0,
+      0,
+      9
+     ]
+    },
+    "result": [
+     "(2+0j)",
+     "0j",
+     "0j",
+     "(3+0j)"
+    ]
+   },
+   "source": "golub_van_loan"
+  },
+  {
+   "function": "ptm_from_kraus",
+   "summary": "Pauli transfer matrix: what a channel on qubits does to X, Y and Z",
+   "other_names": [
+    "pauli transfer matrix",
+    "ptm",
+    "channel on pauli basis",
+    "real form of a channel"
+   ],
+   "group": "forms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n_qubits",
+     "unit": "1",
+     "meaning": "number of qubits"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ptm",
+     "unit": "1",
+     "meaning": "real table, row-major"
+    }
+   ],
+   "forms": [
+    "ptm_from_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n_qubits": 1,
+     "kraus": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "purity",
+   "summary": "How pure a state is, from 1/d (fully mixed) to 1 (known exactly)",
+   "other_names": [
+    "trace of rho squared",
+    "how pure is the state",
+    "state purity",
+    "how mixed is a state",
+    "tr rho2",
+    "linear entropy"
+   ],
+   "group": "states",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "purity"
+    }
+   ],
+   "forms": [
+    "purity_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "qubit_channel_kraus",
+   "summary": "Kraus operators of common one-qubit noise such as bit flip or damping",
+   "other_names": [
+    "bit flip noise",
+    "phase flip noise",
+    "amplitude damping",
+    "phase damping",
+    "depolarizing noise operators",
+    "one qubit noise"
+   ],
+   "group": "channels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "channel",
+     "unit": "1",
+     "meaning": "kind of noise: 0 bit flip, 1 phase flip, 2 bit and phase flip, 3 depolarizing, 4 amplitude damping, 5 phase damping"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "chance or strength of the noise, from 0 to 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "operators, each 2 by 2 row-major"
+    }
+   ],
+   "forms": [
+    "qubit_channel_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "channel": 3,
+     "p": 0.1
+    },
+    "result": [
+     [
+      "(0.9617692030835673+0j)",
+      "0j",
+      "0j",
+      "(0.9617692030835673+0j)"
+     ],
+     [
+      "0j",
+      "(0.15811388300841897+0j)",
+      "(0.15811388300841897+0j)",
+      "0j"
+     ],
+     [
+      "0j",
+      "-0.15811388300841897j",
+      "0.15811388300841897j",
+      "0j"
+     ],
+     [
+      "(0.15811388300841897+0j)",
+      "0j",
+      "0j",
+      "(-0.15811388300841897+0j)"
+     ]
+    ]
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "realign",
+   "summary": "Table with the entries of a two-part state rearranged for the realignment test",
+   "other_names": [
+    "realignment",
+    "reshuffle",
+    "rearrange state entries",
+    "realigned matrix"
+   ],
+   "group": "entanglement",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "1",
+     "meaning": "side length of part A"
+    },
+    {
+     "name": "db",
+     "unit": "1",
+     "meaning": "side length of part B"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "realigned",
+     "unit": "1",
+     "meaning": "realigned table, row-major"
+    }
+   ],
+   "forms": [
+    "realign_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 2,
+     "db": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": [
+     "(0.5+0j)",
+     "-0j",
+     "0j",
+     "0j",
+     "-0j",
+     "(0.5-0j)",
+     "-0j",
+     "-0j",
+     "0j",
+     "0j",
+     "(0.5+0j)",
+     "0j",
+     "0j",
+     "-0j",
+     "0j",
+     "(0.5+0j)"
+    ]
+   },
+   "source": "watrous"
+  },
+  {
+   "function": "relative_entropy",
+   "summary": "How bad it is to take one state for another, in bits; the order matters",
+   "other_names": [
+    "kullback leibler",
+    "umegaki relative entropy",
+    "divergence of states",
+    "model mismatch",
+    "quantum kl divergence"
+   ],
+   "group": "entropy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    },
+    {
+     "name": "sigma",
+     "unit": "1",
+     "meaning": "second density matrix, same size as rho"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "relative entropy"
+    }
+   ],
+   "forms": [
+    "relative_entropy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "sigma": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "renyi_entropy",
+   "summary": "How mixed a state is, with a setting alpha that you choose, in bits",
+   "other_names": [
+    "renyi entropy of order alpha",
+    "generalized entropy",
+    "min entropy",
+    "collision entropy"
+   ],
+   "group": "entropy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "setting of the entropy, more than 0"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "entropy"
+    }
+   ],
+   "forms": [
+    "renyi_entropy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "alpha": 2.0,
+     "rho": [
+      0.75,
+      0,
+      0,
+      0.25
+     ]
+    },
+    "result": 0.6780719051126377
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "shannon_entropy",
+   "summary": "How uncertain a list of chances is, in bits",
+   "other_names": [
+    "information entropy",
+    "entropy of a distribution",
+    "uncertainty of probabilities",
+    "bits of surprise"
+   ],
+   "group": "entropy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "chance or strength of the noise, from 0 to 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "entropy"
+    }
+   ],
+   "forms": [
+    "shannon_entropy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": [
+      0.5,
+      0.5
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "stinespring_from_kraus",
+   "summary": "Tall table that shows a channel as a rotation of a larger system",
+   "other_names": [
+    "stinespring dilation",
+    "dilation of a channel",
+    "isometry from kraus",
+    "stack kraus operators"
+   ],
+   "group": "forms",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "tall table, row-major"
+    }
+   ],
+   "forms": [
+    "stinespring_from_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "kraus": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j",
+     "(1+0j)"
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "superoperator_from_choi",
+   "summary": "Superoperator table of a channel from its Choi matrix",
+   "other_names": [
+    "choi to superoperator",
+    "choi to liouville",
+    "channel form change",
+    "transfer matrix from choi"
+   ],
+   "group": "forms",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "choi",
+     "unit": "1",
+     "meaning": "Choi matrix, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "superop",
+     "unit": "1",
+     "meaning": "superoperator, row-major"
+    }
+   ],
+   "forms": [
+    "superoperator_from_choi_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "choi": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "superoperator_from_kraus",
+   "summary": "Table that applies a channel to a state with one multiplication, from Kraus operators",
+   "other_names": [
+    "liouville representation",
+    "transfer matrix of a channel",
+    "channel as matrix",
+    "superoperator"
+   ],
+   "group": "forms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "kraus",
+     "unit": "1",
+     "meaning": "Kraus operators of a channel, one after the other, each row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "superop",
+     "unit": "1",
+     "meaning": "superoperator, row-major; it acts on a state stored column by column"
+    }
+   ],
+   "forms": [
+    "superoperator_from_kraus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "kraus": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "(1+0j)"
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "trace_distance",
+   "summary": "How well one can tell two states apart, from 0 (equal) to 1 (perfect)",
+   "other_names": [
+    "distinguishability",
+    "kolmogorov distance",
+    "state discrimination",
+    "how different are two states"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    },
+    {
+     "name": "sigma",
+     "unit": "1",
+     "meaning": "second density matrix, same size as rho"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "trace distance from 0 to 1"
+    }
+   ],
+   "forms": [
+    "trace_distance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "sigma": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 0.5
+   },
+   "source": "nielsen_chuang"
+  },
+  {
+   "function": "trace_preserving_defect",
+   "summary": "How far a channel is from keeping the total chance equal to 1",
+   "other_names": [
+    "cptp check",
+    "trace preserving check",
+    "is a channel valid",
+    "trace non-preservation"
+   ],
+   "group": "forms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "choi",
+     "unit": "1",
+     "meaning": "Choi matrix, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "defect, 0 for an exact channel"
+    }
+   ],
+   "forms": [
+    "trace_preserving_defect_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "choi": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": 0.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "unital_defect",
+   "summary": "How far a channel is from leaving the fully mixed state unchanged",
+   "other_names": [
+    "unital check",
+    "is a channel unital",
+    "mixed state fixed point",
+    "non-unitality"
+   ],
+   "group": "forms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "choi",
+     "unit": "1",
+     "meaning": "Choi matrix, row-major"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "defect, 0 for a unital channel"
+    }
+   ],
+   "forms": [
+    "unital_defect_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "choi": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "result": 0.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "von_neumann_entropy",
+   "summary": "How mixed a quantum state is, in bits; 0 means the state is known exactly",
+   "other_names": [
+    "quantum entropy",
+    "entropy of a state",
+    "entropy of density matrix",
+    "mixedness",
+    "information a state lacks"
+   ],
+   "group": "entropy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "side length of the state table (2 for one qubit, 4 for two)"
+    },
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "density matrix, row-major list of complex numbers"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "bit",
+     "meaning": "entropy"
+    }
+   ],
+   "forms": [
+    "von_neumann_entropy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2,
+     "rho": [
+      0.5,
+      0,
+      0,
+      0.5
+     ]
+    },
+    "result": 1.0
+   },
+   "source": "nielsen_chuang"
+  }
+ ]
+}
