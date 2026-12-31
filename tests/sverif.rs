@@ -887,10 +887,6 @@ fn d7_2_oracle_does_not_import_the_crate() {
     files_under(&root().join("tools/oracle"), &["py"], &mut paths);
     assert!(paths.len() >= 3, "oracle files: {}", paths.len());
     for path in paths {
-        // Generated forms inherit the documentation of their plain functions.
-        if path.starts_with(root().join("src/generated")) {
-            continue;
-        }
         let text = std::fs::read_to_string(&path).unwrap();
         for line in text.lines() {
             let t = line.trim_start();
