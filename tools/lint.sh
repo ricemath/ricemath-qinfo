@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.." || exit 1
 for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin"; do
     PATH="$PATH:$place"
 done
+JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
+PATH="$JS/.bin:$PATH"
 export PATH LC_ALL=C.UTF-8
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
@@ -75,7 +77,7 @@ lint_java() {
 
 lint_csharp() {
     need dotnet || return 1
-    for p in csharp/src/RiceMath.Qinfo.csproj csharp/tests/RiceMath.Qinfo.Tests.csproj; do
+    for p in csharp/src csharp/tests; do
         DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace "$p" --folder --verify-no-changes || return 1
     done
 }
