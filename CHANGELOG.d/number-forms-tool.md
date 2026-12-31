@@ -1,0 +1,1 @@
+- Add a check and generator for `f32` and exact ratio forms of public functions.
