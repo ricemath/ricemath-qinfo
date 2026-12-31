@@ -44,18 +44,18 @@ def mask_noncode(text: str) -> tuple[str, dict[int, str]]:
     position = 0
     while (match := NONCODE.search(text, position)) is not None:
         start, end = match.span()
-        token = match.group()
+        spelling = match.group()
         chunks.append(text[position:start])
-        if token == "/*":
+        if spelling == "/*":
             end = block_end(text, start)
         elif match.group("hashes") is not None:
             closing = '"' + match.group("hashes")
             found = text.find(closing, end)
             end = len(text) if found == -1 else found + len(closing)
-        elif token.startswith("//"):
-            comments[text.count("\n", 0, start) + 1] = token[2:].strip()
-        elif re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", token):
-            chunks.append(token)
+        elif spelling.startswith("//"):
+            comments[text.count("\n", 0, start) + 1] = spelling[2:].strip()
+        elif re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", spelling):
+            chunks.append(spelling)
             position = end
             continue
         chunks.append(re.sub(r"[^\n]", " ", text[start:end]))
@@ -70,6 +70,8 @@ def rounded_literals(code: str) -> list[str]:
     for match in NUMBER.finditer(code):
         literal = match.group("number")
         if literal is None:
+            continue
+        if re.search(r"[iu](?:8|16|32|64|128|size)$", literal):
             continue
         prefix = code[:match.start()].rstrip()
         if prefix.endswith(".") and not prefix.endswith(".."):
@@ -127,7 +129,7 @@ def self_test() -> None:
         "// cited-begin: Smith 1990\n0.1\n0.2\n// cited-end",
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
-        "7 + 0xFF + 0b1 + 0o7 + 1_000",
+        "7 + 0xFF + 0b1 + 0o7 + 1_000 + 1usize + 2_isize + 3u128",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
@@ -150,6 +152,41 @@ def self_test() -> None:
     print("check_exact_numbers self-test: ok")
 
 
-if __name__ == "__main__":
+def check_scope() -> int:
+    """Read repository-relative scope paths and return a failing status on any error."""
+    errors: list[str] = []
+    try:
+        paths = (ROOT / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines()
+        for entry in paths:
+            if not entry.strip():
+                continue
+            path = ROOT / entry
+            if Path(entry).is_absolute() or not path.resolve().is_relative_to(ROOT):
+                errors.append(f"{entry}: scope path must be relative to the repository")
+                break
+            if not path.is_file():
+                errors.append(f"{entry}: scope path is not a file")
+                break
+            errors.extend(check_text(path.read_text(encoding="utf-8"), entry))
+    except OSError as error:
+        errors.append(str(error))
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    print("check_exact_numbers: ok")
+    return 0
+
+
+def main() -> int:
+    """Run the memory-only self-test or the scoped repository check."""
     if sys.argv[1:] == ["--self-test"]:
         self_test()
+        return 0
+    if sys.argv[1:]:
+        print("usage: check_exact_numbers.py [--self-test]", file=sys.stderr)
+        return 2
+    return check_scope()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
