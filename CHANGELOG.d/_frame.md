@@ -10,6 +10,7 @@ These notes list what is new for a user of each release. The newest release is f
 
 ### Added
 
+- A check (`tools/check_language_functions.py`) shows that each language folder has each function of the C header, and that the header names match the C library; `docs/language-coverage.md` lists the exceptions.
 - The version of `libm` is exact (`=0.2.16`), and new tests pin the bits of the plain calls on x86-64 and ARM64, try edge inputs on each plain function, check laws with a fixed seed, and check that each function has a test.
 - A review with `SKYBUILD_REVIEW_BASE` runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); the merge gate runs every step.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
