@@ -11,3 +11,5 @@ Found:
 - `csharp/src/RiceMath.Qinfo.csproj` already has `<Authors>Kevin J. Rice</Authors>`.
 - `python/README.md` lines 28-29 are in the platform table (stays as is).
 Next: inspect `tools/check_pages.py` and add the new gate check + update the 4 READMEs.
+Updated `csharp/README.md`, `java/README.md`, `vb/README.md`, `wasm/js/README.md`, and `tools/check_pages.py` (added `_ABSENT_REGISTRY_RE` check and `self_test` case).
+Next: verify `check_pages.py` and `readme_for_users` test, then commit.
