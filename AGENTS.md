@@ -12,7 +12,7 @@
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names toqito (MIT) as a reference: it was not installed and not read, and a row does not write
    toqito, Qiskit or QuTiP code from memory. numpy and scipy were called for route X values only.
-4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
+4. Dependencies of the library: `libm` and the shared number crate (alias `num_core`, the checked copy in `vendor/generated/num-core/`) only (owner decision 2026-11-28). No other dependency, no
    dev-dependency and no other ricemath crate (also not `ricemath-pauli`) without the owner's approval.
    The complex type and the eigen solver are in the crate. Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
