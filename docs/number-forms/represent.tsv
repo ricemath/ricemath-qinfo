@@ -1,12 +1,12 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-superoperator_from_choi	yes	native	-	-	-			?
-choi_from_superoperator	yes	native	-	-	-			?
-trace_preserving_defect	yes	native	-	-	-			?
-unital_defect	yes	native	-	-	-			?
-choi_from_kraus	yes	native	-	-	-			?
-superoperator_from_kraus	yes	native	-	-	-			?
-ptm_from_kraus	yes	native	-	-	-			?
-kraus_from_choi	yes	native	-	-	-			?
-stinespring_from_kraus	yes	native	-	-	-			?
-kraus_from_stinespring	yes	native	-	-	-			?
-complementary_channel	yes	native	-	-	-			?
+superoperator_from_choi	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+choi_from_superoperator	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+trace_preserving_defect	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+unital_defect	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+choi_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+superoperator_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ptm_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+kraus_from_choi	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+stinespring_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+kraus_from_stinespring	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+complementary_channel	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do

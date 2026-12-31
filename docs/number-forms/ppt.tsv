@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-partial_transpose	yes	native	-	-	-			?
-negativity	yes	native	-	-	-			?
-log_negativity	yes	native	-	-	-			?
-realign	yes	native	-	-	-			?
-ccnr_norm	yes	native	-	-	-			?
+partial_transpose	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+negativity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+log_negativity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+realign	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ccnr_norm	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do

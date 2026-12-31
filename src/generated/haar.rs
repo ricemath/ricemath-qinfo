@@ -40,8 +40,15 @@ mod tests {
 
     #[test]
     fn haar_state_forms() {
-        assert_eq!(haar_state_ratio(2, &[0_i64, 0_i64, 4_i64, 0_i64], &mut psi, &mut [0.0; 64]), super::super::haar_state(2, &[0.0, 0.0, 4.0, 0.0], &mut psi));
-        let big = haar_state_ratio(2, &[9_007_199_254_740_993_i64, 0_i64, 4_i64, 0_i64], &mut psi, &mut [0.0; 64]);
+        assert_eq!(haar_state_ratio(2, &[0_i64, 0_i64, 4_i64, 0_i64], &mut [Complex::zero(); 2], &mut [0.0; 64]), super::super::haar_state(2, &[0.0, 0.0, 4.0, 0.0], &mut [Complex::zero(); 2]));
+        let big = haar_state_ratio(2, &[9_007_199_254_740_993_i64, 0_i64, 4_i64, 0_i64], &mut [Complex::zero(); 2], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("normals")));
+    }
+
+    #[test]
+    fn haar_unitary_forms() {
+        assert_eq!(haar_unitary_ratio(2, &[1_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64], &mut [Complex::zero(); 4], &mut [0.0; 64]), super::super::haar_unitary(2, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], &mut [Complex::zero(); 4]));
+        let big = haar_unitary_ratio(2, &[9_007_199_254_740_993_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 1_i64, 0_i64], &mut [Complex::zero(); 4], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("normals")));
     }
 }

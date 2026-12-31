@@ -60,22 +60,29 @@ mod tests {
 
     #[test]
     fn pauli_channel_kraus_forms() {
-        assert_eq!(pauli_channel_kraus_ratio(1_i64, 0_i64, 0_i64, &mut out), super::super::pauli_channel_kraus(1.0, 0.0, 0.0, &mut out));
-        let big = pauli_channel_kraus_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64, &mut out);
+        assert_eq!(pauli_channel_kraus_ratio((1, 4), (1, 8), (1, 8), &mut [Complex::zero(); 16]), super::super::pauli_channel_kraus(0.25, 0.125, 0.125, &mut [Complex::zero(); 16]));
+        let big = pauli_channel_kraus_ratio(9_007_199_254_740_993_i64, (1, 8), (1, 8), &mut [Complex::zero(); 16]);
         assert_eq!(big.err(), Some(number::refused("px")));
     }
 
     #[test]
     fn generalized_amplitude_damping_kraus_forms() {
-        assert_eq!(generalized_amplitude_damping_kraus_ratio(0_i64, 1_i64, &mut out), super::super::generalized_amplitude_damping_kraus(0.0, 1.0, &mut out));
-        let big = generalized_amplitude_damping_kraus_ratio(9_007_199_254_740_993_i64, 1_i64, &mut out);
+        assert_eq!(generalized_amplitude_damping_kraus_ratio((1, 4), (1, 2), &mut [Complex::zero(); 16]), super::super::generalized_amplitude_damping_kraus(0.25, 0.5, &mut [Complex::zero(); 16]));
+        let big = generalized_amplitude_damping_kraus_ratio(9_007_199_254_740_993_i64, (1, 2), &mut [Complex::zero(); 16]);
         assert_eq!(big.err(), Some(number::refused("gamma")));
     }
 
     #[test]
     fn qubit_channel_kraus_forms() {
-        assert_eq!(qubit_channel_kraus_ratio(QubitChannel::BitFlip, (1, 4), &mut out), super::super::qubit_channel_kraus(QubitChannel::BitFlip, 0.25, &mut out));
-        let big = qubit_channel_kraus_ratio(QubitChannel::BitFlip, 9_007_199_254_740_993_i64, &mut out);
+        assert_eq!(qubit_channel_kraus_ratio(QubitChannel::BitFlip, (1, 4), &mut [Complex::zero(); 8]), super::super::qubit_channel_kraus(QubitChannel::BitFlip, 0.25, &mut [Complex::zero(); 8]));
+        let big = qubit_channel_kraus_ratio(QubitChannel::BitFlip, 9_007_199_254_740_993_i64, &mut [Complex::zero(); 8]);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn depolarize_forms() {
+        assert_eq!(depolarize_ratio(2, (1, 4), &[Complex::one(), Complex::zero(), Complex::zero(), Complex::zero()], &mut [Complex::zero(); 4]), super::super::depolarize(2, 0.25, &[Complex::one(), Complex::zero(), Complex::zero(), Complex::zero()], &mut [Complex::zero(); 4]));
+        let big = depolarize_ratio(2, 9_007_199_254_740_993_i64, &[Complex::one(), Complex::zero(), Complex::zero(), Complex::zero()], &mut [Complex::zero(); 4]);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 }

@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-bloch_vector	yes	native	-	-	-			?
-density_from_bloch	yes	native	-	-	-			?
-pauli_expectation	yes	native	-	-	-			?
-gell_mann_vector	yes	native	-	-	-			?
-density_from_gell_mann	yes	native	-	rounded	yes		3, &[0.0_f64; 8], &mut [Complex::zero(); 9]	?
+bloch_vector	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+density_from_bloch	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+pauli_expectation	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+gell_mann_vector	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+density_from_gell_mann	yes	native	-	rounded	yes		3, &[0.0; 8], &mut [Complex::zero(); 9]	uncertain: to do

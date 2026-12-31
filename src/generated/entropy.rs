@@ -35,4 +35,11 @@ mod tests {
     fn shannon_entropy_forms() {
         assert_eq!(shannon_entropy_ratio(&[(1, 2), (1, 2)], &mut [0.0; 64]), super::super::shannon_entropy(&[0.5, 0.5]));
     }
+
+    #[test]
+    fn renyi_entropy_forms() {
+        assert_eq!(renyi_entropy_ratio(2, 2_i64, &[Complex::real(0.5), Complex::zero(), Complex::zero(), Complex::real(0.5)], &mut [Complex::zero(); 4]), super::super::renyi_entropy(2, 2.0, &[Complex::real(0.5), Complex::zero(), Complex::zero(), Complex::real(0.5)], &mut [Complex::zero(); 4]));
+        let big = renyi_entropy_ratio(2, 9_007_199_254_740_993_i64, &[Complex::real(0.5), Complex::zero(), Complex::zero(), Complex::real(0.5)], &mut [Complex::zero(); 4]);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
 }

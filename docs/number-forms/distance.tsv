@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-fidelity	yes	native	-	-	-			?
-trace_distance	yes	native	-	-	-			?
-bures_distance	yes	native	-	-	-			?
-hilbert_schmidt_distance	yes	native	-	-	-			?
-jensen_shannon_divergence	yes	native	-	-	-			?
+fidelity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+trace_distance	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+bures_distance	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+hilbert_schmidt_distance	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+jensen_shannon_divergence	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
