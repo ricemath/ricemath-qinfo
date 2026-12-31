@@ -3,7 +3,7 @@ How many bits of entanglement does my two-qubit state hold?	entanglement_of_form
 How alike are the state I built and the state I wanted?	fidelity
 How well can I tell two states apart?	trace_distance
 How mixed is my quantum state in bits?	von_neumann_entropy
-How pure is my state?	purity
+Is my state pure or mixed?	purity
 What is the state of one qubit when I ignore the other qubit?	partial_trace
 Where is my qubit in the Bloch ball?	bloch_vector
 Build a density matrix from a ket	density_from_ket

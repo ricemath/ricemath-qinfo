@@ -80,6 +80,8 @@ def simple(value: object) -> object:
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
+    if isinstance(value, complex):
+        return value.real if value.imag == 0 else {"re": value.real, "im": value.imag}
     return value if isinstance(value, bool | int | float | str | None) else str(value)
 
 
