@@ -143,13 +143,21 @@ fn given_changelog_when_read_then_it_has_the_section_0_2_0_with_breaking_changes
 }
 
 #[test]
-fn given_changelog_when_read_then_unreleased_is_empty_and_its_lines_are_in_0_2_0() {
+fn given_changelog_when_read_then_only_assistant_additions_are_unreleased() {
     let text = read("CHANGELOG.md");
     let (_, after_unreleased) = text.split_once("\n## Unreleased\n").unwrap_or_default();
     let (unreleased, rest) = after_unreleased.split_once("\n## ").unwrap_or_default();
+    // The assistant task adds a new note after the 0.2.0 notes were moved into the frame.
+    // Keep the older notes in that release and require exactly the new task's part here.
+    let assistant = read("CHANGELOG.d/70-assistant-descriptions.md");
     assert!(
-        unreleased.trim().is_empty(),
-        "Unreleased has lines: {unreleased:?}"
+        !assistant.trim().is_empty(),
+        "assistant changelog part is missing"
+    );
+    assert_eq!(
+        unreleased.trim(),
+        assistant.trim(),
+        "Unreleased must contain exactly the assistant additions"
     );
     let (release, _) = rest.split_once("\n## ").unwrap_or_default();
     assert!(release.starts_with("0.2.0\n"));
