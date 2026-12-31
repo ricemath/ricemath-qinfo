@@ -1,4 +1,6 @@
-# Exact decimals must be dyadic; cited marks identify measurements, exact-ok marks limits or tables.
+# Exact numbers stay integer ratios; decimal literals must be dyadic unless marked.
+# cited:/cited-begin:/cited-end mark measurements; exact-ok: marks algorithm limits.
+# exact-ok-begin:/exact-ok-end mark constant tables with a formula or generator.
 """Check scoped Rust code for rounded decimal literals using only the standard library."""
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ NUMBER = re.compile(
     r"(?P<identifier>[A-Za-z_][A-Za-z_0-9]*)"
     r"|(?P<base>0[xob][A-Za-z_0-9]+)"
     r"|(?P<number>\d[\d_]*(?:\.(?![.A-Za-z_])[\d_]*)?"
-    r"(?:[eE][+-]?\d[\d_]*)?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))?)"
+    r"(?:[eE][+-]?_*\d[\d_]*)?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))?)"
 )
 MARK = re.compile(r"(cited|exact-ok)(-begin)?:\s*(.*)")
 
@@ -73,7 +75,7 @@ def rounded_literals(code: str) -> list[str]:
             continue
         if re.search(r"[iu](?:8|16|32|64|128|size)$", literal):
             continue
-        prefix = code[:match.start()].rstrip()
+        prefix = code[: match.start()].rstrip()
         if prefix.endswith(".") and not prefix.endswith(".."):
             continue
         if not any(char in literal for char in ".eEf"):
@@ -137,7 +139,7 @@ def self_test() -> None:
         "fn f<'a>(x: &'a f64) {}",
         'br###"0.1 " // cited: /* 0.2 */"###; c"0.1"; b\'0\'; \'\\n\'',
         '"first\n#[cfg(test)]\nlast"; 0.5',
-        "0xdead_beef_u64 + 0o777u16 + 0b101_f32 + 1_0f64 + 4_f32",
+        "0xdead_beef_u64 + 0o777u16 + 0b101_u32 + 1_0f64 + 4_f32 + 1e_3",
         "pair . 0 + pair.1 . 0; 1..=2; 1_u64.max(2); 1.evil()",
         "// exact-ok-begin: generator\n0.3\n// exact-ok-end\n0.5",
         (
@@ -146,14 +148,30 @@ def self_test() -> None:
         ),
     )
     failures = (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
-        "// cited-begin:", "// cited-begin: x\n0.1\n// cited-end\n0.1",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
+        "// cited-begin: x\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
-        "// exact-ok-begin:", "// cited:   ", "// exact-ok: \t",
-        "0.1; /* cited: x */", '"// cited-begin: source"; 0.1',
-        'r#"// cited-begin: source"#; 0.1', '"#[cfg(test)]";\n0.1',
-        "/*\n#[cfg(test)]\n*/\n0.1", "1.max(0.1)", "1..0.1",
+        "1e-_7",
+        "// exact-ok-begin:",
+        "// cited:   ",
+        "// exact-ok: \t",
+        "0.1; /* cited: x */",
+        '"// cited-begin: source"; 0.1',
+        'r#"// cited-begin: source"#; 0.1',
+        '"#[cfg(test)]";\n0.1',
+        "/*\n#[cfg(test)]\n*/\n0.1",
+        "1.max(0.1)",
+        "1..0.1",
         "// exact-ok-begin: formula\n0.3\n// exact-ok-end\n0.1",
         "/* outer /* // cited-begin: source */ 0.1 */ 0.1",
     )
