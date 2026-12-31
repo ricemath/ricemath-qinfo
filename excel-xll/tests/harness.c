@@ -27,7 +27,7 @@ static const char *const names[] = {
 #include "udf_list.h"
 #undef UDF
 };
-static const char *const types[] = {"QQ$","QQ$","QQQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQBQ$","QBBBQ$","QBBBQ$","QBBQ$","QBBQ$","QQ$","QBQ$","QBBQ$","QBQQ$","QBQQ$","QBQQ$","QBQQ$","QQ$","QQ$","QBB$","QBQQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBB$","QBB$","QBQQ$","QBQQ$","QQQQ$","QQQQ$","QQ$","QBBQ$","QBBQ$","QBBQ$","QBQQ$","QBQQ$","QBBQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBQ$","QBQQ$"};
+static const char *const types[] = {"QQ$","Q$","QQ$","QQQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQBQ$","QBBBQ$","QBBBQ$","QBBQ$","QBBQ$","QQ$","QBQ$","QBBQ$","QBQQ$","QBQQ$","QBQQ$","QBQQ$","QQ$","QQ$","QBB$","QBQQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBB$","QBB$","QBQQ$","QBQQ$","QQQQ$","QQQQ$","QQ$","QBBQ$","QBBQ$","QBBQ$","QBQQ$","QBQQ$","QBBQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBQ$","QBQQ$"};
 static void check(int condition) { if (!condition) { ++failures; } }
 static int matches(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);

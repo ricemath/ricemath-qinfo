@@ -1,0 +1,1 @@
+- Add `QINFO.VERSION()` to the native Excel XLL and `qinfo_version()` to R, with version checks and user documentation. Remove both version entries from the generated language gap list.
