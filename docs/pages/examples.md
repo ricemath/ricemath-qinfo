@@ -30,28 +30,28 @@ Printed result:
 
 A purity of 1 means the qubit is in a pure state.
 
-## Measure uncertainty in a balanced qubit
+## Measure uncertainty across three outcomes
 
-The two basis states each have probability 0.5. Shannon entropy is measured in bits.
+The outcomes have probabilities 0.5, 0.25 and 0.25. Shannon entropy is measured in bits.
 
 ```rust
 use ricemath_qinfo::shannon_entropy;
-let h = shannon_entropy(&[0.5_f64, 0.5]).unwrap();
+let h = shannon_entropy(&[0.5_f64, 0.25, 0.25]).unwrap();
 println!("{h}");
 ```
 
 ```python
 import ricemath_qinfo as q
-print(q.shannon_entropy([0.5, 0.5]))
+print(q.shannon_entropy([0.5, 0.25, 0.25]))
 ```
 
 Printed result:
 
 ```text
-1
+1.5 bits
 ```
 
-One bit means the two outcomes are equally uncertain.
+The result is the average uncertainty across these outcomes.
 
 ## Compare two possible qubit states
 
@@ -61,7 +61,8 @@ The first state is `|0⟩`; the second is `|1⟩`. Trace distance is unitless.
 use ricemath_qinfo::{Complex, trace_distance};
 let zero = [Complex::real(1.0_f64), Complex::zero(), Complex::zero(), Complex::zero()];
 let one = [Complex::zero(), Complex::zero(), Complex::zero(), Complex::real(1.0)];
-let d = trace_distance(2, &zero, &one).unwrap();
+let mut work = [Complex::zero(); 64];
+let d = trace_distance(2, &zero, &one, &mut work).unwrap();
 println!("{d}");
 ```
 

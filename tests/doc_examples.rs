@@ -519,7 +519,7 @@ mod examples {
         captured
     }
 
-    fn run_shannon_entropy() -> String {
+    pub(crate) fn run_shannon_entropy() -> String {
         let mut captured = String::new();
         macro_rules! println {
             ($($t:tt)*) => {{
@@ -795,7 +795,7 @@ mod examples {
         captured
     }
 
-    fn run_purity() -> String {
+    pub(crate) fn run_purity() -> String {
         let mut captured = String::new();
         macro_rules! println {
             ($($t:tt)*) => {{
@@ -1234,4 +1234,28 @@ fn haar_random_states_and_unitaries_block_1() {
     let norm_squared: f64 = ket.iter().map(|z| z.norm_sqr()).sum();
     assert!((norm_squared - 1.0).abs() <= 32.0 * f64::EPSILON);
     println!("ket={ket:?}, density={rho:?}, unitary={unitary:?}");
+}
+
+#[test]
+fn worked_examples_page_results_match_runnable_rust_examples() {
+    // Given the worked examples page, when checked, then displayed results match the tested Rust examples.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let path = root.join("docs/pages/examples.md");
+    if !path.is_file() {
+        println!("docs/pages/examples.md is absent (unpacked crate file): page check skipped");
+        return;
+    }
+    let page = std::fs::read_to_string(path).unwrap();
+    assert_eq!(examples::run_purity(), "0.625\n");
+    assert_eq!(examples::run_shannon_entropy(), "1.5 bits\n");
+    let expected = [
+        ("Check whether a qubit is pure", "0.625"),
+        ("Measure uncertainty across three outcomes", "1.5 bits"),
+        ("Compare two possible qubit states", "1"),
+    ];
+    for (heading, result) in expected {
+        let section = page.split_once(&format!("## {heading}\n")).unwrap().1;
+        assert!(section.contains(&format!("```text\n{result}\n```")), "{heading}");
+        assert!(section.contains("```rust\n") && section.contains("```python\n"), "{heading}");
+    }
 }
