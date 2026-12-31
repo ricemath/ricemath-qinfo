@@ -240,6 +240,12 @@ import tempfile
 from pathlib import Path
 
 repo = Path.cwd()
+
+
+def num_core_patch(root: Path) -> str:
+    """The patch of the shared number crate for the packages that cargo cannot find in the offline index."""
+    return f"patch.crates-io.ricemath-core.path='{root.resolve() / 'vendor/generated/num-core'}'"
+
 target = repo / "target" / "package-test"
 # A reused target folder can hold a test binary built from an earlier unpacked copy: the
 # fixture path is baked in with env!("CARGO_MANIFEST_DIR") and the unpacked files keep their
@@ -254,7 +260,7 @@ def fail(message):
 
 try:
     packed = subprocess.run(
-        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+        ["cargo", "--config", num_core_patch(repo), "package", "--no-verify", "--allow-dirty", "--offline"],
         capture_output=True, text=True, check=False,
     )
     if packed.returncode != 0:
@@ -283,7 +289,7 @@ try:
     env["RUSTUP_HOME"] = env.get("RUSTUP_HOME", str(Path.home() / ".rustup"))
     env["CARGO_HOME"] = env.get("CARGO_HOME", str(Path.home() / ".cargo"))
     result = subprocess.run(
-        ["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+        ["cargo", "--config", num_core_patch(repo), "test", "--offline"], cwd=dirs[0], env=env,
         capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:
