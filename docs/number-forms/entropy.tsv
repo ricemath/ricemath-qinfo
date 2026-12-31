@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+shannon_entropy	yes	native	-	rounded	yes		&[0.5_f64, 0.5]	?
+von_neumann_entropy	yes	native	-	-	-			?
+renyi_entropy	yes	native	-	rounded	yes		?	?
+relative_entropy	yes	native	-	-	-			?
+conditional_entropy	yes	native	-	-	-			?
+mutual_information	yes	native	-	-	-			?

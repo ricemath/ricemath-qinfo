@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+partial_transpose	yes	native	-	-	-			?
+negativity	yes	native	-	-	-			?
+log_negativity	yes	native	-	-	-			?
+realign	yes	native	-	-	-			?
+ccnr_norm	yes	native	-	-	-			?

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hermitian_eigenvalues	yes	native	-	-	-			?
+hermitian_eigen	yes	native	-	-	-			?
+psd_sqrt	yes	native	-	-	-			?

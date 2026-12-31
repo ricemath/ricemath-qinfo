@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fidelity	yes	native	-	-	-			?
+trace_distance	yes	native	-	-	-			?
+bures_distance	yes	native	-	-	-			?
+hilbert_schmidt_distance	yes	native	-	-	-			?
+jensen_shannon_divergence	yes	native	-	-	-			?

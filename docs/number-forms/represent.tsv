@@ -1,0 +1,12 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+superoperator_from_choi	yes	native	-	-	-			?
+choi_from_superoperator	yes	native	-	-	-			?
+trace_preserving_defect	yes	native	-	-	-			?
+unital_defect	yes	native	-	-	-			?
+choi_from_kraus	yes	native	-	-	-			?
+superoperator_from_kraus	yes	native	-	-	-			?
+ptm_from_kraus	yes	native	-	-	-			?
+kraus_from_choi	yes	native	-	-	-			?
+stinespring_from_kraus	yes	native	-	-	-			?
+kraus_from_stinespring	yes	native	-	-	-			?
+complementary_channel	yes	native	-	-	-			?

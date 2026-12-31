@@ -446,3 +446,8 @@ fn bipartite_entropies<T: Float>(
     let a = von_neumann_entropy(da, prefix_mut("work", marginal, da * da)?, scratch)?;
     Ok((ab, a, b))
 }
+
+#[rustfmt::skip]
+#[path = "generated/entropy.rs"]
+mod forms;
+pub use forms::*;
