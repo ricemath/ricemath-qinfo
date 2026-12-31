@@ -99,6 +99,8 @@ def test_wheel_holds_both_layers() -> None:
     )
     library = [n for n in names if n.startswith("pyrmathqinfo/_lib/") and "qinfo_capi" in n]
     ensure(library, f"no C library in the wheel: {names}")
+    for part in ("_native.py", "_bind.py", "_measures.py", "_types.py", "__init__.py"):
+        ensure(f"pyrmathqinfo/{part}" in names, f"the wheel has no pyrmathqinfo/{part}")
 
 
 def test_installed_wheel_has_assistant_json() -> None:
@@ -117,8 +119,6 @@ def test_installed_wheel_has_assistant_json() -> None:
             archive.read("pyrmathqinfo/assistant.json") == expected,
             "wheel assistant.json differs from the docs",
         )
-    for part in ("_native.py", "_bind.py", "_measures.py", "_types.py", "__init__.py"):
-        ensure(f"pyrmathqinfo/{part}" in names, f"the wheel has no pyrmathqinfo/{part}")
 
 
 def test_pyproject_uses_maturin() -> None:

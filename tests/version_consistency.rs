@@ -150,7 +150,10 @@ fn given_changelog_when_read_then_only_assistant_additions_are_unreleased() {
     // The assistant task adds a new note after the 0.2.0 notes were moved into the frame.
     // Keep the older notes in that release and require exactly the new task's part here.
     let assistant = read("CHANGELOG.d/70-assistant-descriptions.md");
-    assert!(!assistant.trim().is_empty(), "assistant changelog part is missing");
+    assert!(
+        !assistant.trim().is_empty(),
+        "assistant changelog part is missing"
+    );
     assert_eq!(
         unreleased.trim(),
         assistant.trim(),
