@@ -135,12 +135,27 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        'br###"0.1 " // cited: /* 0.2 */"###; c"0.1"; b\'0\'; \'\\n\'',
+        '"first\n#[cfg(test)]\nlast"; 0.5',
+        "0xdead_beef_u64 + 0o777u16 + 0b101_f32 + 1_0f64 + 4_f32",
+        "pair . 0 + pair.1 . 0; 1..=2; 1_u64.max(2); 1.evil()",
+        "// exact-ok-begin: generator\n0.3\n// exact-ok-end\n0.5",
+        (
+            "// cited-begin: source\n// exact-ok-begin: formula\n0.3\n"
+            "// cited-end\n0.1\n// exact-ok-end"
+        ),
     )
     failures = (
         "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
         "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
         "// cited-begin:", "// cited-begin: x\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:", "// cited:   ", "// exact-ok: \t",
+        "0.1; /* cited: x */", '"// cited-begin: source"; 0.1',
+        'r#"// cited-begin: source"#; 0.1', '"#[cfg(test)]";\n0.1',
+        "/*\n#[cfg(test)]\n*/\n0.1", "1.max(0.1)", "1..0.1",
+        "// exact-ok-begin: formula\n0.3\n// exact-ok-end\n0.1",
+        "/* outer /* // cited-begin: source */ 0.1 */ 0.1",
     )
     for text in passes:
         assert not check_text(text, "case.rs"), text
