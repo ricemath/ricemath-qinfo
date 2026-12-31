@@ -72,6 +72,9 @@ def headings(doc: str) -> set[str]:
 
 def check(path: pathlib.Path) -> list[str]:
     """Return file:line diagnostics for missing function documentation sections."""
+    # Generated forms inherit the documentation of their plain functions.
+    if path.resolve().is_relative_to(ROOT / "src/generated"):
+        return []
     text = path.read_text(encoding="utf-8")
     code, docs = mask(text)
     faults = []
