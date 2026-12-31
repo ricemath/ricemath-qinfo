@@ -15,6 +15,8 @@ These notes list what is new for a user of each release. The newest release is f
 - A review with `SKYBUILD_REVIEW_BASE` runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); the merge gate runs every step.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
 
+- The `_ratio` forms take integers (`i32`, `u32`, `i64`, `u64`), exact ratios (`Fraction`) and pairs `(numerator, denominator)`; an integer that `f64` cannot hold is refused, not rounded.
+
 ### Changed
 
 - Perl pages: `cpanm Math::RiceMath::Qinfo` installs the module from CPAN and also installs the C library through Alien::RiceMath; the build from the source is the second way.
