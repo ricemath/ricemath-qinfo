@@ -1248,10 +1248,23 @@ fn worked_examples_page_results_match_runnable_rust_examples() {
     let page = std::fs::read_to_string(path).unwrap();
     assert!(examples::run_quick1().starts_with("pure: 1\n"));
     assert_eq!(examples::run_shannon_entropy(), "1.5 bits\n");
-    let zero = [ricemath_qinfo::Complex::real(1.0_f64), ricemath_qinfo::Complex::zero(), ricemath_qinfo::Complex::zero(), ricemath_qinfo::Complex::zero()];
-    let one = [ricemath_qinfo::Complex::zero(), ricemath_qinfo::Complex::zero(), ricemath_qinfo::Complex::zero(), ricemath_qinfo::Complex::real(1.0)];
+    let zero = [
+        ricemath_qinfo::Complex::real(1.0_f64),
+        ricemath_qinfo::Complex::zero(),
+        ricemath_qinfo::Complex::zero(),
+        ricemath_qinfo::Complex::zero(),
+    ];
+    let one = [
+        ricemath_qinfo::Complex::zero(),
+        ricemath_qinfo::Complex::zero(),
+        ricemath_qinfo::Complex::zero(),
+        ricemath_qinfo::Complex::real(1.0),
+    ];
     let mut work = [ricemath_qinfo::Complex::zero(); 64];
-    assert_eq!(ricemath_qinfo::trace_distance(2, &zero, &one, &mut work).unwrap(), 1.0);
+    assert_eq!(
+        ricemath_qinfo::trace_distance(2, &zero, &one, &mut work).unwrap(),
+        1.0
+    );
     let expected = [
         ("Check whether a qubit is pure", "1"),
         ("Measure uncertainty across three outcomes", "1.5 bits"),
@@ -1259,7 +1272,13 @@ fn worked_examples_page_results_match_runnable_rust_examples() {
     ];
     for (heading, result) in expected {
         let section = page.split_once(&format!("## {heading}\n")).unwrap().1;
-        assert!(section.contains(&format!("```text\n{result}\n```")), "{heading}");
-        assert!(section.contains("```rust\n") && section.contains("```python\n"), "{heading}");
+        assert!(
+            section.contains(&format!("```text\n{result}\n```")),
+            "{heading}"
+        );
+        assert!(
+            section.contains("```rust\n") && section.contains("```python\n"),
+            "{heading}"
+        );
     }
 }
