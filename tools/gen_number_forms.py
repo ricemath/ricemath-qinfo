@@ -1,5 +1,4 @@
-"""Write the number forms of each public function: `name_f32` and `name_ratio`,
-and their list.
+"""Write generated `name_f32` and `name_ratio` forms and their list.
 
 usage, always with `python3 -I tools/gen_number_forms.py`:
   --write MODULE...     write the files of these modules (`sizes` is src/sizes.rs)
@@ -76,8 +75,7 @@ WIDTH = 100
 
 
 class Param(NamedTuple):
-    """One parameter: its name, its type with `f64` for a generic number,
-    and its kind."""
+    """One parameter: its name, type (using `f64` for a generic number), and kind."""
 
     name: str
     type: str
@@ -134,8 +132,7 @@ def kind_of(type_: str) -> str:
 
 @cache
 def names_of(root: Path) -> set[str]:
-    """Return each word and each `fn NAME` in src/, without comments and
-    generated files."""
+    """Return words and `fn NAME` declarations in src/, without comments or generated files."""
     files = [p for p in root.rglob("*.rs") if p.parent.name != "generated"]
     code = "\n".join(
         re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files
@@ -343,8 +340,7 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
 
 
 def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
-    """Return the result type of the `_f32` form and the lines that make it
-    from `value`."""
+    """Return the `_f32` result type and the lines that make it from `value`."""
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     checked = fallible or inner != f.result
     if inner == "f64":
@@ -516,8 +512,7 @@ def exact_literal(value: Fraction, *, pair: bool = False) -> str:
 
 
 def call_args(f: Function, args: list[str], form: str, big: str) -> str:
-    """Return the arguments of a form for the test; `big` names the parameter
-    with 2^53 + 1."""
+    """Return test arguments; `big` names the parameter with 2^53 + 1."""
     out = []
     for p, arg in zip(f.params, args, strict=True):
         values = (
@@ -587,8 +582,7 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
 
 
 def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
-    """Return test lines: the ratio form agrees with the plain form and
-    refuses 2^53 + 1."""
+    """Return test lines: the ratio form agrees with the plain form and refuses 2^53 + 1."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
     checked = f.result.startswith("Result")
