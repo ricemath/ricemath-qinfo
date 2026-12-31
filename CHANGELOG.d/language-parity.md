@@ -1,1 +1,0 @@
-- Added a check that each language folder has each function of the C header, and that the header names match the C library.
