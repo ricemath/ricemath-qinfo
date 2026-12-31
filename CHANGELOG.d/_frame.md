@@ -14,7 +14,6 @@ These notes list what is new for a user of each release. The newest release is f
 - The version of `libm` is exact (`=0.2.16`), and new tests pin the bits of the plain calls on x86-64 and ARM64, try edge inputs on each plain function, check laws with a fixed seed, and check that each function has a test.
 - A review with `SKYBUILD_REVIEW_BASE` runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); the merge gate runs every step.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation, and the Languages line links them.
-
 - The `_ratio` forms take integers (`i32`, `u32`, `i64`, `u64`), exact ratios (`Fraction`) and pairs `(numerator, denominator)`; an integer that `f64` cannot hold is refused, not rounded.
 
 ### Changed
