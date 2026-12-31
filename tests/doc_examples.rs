@@ -936,6 +936,20 @@ fn readme_examples_run_and_print_results() {
 fn readme_index_covers_root_function_exports() {
     // Given root exports, when indexed, then every free function has output units and inputs.
     let readme = include_str!("../README.md");
+    // Generated forms inherit the README section of their plain function.
+    let generated: std::collections::BTreeSet<String> =
+        std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .unwrap()
+            .flat_map(|entry| {
+                std::fs::read_to_string(entry.unwrap().path())
+                    .unwrap()
+                    .lines()
+                    .filter_map(|line| line.strip_prefix("pub fn "))
+                    .filter_map(|rest| rest.split(['(', '<']).next())
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>()
+            })
+            .collect();
     let mut count = 0;
     for line in include_str!("../src/lib.rs")
         .lines()
@@ -943,7 +957,7 @@ fn readme_index_covers_root_function_exports() {
     {
         if let Some((_, names)) = line.split_once("::{") {
             for name in names.trim_end_matches("};").split(", ") {
-                if !name.starts_with(char::is_lowercase) {
+                if !name.starts_with(char::is_lowercase) || generated.contains(name) {
                     continue;
                 }
                 let prefix = format!("- [`{name}`](#{name}): returns ");
