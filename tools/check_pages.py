@@ -82,7 +82,13 @@ def root_functions(lib: str) -> list[str]:
         names += [
             n.strip() for n in group.split(",") if n.strip() and n.strip()[0].islower()
         ]
-    return names
+    # Generated forms inherit the page section of their plain functions.
+    generated = {
+        name
+        for path in (ROOT / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(), re.MULTILINE)
+    }
+    return [name for name in names if name not in generated]
 
 
 def sections(text: str) -> dict:

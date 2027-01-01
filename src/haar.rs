@@ -205,3 +205,8 @@ fn project_off<T: Float>(d: usize, j: usize, q: &[Complex<T>], v: &mut [Complex<
         }
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/haar.rs"]
+mod forms;
+pub use forms::*;

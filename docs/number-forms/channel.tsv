@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+pauli_channel_kraus	yes	native	-	rounded	yes		0.25, 0.125, 0.125, &mut [Complex::zero(); 16]	uncertain: to do
+generalized_amplitude_damping_kraus	yes	native	-	rounded	yes		0.25, 0.5, &mut [Complex::zero(); 16]	uncertain: to do
+qubit_channel_kraus	yes	native	-	rounded	yes		QubitChannel::BitFlip, 0.25, &mut [Complex::zero(); 8]	uncertain: to do
+apply_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+depolarize	yes	native	-	rounded	yes		2, 0.25, &[Complex::one(), Complex::zero(), Complex::zero(), Complex::zero()], &mut [Complex::zero(); 4]	uncertain: to do
+process_fidelity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+average_gate_fidelity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do

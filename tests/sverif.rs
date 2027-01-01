@@ -847,6 +847,10 @@ fn d6_4_every_public_function_has_an_example() {
     files_under(&root().join("src"), &["rs"], &mut paths);
     let mut count = 0;
     for path in paths {
+        // Generated forms inherit the documentation of their plain functions.
+        if path.starts_with(root().join("src/generated")) {
+            continue;
+        }
         let text = std::fs::read_to_string(&path).unwrap();
         let lines: Vec<&str> = text.lines().collect();
         for (i, line) in lines.iter().enumerate() {
@@ -1672,6 +1676,10 @@ fn public_fn_docs() -> Vec<(String, String, String)> {
     files_under(&root().join("src"), &["rs"], &mut paths);
     let mut out = Vec::new();
     for path in paths {
+        // Generated forms inherit the documentation of their plain functions.
+        if path.starts_with(root().join("src/generated")) {
+            continue;
+        }
         let text = std::fs::read_to_string(&path).unwrap();
         let lines: Vec<&str> = text.lines().collect();
         for (i, line) in lines.iter().enumerate() {
