@@ -1,43 +1,97 @@
 # SVERIF-2 report: release 0.1 against docs/sverif/dod.md
 
-Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed, 0 ignored); tests/sverif/generated/fresh_points.tsv
-(62 fresh rows, route O, mpmath 1.3.0); `grep -rnE 'todo!|unimplemented!|panic!' src/` (no hit);
-`grep -L 'status: implemented' spec/*.yaml` (no hit); `python3 -I tools/lint/check_fn_docs.py` (ok); `grep -rn '/home/\|/Users/' docs src README.md`
-(only the quoted command in dod.md). No library code was changed. The retained SVERIF test and generator were corrected to satisfy formatting and lint rules; the generator candidate inputs are unchanged.
+Independent recheck of the retained findings against docs/sverif/dod.md.
+Current result: **B**, for missing verification evidence. No production code,
+fixture, generator, lint exception or gate check was changed.
 
-## Statements
+## Current statements (independent recheck, 2027-01-01)
 
-| Ids | Result | Evidence |
+Review base: `3754e8a83ac5528cff985e8b50d198315e67e949`.
+This table and the current findings supersede earlier dispositions below.
+Historical commands and counts are retained as history, not as runs on this base.
+`partial` means the named checks pass but do not prove the entire statement in dod.md;
+`no` identifies missing evidence, not a demonstrated numerical failure.
+
+| Ids | Result | Evidence rerun in this recheck |
 |---|---|---|
-| D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.12 | yes | each name is a `pub fn` in its module and a `pub use` of src/lib.rs; the fresh-point test calls them through the crate root |
-| D1.8 | SKIPPED | `src/{float,complex,error,types}.rs` item list not compared |
-| D1.9 | SKIPPED | spec `module` fields not compared; the 10 functions of those specs exist inside the 11 modules (for example gell_mann_vector in bloch.rs) |
-| D1.10 | yes | stinespring_from_kraus is in src/represent.rs while PLAN.md adjustment 2 says not in 0.1: doc finding F3 |
-| D1.11 | no | partial_trace_multi, pauli_channel_kraus, generalized_amplitude_damping_kraus exist: plan-versus-code finding F3 |
-| D1.13 | yes | the stub grep and the `status: implemented` grep print nothing |
-| D1.14 | yes | fresh_points_f32 and fresh_points_f64 run 14 functions in both types |
-| D2.1, D2.4 (purity), D2.6 (negativity, log_negativity), D2.7, D2.8, D2.9 (route O), D2.10 (route O), D2.11 | yes | fresh_points tests pass; Renyi near alpha = 1 needs the 1/\|alpha-1\| factor (F1) |
-| D2.2, D2.3, D2.4 (density_from_ket), D2.5, D2.12, D2.13 (channels), D2.14, D2.15, D2.17 | SKIPPED | no fresh points drawn (turn budget) |
-| D2.16 | yes | the bound is k eps scale with the widest k of the fixture of the function; only F1 widens it |
-| D3.1 (purity d = 0, 1, 65), D3.4, D3.5, D3.12 (depolarize out), D3.14 (depolarize) | yes | tests renyi_alpha_errors, renyi_alpha_one_is_continuous, shannon_errors, dimension_edges, out_slice_lengths, depolarize_p_edges |
-| D3.2, D3.3, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.13, D3.15, D3.16, D3.17 | SKIPPED | no probe written |
-| D4.1 to D4.20 | SKIPPED | no property test written, except D4.9 (partial trace keeps the trace: test partial_trace_keeps_trace, yes) |
-| D5.1 to D5.13 | no | replays pass (Fix R2-3); named probes missing for some functions and error variants (open, B) |
-| D6.1, D6.4, D6.5 | yes | Fix R2-2 |
-| D6.2, D6.3, D6.6 | no | Fix R3-1 tests report 63 of 63 functions without a located citation, 59 of 63 without an f32 statement, 7 of 21 spec summaries differing (open, B) |
-| D6.7 | yes | grep above |
-| D7.1 | yes | gate: `python3 -I tools/check_fixtures.py` reports 5 files match MANIFEST |
-| D7.2, D7.4, D7.5 | yes | Fix R2-2 |
-| D7.3, D7.6 | no | Fix R3-2: 8 wider literal tolerances (3 with no reason); no mutants report for composite, distance, state, float, types (open, B) |
-| D7.7 | SKIPPED | gate ran through XLL static analysis, then exited 1: Wine could not create its server directory (`Read-only file system`). Full completion requires a writable Wine runtime; no gate check was weakened |
+| D1.1 to D1.7, D1.12 | yes | `check_specs.py`: 21 specs, 54 functions, 54 implemented; sverif and the numerical targets compile and call the exported APIs |
+| D1.8 | yes | `sverif::d1_8_core_items_exist` passes |
+| D1.9 | yes | `sverif::d1_9_spec_modules_exist` passes; all 21 spec modules resolve |
+| D1.10, D1.11 | yes | `sverif::plan_lists_implemented_extensions` passes; F3 closed |
+| D1.13 | yes | stub/status scan and `check_specs.py` pass; no planned spec or stub macro |
+| D1.14 | yes | f32/f64 fresh replays and module replays pass for the specified APIs |
+| D2.1 | partial | six fresh eigenvalue rows at d = 1, 2, 3, 5, 7, 8; eight including explicit degeneracies were requested |
+| D2.2 | partial | four fresh eigenvalue rows, plus `eigen::vectors_are_eigenvectors_f32/f64` on retained fixtures; five fresh residual matrices per type are not checked |
+| D2.3 | yes | four fresh psd_sqrt rows, route O/X; `eigen::square_root_squares_back` and residual tests pass |
+| D2.4 | partial | fresh purity rows pass; `state::replay_f32/f64` and `purity_and_trace` pass, but no fresh density_from_ket oracle row |
+| D2.5 | partial | three fresh kron rows and six partial_trace rows pass; partial_trace has no fresh da = 1 or db = 1 row |
+| D2.6 | partial | six fresh Werner rows each for negativity/log_negativity pass; no fresh partial_transpose or random rank-two row |
+| D2.7, D2.8, D2.9, D2.10 | yes | `fresh_points_f32/f64`, `fresh_points_route_x` and near-one Renyi tests pass; conditioning factor is documented (F1 closed) |
+| D2.11 | partial | three fresh states per concurrence/EOF function pass; requested pure, Werner and rank-two fresh set is incomplete |
+| D2.12 | partial | `bloch` replay, round-trip, Pauli and f32/f64 tests pass; fresh oracle rows for these calls are absent |
+| D2.13 | partial | all six channels have fresh rows, apply_kraus has two; depolarize has d = 3 only, not fresh dimensions through MAX_DIM |
+| D2.14 | partial | fresh Choi, superoperator and PTM rows pass; kraus_from_choi has a property round trip but no fresh oracle row |
+| D2.15 | yes | fresh Haar state/unitary comparisons at d = 1, 2, 4 and module properties pass |
+| D2.16 | partial | fresh tests use fixture maximum k and Renyi amplification; the strict per-row/per-spec tolerance requirement is not proved by this maximum-k choice |
+| D2.17 | partial | later-spec module tests cover retained values, but the fresh generator contains no rows for their extra functions |
+| D3.1 | partial | `dimension_edges`, `eigen::checks_and_the_largest_dimension` pass; no per-function dimension-end matrix |
+| D3.2, D3.3 | partial | `non_finite_inputs_name_the_argument`, `first_bad_argument_is_named` pass for their enumerated calls; not every float argument of every public function |
+| D3.4, D3.5 | yes | Renyi alpha/error/continuity/rounding tests and `shannon_errors` pass |
+| D3.6, D3.7 | yes | `cutoff_rejects_below_and_zeroes_inside`, `hermitian_tolerance_edges` pass |
+| D3.8 | partial | `no_value_is_reachable` proves public NoValue via zero/dependent Haar, zero log-negativity and disjoint supports; no forced 64-sweep exhaustion |
+| D3.9, D3.10, D3.11 | yes | public error-variant probes and f32/f64 extreme-scale checks in `hermitian_tolerance_edges` pass |
+| D3.12 | partial | `out_slice_lengths`, `slice_lengths_and_counts`, module checks pass; not every output/work slice and tail is probed |
+| D3.13, D3.14, D3.15 | yes | slice/count, probability-edge and module channel tests pass for their stated inputs |
+| D3.16, D3.17 | partial | branch/zero/negative-zero probes pass for named functions; every spec branch and all zero-input functions are not enumerated |
+| D4.1 to D4.9 | yes | `d4_1_eigenvalues`, `d4_2_to_5_purity_and_entropies`, `d4_6_to_8_distances`, partial-trace properties pass |
+| D4.10 | partial | partial-transpose involution passes; its partial-trace identity is not asserted in `d4_10_to_12_entanglement` |
+| D4.11 to D4.18 | yes | `d4_10_to_12_entanglement`, `d4_13_to_18_bloch_pauli_channels` and module properties pass |
+| D4.19 | partial | norm, unitarity and repeatability pass; no many-sample oracle-normal amplitude mean check |
+| D4.20 | partial | entropy/purity rotation and one f32 entropy comparison pass; not all spectral functions and types |
+| D5.1 to D5.13 | partial | three d5 audits pass, preserving historical replay counts; they search names/text, not native calls; batch exposure and native error assertions remain open; binding replays were not rerun here |
+| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --locked -j 2 --no-deps` passes |
+| D6.2 | no | audit reports 27 of 66 public functions have no citation with a locator; accepted marker text on other functions does not prove a source was read (limit) |
+| D6.3 | yes | audit reports 0 of 66 public functions have no f32 statement |
+| D6.4 | yes | per-function example audit and `cargo test --offline --locked -j 2 --doc` pass |
+| D6.5 | yes | bibliography check and citation scan preserve explicit unread/missing metadata; no newly verified locator claimed |
+| D6.6 | partial | D6.6 summary check: 21 specs match, 0 specs differ; lexical summary matching does not prove formula/signature equivalence |
+| D6.7 | yes | new report/follow-up/changelog text contains no home path, machine name or development branch |
+| D7.1, D7.2 | yes | five fixture MANIFEST entries match; oracle-import audit passes; regenerated oracle rows are identical |
+| D7.3 | yes (retained findings) | three tightened bounds and rationale audit pass; historical remaining wider bounds keep the reasons recorded below; not a new exhaustive tolerance audit |
+| D7.4, D7.5 | yes | ignored-test and fixture-coverage audits pass; 48 verification tests, zero ignored |
+| D7.6 | no | 13 reports; no top-level module report for batch, composite, distance, float, number, state, types; report presence alone also does not prove per-function mutant kills |
+| D7.7 | SKIPPED | full gate is reserved for the factory by this session's explicit rules; historical GATE GREEN does not verify this head; lint tables unchanged |
 
-## Findings
+## Current findings
 
-- F1 (B), D2.8, D3.4: near alpha = 1 (0.999, 1.001) renyi_entropy differs from the oracle by about 500 eps (f64: 1.9e-13 at d = 4; f32: 1.1e-4), above the fixture k. It is the 1/\|1 - alpha\| amplification of the spec formula; spec/entropy.yaml says the case is not in the fixtures. Docs of renyi_entropy should state the loss.
-- F2 (B), SKIPPED group: D1.8, D1.9, D2.2, D2.3, D2.4 (ket), D2.5, D2.12 to D2.15, D2.17, D3.2, D3.3, D3.6 to D3.11, D3.13, D3.15 to D3.17, D4.x, D5.x, D6.1 to D6.6, D7.2 to D7.6; D7.7 is blocked by the Wine runtime filesystem. Route X (scipy) also SKIPPED.
-- F3 (B), D1.10, D1.11: PLAN.md calls Stinespring and multipartite/Pauli-channel items "not in 0.1" while src/ has them.
+- F1 (closed, A), D2.8/D3.4: `renyi_accuracy_documentation`,
+  `renyi_near_one_f32`, `renyi_near_one_f64`, `renyi_f32_order_rounds_to_one`
+  pass. Closure accepts the documented conditioning limit; no accuracy improvement is claimed.
+- F3 (closed, A), D1.10/D1.11: `plan_lists_implemented_extensions` passes.
+  The implemented extensions and the plan inventory agree.
+- F2 (open, B): incomplete verification evidence, split below. No executed check
+  produced a wrong numerical result. Passing an audit which reports a gap does not close it.
 
-No finding of grade C, D or F, so no test is ignored; `cargo test --offline --test sverif -- --ignored` runs 0 tests.
+| Finding | State | Grade | Remaining evidence |
+|---|---|---|---|
+| F2-fresh | open | B | Complete the fresh-input cases and strict tolerance mapping listed as partial in D2 |
+| F2-edges | open | B | Complete per-function D3 argument/dimension/slice/branch probes, including a public forced-sweep case or a justified reachability limit |
+| F2-properties | open | B | Complete partial D4 properties, including partial-transpose trace, Haar amplitude mean and broader spectral/type invariance |
+| F2-bindings | open | B | Batch surfaces, native named/error assertions and current-head replay evidence (D5) |
+| F2-citations | limit | B | Read permitted source texts and record actual locators; offline input has no verified source text, and denied/nonfree sources cannot be used (D6.2) |
+| F2-spec | open | B | Formula and signature equivalence beyond the passing summary-word audit (D6.6) |
+| F2-mutants | open | B | Missing module/per-function mutation evidence (D7.6) |
+| F2-gate | pending factory | B | Current-head full gate, exit 0 and last line GATE GREEN (D7.7) |
+
+Closed F2 components: core inventory (D1.8/D1.9), per-function f32 wording
+(D6.3), summary wording only (D6.6), and the three retained unexplained
+bounds (D7.3). Their tests and numerical replays were run again; other components
+of F2 remain open. Every open finding has grade B, so the lowest open grade is B.
+
+## Historical evidence
+
+The following sections retain the earlier runs, failures and repairs. Their old
+SKIPPED/no/yes labels do not supersede the current table above.
 
 ## Tools missing
 
@@ -320,3 +374,72 @@ regeneration preserves it. No new lint exception or weakened check was added.
 The full gate is reserved for the factory in this session; GATE GREEN for this
 head remains unverified. The outstanding source-reading, mutation and binding
 requirements are recorded individually in followups.md.
+
+## Recheck 5: evidence after the last fixes
+
+Date: 2027-01-01. Review base: `3754e8a83ac5528cff985e8b50d198315e67e949`.
+The task requests an independent grade; repair descriptions were checked against
+actual test bodies, fresh oracle output and the commands below.
+
+Commands run from the repository root (Cargo commands use `nice -n 10`):
+
+| Command | Observed result |
+|---|---|
+| `cargo test --offline --locked -j 2 --test sverif -- --nocapture` | 48 passed, 0 failed, 0 ignored; 0.54 s test execution |
+| `cargo test --offline --locked -j 2 --test eigen --test state --test composite --test bloch --test channel --test represent --test haar --test hs_jensen_shannon --test mutants_3_concurrence_entropy --test doc_examples` | 85 passed across ten targets; each target under 1 s test execution |
+| `cargo test --offline --locked -j 2 --doc` | 69 passed, 0 failed, 0 ignored |
+| `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --locked -j 2 --no-deps` | exit 0 |
+| `python3 -I -c 'import mpmath,numpy,scipy; print(mpmath.__version__,numpy.__version__,scipy.__version__)'` | 1.3.0, 2.3.5, 1.16.3; isolated import succeeds, fallback unnecessary |
+| `python3 -I tools/sverif/fresh_points.py --out /tmp/qinfo-sverif-recheck-points.tsv` | 105 rows; non-comment lines equal the retained fresh_points.tsv exactly; 93 route X rows |
+| `python3 -I tools/check_fixtures.py` | 5 files match tests/fixtures/MANIFEST |
+| `python3 -I tools/check_specs.py` | 21 specs, 54 functions, 54 implemented, all consistent |
+| `python3 -I tools/bibliography.py --check` | bibliography: ok |
+| `python3 -I tools/lint/check_fn_docs.py` | function documentation sections: ok |
+| `python3 -I tools/parts.py --check` | parts: ok, 6 joined files |
+| `python3 -I tools/lint/check_lints.py` | lint standard v1: ok, 3 baseline exceptions |
+
+Oracle regeneration used the permitted packages only for values and did not call
+Rust or a binding. Installed versions differ from the provenance inventory; their
+versions are recorded above, not represented as the pinned versions. No upstream
+toqito source or external page was read. Its independent comparison remains a
+source-availability limit in F2-fresh; toqito being MIT does not authorize inventing
+its output. None of these limits requires a denied source: permitted independent
+sources could supply evidence in a later authorized run. Denied/nonfree sources
+remain excluded even if they could otherwise close a citation.
+
+The fresh-data inventory contains 25 function names. In particular, it has no
+fresh density_from_ket, partial_transpose, Bloch/Pauli, kraus_from_choi or later-spec
+extra-function rows. Module fixture/property tests were run as additional evidence;
+they do not turn those missing fresh points into completed D2 statements.
+
+Source inspection confirms that `d6_2` accepts a References/source word plus the
+word locator, including honest unread/missing text. Its 27 missing markers are a
+lower bound on the source-reading work, not 39 authenticated citations. `d6_6`
+checks long summary words only. `d5_named_probes_reduce_entries` searches source
+text/fixture names; `d5_report_holds_replay_counts` reads historical counts. None
+of these tests executes a native binding replay or proves formula equivalence.
+MATLAB's native error test already asserts invalid_input and no_value, so its
+uppercase-name gap is a search limitation; this native test was inspected, not run.
+Perl NoValue and XLL error assertions remain unproved.
+
+The mutation inventory was recomputed from the 13 reports' `src/*.rs` references.
+The missing modules are batch, composite, distance, float, number, state and types.
+This expands the historical five-module list. No mutation run, synthetic kill
+report, or per-function mutation-coverage claim was made in this recheck.
+
+Additional tool availability: cargo-llvm-cov is present; cargo-public-api is
+absent from PATH. Coverage was not run because this session reserves coverage and
+the full gate for merge tests. This supersedes the historical tool-availability
+notes without inventing a coverage result. `git diff --exit-code
+3754e8a83ac5528cff985e8b50d198315e67e949 -- Cargo.toml .cargo/config.toml
+tools/gate.sh tools/lint` exits 0: the gate and lint settings are unchanged.
+A report consistency check parsed all eight current finding rows, compared their
+lowest grade with the final SVERIF line, and matched their ids with followups.md:
+all agree on B. `git diff --check` passes.
+
+F1/F3 and the closed F2 components have rerun evidence in the tables above.
+All eight open F2 subfindings have grade B. The report therefore remains B.
+D7.7 and acceptance criterion 3 await the factory's full gate; historical successes
+are retained only as history. The session explicitly forbids running that command.
+
+SVERIF: B 2027-01-01 3754e8a83ac5528cff985e8b50d198315e67e949
