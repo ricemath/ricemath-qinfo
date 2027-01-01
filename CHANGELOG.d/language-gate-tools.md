@@ -1,0 +1,1 @@
+- Make the Kotlin, PHP, Swift and Visual Basic gates fail with a named error when their required tool is missing.
