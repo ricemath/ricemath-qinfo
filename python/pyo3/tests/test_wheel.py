@@ -73,8 +73,8 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
         "compiled module is not in the installed site-packages",
     )
     ensure(
-        struct.pack("d", q.shannon_entropy([0.5, 0.5]))
-        == struct.pack("d", module.shannon_entropy([0.5, 0.5])),
+        struct.pack("d", q.purity(2, (0.5, 0, 0, 0.5)))
+        == struct.pack("d", module.purity(2, (0.5, 0, 0, 0.5))),
         "plain adapter call differs from the compiled module",
     )
 
