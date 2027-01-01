@@ -1,0 +1,1 @@
+- Add an exact-number gate check covering all 23 hand-written Rust source files; no hand-written source file is outside the scope. Generated files are excluded.
