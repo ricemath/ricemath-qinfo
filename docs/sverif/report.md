@@ -427,6 +427,16 @@ The missing modules are batch, composite, distance, float, number, state and typ
 This expands the historical five-module list. No mutation run, synthetic kill
 report, or per-function mutation-coverage claim was made in this recheck.
 
+Additional tool availability: cargo-llvm-cov is present; cargo-public-api is
+absent from PATH. Coverage was not run because this session reserves coverage and
+the full gate for merge tests. This supersedes the historical tool-availability
+notes without inventing a coverage result. `git diff --exit-code
+3754e8a83ac5528cff985e8b50d198315e67e949 -- Cargo.toml .cargo/config.toml
+tools/gate.sh tools/lint` exits 0: the gate and lint settings are unchanged.
+A report consistency check parsed all eight current finding rows, compared their
+lowest grade with the final SVERIF line, and matched their ids with followups.md:
+all agree on B. `git diff --check` passes.
+
 F1/F3 and the closed F2 components have rerun evidence in the tables above.
 All eight open F2 subfindings have grade B. The report therefore remains B.
 D7.7 and acceptance criterion 3 await the factory's full gate; historical successes
