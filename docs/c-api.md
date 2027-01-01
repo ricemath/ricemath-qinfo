@@ -3011,3 +3011,26 @@ binding cannot carry. Functions whose index says `-` have no ratio or integer fo
 inputs and fixed arrays keep their native float forms. `bloch_vector_batch`,
 `concurrence_pure_batch` and `batch_kernel` have no C binding. The measured-number forms belong
 to a separate binding task. The generator reads `docs/number-forms.tsv` and checks this table.
+
+```c
+#include "ricemath_qinfo.h"
+#include <stdio.h>
+int main(void) {
+    rm_qinfo_complex out[16];
+    size_t count = 0;
+    float probabilities[2] = {0.5f, 0.5f}, entropy = 0.0f;
+    rm_ratio quarter = {1, 4};
+    if (rm_qinfo_shannon_entropy_f32(probabilities, 2, &entropy, NULL) != 0) return 1;
+    if (rm_qinfo_qubit_channel_kraus_ratio(RM_QINFO_CHANNEL_BIT_FLIP, quarter,
+                                          out, 16, &count, NULL) != 0) return 1;
+    printf("float %.1f bit; ratio %zu operators; ", (double)entropy, count);
+    if (rm_qinfo_qubit_channel_kraus_i64(RM_QINFO_CHANNEL_BIT_FLIP, INT64_C(1),
+                                        out, 16, &count, NULL) != 0) return 1;
+    printf("integer %zu operators\n", count);
+    return 0;
+}
+```
+
+```text
+float 1.0 bit; ratio 2 operators; integer 2 operators
+```
