@@ -1,0 +1,1 @@
+- JavaScript: generated F32 and Ratio suffix forms from the shared number index, including checked signed 64-bit bigint inputs, single-rounding fraction conversion, TypeScript declarations, and form coverage tests.

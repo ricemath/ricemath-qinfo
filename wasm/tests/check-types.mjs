@@ -16,7 +16,8 @@ same(declarations, declaredExports, 'all value declarations must be exported');
 same(declarations, exports, 'JS and declaration values');
 const m = await js.load(await readFile(process.argv[2]));
 const members = name => {
-  const body = types.match(new RegExp(`export interface ${name} \\{([^}]+)\\}`, 's'));
+  const bodies = [...types.matchAll(new RegExp(`export interface ${name} \\{([^}]+)\\}`, 'gs'))];
+  const body = bodies.length ? ['', bodies.map(m => m[1]).join('\n')] : null;
   assert.ok(body, `missing interface ${name}`);
   return names(body[1], /^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm);
 };

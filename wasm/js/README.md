@@ -2096,6 +2096,33 @@ JavaScript then gets a `WebAssembly.RuntimeError` and not a `QinfoError`.
 - The types `Subsystem` (`"A"` or `"B"`), `Channel`, `Eigen` and `Kraus` are in the type definitions. `Eigen` is `{ values, vectors }`. `Kraus` is `{ count, operators }`.
 - Use one module instance for one thread. Call `load()` in each worker.
 
+The plain form uses JavaScript `number` values (double precision). Add `F32` to a
+function name to round real inputs with `Math.fround` and return single precision
+values. For example, `m.f64.shannonEntropyF32([0.5, 0.5])` gives `1`.
+The same suffix works under `m.f32`. A finite input or result outside single
+precision raises `QinfoError`.
+
+Add `Ratio` for integer or fraction inputs. A whole number is a `bigint`; a
+fraction is `{ num, den }` with two `bigint` parts. You can mix them in one call.
+For example, `m.f64.shannonEntropyRatio([1n, 0n])` gives `0`, and
+`m.f64.shannonEntropyRatio([{ num: 1n, den: 2n }, { num: 1n, den: 2n }])`
+gives `1`. Dimensions, channel names and complex arrays keep their existing types.
+Real probability and sample lists take lists of these exact inputs. The wrapper
+converts them before the call; the numerical library needs no new allocation.
+
+Each bigint part must fit a signed 64-bit integer. Zero denominators are errors.
+An integer that double precision cannot represent, including `9007199254740993n`,
+is an error. Nonintegral fractions round once to double precision. All current
+ratio forms have rounded results: they return numbers, arrays, or the same
+structures as the plain form. No current form returns an exact ratio result.
+`Ratio`, `RatioInput` and `RatioList` describe these types in TypeScript.
+
+<!-- number forms: begin -->
+Ratio and integer inputs are unavailable for the following functions. Their real values are inside complex arrays or fixed structures which the shared index does not convert:
+
+`hilbertSchmidtDistance`, `jensenShannonDivergence`, `realign`, `ccnrNorm`, `superoperatorFromChoi`, `choiFromSuperoperator`, `tracePreservingDefect`, `unitalDefect`, `stinespringFromKraus`, `krausFromStinespring`, `complementaryChannel`, `processFidelity`, `averageGateFidelity`, `partialTraceMulti`, `permuteSubsystems`, `concurrencePure`, `iConcurrence`, `conditionalEntropy`, `mutualInformation`, `hermitianEigenvalues`, `hermitianEigen`, `psdSqrt`, `densityFromKet`, `purity`, `kron`, `partialTrace`, `partialTranspose`, `negativity`, `logNegativity`, `vonNeumannEntropy`, `relativeEntropy`, `fidelity`, `traceDistance`, `buresDistance`, `concurrence`, `entanglementOfFormation`, `blochVector`, `densityFromBloch`, `pauliExpectation`, `applyKraus`, `choiFromKraus`, `superoperatorFromKraus`, `ptmFromKraus`, `krausFromChoi`, `gellMannVector`.
+<!-- number forms: end -->
+
 ## Accuracy
 
 The library was compared with two other sources: values that mpmath calculates with 60 digits, and values that numpy and scipy calculate in double precision.

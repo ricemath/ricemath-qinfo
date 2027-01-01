@@ -1,4 +1,4 @@
-// JavaScript wrapper of the ricemath-qinfo WebAssembly module. It computes nothing.
+// @generated number-form sections by tools/gen_wasm_number_forms.py; other code is maintained here.
 
 /** Error kinds of the module. */
 export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
@@ -131,6 +131,85 @@ function shape(kinds, values) {
   return { ints, args };
 }
 
+/** @param {string} reason */
+function numberError(reason) {
+  return new QinfoError(KIND.INVALID_INPUT, "invalid_input", "number", reason);
+}
+
+/** Convert a signed 64-bit integer or ratio, rounding a nonintegral ratio once.
+ * @param {unknown} value
+ * @returns {number}
+ */
+function ratioNumber(value) {
+  const ratio = /** @type {{num?: unknown, den?: unknown} | null} */ (value);
+  let num = typeof value === "bigint" ? value : ratio?.num;
+  let den = typeof value === "bigint" ? 1n : ratio?.den;
+  const fits = (/** @type {unknown} */ part) => typeof part === "bigint" && part >= -(1n << 63n) && part < (1n << 63n);
+  if (!fits(num) || !fits(den) || den === 0n) throw numberError("expected signed 64-bit bigint parts and a nonzero denominator");
+  let n = /** @type {bigint} */ (num), d = /** @type {bigint} */ (den);
+  const negative = (n < 0n) !== (d < 0n);
+  n = n < 0n ? -n : n;
+  d = d < 0n ? -d : d;
+  if (n === 0n) return 0;
+  if (n % d === 0n) {
+    const integer = n / d;
+    if (BigInt(Number(integer)) !== integer) throw numberError("integer cannot be represented as double precision");
+    return negative ? -Number(integer) : Number(integer);
+  }
+  // Scale the quotient to 53 significant bits, then round ties to even using integers.
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent--;
+  const shift = 52 - exponent;
+  const numerator = shift >= 0 ? n << BigInt(shift) : n;
+  const denominator = shift >= 0 ? d : d << BigInt(-shift);
+  let rounded = numerator / denominator;
+  const twice = 2n * (numerator % denominator);
+  if (twice > denominator || (twice === denominator && rounded % 2n !== 0n)) rounded++;
+  const result = Number(rounded) * 2 ** (exponent - 52);
+  return negative ? -result : result;
+}
+
+/** @param {unknown} value @returns {number} */
+function singleNumber(value) {
+  if (typeof value !== "number" || !Number.isFinite(value) || !Number.isFinite(Math.fround(value))) {
+    throw numberError("number must fit finite single precision");
+  }
+  return Math.fround(value);
+}
+
+/** Round real result entries while retaining the present result shape.
+ * @param {any} value
+ * @returns {any}
+ */
+function singleResult(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? singleNumber(value) : value;
+  if (value instanceof Float64Array) return value.map(singleNumber);
+  if (Array.isArray(value)) return value.map(singleNumber);
+  if ("operators" in value) return { count: value.count, operators: singleResult(value.operators) };
+  return { values: singleResult(value.values), vectors: singleResult(value.vectors) };
+}
+
+/** @param {Record<string, any>} f64 @param {Record<string, any>} f32 */
+function addNumberForms(f64, f32) {
+  for (const [member, suffix, kinds] of NUMBER_FORMS) {
+    if (member === undefined || suffix === undefined || kinds === undefined) throw numberError("invalid generated form");
+    const single = suffix === "F32";
+    const convert = single ? singleNumber : ratioNumber;
+    const call = (/** @type {unknown[]} */ ...values) => {
+      const args = values.map((value, i) => {
+        const kind = kinds[i];
+        if (kind === "f") return convert(value);
+        if (kind === "v" || (single && kind === "k")) return Array.from(/** @type {ArrayLike<unknown>} */ (value), convert);
+        return value;
+      });
+      const result = (single ? f32 : f64)[member](...args);
+      return single ? singleResult(result) : result;
+    };
+    f64[member + suffix] = call;
+    f32[member + suffix] = call;
+  }
+}
+
 /** File name of the module packaged next to this file. */
 const WASM_FILE = "qinfo.wasm";
 
@@ -214,13 +293,83 @@ export async function load(source) {
         return r;
       };
     }
-    return Object.freeze(f);
+    return f;
   };
+  const f64 = make("rm_qinfo_wasm_call"), f32 = make("rm_qinfo_wasm_call_f32");
+  addNumberForms(f64, f32);
   return {
     version: text(x.rm_qinfo_wasm_version(), 64),
     exports: x,
     functionNames: Object.freeze(names),
-    f64: make("rm_qinfo_wasm_call"),
-    f32: make("rm_qinfo_wasm_call_f32"),
+    f64: Object.freeze(f64),
+    f32: Object.freeze(f32),
   };
 }
+
+// @generated number forms: begin
+const NUMBER_FORMS = [
+  ["hilbertSchmidtDistance", "F32", "ivv"],
+  ["jensenShannonDivergence", "F32", "ivv"],
+  ["realign", "F32", "iiv"],
+  ["ccnrNorm", "F32", "iiv"],
+  ["superoperatorFromChoi", "F32", "iv"],
+  ["choiFromSuperoperator", "F32", "iv"],
+  ["tracePreservingDefect", "F32", "iv"],
+  ["unitalDefect", "F32", "iv"],
+  ["stinespringFromKraus", "F32", "iv"],
+  ["krausFromStinespring", "F32", "iiv"],
+  ["complementaryChannel", "F32", "ikv"],
+  ["densityFromGellMann", "F32", "iv"],
+  ["densityFromGellMann", "Ratio", "iv"],
+  ["pauliChannelKraus", "F32", "fff"],
+  ["pauliChannelKraus", "Ratio", "fff"],
+  ["generalizedAmplitudeDampingKraus", "F32", "ff"],
+  ["generalizedAmplitudeDampingKraus", "Ratio", "ff"],
+  ["processFidelity", "F32", "ikv"],
+  ["averageGateFidelity", "F32", "ikv"],
+  ["partialTraceMulti", "F32", "llv"],
+  ["permuteSubsystems", "F32", "llv"],
+  ["concurrencePure", "F32", "v"],
+  ["iConcurrence", "F32", "iiv"],
+  ["conditionalEntropy", "F32", "iiv"],
+  ["mutualInformation", "F32", "iiv"],
+  ["hermitianEigenvalues", "F32", "iv"],
+  ["hermitianEigen", "F32", "iv"],
+  ["psdSqrt", "F32", "iv"],
+  ["densityFromKet", "F32", "iv"],
+  ["purity", "F32", "iv"],
+  ["kron", "F32", "iviv"],
+  ["partialTrace", "F32", "iisv"],
+  ["partialTranspose", "F32", "iisv"],
+  ["negativity", "F32", "iiv"],
+  ["logNegativity", "F32", "iiv"],
+  ["shannonEntropy", "F32", "v"],
+  ["shannonEntropy", "Ratio", "v"],
+  ["vonNeumannEntropy", "F32", "iv"],
+  ["renyiEntropy", "F32", "ifv"],
+  ["renyiEntropy", "Ratio", "ifv"],
+  ["relativeEntropy", "F32", "ivv"],
+  ["fidelity", "F32", "ivv"],
+  ["traceDistance", "F32", "ivv"],
+  ["buresDistance", "F32", "ivv"],
+  ["concurrence", "F32", "v"],
+  ["entanglementOfFormation", "F32", "v"],
+  ["blochVector", "F32", "v"],
+  ["densityFromBloch", "F32", "v"],
+  ["pauliExpectation", "F32", "pv"],
+  ["qubitChannelKraus", "F32", "cf"],
+  ["qubitChannelKraus", "Ratio", "cf"],
+  ["applyKraus", "F32", "ivv"],
+  ["depolarize", "F32", "ifv"],
+  ["depolarize", "Ratio", "ifv"],
+  ["choiFromKraus", "F32", "iv"],
+  ["superoperatorFromKraus", "F32", "iv"],
+  ["ptmFromKraus", "F32", "iv"],
+  ["krausFromChoi", "F32", "iv"],
+  ["haarState", "F32", "iv"],
+  ["haarState", "Ratio", "iv"],
+  ["haarUnitary", "F32", "iv"],
+  ["haarUnitary", "Ratio", "iv"],
+  ["gellMannVector", "F32", "iv"],
+];
+// @generated number forms: end
