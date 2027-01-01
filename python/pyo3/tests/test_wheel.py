@@ -56,7 +56,9 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     module_file = module.__file__
     if module_file is None:
         pytest.fail("pyrmathqinfo._native_pyo3 has no module file")
-    ensure(q.__dict__["NATIVE_PYO3"] is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module")
+    ensure(
+        q.__dict__["NATIVE_PYO3"] is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module"
+    )
     ensure(
         is_abi3_module(Path(module_file).name),
         f"not an abi3 module: {module_file}",
@@ -64,7 +66,9 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     venv = Path(sys.prefix).resolve()
     ensure(venv in Path(module_file).resolve().parents, "module not from the venv")
     names = [
-        name for name in q.__dict__["__all__"] if hasattr(module, name) and callable(getattr(q, name))
+        name
+        for name in q.__dict__["__all__"]
+        if hasattr(module, name) and callable(getattr(q, name))
     ]
     names = [name for name in names if name not in {e.__name__ for e in q.__dict__["ERRORS"]}]
     ensure(names, "the pyo3 module gives no public function")

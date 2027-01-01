@@ -8,6 +8,7 @@ import struct
 import subprocess
 import sys
 from fractions import Fraction
+from operator import itemgetter
 from pathlib import Path
 
 import pyrmathqinfo as q
@@ -134,7 +135,7 @@ def _rows() -> list[dict]:
         return [row for row in csv.DictReader(file, delimiter="\t") if row["ratio"] != "-"]
 
 
-@pytest.mark.parametrize("row", _rows(), ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", _rows(), ids=itemgetter("function"))
 @pytest.mark.parametrize("form", ["float", "ratio", "integer", "f32"])
 def test_each_index_example(row: dict, form: str) -> None:
     """Given each listed example and form, when called, then its native result agrees."""
@@ -155,7 +156,7 @@ def test_each_index_example(row: dict, form: str) -> None:
         bound.arguments[key] = [converter(v) for v in bound.arguments[key]]
     if form == "integer" and name == "shannon_entropy":
         bound.arguments["p"] = [1, 0]
-    plain = dict(bound.arguments)
+    plain = bound.arguments.copy()
     for key in scalar:
         plain[key] = float(plain[key])
     for key in arrays:
@@ -169,7 +170,7 @@ def test_each_index_example(row: dict, form: str) -> None:
         pytest.fail("number form check failed")
 
 
-@pytest.mark.parametrize("row", _rows(), ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", _rows(), ids=itemgetter("function"))
 def test_every_rounded_form_refuses_large_integer(row: dict) -> None:
     """Given each rounded form, when a real input is 2^53+1, then conversion fails."""
     name = row["function"]
