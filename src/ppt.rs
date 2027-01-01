@@ -129,6 +129,8 @@ fn pt_b_values<T: Float>(
 /// Kind: definition.
 /// Peres (1996): see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn partial_transpose<T: Float>(
     da: usize,
     db: usize,
@@ -198,6 +200,8 @@ pub fn partial_transpose<T: Float>(
 /// Kind: published.
 /// Vidal and Werner (2002): formula, locator missing, not read.
 /// Gap: Vidal and Werner (2002) not read (read none).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn negativity<T: Float>(
     da: usize,
     db: usize,
@@ -260,6 +264,8 @@ pub fn negativity<T: Float>(
 /// Kind: published.
 /// Vidal and Werner (2002): formula, locator missing, not read.
 /// Gap: Vidal and Werner (2002) not read (read none).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn log_negativity<T: Float>(
     da: usize,
     db: usize,
@@ -325,6 +331,8 @@ fn realign_dims(da: usize, db: usize) -> Result<usize, Error> {
 /// Kind: definition.
 /// Watrous: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn realign<T: Float>(
     da: usize,
     db: usize,
@@ -386,6 +394,8 @@ pub fn realign<T: Float>(
 /// Kind: definition.
 /// Watrous: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn ccnr_norm<T: Float>(
     da: usize,
     db: usize,

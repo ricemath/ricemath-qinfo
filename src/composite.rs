@@ -99,6 +99,8 @@ fn check_db(da: usize, db: usize) -> Result<(), Error> {
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn kron<T: Float>(
     da: usize,
     a: &[Complex<T>],
@@ -184,6 +186,8 @@ pub fn kron<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn partial_trace<T: Float>(
     da: usize,
     db: usize,
@@ -300,6 +304,8 @@ fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn partial_trace_multi<T: Float>(
     dims: &[usize],
     keep: &[bool],
@@ -372,6 +378,8 @@ pub fn partial_trace_multi<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn permute_subsystems<T: Float>(
     dims: &[usize],
     perm: &[usize],

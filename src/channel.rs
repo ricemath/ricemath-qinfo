@@ -103,6 +103,8 @@ fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, 
 /// Kind: textbook.
 /// Nielsen and Chuang: formula, locator missing, not read.
 /// Gap: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn pauli_channel_kraus<T: Float>(
     px: T,
     py: T,
@@ -157,6 +159,8 @@ pub fn pauli_channel_kraus<T: Float>(
 /// Kind: textbook.
 /// Nielsen and Chuang: formula, locator missing, not read.
 /// Gap: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn generalized_amplitude_damping_kraus<T: Float>(
     gamma: T,
     p: T,
@@ -214,6 +218,8 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
 /// Kind: textbook.
 /// Nielsen and Chuang: formula, locator missing, not read.
 /// Gap: Nielsen and Chuang not read (read none); the Kraus forms of the named channels are not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn qubit_channel_kraus<T: Float>(
     channel: QubitChannel,
     p: T,
@@ -325,6 +331,8 @@ pub fn qubit_channel_kraus<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn apply_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -414,6 +422,8 @@ pub fn apply_kraus<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn depolarize<T: Float>(
     d: usize,
     p: T,
@@ -473,6 +483,8 @@ pub fn depolarize<T: Float>(
 /// Kind: textbook.
 /// Nielsen and Chuang: formula, locator missing, not read.
 /// Gap: Nielsen and Chuang not read (read none); the fidelity relations are not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn process_fidelity<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -532,6 +544,8 @@ pub fn process_fidelity<T: Float>(
 /// Kind: textbook.
 /// Nielsen and Chuang: formula, locator missing, not read.
 /// Gap: Nielsen and Chuang not read (read none); the fidelity relations are not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn average_gate_fidelity<T: Float>(
     d: usize,
     kraus: &[Complex<T>],

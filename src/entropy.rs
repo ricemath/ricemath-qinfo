@@ -80,6 +80,8 @@ use crate::types::MAX_DIM;
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
     if p.is_empty() || p.iter().any(|x| !x.is_finite() || *x < T::ZERO) {
         return Err(invalid("p", "must be nonempty, finite and nonnegative"));
@@ -270,6 +272,8 @@ pub fn renyi_entropy<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn relative_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -367,6 +371,8 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn conditional_entropy<T: Float>(
     da: usize,
     db: usize,
@@ -408,6 +414,8 @@ pub fn conditional_entropy<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn mutual_information<T: Float>(
     da: usize,
     db: usize,

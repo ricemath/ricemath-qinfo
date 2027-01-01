@@ -77,6 +77,8 @@ use crate::types::MAX_DIM;
 /// Kind: algorithm.
 /// Mezzadri (2007): algorithm, locator missing, not read.
 /// Gap: Mezzadri (2007) not read (read none).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_normals(normals, 2 * d)?;
@@ -138,6 +140,8 @@ pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> 
 /// Kind: algorithm.
 /// Mezzadri (2007): algorithm, locator missing, not read.
 /// Gap: Mezzadri (2007) not read (read none).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn haar_unitary<T: Float>(
     d: usize,
     normals: &[T],

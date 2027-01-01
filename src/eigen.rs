@@ -82,6 +82,8 @@ const MAX_SWEEPS: usize = 64;
 /// Kind: algorithm.
 /// Golub and Van Loan: algorithm, locator missing, not read.
 /// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -150,6 +152,8 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// Kind: algorithm.
 /// Golub and Van Loan: algorithm, locator missing, not read.
 /// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn hermitian_eigen<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -219,6 +223,8 @@ pub fn hermitian_eigen<T: Float>(
 /// Kind: algorithm.
 /// Golub and Van Loan: algorithm, locator missing, not read.
 /// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn psd_sqrt<T: Float>(
     d: usize,
     a: &[Complex<T>],

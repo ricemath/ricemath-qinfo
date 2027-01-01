@@ -103,6 +103,8 @@ use crate::types::MAX_DIM;
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Note: The code returns the squared form F = (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2.
 /// Gap: Uhlmann (1976) not read (read none).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -162,6 +164,8 @@ pub fn fidelity<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn trace_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -240,6 +244,8 @@ pub fn trace_distance<T: Float>(
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Note: The code uses the squared fidelity F in B^2 = Tr rho + Tr sigma - 2 sqrt(F).
 /// Gap: Uhlmann (1976) not read (read none).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn bures_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -399,6 +405,8 @@ fn mul_herm<T: Float>(d: usize, x: &[Complex<T>], herm: &[Complex<T>], out: &mut
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn hilbert_schmidt_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -459,6 +467,8 @@ pub fn hilbert_schmidt_distance<T: Float>(
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn jensen_shannon_divergence<T: Float>(
     d: usize,
     rho: &[Complex<T>],
