@@ -27,9 +27,7 @@ def test_fraction_and_mixed_inputs() -> None:
     assert q.pauli_channel_kraus(Fraction(1, 4), Fraction(1, 8), Fraction(1, 8)) == (
         q.pauli_channel_kraus(0.25, 0.125, 0.125)
     )
-    assert q.pauli_channel_kraus(0, 0.0, Fraction(1, 4)) == (
-        q.pauli_channel_kraus(0.0, 0.0, 0.25)
-    )
+    assert q.pauli_channel_kraus(0, 0.0, Fraction(1, 4)) == (q.pauli_channel_kraus(0.0, 0.0, 0.25))
     with pytest.raises(ValueError, match="represent"):
         q.pauli_channel_kraus(2**53 + 1, 0.0, 0.0)
     with pytest.raises(ZeroDivisionError):
@@ -59,8 +57,14 @@ def test_numpy_dispatch() -> None:
 def test_import_does_not_load_numpy() -> None:
     """Given an interpreter without numpy loaded, when imported, then it stays unloaded."""
     subprocess.run(
-        [sys.executable, "-c", "import pyrmathqinfo; import sys; assert 'numpy' not in sys.modules"],
-        env=os.environ.copy(), check=True, timeout=10,
+        [
+            sys.executable,
+            "-c",
+            "import pyrmathqinfo; import sys; assert 'numpy' not in sys.modules",
+        ],
+        env=os.environ.copy(),
+        check=True,
+        timeout=10,
     )
 
 

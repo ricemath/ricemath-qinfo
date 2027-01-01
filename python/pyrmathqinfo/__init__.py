@@ -8,7 +8,6 @@ from ._bind import EXPORTS, Eigen, Subsystem
 from ._extra import EXPORTS as EXTRA
 from ._measures import EXPORTS as MEASURES
 from ._measures import QubitChannel
-from ._numbers import _install
 from ._native import (
     LIB,
     InvalidInputError,
@@ -16,6 +15,7 @@ from ._native import (
     NoValueError,
     QinfoError,
 )
+from ._number_forms import _install
 
 ERRORS = (InvalidInputError, LibraryNotFoundError, NoValueError, QinfoError)
 

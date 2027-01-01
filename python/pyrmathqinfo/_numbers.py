@@ -9,8 +9,6 @@ from fractions import Fraction
 from functools import wraps
 from typing import SupportsFloat
 
-from ._number_forms import FORMS
-
 _Real = float | int | Fraction | SupportsFloat
 
 
@@ -33,7 +31,7 @@ def _checked(value: object) -> float:
         raise ValueError(msg) from exc
     if isinstance(value, int | Fraction) and (
         not math.isfinite(result)
-        or (isinstance(value, int) or value.denominator == 1) and int(result) != value
+        or ((isinstance(value, int) or value.denominator == 1) and int(result) != value)
     ):
         msg = "integral input must be exactly representable as a float"
         raise ValueError(msg)
@@ -45,7 +43,8 @@ def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple) -> C
     signature = inspect.signature(plain)
     parameters = [
         p.replace(annotation=_Real if p.name in scalars else Sequence[_Real])
-        if p.name in (*scalars, *arrays) else p
+        if p.name in (*scalars, *arrays)
+        else p
         for p in signature.parameters.values()
     ]
     signature = signature.replace(parameters=parameters)
@@ -67,13 +66,6 @@ def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple) -> C
     invoke.__annotations__ = {p.name: p.annotation for p in parameters} | {
         "return": signature.return_annotation,
     }
-    invoke._number_backend = plain
-    invoke._number_backend_name = "pyo3" if inspect.isbuiltin(plain) else "ctypes"
+    invoke.__dict__["_number_backend"] = plain
+    invoke.__dict__["_number_backend_name"] = "pyo3" if inspect.isbuiltin(plain) else "ctypes"
     return invoke
-
-
-def _install(namespace: dict) -> None:
-    """Apply generated real-parameter metadata after the backend functions are selected."""
-    for name, (scalars, arrays, _ratio) in FORMS.items():
-        if scalars or arrays:
-            namespace[name] = _make(namespace[name], namespace[name + "_f32"], scalars, arrays)
