@@ -56,15 +56,17 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     module_file = module.__file__
     if module_file is None:
         pytest.fail("pyrmathqinfo._native_pyo3 has no module file")
-    ensure(q.NATIVE_PYO3 is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module")
+    ensure(q.__dict__["NATIVE_PYO3"] is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module")
     ensure(
         is_abi3_module(Path(module_file).name),
         f"not an abi3 module: {module_file}",
     )
     venv = Path(sys.prefix).resolve()
     ensure(venv in Path(module_file).resolve().parents, "module not from the venv")
-    names = [name for name in q.__all__ if hasattr(module, name) and callable(getattr(q, name))]
-    names = [name for name in names if name not in {e.__name__ for e in q.ERRORS}]
+    names = [
+        name for name in q.__dict__["__all__"] if hasattr(module, name) and callable(getattr(q, name))
+    ]
+    names = [name for name in names if name not in {e.__name__ for e in q.__dict__["ERRORS"]}]
     ensure(names, "the pyo3 module gives no public function")
     for name in names:
         adapter = getattr(q, name)
@@ -85,8 +87,14 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 def test_replay_runs_through_the_pyo3_module() -> None:
     """Given the installed wheel, when a replayed function is called, then pyo3 runs it."""
-    ensure(q.purity.__self__ is q.NATIVE_PYO3, "purity is not the pyo3 function")
-    ensure(q.purity_f32.__self__ is q.NATIVE_PYO3, "purity_f32 is not the pyo3 function")
+    ensure(
+        q.__dict__["purity"].__self__ is q.__dict__["NATIVE_PYO3"],
+        "purity is not the pyo3 function",
+    )
+    ensure(
+        q.__dict__["purity_f32"].__self__ is q.__dict__["NATIVE_PYO3"],
+        "purity_f32 is not the pyo3 function",
+    )
     rho = (0.5, 0, 0, 0.5)
     ensure(q.purity(2, rho) == _bind.EXPORTS["purity"](2, rho), "f64 bits differ")
     ensure(q.purity_f32(2, rho) == _bind.EXPORTS["purity_f32"](2, rho), "f32 bits differ")
