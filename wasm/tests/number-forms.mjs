@@ -14,3 +14,94 @@ test('Given rounded ratio inputs, when precision or range is lost, then an error
 test('Given finite input beyond f32, when narrowed, then an error is raised', () => {
   assert.throws(() => q.f64.qubitChannelKrausF32('BitFlip', 2 ** 128), QinfoError);
 });
+
+const source = await readFile(new URL('../js/qinfo.js', import.meta.url), 'utf8');
+const table = [...source.matchAll(/\["(\w+)", "(\w+)", "(\w+)", "(\w+)"\]/g)];
+const index = (await readFile(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(line => {
+  const [module, name, f64, f32, uncertain, ratio, integer, formula, example, reason] = line.split('\t');
+  return { module, name, f64, f32, uncertain, ratio, integer, formula, example, reason };
+});
+const recorded = (await readFile(process.env.RICEMATH_QINFO_RESULTS ?? '/tmp/qinfo-wasm-fixtures.tsv', 'utf8')).split('\n').map(line => line.split('\t'));
+const view = new DataView(new ArrayBuffer(8));
+const fromBits = hex => { view.setBigUint64(0, BigInt(`0x${hex}`), true); return view.getFloat64(0, true); };
+const list = text => text === '-' ? [] : text.split(',');
+
+function argumentsFor(name, i, a) {
+  const [d, db] = i, size = 2 * d * d;
+  const split = n => [a.slice(0, n), a.slice(n)];
+  const special = {
+    kron: [d, a.slice(0, size), db, a.slice(size)],
+    partial_trace: [d, db, i[2] === 0 ? 'A' : 'B', a],
+    partial_transpose: [d, db, i[2] === 0 ? 'A' : 'B', a],
+    pauli_expectation: [i.map(n => 'IXYZ'[n]).join(''), a],
+    partial_trace_multi: [i.slice(1, 1 + d), i.slice(1 + d), a],
+    permute_subsystems: [i.slice(1, 1 + d), i.slice(1 + d), a],
+    qubit_channel_kraus: [['BitFlip', 'PhaseFlip', 'BitPhaseFlip', 'Depolarizing', 'AmplitudeDamping', 'PhaseDamping'][d], a[0]],
+    pauli_channel_kraus: a,
+    generalized_amplitude_damping_kraus: a,
+    renyi_entropy: [d, a[0], a.slice(1)],
+    depolarize: [d, a[0], a.slice(1)],
+    process_fidelity: [d, ...split(2 * db)],
+    average_gate_fidelity: [d, ...split(2 * db)],
+    apply_kraus: [d, ...split(a.length - size)],
+    relative_entropy: [d, ...split(size)],
+    fidelity: [d, ...split(size)],
+    trace_distance: [d, ...split(size)],
+    bures_distance: [d, ...split(size)],
+    hilbert_schmidt_distance: [d, ...split(size)],
+    jensen_shannon_divergence: [d, ...split(size)],
+    negativity: [d, db, a], log_negativity: [d, db, a],
+    realign: [d, db, a], ccnr_norm: [d, db, a],
+    kraus_from_stinespring: [d, db, a], complementary_channel: [d, ...split(2 * db)],
+    conditional_entropy: [d, db, a], mutual_information: [d, db, a], i_concurrence: [d, db, a],
+  };
+  return special[name] ?? (i.length ? [d, a] : [a]);
+}
+
+for (const [, member, name] of table) {
+  const row = index.find(row => row.name === name);
+  assert.ok(row, `missing shared index row: ${name}`);
+  for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio']]) {
+    assert.equal(typeof q.f64[member + suffix], row[column] === '-' ? 'undefined' : 'function', `${member}${suffix} coverage`);
+  }
+  if (row.f32 !== '-') test(`Given ${name} inputs, when F32 runs, then native single precision agrees`, () => {
+    const fixture = recorded.find(r => r[0] === 'R' && r[1] === 'f32' && r[2] === name && r[6] === '0');
+    assert.ok(fixture, `successful f32 fixture for ${name}`);
+    const args = argumentsFor(name, list(fixture[4]).map(Number), list(fixture[5]).map(fromBits));
+    const expected = q.f32[member](...args);
+    assert.deepEqual(q.f64[member + 'F32'](...args), expected);
+    assert.deepEqual(q.f32[member + 'F32'](...args), expected);
+  });
+}
+
+// These inputs are the examples in docs/number-forms.tsv, not fixture values.
+const examples = {
+  densityFromGellMann: [3, Array(8).fill(0)],
+  pauliChannelKraus: [0.25, 0.125, 0.125],
+  generalizedAmplitudeDampingKraus: [0.25, 0.5],
+  qubitChannelKraus: ['BitFlip', 0.25],
+  depolarize: [2, 0.25, [1, 0, 0, 0, 0, 0, 0, 0]],
+  shannonEntropy: [[0.5, 0.5]],
+  renyiEntropy: [2, 2, [0.5, 0, 0, 0, 0, 0, 0.5, 0]],
+  haarState: [2, [0, 0, 4, 0]],
+  haarUnitary: [2, [1, 0, 0, 0, 0, 0, 1, 0]],
+};
+const exact = n => Number.isInteger(n) ? BigInt(n) : { num: BigInt(n * 8), den: 8n };
+for (const [, member, name, kinds] of table) {
+  if (index.find(row => row.name === name).ratio === '-') continue;
+  test(`Given the indexed ${name} example, when Ratio runs, then the plain result agrees`, () => {
+    const args = examples[member];
+    assert.ok(args, `missing indexed example ${member}`);
+    const ratioArgs = args.map((value, n) => kinds[n] === 'f' ? exact(value) : kinds[n] === 'v' ? value.map(exact) : value);
+    for (const functions of [q.f64, q.f32]) assert.deepEqual(functions[member + 'Ratio'](...ratioArgs), q.f64[member](...args));
+  });
+}
+
+test('Given mixed bigint and ratio inputs, when called, then inputs stay exact until conversion', () => {
+  assert.deepEqual(q.f64.pauliChannelKrausRatio(0n, { num: 1n, den: 4n }, 0n), q.f64.pauliChannelKraus(0, 0.25, 0));
+  assert.deepEqual(q.f64.qubitChannelKrausRatio('BitFlip', { num: -1n, den: -3n }), q.f64.qubitChannelKraus('BitFlip', 1 / 3));
+  // Rounded integer ratios must not evade the same check as bigint inputs.
+  assert.throws(() => q.f64.renyiEntropyRatio(2, { num: 9007199254740993n, den: 1n }, examples.renyiEntropy[2]), QinfoError);
+  assert.throws(() => q.f64.shannonEntropyRatio([{ num: 1n, den: 0n }]), QinfoError);
+  assert.throws(() => q.f64.shannonEntropyF32([2 ** 128]), QinfoError);
+});
