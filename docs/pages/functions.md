@@ -83,6 +83,8 @@ The library does not make random numbers and does not use a network. You give it
 - **Change the form of a channel.** [choi_from_kraus](#choi_from_kraus) and [kraus_from_choi](#kraus_from_choi) go from one form to the other.
 - **Alternatives.** For two qubits, [concurrence](#concurrence) and [negativity](#negativity) both measure entanglement. Use [negativity](#negativity) when the parts have other dimensions. Use [density_from_ket](#density_from_ket) for a pure state, and [haar_state](#haar_state) for a random one.
 
+**Number types.** Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time. `name_u` takes measured numbers, that is, values with their error; no function of this release has one yet. `name_ratio` takes integers and exact ratios such as `(1, 2)`. The result of `name_ratio` is exact only where the list gives a formula; then it is a `Fraction`. Otherwise it is the `f64` of the plain function, rounded one time. A 64-bit integer that `f64` cannot hold, such as `9007199254740993`, is an error, not a rounded value. The list of all the forms is in `docs/number-forms.tsv`. Examples: `shannon_entropy(&[0.5, 0.5])` gives `1.0` (in bits); `shannon_entropy_ratio(&[(1, 2), (1, 2)], &mut [0.0; 2])` gives `1.0`; for a function with a native `f32` form, `shannon_entropy::<f32>(&[0.5, 0.5])` gives `1.0`.
+
 ## Qubit pictures and Pauli values
 
 ### bloch_vector
