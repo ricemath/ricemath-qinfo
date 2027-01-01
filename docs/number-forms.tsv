@@ -1,7 +1,7 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
-batch/kernel	batch_kernel	-	-	-	-	-			no real number
 batch	bloch_vector_batch	yes	-	-	-	-			slice of complex matrices: no real-number form, uncertain: the lane input is not a real number
 batch	concurrence_pure_batch	yes	-	-	-	-			slice of complex matrices: no real-number form, uncertain: the lane input is not a real number
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
 bloch	bloch_vector	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
 bloch	density_from_bloch	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
 bloch	pauli_expectation	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
