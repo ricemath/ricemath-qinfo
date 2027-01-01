@@ -38,6 +38,10 @@ def parse(text: str) -> list[tuple[str, Params]]:
         m = PROTO.match(line)
         if not m or m.group(1).endswith("_f32"):
             continue
+        # The number forms of this language come with their own task.
+        if any(m[1].endswith(suffix) and f" rm_qinfo_{m[1].removesuffix(suffix)}(" in text
+               for suffix in ("_ratio", "_i64")):
+            continue
         params = []
         for part in m.group(2).split(","):
             ctype, pname = part.strip().rsplit(" ", 1)

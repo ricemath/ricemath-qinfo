@@ -109,6 +109,10 @@ def parse_header(text: str) -> list[Func]:
     """Return the functions of the header that return a status, in file order."""
     funcs = []
     for m in FUNC_RE.finditer(text):
+        # The number forms of this language come with their own task.
+        if any(m[1].endswith(suffix) and f" {m[1].removesuffix(suffix)}(" in text
+               for suffix in ("_ratio", "_i64")):
+            continue
         params = parse_params(m.group(2))
         if not params or params[-1].name != "detail":
             continue

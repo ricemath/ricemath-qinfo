@@ -39,6 +39,10 @@ def read_header() -> tuple[str, list[dict]]:
             types.append(line)
             continue
         m = PROTO.match(line)
+        # The number forms of this language come with their own task.
+        if m and any(m[2].endswith(suffix) and f" {m[2].removesuffix(suffix)}(" in text
+                     for suffix in ("_ratio", "_i64")):
+            continue
         if m:
             funcs.append(parse(m.group(1), m.group(2), m.group(3), line))
     return "\n".join(types), funcs

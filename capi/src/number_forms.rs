@@ -41,7 +41,8 @@ fn real(x: impl Input, names: &[&str], name: &'static str) -> Result<f64, Fault>
         )
     })
 }
-/// The `ratio` input form of `rm_qinfo_renyi_entropy`; rounded results use double precision.
+/// The `ratio` input form of `rm_qinfo_renyi_entropy`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -81,7 +82,8 @@ pub unsafe extern "C" fn rm_qinfo_renyi_entropy_ratio(
     finish(r, detail)
 }
 
-/// The `i64` input form of `rm_qinfo_renyi_entropy`; rounded results use double precision.
+/// The `i64` input form of `rm_qinfo_renyi_entropy`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -121,7 +123,8 @@ pub unsafe extern "C" fn rm_qinfo_renyi_entropy_i64(
     finish(r, detail)
 }
 
-/// The `ratio` input form of `rm_qinfo_qubit_channel_kraus`; rounded results use double precision.
+/// The `ratio` input form of `rm_qinfo_qubit_channel_kraus`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -165,7 +168,8 @@ pub unsafe extern "C" fn rm_qinfo_qubit_channel_kraus_ratio(
     finish(r, detail)
 }
 
-/// The `i64` input form of `rm_qinfo_qubit_channel_kraus`; rounded results use double precision.
+/// The `i64` input form of `rm_qinfo_qubit_channel_kraus`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -209,7 +213,8 @@ pub unsafe extern "C" fn rm_qinfo_qubit_channel_kraus_i64(
     finish(r, detail)
 }
 
-/// The `ratio` input form of `rm_qinfo_depolarize`; rounded results use double precision.
+/// The `ratio` input form of `rm_qinfo_depolarize`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -247,7 +252,8 @@ pub unsafe extern "C" fn rm_qinfo_depolarize_ratio(
     finish(r, detail)
 }
 
-/// The `i64` input form of `rm_qinfo_depolarize`; rounded results use double precision.
+/// The `i64` input form of `rm_qinfo_depolarize`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -285,7 +291,8 @@ pub unsafe extern "C" fn rm_qinfo_depolarize_i64(
     finish(r, detail)
 }
 
-/// The `ratio` input form of `rm_qinfo_pauli_channel_kraus`; rounded results use double precision.
+/// The `ratio` input form of `rm_qinfo_pauli_channel_kraus`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -324,7 +331,8 @@ pub unsafe extern "C" fn rm_qinfo_pauli_channel_kraus_ratio(
     finish(r, detail)
 }
 
-/// The `i64` input form of `rm_qinfo_pauli_channel_kraus`; rounded results use double precision.
+/// The `i64` input form of `rm_qinfo_pauli_channel_kraus`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -363,7 +371,8 @@ pub unsafe extern "C" fn rm_qinfo_pauli_channel_kraus_i64(
     finish(r, detail)
 }
 
-/// The `ratio` input form of `rm_qinfo_generalized_amplitude_damping_kraus`; rounded results use double precision.
+/// The `ratio` input form of `rm_qinfo_generalized_amplitude_damping_kraus`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
@@ -400,7 +409,8 @@ pub unsafe extern "C" fn rm_qinfo_generalized_amplitude_damping_kraus_ratio(
     finish(r, detail)
 }
 
-/// The `i64` input form of `rm_qinfo_generalized_amplitude_damping_kraus`; rounded results use double precision.
+/// The `i64` input form of `rm_qinfo_generalized_amplitude_damping_kraus`.
+/// Rounded results use double precision.
 ///
 /// # Safety
 /// Pointers obey the same contract as the plain function; detail is null or writable and disjoint.
