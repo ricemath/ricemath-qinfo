@@ -15,6 +15,7 @@ from ._native import (
     NoValueError,
     QinfoError,
 )
+from ._number_forms import _install
 
 ERRORS = (InvalidInputError, LibraryNotFoundError, NoValueError, QinfoError)
 
@@ -51,3 +52,5 @@ if NATIVE_PYO3 is not None:
 __all__ = list(EXPORTS) + list(MEASURES) + list(EXTRA) + ["QubitChannel"]
 __all__ += [c.__name__ for c in (Eigen, Subsystem, *ERRORS)]
 __all__ += ["__version__"]
+
+_install(globals())

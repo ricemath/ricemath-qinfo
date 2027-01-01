@@ -108,7 +108,7 @@ def test_package() -> None:
         else:
             verify(name in imported | {"__version__"})
     verify(f'version = "{q.__version__}"' in (ROOT / "Cargo.toml").read_text())
-    env = dict(os.environ, RICEMATH_QINFO_LIB=str(ROOT / "target/missing-qinfo-library"))
+    env = os.environ | {"RICEMATH_QINFO_LIB": str(ROOT / "target/missing-qinfo-library")}
     options = {"env": env, "capture_output": True, "text": True}
     result = subprocess.run([sys.executable, "-c", "import pyrmathqinfo"], check=False, **options)
     verify(result.returncode != 0 and "LibraryNotFoundError" in result.stderr)

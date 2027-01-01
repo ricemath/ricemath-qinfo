@@ -25,7 +25,10 @@ def load_generator() -> ModuleType:
 def test_keep_file_is_current() -> None:
     """Given the header, when gen_keep runs with --check, then it exits 0."""
     done = subprocess.run(
-        [sys.executable, "-I", "tools/gen_keep.py", "--check"], cwd=ROOT, check=False, timeout=60
+        [sys.executable, "-I", "tools/gen_keep.py", "--check"],
+        cwd=ROOT,
+        check=False,
+        timeout=60,
     )
     if done.returncode != 0:
         msg = "python/pyo3/src/keep.rs is stale"

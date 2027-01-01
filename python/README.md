@@ -1907,12 +1907,49 @@ invalid_input alpha 1 must be finite and positive 513
 
 ## Number types
 
-- Inputs are sequences of Python `complex` or real numbers, for example a `tuple` or a `list`.
-- A scalar result is a Python `float`.
-- A vector or matrix result is a `tuple`.
-- A matrix has a flat row-major layout.
-- All entropy values and the entanglement of formation use bits.
-- The `_f32` functions round the inputs to f32 and give a Python `float` or `tuple`, like the f64 functions.
+The same name selects the number type from its real arguments. Python `float` values
+use double precision, with the same results as earlier releases. An `int` or
+`fractions.Fraction` selects checked ratio input. Ratios round once to double precision;
+integers must fit exactly in a double, including when mixed with floats. For example,
+`2**53 + 1` raises `ValueError`. A zero denominator raises `ZeroDivisionError` when you
+construct a `Fraction`. A `bool` in a real argument raises `TypeError`.
+
+```python
+from fractions import Fraction
+import pyrmathqinfo as q
+
+print(q.shannon_entropy([0.5, 0.5]))
+print(q.shannon_entropy([1, 0]))
+print(q.shannon_entropy([Fraction(1, 2), Fraction(1, 2)]))
+```
+
+The program prints:
+
+```text
+1.0
+0.0
+1.0
+```
+
+If you already use NumPy, pass `numpy.float32` for every real argument to select single
+precision. For example, `q.shannon_entropy([numpy.float32(0.5), numpy.float32(0.5)])`
+returns `1.0`. The package does not import NumPy. Mixing float32 with other real types
+uses double precision. A value outside the single-precision range becomes infinity
+when converted by NumPy and the native function rejects it.
+
+The existing `_f32` names remain available for explicit single precision, including
+complex matrices. For example, `q.shannon_entropy_f32([0.5, 0.5])` returns `1.0`.
+Dimensions, channel codes and subsystem selectors do not select a number form.
+Scalar results are Python `float` values; vectors and flat row-major matrices are tuples.
+An exact-result form returns `fractions.Fraction`; the current shared list has no
+exact-result functions for this package.
+
+Ratio and integer forms exist for the real scalar and real sequence inputs in the
+shared list. `density_from_bloch` has no ratio form because its fixed three-entry array is not
+converted by the shared ratio interface. Complex matrix inputs have no ratio form: the current native binding
+has no exact complex entry representation. Functions with no real input have no
+inferred number form. `bloch_vector_batch`, `concurrence_pure_batch` and `batch_kernel`
+have no Python binding because the package has no batch buffer interface.
 
 ## Accuracy
 
