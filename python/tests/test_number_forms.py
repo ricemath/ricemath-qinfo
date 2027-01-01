@@ -40,7 +40,7 @@ def test_fraction_and_mixed_inputs() -> None:
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_bool_is_refused(value: object) -> None:
+def test_bool_is_refused(value: bool) -> None:
     """Given a bool in a real parameter, when called, then it is refused."""
     with pytest.raises(TypeError, match="bool"):
         q.renyi_entropy(2, value, (0.5, 0, 0, 0.5))
@@ -187,4 +187,4 @@ def test_every_rounded_form_refuses_large_integer(row: dict) -> None:
 def test_unavailable_fixed_array_ratio() -> None:
     """Given a fixed array without a listed ratio form, when passed a Fraction, then it fails."""
     with pytest.raises(TypeError, match="no ratio form"):
-        q.density_from_bloch([Fraction(0), Fraction(0), Fraction(1)])
+        getattr(q, "density_from_bloch")([Fraction(0), Fraction(0), Fraction(1)])

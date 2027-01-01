@@ -51,14 +51,18 @@ def wheel_names() -> list[str]:
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when pyrmathqinfo is imported, then _native_pyo3 is in use."""
     module = sys.modules.get("pyrmathqinfo._native_pyo3")
-    ensure(module is not None, "pyrmathqinfo._native_pyo3 is not imported")
+    if module is None:
+        pytest.fail("pyrmathqinfo._native_pyo3 is not imported")
+    module_file = module.__file__
+    if module_file is None:
+        pytest.fail("pyrmathqinfo._native_pyo3 has no module file")
     ensure(q.NATIVE_PYO3 is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module")
     ensure(
-        is_abi3_module(Path(str(module.__file__)).name),
-        f"not an abi3 module: {module.__file__}",
+        is_abi3_module(Path(module_file).name),
+        f"not an abi3 module: {module_file}",
     )
     venv = Path(sys.prefix).resolve()
-    ensure(venv in Path(str(module.__file__)).resolve().parents, "module not from the venv")
+    ensure(venv in Path(module_file).resolve().parents, "module not from the venv")
     names = [name for name in q.__all__ if hasattr(module, name) and callable(getattr(q, name))]
     names = [name for name in names if name not in {e.__name__ for e in q.ERRORS}]
     ensure(names, "the pyo3 module gives no public function")
@@ -69,7 +73,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
         if backend is not adapter:
             ensure(adapter.__dict__["_number_backend_name"] == "pyo3", "wrong backend name")
     ensure(
-        Path(sysconfig.get_path("platlib")).resolve() in Path(module.__file__).resolve().parents,
+        Path(sysconfig.get_path("platlib")).resolve() in Path(module_file).resolve().parents,
         "compiled module is not in the installed site-packages",
     )
     ensure(

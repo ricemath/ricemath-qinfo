@@ -29,6 +29,8 @@ def generate() -> str:
             continue
         scalar, arrays = [], []
         for arg in signatures[name].args.args:
+            if arg.annotation is None:
+                continue
             annotation = ast.unparse(arg.annotation)
             if annotation in {"float", "_Real"}:
                 scalar.append(arg.arg)

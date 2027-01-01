@@ -20,7 +20,7 @@ def _is_float32(value: object) -> bool:
     return kind is not None and isinstance(value, kind)
 
 
-def _checked(value: object) -> float:
+def _checked(value: _Real) -> float:
     """Round ratios once and refuse integers that cannot be represented by f64."""
     if isinstance(value, bool):
         msg = "bool is not a real-number input"
@@ -67,10 +67,10 @@ def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple, rati
             bound.arguments[key] = tuple(_checked(v) for v in bound.arguments[key])
         return (single if use_single else plain)(*bound.args, **bound.kwargs)
 
-    invoke.__signature__ = signature
-    invoke.__annotations__ = {p.name: p.annotation for p in parameters} | {
-        "return": signature.return_annotation,
-    }
+    invoke.__dict__["__signature__"] = signature
+    invoke.__annotations__.update(
+        {p.name: p.annotation for p in parameters} | {"return": signature.return_annotation},
+    )
     invoke.__dict__["_number_backend"] = plain
     invoke.__dict__["_number_backend_name"] = "pyo3" if inspect.isbuiltin(plain) else "ctypes"
     return invoke
