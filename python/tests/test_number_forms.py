@@ -25,14 +25,11 @@ def test_rounded_integer_is_refused() -> None:
 
 def test_fraction_and_mixed_inputs() -> None:
     """Given exact and mixed real inputs, when called, then checked f64 results agree."""
-    if not (
-        q.pauli_channel_kraus(Fraction(1, 4), Fraction(1, 8), Fraction(1, 8))
-        == (q.pauli_channel_kraus(0.25, 0.125, 0.125))
-    ):
+    if q.pauli_channel_kraus(
+        Fraction(1, 4), Fraction(1, 8), Fraction(1, 8)
+    ) != q.pauli_channel_kraus(0.25, 0.125, 0.125):
         pytest.fail("number form check failed")
-    if not (
-        q.pauli_channel_kraus(0, 0.0, Fraction(1, 4)) == (q.pauli_channel_kraus(0.0, 0.0, 0.25))
-    ):
+    if q.pauli_channel_kraus(0, 0.0, Fraction(1, 4)) != q.pauli_channel_kraus(0.0, 0.0, 0.25):
         pytest.fail("number form check failed")
     with pytest.raises(ValueError, match="represent"):
         q.pauli_channel_kraus(2**53 + 1, 0.0, 0.0)
@@ -53,12 +50,12 @@ def test_numpy_dispatch() -> None:
     """Given float32 real inputs, when called, then the explicit f32 bits agree."""
     np = pytest.importorskip("numpy")
     a = np.float32(0.1)
-    if not (q.pauli_channel_kraus(a, a, a) == q.pauli_channel_kraus_f32(a, a, a)):
+    if q.pauli_channel_kraus(a, a, a) != q.pauli_channel_kraus_f32(a, a, a):
         pytest.fail("number form check failed")
     p = np.array([0.1, 0.2, 0.7], dtype=np.float32)
-    if not (struct.pack("d", q.shannon_entropy(p)) == struct.pack("d", q.shannon_entropy_f32(p))):
+    if struct.pack("d", q.shannon_entropy(p)) != struct.pack("d", q.shannon_entropy_f32(p)):
         pytest.fail("number form check failed")
-    with np.errstate(over="ignore"), pytest.raises(ValueError, match="finite|range|probabil"):
+    with np.errstate(over="ignore"), pytest.raises(ValueError, match=r"finite|range|probabil"):
         q.pauli_channel_kraus(np.float32(1e39), a, a)
 
 
@@ -91,10 +88,9 @@ def test_generated_coverage() -> None:
             pytest.fail("number form check failed")
         if not (callable(getattr(q, name))):
             pytest.fail("number form check failed")
-        if row["f32"] != "-":
-            if not (callable(getattr(q, name + "_f32"))):
-                pytest.fail("number form check failed")
-        if not (FORMS[name][2] == row["ratio"]):
+        if row["f32"] != "-" and not (callable(getattr(q, name + "_f32"))):
+            pytest.fail("number form check failed")
+        if FORMS[name][2] != row["ratio"]:
             pytest.fail("number form check failed")
     signature = inspect.signature(q.renyi_entropy)
     if "Fraction" not in str(signature.parameters["alpha"].annotation):
@@ -120,10 +116,9 @@ def _value(text: str) -> object:
             value, count = inner.split(";")
             return [_value(value)] * int(count)
         return [_value(value) for value in _split(inner)]
-    if text == "Complex::one()":
-        return complex(1)
-    if text == "Complex::zero()":
-        return complex(0)
+    fixed = {"Complex::one()": complex(1), "Complex::zero()": complex(0)}
+    if text in fixed:
+        return fixed[text]
     if text.startswith("Complex::real("):
         return complex(float(text[len("Complex::real(") : -1]))
     if text == "QubitChannel::BitFlip":
@@ -168,7 +163,7 @@ def test_each_index_example(row: dict, form: str) -> None:
         if form == "f32"
         else (getattr(q, name).__dict__["_number_backend"])
     )
-    if not (getattr(q, name)(**bound.arguments) == native(**plain)):
+    if getattr(q, name)(**bound.arguments) != native(**plain):
         pytest.fail("number form check failed")
 
 

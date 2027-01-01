@@ -126,19 +126,24 @@ def test_reference_row(row: list[str], suffix: str) -> None:
             return  # the buffer is sized by the adapter
         with pytest.raises(q.InvalidInputError) as caught:
             call(name, ints, args, suffix)
-        assert caught.value.field == field
+        if caught.value.field != field:
+            pytest.fail("check failed: 129")
         return
     got = flat(call(name, ints, args, suffix))
     want = floats(o)
-    assert len(got) == len(want)
+    if len(got) != len(want):
+        pytest.fail("check failed: 133")
     bound = int(k) * EPS[suffix] * float(scale)
     if suffix:
         bound = max(bound, 1e-5 * float(scale))
-    assert all(abs(g - w) <= bound for g, w in zip(got, want, strict=True))
+    if not (all(abs(g - w) <= bound for g, w in zip(got, want, strict=True))):
+        pytest.fail("check failed: 137")
 
 
 def test_every_function_is_present() -> None:
     """Given the missing list, when the package loads, then each name and its f32 form exist."""
     for name in {r.values[0][0] for r in rows()} | {"average_gate_fidelity", "unital_defect"}:
-        assert callable(getattr(q, name))
-        assert callable(getattr(q, name + "_f32"))
+        if not (callable(getattr(q, name))):
+            pytest.fail("check failed: 143")
+        if not (callable(getattr(q, name + "_f32"))):
+            pytest.fail("check failed: 144")

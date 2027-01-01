@@ -63,7 +63,6 @@ FORMS = {
 }
 
 
-
 def _install(namespace: dict) -> None:
     """Build each real-input function from its generated parameter definition."""
     for name, (scalars, arrays, _ratio) in FORMS.items():
