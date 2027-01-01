@@ -1820,6 +1820,7 @@ fn d6_6_spec_summary_is_compared_with_the_docs() {
         }
         println!("D6.6 {}: absent summary words {absent:?}", path.display());
     }
+    assert_eq!(no, 0, "spec summaries must agree with function documentation");
     let line = format!("D6.6 summary check: {yes} specs match, {no} specs differ");
     println!("{line}");
     let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
