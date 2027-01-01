@@ -119,7 +119,13 @@ def exceptions(root: Path) -> list[Row]:
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
     """Return each language with each function that it does not have."""
-    return {(x, n) for x, there in have.items() for n in all_names if not spellings(n) & there}
+    def deferred(name: str, there: set[str]) -> bool:
+        # The number forms of this language come with their own task.
+        return any(name.endswith(suffix) and (base := name.removesuffix(suffix)) in all_names
+                   and bool(spellings(base) & there) for suffix in ("_ratio", "_i64"))
+
+    return {(x, n) for x, there in have.items() for n in all_names
+            if not spellings(n) & there and not deferred(n, there)}
 
 
 def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:
@@ -156,6 +162,12 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
     out = []
+    probe = ["plain", "plain_ratio", "plain_i64", "orphan_ratio", "unknown"]
+    expected = {("probe", "orphan_ratio"), ("probe", "unknown")}
+    if absent(probe, {"probe": {"plain"}}) != expected:
+        out.append("self-test: only forms with a present plain function may be deferred")
+    if absent(probe, {"probe": set()}) != {("probe", n) for n in probe}:
+        out.append("self-test: an absent plain function and all its forms must be reported")
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
         if name is None:

@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function; `#[used]` makes the linker keep them.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 111] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 121] = [
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_hermitian_eigenvalues as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_hermitian_eigenvalues_f32 as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_hermitian_eigen as *mut ()),
@@ -122,4 +122,18 @@ pub(crate) static KEEP: [AtomicPtr<()>; 111] = [
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_error_kind as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_version as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_renyi_entropy_ratio as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_renyi_entropy_i64 as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_qubit_channel_kraus_ratio as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_qubit_channel_kraus_i64 as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_depolarize_ratio as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_depolarize_i64 as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_pauli_channel_kraus_ratio as *mut ()),
+    AtomicPtr::new(ricemath_qinfo_capi::rm_qinfo_pauli_channel_kraus_i64 as *mut ()),
+    AtomicPtr::new(
+        ricemath_qinfo_capi::rm_qinfo_generalized_amplitude_damping_kraus_ratio as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_qinfo_capi::rm_qinfo_generalized_amplitude_damping_kraus_i64 as *mut (),
+    ),
 ];

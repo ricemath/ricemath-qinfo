@@ -1,0 +1,1 @@
+- Generate checked C ratio and integer scalar forms from the number-form index; document buffer omissions and keep other language coverage strict.

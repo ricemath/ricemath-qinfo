@@ -66,6 +66,7 @@ A density matrix is a square R matrix of complex numbers, for example `diag(2) /
 
 These are the functions:
 
+- [`qinfo_version`](#qinfo_version)
 - [`hermitian_eigenvalues`](#hermitian_eigenvalues)
 - [`hermitian_eigen`](#hermitian_eigen)
 - [`psd_sqrt`](#psd_sqrt)
@@ -120,6 +121,15 @@ These are the functions:
 - [`jensen_shannon_divergence`](#jensen_shannon_divergence)
 - [`partial_trace_multi`](#partial_trace_multi)
 - [`permute_subsystems`](#permute_subsystems)
+
+### qinfo_version
+
+```r
+qinfo_version()  # one character string
+```
+
+Returns the version of the linked C library. It takes no arguments and cannot fail.
+The name keeps it distinct from R's built-in `version` object.
 
 ### hermitian_eigenvalues
 

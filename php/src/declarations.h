@@ -2,6 +2,7 @@
 typedef struct rm_qinfo_complex { double re; double im; } rm_qinfo_complex;
 typedef struct rm_qinfo_complex_f32 { float re; float im; } rm_qinfo_complex_f32;
 typedef struct rm_qinfo_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_qinfo_error_detail;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 int32_t rm_qinfo_hermitian_eigenvalues(size_t d, const rm_qinfo_complex *a, size_t a_len, double *values, size_t values_len, rm_qinfo_complex *work, size_t work_len, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_hermitian_eigenvalues_f32(size_t d, const rm_qinfo_complex_f32 *a, size_t a_len, float *values, size_t values_len, rm_qinfo_complex_f32 *work, size_t work_len, rm_qinfo_error_detail *detail);
 int32_t rm_qinfo_hermitian_eigen(size_t d, const rm_qinfo_complex *a, size_t a_len, double *values, size_t values_len, rm_qinfo_complex *vectors, size_t vectors_len, rm_qinfo_complex *work, size_t work_len, rm_qinfo_error_detail *detail);

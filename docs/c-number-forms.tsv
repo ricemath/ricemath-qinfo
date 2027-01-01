@@ -1,0 +1,55 @@
+function	f32	ratio	i64	reason
+hermitian_eigenvalues	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+hermitian_eigen	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+psd_sqrt	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+density_from_ket	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+purity	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+kron	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+partial_trace	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+partial_transpose	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+negativity	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+log_negativity	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+shannon_entropy	yes	-	-	real input lists need conversion workspace absent from the present C binding
+von_neumann_entropy	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+renyi_entropy	yes	yes	yes	
+relative_entropy	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+fidelity	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+trace_distance	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+bures_distance	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+concurrence	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+entanglement_of_formation	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+bloch_vector	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+density_from_bloch	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+pauli_expectation	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+qubit_channel_kraus	yes	yes	yes	
+apply_kraus	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+depolarize	yes	yes	yes	
+choi_from_kraus	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+superoperator_from_kraus	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ptm_from_kraus	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+kraus_from_choi	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+haar_state	yes	-	-	real input lists need conversion workspace absent from the present C binding
+haar_unitary	yes	-	-	real input lists need conversion workspace absent from the present C binding
+gell_mann_vector	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+density_from_gell_mann	yes	-	-	real input lists need conversion workspace absent from the present C binding
+pauli_channel_kraus	yes	yes	yes	
+generalized_amplitude_damping_kraus	yes	yes	yes	
+process_fidelity	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+average_gate_fidelity	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+partial_trace_multi	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+permute_subsystems	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+concurrence_pure	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+i_concurrence	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+conditional_entropy	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+mutual_information	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+hilbert_schmidt_distance	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+jensen_shannon_divergence	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+realign	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ccnr_norm	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+superoperator_from_choi	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+choi_from_superoperator	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+trace_preserving_defect	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+unital_defect	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+stinespring_from_kraus	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+kraus_from_stinespring	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+complementary_channel	yes	-	-	ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do

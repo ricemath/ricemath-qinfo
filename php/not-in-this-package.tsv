@@ -1,2 +1,12 @@
 rm_qinfo_error_kind	the exception carries the kind: use $e->kind
 rm_qinfo_error_kind_name	the enum ErrorKind has the names of the kinds
+rm_qinfo_renyi_entropy_ratio	the forms of this language come with its own task
+rm_qinfo_renyi_entropy_i64	the forms of this language come with its own task
+rm_qinfo_qubit_channel_kraus_ratio	the forms of this language come with its own task
+rm_qinfo_qubit_channel_kraus_i64	the forms of this language come with its own task
+rm_qinfo_depolarize_ratio	the forms of this language come with its own task
+rm_qinfo_depolarize_i64	the forms of this language come with its own task
+rm_qinfo_pauli_channel_kraus_ratio	the forms of this language come with its own task
+rm_qinfo_pauli_channel_kraus_i64	the forms of this language come with its own task
+rm_qinfo_generalized_amplitude_damping_kraus_ratio	the forms of this language come with its own task
+rm_qinfo_generalized_amplitude_damping_kraus_i64	the forms of this language come with its own task
