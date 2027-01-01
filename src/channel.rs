@@ -540,3 +540,8 @@ pub fn average_gate_fidelity<T: Float>(
     let pro = process_fidelity(d, kraus, target)?;
     Ok((T::from_usize(d) * pro + T::ONE) / T::from_usize(d + 1))
 }
+
+#[rustfmt::skip]
+#[path = "generated/channel.rs"]
+mod forms;
+pub use forms::*;

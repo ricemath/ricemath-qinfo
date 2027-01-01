@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+concurrence_pure	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+i_concurrence	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+concurrence	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+entanglement_of_formation	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do

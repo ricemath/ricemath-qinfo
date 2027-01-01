@@ -175,3 +175,20 @@ fn paid_standard_needs_the_owner_reason() {
     });
     assert!(text.contains("only a paid standard"), "{text}");
 }
+
+#[test]
+fn generated_forms_use_the_plain_functions_citations() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("tools").is_dir() {
+        println!("citation generator is absent from the package");
+        return;
+    }
+    let dir = sample("generated_forms");
+    fs::create_dir_all(dir.join("src/generated")).unwrap();
+    fs::write(
+        dir.join("src/generated/forms.rs"),
+        "pub fn add_ratio() {}\npub fn add_f32() {}\n",
+    )
+    .unwrap();
+    let (ok, text) = run(&dir, "--check");
+    assert!(ok, "generated forms inherit plain citations: {text}");
+}
