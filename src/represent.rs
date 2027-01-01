@@ -54,6 +54,8 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, prefix_mut, set, set_real};
 use crate::types::MAX_DIM;
 
+/// Exact Choi and superoperator reshuffling preserves entries; trace-preservation and unitality defects are available separately.
+///
 /// Convert Choi to a column-stacking superoperator by exact copies, leaving output tails untouched.
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
@@ -653,6 +655,8 @@ pub fn ptm_from_kraus<T: Float>(
     Ok(())
 }
 
+/// System-major Stinespring dilation packs Kraus blocks; the inverse extraction recovers the Kraus operators, and the complementary channel gives the environment output.
+///
 /// Kraus operators from the eigen decomposition of a Choi matrix of dimension `D = d^2`.
 ///
 /// # Usage

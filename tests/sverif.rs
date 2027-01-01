@@ -43,7 +43,9 @@ fn renyi_accuracy_documentation() {
     ] {
         assert!(doc.contains(text), "missing Renyi guidance: {text}");
         assert!(
-            std::fs::read_to_string(root().join("spec/entropy.yaml")).unwrap().contains(text),
+            std::fs::read_to_string(root().join("spec/entropy.yaml"))
+                .unwrap()
+                .contains(text),
             "missing spec guidance: {text}"
         );
     }
@@ -1489,7 +1491,17 @@ fn d5_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String])
 /// grade effect.
 #[test]
 fn d5_binding_names_listed_in_report() {
-    if !repository_paths_available(&["docs/sverif", "capi", "wasm", "python", "go", "perl", "matlab", "excel", "excel-xll"]) {
+    if !repository_paths_available(&[
+        "docs/sverif",
+        "capi",
+        "wasm",
+        "python",
+        "go",
+        "perl",
+        "matlab",
+        "excel",
+        "excel-xll",
+    ]) {
         return;
     }
     let functions = public_functions();
@@ -1674,7 +1686,17 @@ fn entry_count(line: &str) -> usize {
 /// entries remain than in Fix R2-3.
 #[test]
 fn d5_named_probes_reduce_entries() {
-    if !repository_paths_available(&["docs/sverif", "capi", "wasm", "python", "go", "perl", "matlab", "excel", "excel-xll"]) {
+    if !repository_paths_available(&[
+        "docs/sverif",
+        "capi",
+        "wasm",
+        "python",
+        "go",
+        "perl",
+        "matlab",
+        "excel",
+        "excel-xll",
+    ]) {
         return;
     }
     let functions = public_functions();
@@ -1856,7 +1878,10 @@ fn d6_6_spec_summary_is_compared_with_the_docs() {
         }
         println!("D6.6 {}: absent summary words {absent:?}", path.display());
     }
-    assert_eq!(no, 0, "spec summaries must agree with function documentation");
+    assert_eq!(
+        no, 0,
+        "spec summaries must agree with function documentation"
+    );
     let line = format!("D6.6 summary check: {yes} specs match, {no} specs differ");
     println!("{line}");
     let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
@@ -1879,7 +1904,10 @@ fn d7_3_retained_tolerances_have_reasons() {
     for (file, reason) in [
         ("tests/eigen.rs", "Trace bound:"),
         ("tests/hs_jensen_shannon.rs", "Scaled norm bound:"),
-        ("tests/mutants_3_concurrence_entropy.rs", "Entropy sum bound:"),
+        (
+            "tests/mutants_3_concurrence_entropy.rs",
+            "Entropy sum bound:",
+        ),
     ] {
         let text = std::fs::read_to_string(root().join(file)).unwrap();
         assert!(text.contains(reason), "{file}: missing {reason}");

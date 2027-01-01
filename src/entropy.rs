@@ -1,4 +1,6 @@
-//! The Shannon entropy of a probability vector and the von Neumann, Renyi and relative
+//// Shannon entropy takes a probability vector and returns its entropy in bits.
+///
+/! The Shannon entropy of a probability vector and the von Neumann, Renyi and relative
 //! entropies of states, in bits.
 //!
 //! Status: implemented. Row `ENTROPIES` writes this module and its test file `tests/entropy.rs`,

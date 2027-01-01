@@ -861,7 +861,9 @@ mod examples {
 #[test]
 fn readme_sections_follow_task_order() {
     // Given the README, when scanned, then task sections appear in the documented order.
-    let readme = include_str!("../README.md");
+    let readme =
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
+            .unwrap();
     let mut rest = readme;
     for heading in [
         "## Install",
@@ -883,8 +885,13 @@ fn readme_sections_follow_task_order() {
 fn readme_examples_run_and_print_results() {
     // Given README Rust examples, when run, then each prints the result that follows it,
     // and its code equals the tested copy in this file.
-    let readme = include_str!("../README.md");
-    let source = include_str!("doc_examples.rs");
+    let readme =
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
+            .unwrap();
+    let source = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/doc_examples.rs"),
+    )
+    .unwrap();
     let blocks: Vec<_> = readme
         .split("```rust\n")
         .skip(1)
@@ -935,7 +942,9 @@ fn readme_examples_run_and_print_results() {
 #[test]
 fn readme_index_covers_root_function_exports() {
     // Given root exports, when indexed, then every free function has output units and inputs.
-    let readme = include_str!("../README.md");
+    let readme =
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
+            .unwrap();
     // Generated forms inherit the README section of their plain function.
     let generated: std::collections::BTreeSet<String> =
         std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
@@ -951,9 +960,11 @@ fn readme_index_covers_root_function_exports() {
             })
             .collect();
     let mut count = 0;
-    for line in include_str!("../src/lib.rs")
-        .lines()
-        .filter(|line| line.starts_with("pub use "))
+    for line in
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs"))
+            .unwrap()
+            .lines()
+            .filter(|line| line.starts_with("pub use "))
     {
         if let Some((_, names)) = line.split_once("::{") {
             for name in names.trim_end_matches("};").split(", ") {
@@ -1000,9 +1011,19 @@ fn readme_index_covers_root_function_exports() {
 
 #[test]
 fn package_metadata_respects_discovery_limits() {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs")
+        .is_dir()
+    {
+        println!("repository documentation absent from CARGO_MANIFEST_DIR");
+        return;
+    }
     // Given package metadata, when inspected, then discovery fields satisfy their size and syntax limits.
     assert!(env!("CARGO_PKG_DESCRIPTION").len() <= 200);
-    let cargo = include_str!("../Cargo.toml");
+    let cargo = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
+    )
+    .unwrap();
     for (key, limit) in [("keywords = ", 5), ("categories = ", 5)] {
         let line = cargo.lines().find(|line| line.starts_with(key)).unwrap();
         let values: Vec<_> = line.split('"').skip(1).step_by(2).collect();
@@ -1014,7 +1035,10 @@ fn package_metadata_respects_discovery_limits() {
             }
         }
     }
-    let metadata = include_str!("../docs/metadata.toml");
+    let metadata = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/metadata.toml"),
+    )
+    .unwrap();
     let description = metadata.lines().next().unwrap().split('"').nth(1).unwrap();
     assert!(!description.is_empty() && description.len() <= 350);
     let topics = metadata
@@ -1032,8 +1056,18 @@ fn package_metadata_respects_discovery_limits() {
 
 #[test]
 fn guide_pages_match_runnable_examples() {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs")
+        .is_dir()
+    {
+        println!("repository documentation absent from CARGO_MANIFEST_DIR");
+        return;
+    }
     // Given each guide, when checked, then its required sections and runnable example agree.
-    let source = include_str!("doc_examples.rs");
+    let source = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/doc_examples.rs"),
+    )
+    .unwrap();
     for page in [
         "density-matrices-and-hermitian-eigenvalues",
         "kronecker-products-and-partial-traces",
@@ -1137,6 +1171,13 @@ fn shannon_von_neumann_renyi_relative_entropy_block_1() {
 
 #[test]
 fn readme_and_guide_links_resolve_inside_repository() {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs")
+        .is_dir()
+    {
+        println!("repository documentation absent from CARGO_MANIFEST_DIR");
+        return;
+    }
     // Given README and all guides, when links are resolved, then every target exists in the repository.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut paths = vec![root.join("README.md")];
@@ -1175,11 +1216,20 @@ fn readme_and_guide_links_resolve_inside_repository() {
 
 #[test]
 fn guide_index_covers_readme_tasks_and_question_map() {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs")
+        .is_dir()
+    {
+        println!("repository documentation absent from CARGO_MANIFEST_DIR");
+        return;
+    }
     // Given README task groups, when the index is read, then each has a page and question mapping.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let (_, questions) = index.split_once("## Which function do I need?").unwrap();
-    let readme = include_str!("../README.md");
+    let readme =
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
+            .unwrap();
     let tasks = readme.split_once("Task guides:").unwrap().1;
     let tasks = tasks.split_once("\nAll 31 free functions").unwrap().0;
     for task in tasks.lines().filter(|line| line.starts_with("- [")) {

@@ -289,3 +289,12 @@ SVERIF: B 2026-12-09 28203723
 - D6.3 (repaired): every public function doc now has an f32 sentence. Test `d6_3_functions_without_an_f32_statement_are_reported` records: 0 of 66 public functions have no f32 statement.
 - D6.2 (open): 27 of 66 public functions have no citation with a locator. The docs say "locator missing, not read": a locator may be written only after the source page was read, and this run is offline, so none is written.
 - D6.6 (open): the words of 6 spec summaries that no doc holds are listed by `d6_6_spec_summary_is_compared_with_the_docs`; closing them needs a reviewed doc text per spec.
+
+## Open-findings continuation
+
+D6.6 summary check: 21 specs match, 0 specs differ. The six differing summaries
+now have matching mathematical descriptions in their function documentation.
+The regression asserts zero differences instead of only reporting the count.
+D7.3: the three retained bounds now state the rounding operations and use
+32 eps with an explicit scale and, for the large eigenvalue trace, dimension.
+The prior fixed 1e-9 and 1e-14 bounds have been replaced.

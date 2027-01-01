@@ -278,6 +278,8 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
     }
 }
 
+/// Generalized Bloch vector of a qudit matrix; the inverse expansion reconstructs the matrix from these coordinates.
+///
 /// Generalized Bloch coordinates `r_a = Tr(rho L_a)`, with `Tr(L_a L_b) = 2 delta_ab`.
 /// # Usage
 /// Supply a finite Hermitian row-major `d x d` matrix and room for `d*d-1` coordinates.

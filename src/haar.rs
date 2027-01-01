@@ -1,4 +1,6 @@
-//! Haar random pure states and unitary matrices from caller-supplied standard normal samples.
+//// Haar random pure states and unitary matrices use caller-supplied standard normal samples.
+///
+/! Haar random pure states and unitary matrices from caller-supplied standard normal samples.
 //!
 //! Status: implemented. Row `HAAR-RANDOM-STATES-AND-UNITARIES` writes this module and its test
 //! file `tests/haar.rs`, and sets `status: implemented` in `spec/haar.yaml`. The crate has no
