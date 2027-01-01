@@ -121,6 +121,7 @@ test('Given mixed bigint and ratio inputs, when called, then inputs stay exact u
 
 test('Given the shared index, when coverage runs, then no available form is omitted', async () => {
   const page = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
+  const omissions = page.split('<!-- number forms: begin -->')[1]?.split('<!-- number forms: end -->')[0] ?? '';
   for (const row of index) {
     if (row.f32 === '-' && row.ratio === '-') continue;
     const binding = table.find(item => item[2] === row.name);
@@ -128,7 +129,7 @@ test('Given the shared index, when coverage runs, then no available form is omit
     const member = binding[1];
     for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio']]) {
       if (row[column] !== '-') assert.equal(typeof q.f64[member + suffix], 'function', `${member}${suffix}`);
-      else assert.ok(page.includes('`' + member + '`'), `omission needs a reason: ${member}${suffix}`);
+      else assert.ok(omissions.includes('`' + member + '`'), `omission needs a reason: ${member}${suffix}`);
     }
   }
 });
