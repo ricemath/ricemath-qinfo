@@ -864,7 +864,7 @@ fn readme_sections_follow_task_order() {
     let readme =
         std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
             .unwrap();
-    let mut rest = readme;
+    let mut rest = readme.as_str();
     for heading in [
         "## Install",
         "## Quick start",

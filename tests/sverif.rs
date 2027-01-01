@@ -1780,6 +1780,7 @@ fn d6_3_functions_without_an_f32_statement_are_reported() {
         docs.len(),
         missing.join(", ")
     );
+    assert!(missing.is_empty(), "f32 guidance is required per function");
     let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
     let line = format!(
         "{} of {} public functions have no f32 statement",
