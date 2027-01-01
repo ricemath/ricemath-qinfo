@@ -28,8 +28,11 @@ def generate() -> dict[Path, str]:
     bindings = re.findall(r'\["(\w+)", "(\w+)", "(\w+)", "(\w+)"\]', source)
     metadata = ["const NUMBER_FORMS = ["]
     methods = []
+    omitted = []
     for member, name, kinds, _ in bindings:
         row = index[name]
+        if row["ratio"] == "-":
+            omitted.append(f"`{member}`")
         signature = re.search(rf"^  {member}\(([^\n]*)\): ([^;]+);", declarations, re.MULTILINE)
         if signature is None:
             message = f"missing declaration: {member}"
@@ -57,7 +60,17 @@ def generate() -> dict[Path, str]:
         *methods,
         "}",
     ]
+    page = ROOT / "wasm/js/README.md"
+    text = page.read_text()
+    start, end = "<!-- number forms: begin -->\n", "<!-- number forms: end -->"
+    explanation = (
+        "Ratio and integer inputs are unavailable for the following functions. Their real values "
+        "are inside complex arrays or fixed structures which the shared index does not convert:\n\n"
+        + ", ".join(omitted) + ".\n"
+    )
+    text = text[:text.index(start) + len(start)] + explanation + text[text.index(end):]
     return {
+        page: text,
         JS: replace(source, "\n".join(metadata) + "\n"),
         DTS: replace(declarations, "\n".join(types) + "\n"),
     }

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { load, QinfoError } from '../js/qinfo.js';
 
 const path = process.env.RICEMATH_QINFO_WASM ?? 'target/wasm32-unknown-unknown/release/ricemath_qinfo_wasm.wasm';
@@ -21,7 +23,12 @@ const index = (await readFile(new URL('../../docs/number-forms.tsv', import.meta
   const [module, name, f64, f32, uncertain, ratio, integer, formula, example, reason] = line.split('\t');
   return { module, name, f64, f32, uncertain, ratio, integer, formula, example, reason };
 });
-const recorded = (await readFile(process.env.RICEMATH_QINFO_RESULTS ?? '/tmp/qinfo-wasm-fixtures.tsv', 'utf8')).split('\n').map(line => line.split('\t'));
+let recording = process.env.RICEMATH_QINFO_RESULTS ? await readFile(process.env.RICEMATH_QINFO_RESULTS, 'utf8') : '';
+if (!recording || recording.trimEnd().endsWith('END 1010')) {
+  recording = execFileSync(fileURLToPath(new URL('../../target/debug/examples/fixture_results', import.meta.url)), ['--extended'],
+    { encoding: 'utf8', timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
+}
+const recorded = recording.split('\n').map(line => line.split('\t'));
 const view = new DataView(new ArrayBuffer(8));
 const fromBits = hex => { view.setBigUint64(0, BigInt(`0x${hex}`), true); return view.getFloat64(0, true); };
 const list = text => text === '-' ? [] : text.split(',');
@@ -104,4 +111,18 @@ test('Given mixed bigint and ratio inputs, when called, then inputs stay exact u
   assert.throws(() => q.f64.renyiEntropyRatio(2, { num: 9007199254740993n, den: 1n }, examples.renyiEntropy[2]), QinfoError);
   assert.throws(() => q.f64.shannonEntropyRatio([{ num: 1n, den: 0n }]), QinfoError);
   assert.throws(() => q.f64.shannonEntropyF32([2 ** 128]), QinfoError);
+});
+
+test('Given the shared index, when coverage runs, then no available form is omitted', async () => {
+  const page = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
+  for (const row of index) {
+    if (row.f32 === '-' && row.ratio === '-') continue;
+    const binding = table.find(item => item[2] === row.name);
+    assert.ok(binding, `indexed function needs a binding or documented omission: ${row.name}`);
+    const member = binding[1];
+    for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio']]) {
+      if (row[column] !== '-') assert.equal(typeof q.f64[member + suffix], 'function', `${member}${suffix}`);
+      else assert.ok(page.includes('`' + member + '`'), `omission needs a reason: ${member}${suffix}`);
+    }
+  }
 });
