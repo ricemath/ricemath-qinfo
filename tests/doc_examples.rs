@@ -1012,8 +1012,8 @@ fn readme_index_covers_root_function_exports() {
 #[test]
 fn package_metadata_respects_discovery_limits() {
     if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("docs")
-        .is_dir()
+        .join("docs/metadata.toml")
+        .is_file()
     {
         println!("repository documentation absent from CARGO_MANIFEST_DIR");
         return;
@@ -1057,7 +1057,7 @@ fn package_metadata_respects_discovery_limits() {
 #[test]
 fn guide_pages_match_runnable_examples() {
     if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("docs")
+        .join("docs/guide")
         .is_dir()
     {
         println!("repository documentation absent from CARGO_MANIFEST_DIR");
@@ -1172,7 +1172,7 @@ fn shannon_von_neumann_renyi_relative_entropy_block_1() {
 #[test]
 fn readme_and_guide_links_resolve_inside_repository() {
     if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("docs")
+        .join("docs/guide")
         .is_dir()
     {
         println!("repository documentation absent from CARGO_MANIFEST_DIR");
@@ -1217,7 +1217,7 @@ fn readme_and_guide_links_resolve_inside_repository() {
 #[test]
 fn guide_index_covers_readme_tasks_and_question_map() {
     if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("docs")
+        .join("docs/guide")
         .is_dir()
     {
         println!("repository documentation absent from CARGO_MANIFEST_DIR");
