@@ -57,7 +57,8 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     if module_file is None:
         pytest.fail("pyrmathqinfo._native_pyo3 has no module file")
     ensure(
-        q.__dict__["NATIVE_PYO3"] is module, "pyrmathqinfo.NATIVE_PYO3 is not the compiled module"
+        q.__dict__["NATIVE_PYO3"] is module,
+        "pyrmathqinfo.NATIVE_PYO3 is not the compiled module",
     )
     ensure(
         is_abi3_module(Path(module_file).name),
