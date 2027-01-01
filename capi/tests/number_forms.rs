@@ -80,7 +80,7 @@ fn scalar_ratio_examples_and_integer_forms_match_plain_calls() {
 fn rounded_integer_ratio_and_pointer_errors_are_checked() {
     let mut out = [Complex::zero(); 8];
     let mut count = 73;
-    let mut detail = RmQinfoErrorDetail::default();
+    let mut detail = RmQinfoErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
     // SAFETY: buffers and detail are valid; deliberate null is a checked error input.
     unsafe {
         let big = 9_007_199_254_740_993_i64;
