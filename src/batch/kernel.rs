@@ -23,6 +23,9 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// - [`bloch_vector_batch`](crate::batch::bloch_vector_batch): a batch function.
 ///
+/// The callback selects precision: use `f32` values for single precision or `f64`
+/// values when more digits are needed; the kernel does not convert either type.
+///
 /// # References
 ///
 /// Method: `docs/methods/batch.md#batch_kernel`.
