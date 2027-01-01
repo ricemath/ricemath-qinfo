@@ -1,3 +1,4 @@
+// @generated number-form sections by tools/gen_wasm_number_forms.py; other declarations are maintained here.
 export type Matrix = ArrayLike<number>;
 export type Subsystem = "A" | "B";
 export type Channel = "BitFlip" | "PhaseFlip" | "BitPhaseFlip" | "Depolarizing" | "AmplitudeDamping" | "PhaseDamping";
