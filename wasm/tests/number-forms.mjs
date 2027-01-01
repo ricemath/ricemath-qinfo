@@ -99,6 +99,7 @@ for (const [, member, name, kinds] of table) {
   test(`Given the indexed ${name} example, when Ratio runs, then the plain result agrees`, () => {
     const args = examples[member];
     assert.ok(args, `missing indexed example ${member}`);
+    assert.deepEqual(q.f64[member + 'F32'](...args), q.f32[member](...args));
     const ratioArgs = args.map((value, n) => kinds[n] === 'f' ? exact(value) : kinds[n] === 'v' ? value.map(exact) : value);
     for (const functions of [q.f64, q.f32]) assert.deepEqual(functions[member + 'Ratio'](...ratioArgs), q.f64[member](...args));
   });
@@ -125,4 +126,17 @@ test('Given the shared index, when coverage runs, then no available form is omit
       else assert.ok(page.includes('`' + member + '`'), `omission needs a reason: ${member}${suffix}`);
     }
   }
+});
+
+test('Given nonintegral fractions, when converted, then rounding occurs once', () => {
+  const n = (1n << 53n) + 2n, d = n + 1n;
+  assert.deepEqual(q.f64.qubitChannelKrausRatio('BitFlip', { num: n, den: d }), q.f64.qubitChannelKraus('BitFlip', 1 - 2 ** -53));
+  assert.deepEqual(q.f64.qubitChannelKrausRatio('BitFlip', { num: -1n, den: -(1n << 63n) }), q.f64.qubitChannelKraus('BitFlip', 2 ** -63));
+  assert.deepEqual(q.f64.haarStateRatio(2, [-(1n << 63n), 0n, 0n, 0n]), q.f64.haarState(2, [-(2 ** 63), 0, 0, 0]));
+});
+
+test('Given double precision inputs, when F32 runs, then all real entries are narrowed', () => {
+  const a = [0.1, 0.2, 0.3];
+  assert.deepEqual(q.f64.densityFromBlochF32(a), q.f32.densityFromBloch(a.map(Math.fround)));
+  assert.deepEqual(q.f64.pauliChannelKrausF32(...a), q.f32.pauliChannelKraus(...a.map(Math.fround)));
 });
