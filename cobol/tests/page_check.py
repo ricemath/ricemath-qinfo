@@ -13,7 +13,8 @@ from pathlib import Path
 FLAGS = re.DOTALL | re.MULTILINE
 
 
-def extract(page, cob_path, expected_path):
+def extract(page: str | Path, cob_path: str | Path, expected_path: str | Path) -> None:
+    """Write the page's COBOL program and expected output to separate files."""
     text = Path(page).read_text(encoding="utf-8")
     prog = re.search(r"^```cobol\n(.*?)^```\n", text, FLAGS)
     if prog is None:
@@ -28,14 +29,16 @@ def extract(page, cob_path, expected_path):
     Path(expected_path).write_text(out.group(1), encoding="utf-8")
 
 
-def lines(path):
+def lines(path: str | Path) -> list[bytes]:
+    """Read lines without trailing spaces or line endings, rejecting NUL bytes."""
     data = Path(path).read_bytes()
     if b"\0" in data:
         sys.exit(f"page_check: {path} has a NUL byte")
     return [line.rstrip(b" \r\n") for line in data.split(b"\n")]
 
 
-def compare(expected_path, actual_path):
+def compare(expected_path: str | Path, actual_path: str | Path) -> None:
+    """Check that nonempty expected output matches actual output after trimming."""
     exp = lines(expected_path)
     act = lines(actual_path)
     while exp and exp[-1] == b"":
