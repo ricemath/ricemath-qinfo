@@ -8,6 +8,7 @@ from ._bind import EXPORTS, Eigen, Subsystem
 from ._extra import EXPORTS as EXTRA
 from ._measures import EXPORTS as MEASURES
 from ._measures import QubitChannel
+from ._numbers import _install
 from ._native import (
     LIB,
     InvalidInputError,
@@ -51,3 +52,5 @@ if NATIVE_PYO3 is not None:
 __all__ = list(EXPORTS) + list(MEASURES) + list(EXTRA) + ["QubitChannel"]
 __all__ += [c.__name__ for c in (Eigen, Subsystem, *ERRORS)]
 __all__ += ["__version__"]
+
+_install(globals())
