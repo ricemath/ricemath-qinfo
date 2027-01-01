@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 shannon_entropy	yes	native	-	rounded	yes		&[0.5, 0.5]	uncertain: to do
 von_neumann_entropy	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
-renyi_entropy	yes	native	-	rounded	yes		2, 2.0, &[Complex::real(0.5), Complex::zero(), Complex::zero(), Complex::real(0.5)], &mut [Complex::zero(); 4]	uncertain: to do
+renyi_entropy	yes	native	-	rounded	yes		2, 2.0, &[Complex::real(0.5), Complex::zero(), Complex::zero(), Complex::real(0.5)], &mut [Complex::zero(); 4]	uncertain: density-matrix entries are correlated; independent uncertainties for each entry are misleading; use Monte Carlo of the caller
 relative_entropy	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
 conditional_entropy	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
 mutual_information	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
