@@ -57,7 +57,7 @@ TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 # Pages and text files that no language step reads; the checks that read them still run.
 PAGES = ("AGENTS.md", "README.md", "docs/")
-# Files of the gate itself: one that names a language belongs to it; another one is for the whole gate.
+# Files of the gate itself: one that names a language belongs to it; the others are for all.
 PARTS = ("tools/gate.d/", "tools/language_gaps", "tools/lint/")
 # The marker of a file that only the Rust steps read (the tests of the Rust crate).
 CORE_FILE = "@core"
@@ -66,30 +66,39 @@ SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+def part_owner(name: str) -> str | None:
+    """Return the only language that the name of a gate part names, or None."""
+    base = name.rsplit("/", 1)[-1]
+    named = [lang for lang, (_, _, stems) in LANGUAGES.items() if names_stem(base, stems)]
+    return named[0] if len(named) == 1 else None
+
+
+def names_stem(base: str, stems: tuple[str, ...]) -> bool:
+    """Tell whether a file name holds one of the stems as a whole word."""
+    return any(re.search(rf"(?<![A-Za-z0-9]){re.escape(s)}(?![A-Za-z0-9])", base) for s in stems)
+
+
+def language_file(name: str) -> str | None:
+    """Return the language whose folder, page or tool holds the file, or None."""
+    for lang, (_, folders, stems) in LANGUAGES.items():
+        own = [rf"docs/{s}\.md|docs/{s}/.+|tools/{s}/.+|tools/gen_{s}\.\w+" for s in stems]
+        if name.startswith(folders) or any(re.fullmatch(o, name) for o in own):
+            return lang
+    return None
+
+
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
     if name.startswith(PARTS):
-        base = name.rsplit("/", 1)[-1]
-        named = [
-            lang
-            for lang, (_, _, stems) in LANGUAGES.items()
-            if any(re.search(rf"(?<![A-Za-z0-9]){re.escape(s)}(?![A-Za-z0-9])", base) for s in stems)
-        ]
-        return named[0] if len(named) == 1 else None
-    for lang, (_, folders, stems) in LANGUAGES.items():
-        if name.startswith(folders):
-            return lang
-        for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
-                return lang
-    if name.startswith("tests/"):
-        return CORE_FILE
-    if name.startswith(PAGES):
-        return ""
-    return None
+        return part_owner(name)
+    found = language_file(name)
+    if found is None and name.startswith("tests/"):
+        found = CORE_FILE
+    if found is None and name.startswith(PAGES):
+        found = ""
+    return found
 
 
 def needs_core(changed: list[str]) -> bool:
@@ -176,14 +185,18 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and not core) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and not core)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -260,7 +273,7 @@ def self_test() -> int:
         for files, want in ((["tests/a.rs"], True), (["php/a.php"], False), (["src/a.rs"], False))
         if needs_core(files) != want
     ]
-    core_short, core_out = shorten(text, set(), True)
+    core_short, core_out = shorten(text, set(), core=True)
     plain_short, plain_out = shorten(text, set())
     if any(CORE.match(t) for t in core_out):
         errors.append("tests/: a Rust step is left out")
@@ -288,7 +301,7 @@ def main() -> int:
     langs = kept(files)
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs, needs_core(files))
+    short, left_out = shorten(GATE.read_text(), langs, core=needs_core(files))
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)

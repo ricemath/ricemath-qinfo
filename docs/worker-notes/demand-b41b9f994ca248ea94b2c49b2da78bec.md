@@ -1,0 +1,1 @@
+- fixed ruff findings in tools/gate_scope.py; self-test ok
