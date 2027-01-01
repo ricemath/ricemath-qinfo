@@ -1,55 +1,55 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
 apply_kraus_f32: cobol excel excel-xll matlab r
-average_gate_fidelity_f32: cobol excel excel-xll matlab r wasm
+average_gate_fidelity_f32: cobol excel excel-xll matlab r
 bloch_vector_f32: cobol excel excel-xll matlab r
 bures_distance_f32: cobol excel excel-xll matlab r
-ccnr_norm_f32: cobol excel excel-xll matlab r wasm
+ccnr_norm_f32: cobol excel excel-xll matlab r
 choi_from_kraus_f32: cobol excel excel-xll matlab r
-choi_from_superoperator_f32: cobol excel excel-xll matlab r wasm
-complementary_channel_f32: cobol excel excel-xll matlab r wasm
+choi_from_superoperator_f32: cobol excel excel-xll matlab r
+complementary_channel_f32: cobol excel excel-xll matlab r
 concurrence_f32: cobol excel excel-xll matlab r
-concurrence_pure_f32: cobol excel excel-xll matlab r wasm
-conditional_entropy_f32: cobol excel excel-xll matlab r wasm
+concurrence_pure_f32: cobol excel excel-xll matlab r
+conditional_entropy_f32: cobol excel excel-xll matlab r
 density_from_bloch_f32: cobol excel excel-xll matlab r
-density_from_gell_mann_f32: cobol excel excel-xll matlab r wasm
+density_from_gell_mann_f32: cobol excel excel-xll matlab r
 density_from_ket_f32: cobol excel excel-xll matlab r
 depolarize_f32: cobol excel excel-xll matlab r
 entanglement_of_formation_f32: cobol excel excel-xll matlab r
 fidelity_f32: cobol excel excel-xll matlab r
 gell_mann_vector_f32: cobol excel excel-xll matlab r
-generalized_amplitude_damping_kraus_f32: cobol excel excel-xll matlab r wasm
+generalized_amplitude_damping_kraus_f32: cobol excel excel-xll matlab r
 haar_state_f32: cobol excel excel-xll matlab r
 haar_unitary_f32: cobol excel excel-xll matlab r
 hermitian_eigen_f32: cobol excel excel-xll matlab r
 hermitian_eigenvalues_f32: cobol excel excel-xll matlab r
-hilbert_schmidt_distance_f32: cobol excel excel-xll matlab r wasm
-i_concurrence_f32: cobol excel excel-xll matlab r wasm
-jensen_shannon_divergence_f32: cobol excel excel-xll matlab r wasm
+hilbert_schmidt_distance_f32: cobol excel excel-xll matlab r
+i_concurrence_f32: cobol excel excel-xll matlab r
+jensen_shannon_divergence_f32: cobol excel excel-xll matlab r
 kraus_from_choi_f32: cobol excel excel-xll matlab r
-kraus_from_stinespring_f32: cobol excel excel-xll matlab r wasm
+kraus_from_stinespring_f32: cobol excel excel-xll matlab r
 kron_f32: cobol excel excel-xll matlab r
 log_negativity_f32: cobol excel excel-xll matlab r
-mutual_information_f32: cobol excel excel-xll matlab r wasm
+mutual_information_f32: cobol excel excel-xll matlab r
 negativity_f32: cobol excel excel-xll matlab r
 partial_trace_f32: cobol excel excel-xll matlab r
-partial_trace_multi_f32: cobol excel excel-xll matlab r wasm
+partial_trace_multi_f32: cobol excel excel-xll matlab r
 partial_transpose_f32: cobol excel excel-xll matlab r
-pauli_channel_kraus_f32: cobol excel excel-xll matlab r wasm
+pauli_channel_kraus_f32: cobol excel excel-xll matlab r
 pauli_expectation_f32: cobol excel excel-xll matlab r
-permute_subsystems_f32: cobol excel excel-xll matlab r wasm
-process_fidelity_f32: cobol excel excel-xll matlab r wasm
+permute_subsystems_f32: cobol excel excel-xll matlab r
+process_fidelity_f32: cobol excel excel-xll matlab r
 psd_sqrt_f32: cobol excel excel-xll matlab r
 ptm_from_kraus_f32: cobol excel excel-xll matlab r
 purity_f32: cobol excel excel-xll matlab r
 qubit_channel_kraus_f32: cobol excel excel-xll matlab r
-realign_f32: cobol excel excel-xll matlab r wasm
+realign_f32: cobol excel excel-xll matlab r
 relative_entropy_f32: cobol excel excel-xll matlab r
 renyi_entropy_f32: cobol excel excel-xll matlab r
 shannon_entropy_f32: cobol excel excel-xll matlab r
-stinespring_from_kraus_f32: cobol excel excel-xll matlab r wasm
-superoperator_from_choi_f32: cobol excel excel-xll matlab r wasm
+stinespring_from_kraus_f32: cobol excel excel-xll matlab r
+superoperator_from_choi_f32: cobol excel excel-xll matlab r
 superoperator_from_kraus_f32: cobol excel excel-xll matlab r
 trace_distance_f32: cobol excel excel-xll matlab r
-trace_preserving_defect_f32: cobol excel excel-xll matlab r wasm
-unital_defect_f32: cobol excel excel-xll matlab r wasm
+trace_preserving_defect_f32: cobol excel excel-xll matlab r
+unital_defect_f32: cobol excel excel-xll matlab r
 von_neumann_entropy_f32: cobol excel excel-xll matlab r
