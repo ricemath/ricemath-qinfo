@@ -27,8 +27,77 @@ CRITERIA:
 2. Given each binding, when its replay runs, then it still passes.
 
 STATUS OF THE FINDINGS (QINFO-SVERIF-FIX-OPEN-FINDINGS)
-- SVERIF-FIX-R4-1 criterion 2 (D6.3): repaired. Test `cargo test --test sverif d6_3_functions_without_an_f32_statement_are_reported` reports 0 of 66; it failed before (62 of 66).
-- SVERIF-FIX-R4-1 criterion 1 (D6.2): open. 27 functions lack a located citation; a locator needs the source page read, and this run is offline.
-- SVERIF-FIX-R4-1 criterion 3 (D6.6): open. 6 spec summaries differ (stinespring, choi_superop, gell_mann, haar, eigen, entropy); needs a reviewed doc text per spec.
-- SVERIF-FIX-R4-2: open. Reasons for the wide tolerances need a reading of each test; the mutants reports need cargo-mutants, which is not run here.
-- SVERIF-FIX-R4-3: open. The named probes for the lists of Fix R2-3 are not written in this run.
+
+The report preserves historical checks. The dispositions below supersede its old
+SKIPPED/no entries; they do not assign a grade. Commands use offline, locked cargo
+with two jobs. No numerical implementation or generated reference value changed.
+
+- F1 / D2.8, D3.4: repaired previously; `renyi_near_one_f32`,
+  `renyi_near_one_f64`, `renyi_f32_order_rounds_to_one` check the documented
+  conditioning limit and exact-one branch.
+- F3 / D1.10, D1.11: repaired previously; `plan_lists_implemented_extensions`
+  checks the implemented extensions against the plan inventory.
+- F2 / D1.8, D1.9: repaired previously; `d1_8_core_items_exist` and
+  `d1_9_spec_modules_exist` compare the core items and all 21 spec modules.
+- F2 / D2: repaired previously for the generated fresh-point coverage;
+  `fresh_points_f32`, `fresh_points_f64`, `fresh_points_route_x` and the
+  eigen/Haar property tests provide independent values and residual checks.
+  Upstream toqito comparison remains open: no authorized upstream source is
+  present. The task forbids fetching a page; no upstream comparison is claimed.
+- F2 / D3: repaired previously for the tested branches; `cutoff_rejects_below_and_zeroes_inside`,
+  `no_value_is_reachable`, `hermitian_tolerance_edges`,
+  `non_finite_inputs_name_the_argument`, `first_bad_argument_is_named`, and
+  the dimension, probability, work-slice and support probes in `tests/sverif.rs`
+  cover the retained error findings. A forced Jacobi 64-sweep exhaustion remains
+  unproved: no finite public input forcing it is supplied by the check. The
+  zero-normal Haar call proves the public NoValue variant without that input.
+- F2 / D4: repaired previously for the stated properties; the tests
+  `d4_1_eigenvalues` through `d4_19_20_haar_and_invariance` carry the checks.
+- SVERIF-FIX-R4-1 / D6.3: repaired; the per-function f32 audit now asserts
+  zero missing statements, in addition to checking the report count.
+- SVERIF-FIX-R4-1 / D6.2: open, source reading required. The old audit reports
+  27 functions without a source/locator marker, but accepts the honest text
+  "locator missing, not read" on other functions. It does not prove that any
+  source was read. Actual located citations require reading the cited sources
+  and recording provenance first; fetching pages is forbidden for this task.
+  No locator or claim of source reading has been invented.
+- SVERIF-FIX-R4-1 / D6.6: repaired for summary wording; test
+  `d6_6_spec_summary_is_compared_with_the_docs` now asserts 21 matching specs
+  and zero differences. Six method descriptions were added to function docs.
+  This lexical check does not prove equivalence of formulas or signatures;
+  `tools/check_specs.py` and numerical tests remain the separate checks.
+- SVERIF-FIX-R4-2 / D7.3: repaired for the three retained unexplained bounds.
+  `tests/eigen.rs::checks_and_the_largest_dimension` uses 32 eps times trace
+  scale times dimension for accumulated eigenvalues;
+  `tests/hs_jensen_shannon.rs::boundaries` uses 32 eps after scaling to unit
+  magnitude; `tests/mutants_3_concurrence_entropy.rs::mutual_information_rejects_short_work`
+  uses 32 eps times the sum of the three entropy magnitudes (4 bits).
+  `d7_3_retained_tolerances_have_reasons` failed before these repairs.
+- SVERIF-FIX-R4-2 / D7.6: open. Mutation reports for composite, distance,
+  state, float and types require a cargo-mutants run. This task explicitly
+  forbids running mutation tests; no synthetic report or coverage claim is made.
+- SVERIF-FIX-R4-3 / D5: open for the Rust-only `bloch_vector_batch` and
+  `concurrence_pure_batch` names in every listed binding. `src/batch.rs` defines
+  these calls, but the bindings expose the scalar API; there is no binding call
+  to probe. Closing this requires implementing and specifying batch bindings,
+  not inserting names in replay tests. Scalar replays remain the evidence
+  recorded in Fix R2-3; this continuation changes no binding implementation.
+  MATLAB error-variant names are a false name-search gap: existing
+  `matlab/tests/test_errors.m` tests both `invalid_input` and `no_value` with
+  native calls, status and detail assertions. The search only recognizes
+  InvalidInput/NoValue or uppercase spellings. Perl NoValue and XLL variant
+  probes remain open: add native error-specific assertions and run their
+  binding harnesses; source-name searches alone cannot close them.
+- D6.1, D6.4, D6.5, D7.1, D7.2, D7.4, D7.5: repaired previously; function
+  docs/spec/lint/fixture checks and the corresponding `tests/sverif.rs` audits
+  retain their existing evidence. No ignored verification test was present.
+- D7.7: open for this head until the factory runs the full gate. Earlier Wine
+  filesystem failures are historical; Fix R2-4 records a successful full gate.
+  This session explicitly forbids a whole-gate run, so no new GATE GREEN claim
+  is made. Focused Rust tests, Clippy and generator checks are run instead.
+- Packaged-crate regression: repaired. Verification and documentation audits
+  read repository files at run time and return with a printed reason when their
+  input folder is absent. Neither test file embeds repository files with
+  include_str!. Numerical tests continue to run. The package manifest already
+  excludes these repository audits; their source can now compile without the
+  excluded documentation as well.

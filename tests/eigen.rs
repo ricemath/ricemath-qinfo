@@ -172,7 +172,7 @@ fn checks_and_the_largest_dimension() {
     // Trace bound: d rounded eigenvalues are summed after Jacobi rotations. Use the
     // fixture floor k = 32 with the trace as scale and d accumulation steps.
     let expected_trace = <f64 as Float>::from_usize(d * (d - 1) / 2);
-    let trace_bound = 32.0 * f64::EPSILON * Float::from_usize(d) * expected_trace;
+    let trace_bound = 32.0 * f64::EPSILON * <f64 as Float>::from_usize(d) * expected_trace;
     assert!((trace - expected_trace).abs() <= trace_bound);
     assert!(values.windows(2).all(|w| w[0] <= w[1]));
     let too_big = vec![Complex::<f64>::zero(); (d + 1) * (d + 1)];
