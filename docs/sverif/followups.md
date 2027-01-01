@@ -25,3 +25,10 @@ TEXT: Finding F2 of docs/sverif/report.md, statements D5.1 to D5.13. Ignored tes
 CRITERIA:
 1. Given the lists of Fix R2-3, when test d5_binding_names_listed_in_report runs, then no entry remains.
 2. Given each binding, when its replay runs, then it still passes.
+
+STATUS OF THE FINDINGS (QINFO-SVERIF-FIX-OPEN-FINDINGS)
+- SVERIF-FIX-R4-1 criterion 2 (D6.3): repaired. Test `cargo test --test sverif d6_3_functions_without_an_f32_statement_are_reported` reports 0 of 66; it failed before (62 of 66).
+- SVERIF-FIX-R4-1 criterion 1 (D6.2): open. 27 functions lack a located citation; a locator needs the source page read, and this run is offline.
+- SVERIF-FIX-R4-1 criterion 3 (D6.6): open. 6 spec summaries differ (stinespring, choi_superop, gell_mann, haar, eigen, entropy); needs a reviewed doc text per spec.
+- SVERIF-FIX-R4-2: open. Reasons for the wide tolerances need a reading of each test; the mutants reports need cargo-mutants, which is not run here.
+- SVERIF-FIX-R4-3: open. The named probes for the lists of Fix R2-3 are not written in this run.

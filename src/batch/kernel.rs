@@ -29,6 +29,8 @@ pub(crate) const CHUNK: usize = 64;
 /// Kind: definition.
 /// Note: Names the kernel that the batch functions use; no formula.
 /// Complete.
+///
+/// The name does not depend on the float type: the same kernel serves `f32` and `f64`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

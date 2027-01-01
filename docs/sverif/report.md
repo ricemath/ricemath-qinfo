@@ -283,3 +283,9 @@ Command: `cargo test --offline --test sverif`: 45 passed, 0 failed, 0 ignored. N
 No check shows the code to be wrong. Open items are missing documentation, reasons and reports.
 
 SVERIF: B 2026-12-09 28203723
+
+## Fix R4-1 (QINFO-SVERIF-FIX-OPEN-FINDINGS): D6.3 closed, D6.2 and D6.6 stay open
+
+- D6.3 (repaired): every public function doc now has an f32 sentence. Test `d6_3_functions_without_an_f32_statement_are_reported` records: 0 of 66 public functions have no f32 statement.
+- D6.2 (open): 27 of 66 public functions have no citation with a locator. The docs say "locator missing, not read": a locator may be written only after the source page was read, and this run is offline, so none is written.
+- D6.6 (open): the words of 6 spec summaries that no doc holds are listed by `d6_6_spec_summary_is_compared_with_the_docs`; closing them needs a reviewed doc text per spec.
