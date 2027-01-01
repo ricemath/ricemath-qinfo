@@ -74,16 +74,15 @@ use crate::types::MAX_DIM;
 /// about the method on English Wikipedia: [Shannon
 /// entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Shannon entropy takes a probability vector and returns its entropy in bits.
+///
 /// # References
 ///
 /// Method: `docs/methods/entropy.md#shannon_entropy`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
-/// Shannon entropy takes a probability vector and returns its entropy in bits.
-///
 pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
     if p.is_empty() || p.iter().any(|x| !x.is_finite() || *x < T::ZERO) {
         return Err(invalid("p", "must be nonempty, finite and nonnegative"));
@@ -268,14 +267,14 @@ pub fn renyi_entropy<T: Float>(
 /// method on English Wikipedia: [quantum relative
 /// entropy](https://en.wikipedia.org/wiki/Quantum_relative_entropy).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/entropy.md#relative_entropy`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn relative_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -367,14 +366,14 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// the related symmetric number. Read more about the method on English Wikipedia: [conditional
 /// quantum entropy](https://en.wikipedia.org/wiki/Conditional_quantum_entropy).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/entropy.md#conditional_entropy`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn conditional_entropy<T: Float>(
     da: usize,
     db: usize,
@@ -410,14 +409,14 @@ pub fn conditional_entropy<T: Float>(
 /// more about the method on English Wikipedia: [quantum mutual
 /// information](https://en.wikipedia.org/wiki/Quantum_mutual_information).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/entropy.md#mutual_information`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn mutual_information<T: Float>(
     da: usize,
     db: usize,

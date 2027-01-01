@@ -35,13 +35,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::real`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexnew`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -62,13 +62,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::new`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexreal`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
@@ -89,13 +89,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::one`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexzero`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn zero() -> Self {
         Self::real(T::ZERO)
@@ -116,13 +116,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::zero`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexone`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn one() -> Self {
         Self::real(T::ONE)
@@ -143,13 +143,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::norm_sqr`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexconj`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -173,13 +173,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::abs`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexnorm_sqr`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
@@ -200,13 +200,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::norm_sqr`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexabs`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
@@ -227,13 +227,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::new`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexscale`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -257,13 +257,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::abs`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexis_finite`.
     /// Kind: definition.
     /// Complete.
-    ///
-    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()

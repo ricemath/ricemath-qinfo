@@ -123,14 +123,14 @@ fn pt_b_values<T: Float>(
 /// do both steps for you. Read more about the method on English Wikipedia: [partial
 /// transpose](https://en.wikipedia.org/wiki/Peres%E2%80%93Horodecki_criterion).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#partial_transpose`.
 /// Kind: definition.
 /// Peres (1996): see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn partial_transpose<T: Float>(
     da: usize,
     db: usize,
@@ -194,14 +194,14 @@ pub fn partial_transpose<T: Float>(
 /// [`concurrence`](crate::concurrence::concurrence). Read more about the method on English Wikipedia:
 /// [negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#negativity`.
 /// Kind: published.
 /// Vidal and Werner (2002): formula, locator missing, not read.
 /// Gap: Vidal and Werner (2002) not read (read none).
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn negativity<T: Float>(
     da: usize,
     db: usize,
@@ -258,14 +258,14 @@ pub fn negativity<T: Float>(
 /// on English Wikipedia: [logarithmic
 /// negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#log_negativity`.
 /// Kind: published.
 /// Vidal and Werner (2002): formula, locator missing, not read.
 /// Gap: Vidal and Werner (2002) not read (read none).
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn log_negativity<T: Float>(
     da: usize,
     db: usize,
@@ -325,14 +325,14 @@ fn realign_dims(da: usize, db: usize) -> Result<usize, Error> {
 /// method on English Wikipedia: [realignment
 /// criterion](https://en.wikipedia.org/wiki/Quantum_entanglement).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#realign`.
 /// Kind: definition.
 /// Watrous: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn realign<T: Float>(
     da: usize,
     db: usize,
@@ -388,14 +388,14 @@ pub fn realign<T: Float>(
 /// Wikipedia: [computable cross norm or
 /// realignment](https://en.wikipedia.org/wiki/Quantum_entanglement).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#ccnr_norm`.
 /// Kind: definition.
 /// Watrous: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn ccnr_norm<T: Float>(
     da: usize,
     db: usize,

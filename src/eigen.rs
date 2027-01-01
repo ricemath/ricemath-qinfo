@@ -76,16 +76,15 @@ const MAX_SWEEPS: usize = 64;
 /// [`hermitian_eigen`]. Read more about the method on English Wikipedia:
 /// [Jacobi eigenvalue method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Eigenvalues and eigenvectors use the cyclic complex Jacobi method for a Hermitian matrix.
+///
 /// # References
 ///
 /// Method: `docs/methods/eigen.md#hermitian_eigenvalues`.
 /// Kind: algorithm.
 /// Golub and Van Loan: algorithm, locator missing, not read.
 /// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
-/// Eigenvalues and eigenvectors use the cyclic complex Jacobi method for a Hermitian matrix.
-///
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -148,14 +147,14 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// English Wikipedia: [Jacobi eigenvalue
 /// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/eigen.md#hermitian_eigen`.
 /// Kind: algorithm.
 /// Golub and Van Loan: algorithm, locator missing, not read.
 /// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn hermitian_eigen<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -219,14 +218,14 @@ pub fn hermitian_eigen<T: Float>(
 /// on English Wikipedia: [matrix square
 /// root](https://en.wikipedia.org/wiki/Square_root_of_a_matrix).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/eigen.md#psd_sqrt`.
 /// Kind: algorithm.
 /// Golub and Van Loan: algorithm, locator missing, not read.
 /// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn psd_sqrt<T: Float>(
     d: usize,
     a: &[Complex<T>],

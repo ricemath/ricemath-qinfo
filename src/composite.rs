@@ -93,14 +93,14 @@ fn check_db(da: usize, db: usize) -> Result<(), Error> {
 /// method on English Wikipedia: [Kronecker
 /// product](https://en.wikipedia.org/wiki/Kronecker_product).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/composite.md#kron`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn kron<T: Float>(
     da: usize,
     a: &[Complex<T>],
@@ -180,14 +180,14 @@ pub fn kron<T: Float>(
 /// [`von_neumann_entropy`](crate::entropy::von_neumann_entropy) of it measures the link. Read more about the
 /// method on English Wikipedia: [partial trace](https://en.wikipedia.org/wiki/Partial_trace).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/composite.md#partial_trace`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn partial_trace<T: Float>(
     da: usize,
     db: usize,
@@ -298,14 +298,14 @@ fn merge_index(dims: &[usize], keep: &[bool], mut kept: usize, mut traced: usize
 /// order. Read more about the method on English Wikipedia: [partial
 /// trace](https://en.wikipedia.org/wiki/Partial_trace).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/composite.md#partial_trace_multi`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn partial_trace_multi<T: Float>(
     dims: &[usize],
     keep: &[bool],
@@ -372,14 +372,14 @@ pub fn partial_trace_multi<T: Float>(
 /// [`partial_trace_multi`] keeps parts in their old order. Read more
 /// about the method on English Wikipedia: [Permutation](https://en.wikipedia.org/wiki/Permutation).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/composite.md#permute_subsystems`.
 /// Kind: definition.
 /// Nielsen and Chuang: see-also, locator missing, not read.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn permute_subsystems<T: Float>(
     dims: &[usize],
     perm: &[usize],

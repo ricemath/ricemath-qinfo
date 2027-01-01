@@ -74,15 +74,14 @@ use crate::types::MAX_DIM;
 /// [Choi-Jamiolkowski
 /// isomorphism](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Exact Choi and superoperator reshuffling preserves entries; trace-preservation and unitality defects are available separately.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#superoperator_from_choi`.
 /// Kind: derived.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
-/// Exact Choi and superoperator reshuffling preserves entries; trace-preservation and unitality defects are available separately.
-///
 pub fn superoperator_from_choi<T: Float>(
     d: usize,
     choi: &[Complex<T>],
@@ -174,13 +173,13 @@ fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<
 /// [`unital_defect`] checks the other property. Read more about the method on
 /// English Wikipedia: [trace preserving](https://en.wikipedia.org/wiki/Quantum_operation).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#trace_preserving_defect`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn trace_preserving_defect<T: Float>(d: usize, choi: &[Complex<T>]) -> Result<T, Error> {
     choi_defect(d, choi, false)
 }
@@ -519,13 +518,13 @@ fn one_column<T: Float>(
 /// about the method on English Wikipedia: [Choi
 /// matrix](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#choi_from_kraus`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn choi_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -574,13 +573,13 @@ pub fn choi_from_kraus<T: Float>(
 /// matrix. Read more about the method on English Wikipedia:
 /// [superoperator](https://en.wikipedia.org/wiki/Quantum_operation).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#superoperator_from_kraus`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn superoperator_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -627,13 +626,13 @@ pub fn superoperator_from_kraus<T: Float>(
 /// English Wikipedia: [Pauli transfer
 /// matrix](https://en.wikipedia.org/wiki/Quantum_process_tomography).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#ptm_from_kraus`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn ptm_from_kraus<T: Float>(
     n_qubits: usize,
     kraus: &[Complex<T>],
@@ -698,13 +697,13 @@ pub fn ptm_from_kraus<T: Float>(
 /// more about the method on English Wikipedia: [Choi
 /// matrix](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#kraus_from_choi`.
 /// Kind: derived.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn kraus_from_choi<T: Float>(
     d: usize,
     choi: &[Complex<T>],
@@ -755,15 +754,14 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 /// more about the method on English Wikipedia: [Stinespring
 /// dilation](https://en.wikipedia.org/wiki/Stinespring_dilation_theorem).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// System-major Stinespring dilation packs Kraus blocks; the inverse extraction recovers the Kraus operators, and the complementary channel gives the environment output.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#stinespring_from_kraus`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
-/// System-major Stinespring dilation packs Kraus blocks; the inverse extraction recovers the Kraus operators, and the complementary channel gives the environment output.
-///
 pub fn stinespring_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],
@@ -799,13 +797,13 @@ pub fn stinespring_from_kraus<T: Float>(
 /// [`apply_kraus`](crate::channel::apply_kraus). Read more about the method on English Wikipedia:
 /// [Stinespring dilation theorem](https://en.wikipedia.org/wiki/Stinespring_dilation_theorem).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#kraus_from_stinespring`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn kraus_from_stinespring<T: Float>(
     d: usize,
     n: usize,
@@ -847,13 +845,13 @@ pub fn kraus_from_stinespring<T: Float>(
 /// more about the method on English Wikipedia: [complementary
 /// channel](https://en.wikipedia.org/wiki/Quantum_channel).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#complementary_channel`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn complementary_channel<T: Float>(
     d: usize,
     kraus: &[Complex<T>],

@@ -100,12 +100,12 @@ fn check_len(
 /// - [`bloch_vector`]: the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: the same as `bloch_vector`.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn bloch_vector_batch<T: Float>(
     rho: &[Complex<T>],
     out: &mut [T],
@@ -154,12 +154,12 @@ pub fn bloch_vector_batch<T: Float>(
 /// - [`concurrence_pure`]: the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: the same as `concurrence_pure`.
 /// Gap: same as `concurrence_pure`, which has no named source that was read and no derivation yet.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn concurrence_pure_batch<T: Float>(
     psi: &[Complex<T>],
     out: &mut [T],

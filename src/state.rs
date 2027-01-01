@@ -45,13 +45,13 @@ use crate::matrix::{get, herm_at, set};
 /// random ket. Read more about the method on English Wikipedia: [density
 /// matrix](https://en.wikipedia.org/wiki/Density_matrix).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/state.md#density_from_ket`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn density_from_ket<T: Float>(
     d: usize,
     ket: &[Complex<T>],
@@ -107,13 +107,13 @@ pub fn density_from_ket<T: Float>(
 /// the method on English Wikipedia:
 /// [purity](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/state.md#purity`.
 /// Kind: definition.
 /// Complete.
-///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn purity<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_hermitian("rho", d, rho)?;
