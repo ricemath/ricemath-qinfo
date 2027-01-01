@@ -402,7 +402,13 @@ SEXP rq_call(SEXP name, SEXP ints, SEXP reals) {
   return res;
 }
 
+/* The fixed version function returns text rather than numerical replay values. */
+SEXP rq_version(void) {
+  return Rf_mkString(rm_qinfo_version());
+}
+
 static const R_CallMethodDef call_table[] = {
+    {"rq_version", (DL_FUNC)&rq_version, 0},
     {"rq_call", (DL_FUNC)&rq_call, 3},
     {NULL, NULL, 0},
 };

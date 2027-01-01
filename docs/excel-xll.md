@@ -4,7 +4,10 @@
 
 ricemath-qinfo is a library of ready-made calculations about quantum information. Quantum information is the science of storing and moving data in very small physical systems, such as a single atom or a particle of light. A person who builds or tests such a system needs numbers that say what state it is in, how much noise hurts it, and how strongly its parts are linked. This library gives those numbers. Students, researchers and engineers use it, and so do programmers who write tools for them. For example, you can give the library the description of two atoms and ask how strongly they are linked. The library gives you one number between 0 and 1. The library does not make random numbers and does not use a network. You give it plain lists of numbers, and it gives you plain numbers back.
 
-For all 54 function descriptions, calls, limits and examples, use the [main Excel guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#functions). This page gives the native Windows install steps and spill layout.
+For the 54 numerical function descriptions, calls, limits and examples, use the [main Excel guide](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#functions). This page gives the native Windows install steps and spill layout.
+
+`=QINFO.VERSION()` returns the version of the linked C library as cell text.
+It takes no arguments and cannot fail.
 
 ## Install
 
@@ -59,8 +62,8 @@ QINFO.SHANNON_ENTROPY(invalid) = #NUM!
 
 ## Functions
 
-The table lists all 54 registered UDFs, with arguments in worksheet order and the
-underlying f64 C function. The XLL supplies output and scratch buffers; do not
+The table lists all 55 registered UDFs, with arguments in worksheet order and the
+underlying C function. The XLL supplies output and scratch buffers; do not
 pass C pointer lengths, output pointers or error-detail pointers in Excel.
 All arguments are dimensionless: dimensions and counts are integers, channel
 parameters are probabilities, `alpha` is the Rényi order, and `normals` contains
@@ -71,6 +74,7 @@ units described in the [C library guide](https://github.com/ricemath/ricemath-qi
 
 | Excel name | Arguments (dimensionless) | C function |
 |---|---|---|
+| [QINFO.VERSION](https://github.com/ricemath/ricemath-qinfo/blob/main/excel-xll/README.md) | none (returns text) | `rm_qinfo_version` |
 | [QINFO.BLOCH_VECTOR](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#bloch_vector) | `rho` | `rm_qinfo_bloch_vector` |
 | [QINFO.DENSITY_FROM_BLOCH](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#density_from_bloch) | `r` | `rm_qinfo_density_from_bloch` |
 | [QINFO.PAULI_EXPECTATION](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#pauli_expectation) | `paulis, rho` | `rm_qinfo_pauli_expectation` |
