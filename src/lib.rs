@@ -107,6 +107,15 @@ pub use ppt::{log_negativity, negativity, partial_transpose};
 pub use represent::{choi_from_kraus, kraus_from_choi, ptm_from_kraus, superoperator_from_kraus};
 pub use state::{density_from_ket, purity};
 
+// Generated exact-input forms retain the same module and crate-root paths.
+pub use bloch::density_from_gell_mann_ratio;
+pub use channel::{
+    depolarize_ratio, generalized_amplitude_damping_kraus_ratio, pauli_channel_kraus_ratio,
+    qubit_channel_kraus_ratio,
+};
+pub use entropy::{renyi_entropy_ratio, shannon_entropy_ratio};
+pub use haar::{haar_state_ratio, haar_unitary_ratio};
+
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

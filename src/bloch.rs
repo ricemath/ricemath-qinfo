@@ -404,3 +404,8 @@ fn check_gell_mann_dim(d: usize) -> Result<(), Error> {
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/bloch.rs"]
+mod forms;
+pub use forms::*;

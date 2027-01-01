@@ -48,6 +48,9 @@ def public_functions(root: Path) -> dict[str, Path]:
     """Return the public function names of src/ (`Type::name` inside an inherent impl)."""
     found = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the citations of their plain functions.
+        if path.is_relative_to(root / "src/generated"):
+            continue
         text = read_text(path).split("#[cfg(test)]")[0]
         owner = None
         for line in text.splitlines():

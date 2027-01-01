@@ -143,21 +143,31 @@ fn given_changelog_when_read_then_it_has_the_section_0_2_0_with_breaking_changes
 }
 
 #[test]
-fn given_changelog_when_read_then_only_assistant_additions_are_unreleased() {
+fn given_changelog_when_read_then_task_additions_are_unreleased() {
     let text = read("CHANGELOG.md");
     let (_, after_unreleased) = text.split_once("\n## Unreleased\n").unwrap_or_default();
     let (unreleased, rest) = after_unreleased.split_once("\n## ").unwrap_or_default();
-    // The assistant task adds a new note after the 0.2.0 notes were moved into the frame.
-    // Keep the older notes in that release and require exactly the new task's part here.
+    // Task parts add unreleased notes; older notes must stay in the release below.
     let assistant = read("CHANGELOG.d/70-assistant-descriptions.md");
     assert!(
         !assistant.trim().is_empty(),
         "assistant changelog part is missing"
     );
+    let mut parts: Vec<_> = fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/CHANGELOG.d"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "md"))
+        .filter(|path| path.file_name().is_some_and(|name| name != "_frame.md"))
+        .collect();
+    parts.sort();
+    let additions = parts
+        .iter()
+        .map(|path| fs::read_to_string(path).unwrap())
+        .collect::<String>();
     assert_eq!(
         unreleased.trim(),
-        assistant.trim(),
-        "Unreleased must contain exactly the assistant additions"
+        additions.trim(),
+        "Unreleased must contain exactly the current task parts"
     );
     let (release, _) = rest.split_once("\n## ").unwrap_or_default();
     assert!(release.starts_with("0.2.0\n"));
