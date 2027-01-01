@@ -41,6 +41,7 @@ HELPER = re.compile(
     r"|settings_(align|size|apply_env\w*)|(scratch|work)_len\w*|last_error\w*)$"
 )
 ENDINGS = {
+    "_i64": ("i64", "ratio"),
     "_u": ("u", "uncertain", "uncertainty", "withuncertainty", "measured"),
     "_propagate": ("propagate", "propagated", "p"),
     "_f32": ("f32", "float32", "single", "f"),
@@ -125,7 +126,7 @@ def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, st
                    and bool(spellings(base) & there) for suffix in ("_ratio", "_i64"))
 
     return {(x, n) for x, there in have.items() for n in all_names
-            if not spellings(n) & there and not deferred(n, there)}
+            if not spellings(n) & there and not (x != "wasm" and deferred(n, there))}
 
 
 def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:
@@ -168,6 +169,8 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
         out.append("self-test: only forms with a present plain function may be deferred")
     if absent(probe, {"probe": set()}) != {("probe", n) for n in probe}:
         out.append("self-test: an absent plain function and all its forms must be reported")
+    if absent(probe, {"wasm": {"plain"}}) != {("wasm", n) for n in probe[1:]}:
+        out.append("self-test: wasm forms must no longer be deferred")
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
         if name is None:

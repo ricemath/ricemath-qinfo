@@ -30,15 +30,17 @@ def generate() -> dict[Path, str]:
     methods = []
     for member, name, kinds, _ in bindings:
         row = index[name]
-        signature = re.search(rf"^  {member}\(([^\n]*)\): ([^;]+);", declarations, re.M)
+        signature = re.search(rf"^  {member}\(([^\n]*)\): ([^;]+);", declarations, re.MULTILINE)
         if signature is None:
-            raise SystemExit(f"missing declaration: {member}")
+            message = f"missing declaration: {member}"
+            raise SystemExit(message)
         params = signature[1].split(", ")
         for column, suffix in (("f32", "F32"), ("ratio", "Ratio")):
             if row[column] == "-":
                 continue
             if column == "ratio" and row[column] == "exact":
-                raise SystemExit(f"exact formula needs an exact binding: {name}")
+                message = f"exact formula needs an exact binding: {name}"
+                raise SystemExit(message)
             metadata.append(f'  ["{member}", "{suffix}", "{kinds}"],')
             converted = [
                 re.sub(r": (number|Matrix)$", ": RatioInput" if kind == "f" else ": RatioList", p)
@@ -69,7 +71,8 @@ def main() -> None:
     for path, text in generate().items():
         if args.check:
             if path.read_text() != text:
-                raise SystemExit(f"stale number forms: {path.relative_to(ROOT)}")
+                message = f"stale number forms: {path.relative_to(ROOT)}"
+                raise SystemExit(message)
         else:
             path.write_text(text)
     print("wasm number forms: good")

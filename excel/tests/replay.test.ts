@@ -119,6 +119,10 @@ await test("Given invalid integers and enums, when called, then Excel reports NU
 
 function requireBindings(members: string[], bindings: Record<string, Binding>): void {
   for (const member of members.filter((name: string): boolean => name !== "call")) {
+    // Excel ranges hold numbers, so bigint ratio inputs and explicit f32 forms have no custom function.
+    const base = member.replace(/(?:F32|Ratio)$/, "");
+    const baseName = base.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+    if (base !== member && members.includes(base) && Object.hasOwn(bindings, baseName)) continue;
     const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
     assert.ok(Object.hasOwn(bindings, name), `missing custom function ${member}`);
   }
@@ -127,4 +131,9 @@ await test("Given an unbound wrapper member, when coverage is checked, then its 
   assert.throws((): void => {
     requireBindings(["call", "traceDistance"], {});
   }, /missing custom function traceDistance/);
+});
+
+await test("Given number forms, when coverage is checked, then only a bound base excuses them", (): void => {
+  requireBindings(["traceDistance", "traceDistanceF32", "traceDistanceRatio"], { trace_distance: (): number => 0 });
+  assert.throws((): void => requireBindings(["unknownF32"], {}), /missing custom function unknownF32/);
 });

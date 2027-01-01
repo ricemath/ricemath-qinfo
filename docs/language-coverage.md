@@ -8,4 +8,5 @@ it can have. A function that is not written yet is not in this table: it is in a
 | --- | --- | --- |
 
 The C `_ratio` and `_i64` forms are checked with their plain function. The number forms of each
-other language come with their own task; this exception applies only when its plain function exists.
+other language except JavaScript come with their own task; this exception applies only when its plain function exists.
+JavaScript checks every form now; integer inputs use the same `Ratio` ending as ratio inputs.
