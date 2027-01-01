@@ -68,8 +68,10 @@ def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple, rati
         return (single if use_single else plain)(*bound.args, **bound.kwargs)
 
     invoke.__dict__["__signature__"] = signature
-    invoke.__annotations__.update(
-        {p.name: p.annotation for p in parameters} | {"return": signature.return_annotation},
+    invoke.__annotations__ = (
+        invoke.__annotations__
+        | {p.name: p.annotation for p in parameters}
+        | {"return": signature.return_annotation}
     )
     invoke.__dict__["_number_backend"] = plain
     invoke.__dict__["_number_backend_name"] = "pyo3" if inspect.isbuiltin(plain) else "ctypes"
