@@ -134,6 +134,11 @@ await test("Given an unbound wrapper member, when coverage is checked, then its 
 });
 
 await test("Given number forms, when coverage is checked, then only a bound base excuses them", (): void => {
-  requireBindings(["traceDistance", "traceDistanceF32", "traceDistanceRatio"], { trace_distance: (): number => 0 });
-  assert.throws((): void => requireBindings(["unknownF32"], {}), /missing custom function unknownF32/);
+  requireBindings(["traceDistance", "traceDistanceF32", "traceDistanceRatio"], {
+    trace_distance: (): number => 0,
+  });
+  assert.throws(
+    (): void => requireBindings(["unknownF32"], {}),
+    /missing custom function unknownF32/,
+  );
 });
