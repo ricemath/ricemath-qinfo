@@ -31,6 +31,13 @@ public final class CoverageTest {
         while (m.find()) {
             count++;
             String sym = m.group(1);
+            // The number forms of this language come with their own task.
+            String base = sym.replaceFirst("_(ratio|i64)$", "");
+            if (!base.equals(sym) && header.contains(" " + base + "(")
+                    && java.util.Arrays.stream(Qinfo.class.getMethods()).anyMatch(
+                        method -> method.getName().equals(camel(base.substring("rm_qinfo_".length()))))) {
+                continue;
+            }
             boolean single = sym.endsWith("_f32");
             String name = camel((single ? sym.substring(0, sym.length() - 4) : sym).substring("rm_qinfo_".length()));
             boolean found = false;
