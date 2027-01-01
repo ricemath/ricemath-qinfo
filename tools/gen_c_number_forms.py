@@ -58,6 +58,18 @@ def function(name: str, args: list[list[str]], result: str, form: str) -> tuple[
     params.append("detail: *mut RmQinfoErrorDetail")
     cparams.append("rm_qinfo_error_detail *detail")
     quoted = ", ".join(f'"{n}"' for n in names)
+    core_args = []
+    views = []
+    for kind, arg, *length in args:
+        if length:
+            view_fn = "view_mut" if kind == "cout" else "view"
+            views.append(f"let {arg} = unsafe {{ {view_fn}({arg}, {length[0]}) }};")
+        if kind == "channel":
+            views.append(f'let {arg} = channel_of({arg}).ok_or_else(|| c_fault('
+                         f'RM_QINFO_INVALID_INPUT, names, "{arg}", "the code is not 0 to 5"))?;')
+        core_args.append(arg)
+    core_module = "entropy" if name == "renyi_entropy" else "channel"
+    sink = "let _: () = value;" if result == "unit" else f"unsafe {{ put({'count' if result == 'count' else 'result'}, value) }};"
     code = f'''/// The `{form}` input form of `rm_qinfo_{name}`; rounded results use double precision.
 ///
 /// # Safety
@@ -66,22 +78,17 @@ def function(name: str, args: list[list[str]], result: str, form: str) -> tuple[
 pub unsafe extern "C" fn rm_qinfo_{name}_{form}({", ".join(params)}) -> i32 {{
     let names: &[&str] = &[{quoted}];
     let r = precheck(names, &[{", ".join(bufs)}]).and_then(|()| {{
-        {" ".join(convert)}
         // SAFETY: precheck validated buffers; the caller supplies valid aligned memory.
-        let code = unsafe {{ super::rm_qinfo_{name}({", ".join(call)}, detail) }};
-        if code == 0 {{ Ok(()) }} else {{
-            // The plain function already wrote the complete error detail.
-            Err(Fault {{ code, field: "", reason: "the plain function rejected the input" }})
-        }}
+        {" ".join(views)}
+        {" ".join(convert)}
+        run(names, || ricemath_qinfo::{core_module}::{name}({", ".join(core_args)})).map(|value| {{
+            // SAFETY: precheck validated the output; the caller supplies writable memory.
+            {sink}
+        }})
     }});
     finish(r, detail)
 }}
 '''
-    # Delegate only after conversion succeeds: retain the plain function's full detail.
-    code = code.replace(
-        f'let code = unsafe {{ super::rm_qinfo_{name}({", ".join(call)}, detail) }};',
-        f'let code = unsafe {{ super::rm_qinfo_{name}({", ".join(call)}, core::ptr::null_mut()) }};',
-    )
     return code, f'int32_t rm_qinfo_{name}_{form}({", ".join(cparams)});'
 
 
@@ -108,8 +115,8 @@ impl Input for i64 {
 impl Input for RmRatio {
     fn value(self) -> Option<f64> {
         let fraction = Fraction::new(i128::from(self.num), i128::from(self.den))?;
-        if fraction.denominator() == 1 {
-            i64::try_from(fraction.numerator()).ok()?.to_f64()
+        if fraction.denom() == 1 {
+            i64::try_from(fraction.numer()).ok()?.to_f64()
         } else {
             fraction.to_f64()
         }

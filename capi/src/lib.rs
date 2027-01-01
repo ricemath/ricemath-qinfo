@@ -4,6 +4,9 @@
 //! Returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+mod number_forms;
+pub use number_forms::*;
+
 use core::ffi::c_char;
 
 use ricemath_qinfo::{Complex, Error, Pauli, QubitChannel, Subsystem};
