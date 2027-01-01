@@ -1,6 +1,10 @@
 # R functions of the package. Each one flattens its R arguments, calls the C library through
 # one .Call entry (rq_call) and turns the status into an R value or an R error.
 
+#' Version of the linked C library
+#' @export
+qinfo_version <- function() .Call(rq_version)
+
 # A complex matrix or vector as re, im pairs in row-major order.
 .flat <- function(m) {
   v <- as.vector(t(m))
