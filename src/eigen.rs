@@ -30,8 +30,6 @@ use crate::types::MAX_DIM;
 /// The largest number of Jacobi sweeps.
 const MAX_SWEEPS: usize = 64;
 
-/// Eigenvalues and eigenvectors use the cyclic complex Jacobi method for a Hermitian matrix.
-///
 /// The eigenvalues of the Hermitian `d x d` matrix `a`, ascending, in `values[..d]`.
 ///
 /// `a` is row-major with `d * d` entries; the method reads its lower triangle and the real
@@ -86,6 +84,8 @@ const MAX_SWEEPS: usize = 64;
 /// Gap: Golub and Van Loan not read (read none); the Jacobi method is not derived.
 ///
 /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Eigenvalues and eigenvectors use the cyclic complex Jacobi method for a Hermitian matrix.
+///
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],

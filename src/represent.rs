@@ -80,9 +80,9 @@ use crate::types::MAX_DIM;
 /// Kind: derived.
 /// Complete.
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 /// Exact Choi and superoperator reshuffling preserves entries; trace-preservation and unitality defects are available separately.
 ///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn superoperator_from_choi<T: Float>(
     d: usize,
     choi: &[Complex<T>],
@@ -761,9 +761,9 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 /// Kind: definition.
 /// Complete.
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 /// System-major Stinespring dilation packs Kraus blocks; the inverse extraction recovers the Kraus operators, and the complementary channel gives the environment output.
 ///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn stinespring_from_kraus<T: Float>(
     d: usize,
     kraus: &[Complex<T>],

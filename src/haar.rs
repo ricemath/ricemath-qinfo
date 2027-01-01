@@ -1,6 +1,4 @@
-//// Haar random pure states and unitary matrices use caller-supplied standard normal samples.
-///
-/! Haar random pure states and unitary matrices from caller-supplied standard normal samples.
+//! Haar random pure states and unitary matrices from caller-supplied standard normal samples.
 //!
 //! Status: implemented. Row `HAAR-RANDOM-STATES-AND-UNITARIES` writes this module and its test
 //! file `tests/haar.rs`, and sets `status: implemented` in `spec/haar.yaml`. The crate has no
@@ -81,6 +79,8 @@ use crate::types::MAX_DIM;
 /// Gap: Mezzadri (2007) not read (read none).
 ///
 /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Haar random pure states and unitary matrices use caller-supplied standard normal samples.
+///
 pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> Result<(), Error> {
     check_dim("d", d)?;
     check_normals(normals, 2 * d)?;

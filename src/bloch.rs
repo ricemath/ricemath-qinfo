@@ -307,9 +307,9 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
 /// Nielsen and Chuang: formula, locator missing, not read.
 /// Gap: Nielsen and Chuang not read (read none); the completeness of the Gell-Mann basis is not derived.
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 /// Generalized Bloch vector of a qudit matrix; the inverse expansion reconstructs the matrix from these coordinates.
 ///
-/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn gell_mann_vector<T: Float>(
     d: usize,
     rho: &[Complex<T>],

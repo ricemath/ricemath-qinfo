@@ -1,6 +1,4 @@
-//// Shannon entropy takes a probability vector and returns its entropy in bits.
-///
-/! The Shannon entropy of a probability vector and the von Neumann, Renyi and relative
+//! The Shannon entropy of a probability vector and the von Neumann, Renyi and relative
 //! entropies of states, in bits.
 //!
 //! Status: implemented. Row `ENTROPIES` writes this module and its test file `tests/entropy.rs`,
@@ -84,6 +82,8 @@ use crate::types::MAX_DIM;
 /// Complete.
 ///
 /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Shannon entropy takes a probability vector and returns its entropy in bits.
+///
 pub fn shannon_entropy<T: Float>(p: &[T]) -> Result<T, Error> {
     if p.is_empty() || p.iter().any(|x| !x.is_finite() || *x < T::ZERO) {
         return Err(invalid("p", "must be nonempty, finite and nonnegative"));
