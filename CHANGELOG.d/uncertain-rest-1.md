@@ -1,0 +1,1 @@
+- Document why Rényi entropy has no independent-input uncertainty form: density-matrix entries are correlated; use caller-supplied Monte Carlo propagation.

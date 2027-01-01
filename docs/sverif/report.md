@@ -283,3 +283,40 @@ Command: `cargo test --offline --test sverif`: 45 passed, 0 failed, 0 ignored. N
 No check shows the code to be wrong. Open items are missing documentation, reasons and reports.
 
 SVERIF: B 2026-12-09 28203723
+
+## Fix R4-1 (QINFO-SVERIF-FIX-OPEN-FINDINGS): D6.3 closed, D6.2 and D6.6 stay open
+
+- D6.3 (repaired): every public function doc now has an f32 sentence. Test `d6_3_functions_without_an_f32_statement_are_reported` records: 0 of 66 public functions have no f32 statement.
+- D6.2 (open): 27 of 66 public functions have no citation with a locator. The docs say "locator missing, not read": a locator may be written only after the source page was read, and this run is offline, so none is written.
+- D6.6 (open): the words of 6 spec summaries that no doc holds are listed by `d6_6_spec_summary_is_compared_with_the_docs`; closing them needs a reviewed doc text per spec.
+
+## Open-findings continuation
+
+D6.6 summary check: 21 specs match, 0 specs differ. The six differing summaries
+now have matching mathematical descriptions in their function documentation.
+The regression asserts zero differences instead of only reporting the count.
+D7.3: the three retained bounds now state the rounding operations and use
+32 eps with an explicit scale and, for the large eigenvalue trace, dimension.
+The prior fixed 1e-9 and 1e-14 bounds have been replaced.
+
+Validation of this continuation: the five focused Rust test targets (`sverif`,
+`eigen`, `hs_jensen_shannon`, `mutants_3_concurrence_entropy`, `doc_examples`)
+pass 84 tests in total. The new summary and tolerance-reason assertions failed
+before the corresponding repairs (six differing specs and a missing trace-bound
+reason). The no-default-features run of the four numerical/verification targets
+passes 66 tests, and the doctest run passes all 69 tests.
+
+An unpacked offline package copy, with the two normally excluded audit tests
+explicitly enabled in its temporary manifest, also passes all 84 focused tests.
+Its audit documentation, tools and binding folders are absent, and Python, Node
+and Git are unavailable. This checks the runtime absence handling directly.
+The package's retained release-checklist and validation-report files are kept.
+
+Clippy for the five changed test targets, rustfmt, bibliography regeneration and
+check, C/Python/MATLAB/number-form generator checks, function documentation,
+specification, exact-number, lint-baseline and fixture-manifest checks pass.
+Authored f32/method guidance precedes generated References blocks, so bibliography
+regeneration preserves it. No new lint exception or weakened check was added.
+The full gate is reserved for the factory in this session; GATE GREEN for this
+head remains unverified. The outstanding source-reading, mutation and binding
+requirements are recorded individually in followups.md.

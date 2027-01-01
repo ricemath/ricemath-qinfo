@@ -81,6 +81,8 @@ use crate::types::Pauli;
 /// than one qubit use [`pauli_expectation`]. Read more about the method
 /// on English Wikipedia: [Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/bloch.md#bloch_vector`.
@@ -134,6 +136,8 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>]) -> Result<[T; 3], Error> {
 /// [`apply_kraus`](crate::channel::apply_kraus). For a larger system use
 /// [`density_from_gell_mann`]. Read more about the method on English
 /// Wikipedia: [Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -201,6 +205,8 @@ pub fn density_from_bloch<T: Float>(r: [T; 3], out: &mut [Complex<T>]) -> Result
 /// It is the building block behind [`bloch_vector`] for one qubit. For the
 /// coordinates of larger systems see [`gell_mann_vector`]. Read more about
 /// the method on English Wikipedia: [Pauli matrix](https://en.wikipedia.org/wiki/Pauli_matrices).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -294,6 +300,9 @@ fn z_phase<T: Float>(bit: usize) -> Complex<T> {
 /// table. Read more about the method on English Wikipedia: [Gell-Mann
 /// matrices](https://en.wikipedia.org/wiki/Gell-Mann_matrices).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Generalized Bloch vector of a qudit matrix; the inverse expansion reconstructs the matrix from these coordinates.
+///
 /// # References
 ///
 /// Method: `docs/methods/bloch.md#gell_mann_vector`.
@@ -349,6 +358,8 @@ pub fn gell_mann_vector<T: Float>(
 /// [`density_from_bloch`]. Pass the result to [`purity`](crate::state::purity)
 /// or [`von_neumann_entropy`](crate::entropy::von_neumann_entropy). Read more about the method on English
 /// Wikipedia: [Gell-Mann matrix](https://en.wikipedia.org/wiki/Gell-Mann_matrices).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

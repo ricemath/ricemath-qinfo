@@ -74,6 +74,9 @@ use crate::types::MAX_DIM;
 /// about the method on English Wikipedia: [Shannon
 /// entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Shannon entropy takes a probability vector and returns its entropy in bits.
+///
 /// # References
 ///
 /// Method: `docs/methods/entropy.md#shannon_entropy`.
@@ -264,6 +267,8 @@ pub fn renyi_entropy<T: Float>(
 /// method on English Wikipedia: [quantum relative
 /// entropy](https://en.wikipedia.org/wiki/Quantum_relative_entropy).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/entropy.md#relative_entropy`.
@@ -361,6 +366,8 @@ fn trim<T: Float>(name: &'static str, d: usize, values: &mut [T]) -> Result<T, E
 /// the related symmetric number. Read more about the method on English Wikipedia: [conditional
 /// quantum entropy](https://en.wikipedia.org/wiki/Conditional_quantum_entropy).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/entropy.md#conditional_entropy`.
@@ -401,6 +408,8 @@ pub fn conditional_entropy<T: Float>(
 /// [`conditional_entropy`] and [`negativity`](crate::ppt::negativity). Read
 /// more about the method on English Wikipedia: [quantum mutual
 /// information](https://en.wikipedia.org/wiki/Quantum_mutual_information).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

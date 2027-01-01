@@ -100,6 +100,8 @@ fn check_len(
 /// - [`bloch_vector`]: the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: the same as `bloch_vector`.
@@ -151,6 +153,8 @@ pub fn bloch_vector_batch<T: Float>(
 ///
 /// - [`concurrence_pure`]: the scalar function, which defines each lane.
 /// - [`batch_kernel`]: the name of the kernel in use.
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
