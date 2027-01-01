@@ -54,8 +54,6 @@ use crate::float::Float;
 use crate::matrix::{get, get_real, prefix_mut, set, set_real};
 use crate::types::MAX_DIM;
 
-/// Exact Choi and superoperator reshuffling preserves entries; trace-preservation and unitality defects are available separately.
-///
 /// Convert Choi to a column-stacking superoperator by exact copies, leaving output tails untouched.
 /// # Usage
 /// `S[(j d+i) D+(l d+k)] = J[(k d+i) D+(l d+j)]`, `D=d*d`.
@@ -81,6 +79,8 @@ use crate::types::MAX_DIM;
 /// Method: `docs/methods/represent.md#superoperator_from_choi`.
 /// Kind: derived.
 /// Complete.
+///
+/// Exact Choi and superoperator reshuffling preserves entries; trace-preservation and unitality defects are available separately.
 ///
 /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn superoperator_from_choi<T: Float>(
@@ -655,8 +655,6 @@ pub fn ptm_from_kraus<T: Float>(
     Ok(())
 }
 
-/// System-major Stinespring dilation packs Kraus blocks; the inverse extraction recovers the Kraus operators, and the complementary channel gives the environment output.
-///
 /// Kraus operators from the eigen decomposition of a Choi matrix of dimension `D = d^2`.
 ///
 /// # Usage
@@ -762,6 +760,8 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 /// Method: `docs/methods/represent.md#stinespring_from_kraus`.
 /// Kind: definition.
 /// Complete.
+///
+/// System-major Stinespring dilation packs Kraus blocks; the inverse extraction recovers the Kraus operators, and the complementary channel gives the environment output.
 ///
 /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 pub fn stinespring_from_kraus<T: Float>(
