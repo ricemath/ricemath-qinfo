@@ -7,7 +7,9 @@ set to the built wheel. It is not under python/tests, so the source run does not
 
 import importlib.resources
 import os
+import struct
 import sys
+import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
@@ -61,7 +63,20 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     names = [name for name in names if name not in {e.__name__ for e in q.ERRORS}]
     ensure(names, "the pyo3 module gives no public function")
     for name in names:
-        ensure(getattr(q, name).__self__ is module, f"{name} is not the pyo3 function")
+        adapter = getattr(q, name)
+        backend = getattr(adapter, "__dict__", {}).get("_number_backend", adapter)
+        ensure(getattr(backend, "__self__", None) is module, f"{name} does not use pyo3")
+        if backend is not adapter:
+            ensure(adapter.__dict__["_number_backend_name"] == "pyo3", "wrong backend name")
+    ensure(
+        Path(sysconfig.get_path("platlib")).resolve() in Path(module.__file__).resolve().parents,
+        "compiled module is not in the installed site-packages",
+    )
+    ensure(
+        struct.pack("d", q.shannon_entropy([0.5, 0.5]))
+        == struct.pack("d", module.shannon_entropy([0.5, 0.5])),
+        "plain adapter call differs from the compiled module",
+    )
 
 
 def test_replay_runs_through_the_pyo3_module() -> None:
