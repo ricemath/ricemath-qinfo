@@ -1945,7 +1945,8 @@ An exact-result form returns `fractions.Fraction`; the current shared list has n
 exact-result functions for this package.
 
 Ratio and integer forms exist for the real scalar and real sequence inputs in the
-shared list. Complex matrix inputs have no ratio form: the current native binding
+shared list. `density_from_bloch` has no ratio form because its fixed three-entry array is not
+converted by the shared ratio interface. Complex matrix inputs have no ratio form: the current native binding
 has no exact complex entry representation. Functions with no real input have no
 inferred number form. `bloch_vector_batch`, `concurrence_pure_batch` and `batch_kernel`
 have no Python binding because the package has no batch buffer interface.

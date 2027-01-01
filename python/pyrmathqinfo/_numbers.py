@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 from functools import wraps
+from numbers import Integral
 from typing import SupportsFloat
 
 _Real = float | int | Fraction | SupportsFloat
@@ -29,9 +30,9 @@ def _checked(value: object) -> float:
     except (OverflowError, TypeError, ValueError) as exc:
         msg = "real input cannot be represented as a float"
         raise ValueError(msg) from exc
-    if isinstance(value, int | Fraction) and (
+    if isinstance(value, Integral | Fraction) and (
         not math.isfinite(result)
-        or ((isinstance(value, int) or value.denominator == 1) and int(result) != value)
+        or ((isinstance(value, Integral) or value.denominator == 1) and int(result) != value)
     ):
         msg = "integral input must be exactly representable as a float"
         raise ValueError(msg)

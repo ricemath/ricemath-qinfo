@@ -20,7 +20,7 @@ def generate() -> str:
         BANNER,
         "# Copyright (c) 2026 Kevin J. Rice\n",
         '"""Available forms and the real parameters of each Python binding."""\n',
-        "\nfrom ._numbers import _make\n\n"
+        "\nfrom ._numbers import _make\n\n",
         "# name: (scalar parameters, real sequence parameters, ratio form)\nFORMS = {\n",
     ]
     for row in rows:
