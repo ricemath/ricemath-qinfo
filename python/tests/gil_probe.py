@@ -15,7 +15,7 @@ def enabled() -> bool:
 
 def main() -> None:
     """Read the GIL state, import the package, read it again."""
-    enabled()
+    before = enabled()
     importlib.import_module("pyrmathqinfo")
     sys.stdout.write(f"{before} {enabled()}\n")
 

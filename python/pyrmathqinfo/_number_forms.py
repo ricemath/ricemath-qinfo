@@ -68,5 +68,9 @@ def _install(namespace: dict) -> None:
     for name, (scalars, arrays, ratio) in FORMS.items():
         if scalars or arrays:
             namespace[name] = _make(
-                namespace[name], namespace[name + "_f32"], scalars, arrays, ratio
+                namespace[name],
+                namespace[name + "_f32"],
+                scalars,
+                arrays,
+                ratio,
             )
