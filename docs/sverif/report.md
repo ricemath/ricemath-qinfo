@@ -1,9 +1,8 @@
 # SVERIF-2 report: release 0.1 against docs/sverif/dod.md
 
-Base commit dbecd555. Evidence: `cargo test --offline --test sverif` (10 passed, 0 ignored); tests/sverif/generated/fresh_points.tsv
-(62 fresh rows, route O, mpmath 1.3.0); `grep -rnE 'todo!|unimplemented!|panic!' src/` (no hit);
-`grep -L 'status: implemented' spec/*.yaml` (no hit); `python3 -I tools/lint/check_fn_docs.py` (ok); `grep -rn '/home/\|/Users/' docs src README.md`
-(only the quoted command in dod.md). No library code was changed. The retained SVERIF test and generator were corrected to satisfy formatting and lint rules; the generator candidate inputs are unchanged.
+Independent recheck of the retained findings against docs/sverif/dod.md.
+Current result: **B**, for missing verification evidence. No production code,
+fixture, generator, lint exception or gate check was changed.
 
 ## Current statements (independent recheck, 2027-01-01)
 
@@ -375,3 +374,62 @@ regeneration preserves it. No new lint exception or weakened check was added.
 The full gate is reserved for the factory in this session; GATE GREEN for this
 head remains unverified. The outstanding source-reading, mutation and binding
 requirements are recorded individually in followups.md.
+
+## Recheck 5: evidence after the last fixes
+
+Date: 2027-01-01. Review base: `3754e8a83ac5528cff985e8b50d198315e67e949`.
+The task requests an independent grade; repair descriptions were checked against
+actual test bodies, fresh oracle output and the commands below.
+
+Commands run from the repository root (Cargo commands use `nice -n 10`):
+
+| Command | Observed result |
+|---|---|
+| `cargo test --offline --locked -j 2 --test sverif -- --nocapture` | 48 passed, 0 failed, 0 ignored; 0.54 s test execution |
+| `cargo test --offline --locked -j 2 --test eigen --test state --test composite --test bloch --test channel --test represent --test haar --test hs_jensen_shannon --test mutants_3_concurrence_entropy --test doc_examples` | 85 passed across ten targets; each target under 1 s test execution |
+| `cargo test --offline --locked -j 2 --doc` | 69 passed, 0 failed, 0 ignored |
+| `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --locked -j 2 --no-deps` | exit 0 |
+| `python3 -I -c 'import mpmath,numpy,scipy; print(mpmath.__version__,numpy.__version__,scipy.__version__)'` | 1.3.0, 2.3.5, 1.16.3; isolated import succeeds, fallback unnecessary |
+| `python3 -I tools/sverif/fresh_points.py --out /tmp/qinfo-sverif-recheck-points.tsv` | 105 rows; non-comment lines equal the retained fresh_points.tsv exactly; 93 route X rows |
+| `python3 -I tools/check_fixtures.py` | 5 files match tests/fixtures/MANIFEST |
+| `python3 -I tools/check_specs.py` | 21 specs, 54 functions, 54 implemented, all consistent |
+| `python3 -I tools/bibliography.py --check` | bibliography: ok |
+| `python3 -I tools/lint/check_fn_docs.py` | function documentation sections: ok |
+| `python3 -I tools/parts.py --check` | parts: ok, 6 joined files |
+| `python3 -I tools/lint/check_lints.py` | lint standard v1: ok, 3 baseline exceptions |
+
+Oracle regeneration used the permitted packages only for values and did not call
+Rust or a binding. Installed versions differ from the provenance inventory; their
+versions are recorded above, not represented as the pinned versions. No upstream
+toqito source or external page was read. Its independent comparison remains a
+source-availability limit in F2-fresh; toqito being MIT does not authorize inventing
+its output. None of these limits requires a denied source: permitted independent
+sources could supply evidence in a later authorized run. Denied/nonfree sources
+remain excluded even if they could otherwise close a citation.
+
+The fresh-data inventory contains 25 function names. In particular, it has no
+fresh density_from_ket, partial_transpose, Bloch/Pauli, kraus_from_choi or later-spec
+extra-function rows. Module fixture/property tests were run as additional evidence;
+they do not turn those missing fresh points into completed D2 statements.
+
+Source inspection confirms that `d6_2` accepts a References/source word plus the
+word locator, including honest unread/missing text. Its 27 missing markers are a
+lower bound on the source-reading work, not 39 authenticated citations. `d6_6`
+checks long summary words only. `d5_named_probes_reduce_entries` searches source
+text/fixture names; `d5_report_holds_replay_counts` reads historical counts. None
+of these tests executes a native binding replay or proves formula equivalence.
+MATLAB's native error test already asserts invalid_input and no_value, so its
+uppercase-name gap is a search limitation; this native test was inspected, not run.
+Perl NoValue and XLL error assertions remain unproved.
+
+The mutation inventory was recomputed from the 13 reports' `src/*.rs` references.
+The missing modules are batch, composite, distance, float, number, state and types.
+This expands the historical five-module list. No mutation run, synthetic kill
+report, or per-function mutation-coverage claim was made in this recheck.
+
+F1/F3 and the closed F2 components have rerun evidence in the tables above.
+All eight open F2 subfindings have grade B. The report therefore remains B.
+D7.7 and acceptance criterion 3 await the factory's full gate; historical successes
+are retained only as history. The session explicitly forbids running that command.
+
+SVERIF: B 2027-01-01 3754e8a83ac5528cff985e8b50d198315e67e949

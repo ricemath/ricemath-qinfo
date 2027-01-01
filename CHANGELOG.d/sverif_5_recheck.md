@@ -1,0 +1,1 @@
+- Recheck independent verification evidence after the last fixes: refresh the statement table, retain grade B for source, fresh-case, branch, property, binding, specification and mutation evidence limits, and reserve the current-head full gate for the factory.
