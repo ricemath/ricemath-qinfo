@@ -23,8 +23,10 @@ impl Input for i64 {
 impl Input for RmRatio {
     fn value(self) -> Option<f64> {
         let fraction = Fraction::new(i128::from(self.num), i128::from(self.den))?;
-        if fraction.denom() == 1 {
-            i64::try_from(fraction.numer()).ok()?.to_f64()
+        let magnitude = fraction.numer().unsigned_abs();
+        let bits = 128 - magnitude.leading_zeros();
+        if fraction.denom() == 1 && bits > 53 + magnitude.trailing_zeros() {
+            None
         } else {
             fraction.to_f64()
         }

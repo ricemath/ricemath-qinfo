@@ -22,7 +22,7 @@ def exports() -> list[tuple[str, list[list[str]], str]]:
 
 def function(name: str, args: list[list[str]], result: str, form: str) -> tuple[str, str]:
     """Render a full export and its C declaration using the existing boundary checks."""
-    params, cparams, names, bufs, convert, call = [], [], [], [], [], []
+    params, cparams, names, bufs, convert = [], [], [], [], []
     for kind, arg, *length in args:
         names.append(arg)
         if kind == "real":
@@ -43,9 +43,6 @@ def function(name: str, args: list[list[str]], result: str, form: str) -> tuple[
             names.append(size)
             params.append(f"{size}: usize")
             cparams.append(f"size_t {size}")
-            call.extend([arg, size])
-        else:
-            call.append(arg)
     if result != "unit":
         arg = "count" if result == "count" else "result"
         ty, cty = ("usize", "size_t") if result == "count" else ("f64", "double")
@@ -53,7 +50,6 @@ def function(name: str, args: list[list[str]], result: str, form: str) -> tuple[
         cparams.append(f"{cty} *{arg}")
         names.append(arg)
         bufs.append(f'("{arg}", {arg}.addr(), 1, esz({arg}), true)')
-        call.append(arg)
     params.append("detail: *mut RmQinfoErrorDetail")
     cparams.append("rm_qinfo_error_detail *detail")
     quoted = ", ".join(f'"{n}"' for n in names)
@@ -122,8 +118,10 @@ impl Input for i64 {
 impl Input for RmRatio {
     fn value(self) -> Option<f64> {
         let fraction = Fraction::new(i128::from(self.num), i128::from(self.den))?;
-        if fraction.denom() == 1 {
-            i64::try_from(fraction.numer()).ok()?.to_f64()
+        let magnitude = fraction.numer().unsigned_abs();
+        let bits = 128 - magnitude.leading_zeros();
+        if fraction.denom() == 1 && bits > 53 + magnitude.trailing_zeros() {
+            None
         } else {
             fraction.to_f64()
         }
