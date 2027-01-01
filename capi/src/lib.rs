@@ -4,6 +4,7 @@
 //! Returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+#[rustfmt::skip]
 mod number_forms;
 pub use number_forms::{
     RmRatio, rm_qinfo_depolarize_i64, rm_qinfo_depolarize_ratio,
