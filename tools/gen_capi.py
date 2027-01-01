@@ -134,7 +134,8 @@ def generate(source: str) -> str:
         "typedef struct rm_qinfo_error_detail { " + " ".join(fields) + " } rm_qinfo_error_detail;",
         "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;",
         *declarations(source),
-        (ROOT / "capi/include/number_forms.inc").read_text().strip(), "#ifdef __cplusplus", "}", "#endif", "#endif", "",
+        (ROOT / "capi/include/number_forms.inc").read_text().strip(),
+        "#ifdef __cplusplus", "}", "#endif", "#endif", "",
     ])
 
 
