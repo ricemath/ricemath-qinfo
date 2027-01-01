@@ -63,7 +63,10 @@ def function(name: str, args: list[list[str]], result: str, form: str) -> tuple[
     for kind, arg, *length in args:
         if length:
             view_fn = "view_mut" if kind == "cout" else "view"
-            views.append(f"let {arg} = unsafe {{ {view_fn}({arg}, {length[0]}) }};")
+            views.append(
+                "// SAFETY: precheck validated this caller-provided buffer.\n"
+                f"let {arg} = unsafe {{ {view_fn}({arg}, {length[0]}) }};"
+            )
         if kind == "channel":
             views.append(
                 f"let {arg} = channel_of({arg}).ok_or_else(|| c_fault("
@@ -83,7 +86,7 @@ pub unsafe extern "C" fn rm_qinfo_{name}_{form}({", ".join(params)}) -> i32 {{
     let names: &[&str] = &[{quoted}];
     let r = precheck(names, &[{", ".join(bufs)}]).and_then(|()| {{
         // SAFETY: precheck validated buffers; the caller supplies valid aligned memory.
-        {" ".join(views)}
+        {chr(10).join(views)}
         {" ".join(convert)}
         run(names, || ricemath_qinfo::{core_module}::{name}({", ".join(core_args)})).map(|value| {{
             // SAFETY: precheck validated the output; the caller supplies writable memory.
@@ -97,7 +100,8 @@ pub unsafe extern "C" fn rm_qinfo_{name}_{form}({", ".join(params)}) -> i32 {{
 
 
 SUPPORT = """//! Scalar integer and ratio forms, with checked conversion before the plain call.
-use super::*;
+use super::{Fault, c_fault, RM_QINFO_INVALID_INPUT, Complex, RmQinfoErrorDetail,
+    precheck, esz, view, view_mut, run, put, finish, channel_of};
 use ricemath_qinfo::{ExactNumber, Fraction};
 
 /// A signed exact input ratio. A zero denominator is invalid.

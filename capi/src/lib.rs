@@ -5,7 +5,13 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod number_forms;
-pub use number_forms::*;
+pub use number_forms::{
+    RmRatio, rm_qinfo_depolarize_i64, rm_qinfo_depolarize_ratio,
+    rm_qinfo_generalized_amplitude_damping_kraus_i64,
+    rm_qinfo_generalized_amplitude_damping_kraus_ratio, rm_qinfo_pauli_channel_kraus_i64,
+    rm_qinfo_pauli_channel_kraus_ratio, rm_qinfo_qubit_channel_kraus_i64,
+    rm_qinfo_qubit_channel_kraus_ratio, rm_qinfo_renyi_entropy_i64, rm_qinfo_renyi_entropy_ratio,
+};
 
 use core::ffi::c_char;
 
