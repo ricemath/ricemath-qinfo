@@ -298,3 +298,25 @@ The regression asserts zero differences instead of only reporting the count.
 D7.3: the three retained bounds now state the rounding operations and use
 32 eps with an explicit scale and, for the large eigenvalue trace, dimension.
 The prior fixed 1e-9 and 1e-14 bounds have been replaced.
+
+Validation of this continuation: the five focused Rust test targets (`sverif`,
+`eigen`, `hs_jensen_shannon`, `mutants_3_concurrence_entropy`, `doc_examples`)
+pass 84 tests in total. The new summary and tolerance-reason assertions failed
+before the corresponding repairs (six differing specs and a missing trace-bound
+reason). The no-default-features run of the four numerical/verification targets
+passes 66 tests, and the doctest run passes all 69 tests.
+
+An unpacked offline package copy, with the two normally excluded audit tests
+explicitly enabled in its temporary manifest, also passes all 84 focused tests.
+Its audit documentation, tools and binding folders are absent, and Python, Node
+and Git are unavailable. This checks the runtime absence handling directly.
+The package's retained release-checklist and validation-report files are kept.
+
+Clippy for the five changed test targets, rustfmt, bibliography regeneration and
+check, C/Python/MATLAB/number-form generator checks, function documentation,
+specification, exact-number, lint-baseline and fixture-manifest checks pass.
+Authored f32/method guidance precedes generated References blocks, so bibliography
+regeneration preserves it. No new lint exception or weakened check was added.
+The full gate is reserved for the factory in this session; GATE GREEN for this
+head remains unverified. The outstanding source-reading, mutation and binding
+requirements are recorded individually in followups.md.
