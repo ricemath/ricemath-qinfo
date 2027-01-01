@@ -42,179 +42,303 @@ fn indexed_forms_are_exported_or_explained() {
     }
 }
 
+// Each invocation contains one C operation on the caller-owned test buffers.
+macro_rules! call {
+    ($value:expr) => {{
+        // SAFETY: test buffers are aligned, valid for their stated lengths, and disjoint.
+        unsafe { $value }
+    }};
+}
+
+fn ratio(num: i64, den: i64) -> RmRatio {
+    RmRatio { num, den }
+}
+
 #[test]
-fn scalar_ratio_examples_and_integer_forms_match_plain_calls() {
+fn pauli_examples() {
     let mut plain = [Complex::zero(); 16];
     let mut exact = plain;
-    let mut count = 0;
-    let quarter = RmRatio { num: 1, den: 4 };
-    let eighth = RmRatio { num: 1, den: 8 };
-    let half = RmRatio { num: 1, den: 2 };
+    let mut a = 0;
+    let mut b = 0;
     let detail = core::ptr::null_mut();
-    // SAFETY: all buffers have the required length, are aligned and disjoint.
-    unsafe {
-        assert_eq!(
-            rm_qinfo_pauli_channel_kraus(
-                0.25,
-                0.125,
-                0.125,
-                plain.as_mut_ptr(),
-                16,
-                &mut count,
-                detail
-            ),
-            0
-        );
-        assert_eq!(
-            rm_qinfo_pauli_channel_kraus_ratio(
-                quarter,
-                eighth,
-                eighth,
-                exact.as_mut_ptr(),
-                16,
-                &mut count,
-                detail
-            ),
-            0
-        );
-        assert_eq!(plain, exact);
-        assert_eq!(
-            rm_qinfo_generalized_amplitude_damping_kraus(
-                0.25,
-                0.5,
-                plain.as_mut_ptr(),
-                16,
-                &mut count,
-                detail
-            ),
-            0
-        );
-        assert_eq!(
-            rm_qinfo_generalized_amplitude_damping_kraus_ratio(
-                quarter,
-                half,
-                exact.as_mut_ptr(),
-                16,
-                &mut count,
-                detail
-            ),
-            0
-        );
-        assert_eq!(plain, exact);
-        assert_eq!(
-            rm_qinfo_qubit_channel_kraus(0, 0.25, plain.as_mut_ptr(), 16, &mut count, detail),
-            0
-        );
-        assert_eq!(
-            rm_qinfo_qubit_channel_kraus_ratio(
-                0,
-                quarter,
-                exact.as_mut_ptr(),
-                16,
-                &mut count,
-                detail
-            ),
-            0
-        );
-        assert_eq!(plain, exact);
-        let rho = [
-            Complex::one(),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::zero(),
-        ];
-        assert_eq!(
-            rm_qinfo_depolarize(2, 0.25, rho.as_ptr(), 4, plain.as_mut_ptr(), 4, detail),
-            0
-        );
-        assert_eq!(
-            rm_qinfo_depolarize_ratio(2, quarter, rho.as_ptr(), 4, exact.as_mut_ptr(), 4, detail),
-            0
-        );
-        assert_eq!(plain, exact);
-        for p in [0, 1] {
-            assert_eq!(
-                rm_qinfo_pauli_channel_kraus_i64(
-                    p,
-                    0,
-                    0,
-                    exact.as_mut_ptr(),
-                    16,
-                    &mut count,
-                    detail
-                ),
-                0
-            );
-            assert_eq!(
-                rm_qinfo_generalized_amplitude_damping_kraus_i64(
-                    p,
-                    p,
-                    exact.as_mut_ptr(),
-                    16,
-                    &mut count,
-                    detail
-                ),
-                0
-            );
-            assert_eq!(
-                rm_qinfo_qubit_channel_kraus_i64(0, p, exact.as_mut_ptr(), 16, &mut count, detail),
-                0
-            );
-            assert_eq!(
-                rm_qinfo_depolarize_i64(2, p, rho.as_ptr(), 4, exact.as_mut_ptr(), 4, detail),
-                0
-            );
-        }
-        let mixed = [
-            Complex::real(0.5),
-            Complex::zero(),
-            Complex::zero(),
-            Complex::real(0.5),
-        ];
-        let mut a = 0.0_f64;
-        let mut b = 0.0_f64;
-        assert_eq!(
-            rm_qinfo_renyi_entropy(
-                2,
-                2.0,
-                mixed.as_ptr(),
-                4,
-                plain.as_mut_ptr(),
-                4,
-                &mut a,
-                detail
-            ),
-            0
-        );
-        assert_eq!(
-            rm_qinfo_renyi_entropy_ratio(
-                2,
-                RmRatio { num: 2, den: 1 },
-                mixed.as_ptr(),
-                4,
-                exact.as_mut_ptr(),
-                4,
-                &mut b,
-                detail
-            ),
-            0
-        );
-        assert_eq!(a.to_bits(), b.to_bits());
-        assert_eq!(
-            rm_qinfo_renyi_entropy_i64(
-                2,
-                2,
-                mixed.as_ptr(),
-                4,
-                exact.as_mut_ptr(),
-                4,
-                &mut b,
-                detail
-            ),
-            0
-        );
-        assert_eq!(a.to_bits(), b.to_bits());
-    }
+    assert_eq!(
+        call!(rm_qinfo_pauli_channel_kraus(
+            0.25,
+            0.125,
+            0.125,
+            plain.as_mut_ptr(),
+            16,
+            &raw mut a,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_pauli_channel_kraus_ratio(
+            ratio(1, 4),
+            ratio(1, 8),
+            ratio(1, 8),
+            exact.as_mut_ptr(),
+            16,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!((plain, a), (exact, b));
+    assert_eq!(
+        call!(rm_qinfo_pauli_channel_kraus(
+            1.0,
+            0.0,
+            0.0,
+            plain.as_mut_ptr(),
+            16,
+            &raw mut a,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_pauli_channel_kraus_i64(
+            1,
+            0,
+            0,
+            exact.as_mut_ptr(),
+            16,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!((plain, a), (exact, b));
+}
+
+#[test]
+fn damping_examples() {
+    let mut plain = [Complex::zero(); 16];
+    let mut exact = plain;
+    let mut a = 0;
+    let mut b = 0;
+    let detail = core::ptr::null_mut();
+    assert_eq!(
+        call!(rm_qinfo_generalized_amplitude_damping_kraus(
+            0.25,
+            0.5,
+            plain.as_mut_ptr(),
+            16,
+            &raw mut a,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_generalized_amplitude_damping_kraus_ratio(
+            ratio(1, 4),
+            ratio(1, 2),
+            exact.as_mut_ptr(),
+            16,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!((plain, a), (exact, b));
+    assert_eq!(
+        call!(rm_qinfo_generalized_amplitude_damping_kraus(
+            1.0,
+            1.0,
+            plain.as_mut_ptr(),
+            16,
+            &raw mut a,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_generalized_amplitude_damping_kraus_i64(
+            1,
+            1,
+            exact.as_mut_ptr(),
+            16,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!((plain, a), (exact, b));
+}
+
+#[test]
+fn qubit_examples() {
+    let mut plain = [Complex::zero(); 16];
+    let mut exact = plain;
+    let mut a = 0;
+    let mut b = 0;
+    let detail = core::ptr::null_mut();
+    assert_eq!(
+        call!(rm_qinfo_qubit_channel_kraus(
+            0,
+            0.25,
+            plain.as_mut_ptr(),
+            16,
+            &raw mut a,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_qubit_channel_kraus_ratio(
+            0,
+            ratio(1, 4),
+            exact.as_mut_ptr(),
+            16,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!((plain, a), (exact, b));
+    assert_eq!(
+        call!(rm_qinfo_qubit_channel_kraus(
+            0,
+            1.0,
+            plain.as_mut_ptr(),
+            16,
+            &raw mut a,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_qubit_channel_kraus_i64(
+            0,
+            1,
+            exact.as_mut_ptr(),
+            16,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!((plain, a), (exact, b));
+}
+
+#[test]
+fn depolarize_examples() {
+    let rho = [
+        Complex::one(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+    ];
+    let mut plain = [Complex::zero(); 4];
+    let mut exact = plain;
+    let detail = core::ptr::null_mut();
+    assert_eq!(
+        call!(rm_qinfo_depolarize(
+            2,
+            0.25,
+            rho.as_ptr(),
+            4,
+            plain.as_mut_ptr(),
+            4,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_depolarize_ratio(
+            2,
+            ratio(1, 4),
+            rho.as_ptr(),
+            4,
+            exact.as_mut_ptr(),
+            4,
+            detail
+        )),
+        0
+    );
+    assert_eq!(plain, exact);
+    assert_eq!(
+        call!(rm_qinfo_depolarize(
+            2,
+            1.0,
+            rho.as_ptr(),
+            4,
+            plain.as_mut_ptr(),
+            4,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_depolarize_i64(
+            2,
+            1,
+            rho.as_ptr(),
+            4,
+            exact.as_mut_ptr(),
+            4,
+            detail
+        )),
+        0
+    );
+    assert_eq!(plain, exact);
+}
+
+#[test]
+fn entropy_examples() {
+    let rho = [
+        Complex::real(0.5),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::real(0.5),
+    ];
+    let mut work = [Complex::zero(); 4];
+    let mut a = 0.0_f64;
+    let mut b = 0.0_f64;
+    let detail = core::ptr::null_mut();
+    assert_eq!(
+        call!(rm_qinfo_renyi_entropy(
+            2,
+            2.0,
+            rho.as_ptr(),
+            4,
+            work.as_mut_ptr(),
+            4,
+            &raw mut a,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_qinfo_renyi_entropy_ratio(
+            2,
+            ratio(2, 1),
+            rho.as_ptr(),
+            4,
+            work.as_mut_ptr(),
+            4,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!(a.to_bits(), b.to_bits());
+    assert_eq!(
+        call!(rm_qinfo_renyi_entropy_i64(
+            2,
+            2,
+            rho.as_ptr(),
+            4,
+            work.as_mut_ptr(),
+            4,
+            &raw mut b,
+            detail
+        )),
+        0
+    );
+    assert_eq!(a.to_bits(), b.to_bits());
 }
 
 #[test]
@@ -232,57 +356,53 @@ fn rounded_integer_ratio_and_pointer_errors_are_checked() {
         field: [0; 32],
         reason: [0; 128],
     };
-    // SAFETY: buffers and detail are valid; deliberate null is a checked error input.
-    unsafe {
-        let big = 9_007_199_254_740_993_i64;
-        for value in [
-            RmRatio { num: big, den: 1 },
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: -big, den: -1 },
-        ] {
-            let code = rm_qinfo_qubit_channel_kraus_ratio(
-                0,
-                value,
-                out.as_mut_ptr(),
-                16,
-                &mut count,
-                &mut detail,
-            );
-            assert_eq!(code, 513);
-            assert_eq!(detail.code, code);
-            assert_eq!(count, 73);
-        }
-        assert_eq!(
-            rm_qinfo_qubit_channel_kraus_i64(0, big, out.as_mut_ptr(), 16, &mut count, &mut detail),
-            513
-        );
-        assert_eq!(
-            rm_qinfo_qubit_channel_kraus_i64(
-                0,
-                big,
-                core::ptr::null_mut(),
-                8,
-                &mut count,
-                &mut detail
-            ),
-            771
-        );
-        let mut single = [Complex::<f32>::zero(); 16];
-        assert_ne!(
-            rm_qinfo_qubit_channel_kraus_f32(
-                0,
-                f32::INFINITY,
-                single.as_mut_ptr(),
-                16,
-                &mut count,
-                &mut detail
-            ),
-            0
-        );
+    let big = 9_007_199_254_740_993_i64;
+    for value in [ratio(big, 1), ratio(1, 0), ratio(-big, -1)] {
+        let code = call!(rm_qinfo_qubit_channel_kraus_ratio(
+            0,
+            value,
+            out.as_mut_ptr(),
+            16,
+            &raw mut count,
+            &raw mut detail
+        ));
+        assert_eq!(code, 513);
+        assert_eq!(detail.code, code);
+        assert_eq!(count, 73);
     }
-    assert!(big_input().to_f64().is_none());
-}
-
-fn big_input() -> i64 {
-    9_007_199_254_740_993
+    assert_eq!(
+        call!(rm_qinfo_qubit_channel_kraus_i64(
+            0,
+            big,
+            out.as_mut_ptr(),
+            16,
+            &raw mut count,
+            &raw mut detail
+        )),
+        513
+    );
+    assert_eq!(
+        call!(rm_qinfo_qubit_channel_kraus_i64(
+            0,
+            big,
+            core::ptr::null_mut(),
+            16,
+            &raw mut count,
+            &raw mut detail
+        )),
+        771
+    );
+    let mut single = [Complex::<f32>::zero(); 16];
+    assert_ne!(
+        call!(rm_qinfo_qubit_channel_kraus_f32(
+            0,
+            f32::INFINITY,
+            single.as_mut_ptr(),
+            16,
+            &raw mut count,
+            &raw mut detail
+        )),
+        0
+    );
+    assert!(big.to_f64().is_none());
 }
