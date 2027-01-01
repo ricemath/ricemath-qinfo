@@ -3,7 +3,6 @@
 import argparse
 import csv
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -155,12 +154,12 @@ def generate() -> dict[str, str]:
                 code.append(text)
                 declarations.append(decl)
     source = BANNER + SUPPORT + "\n".join(code)
-    rustfmt = shutil.which("rustfmt")
-    if rustfmt is None:
-        msg = "rustfmt is required"
-        raise FileNotFoundError(msg)
     formatted = subprocess.run(
-        [rustfmt, "--edition", "2024"], input=source, text=True, capture_output=True, check=True
+        ["/usr/bin/env", "rustfmt", "--edition", "2024"],
+        input=source,
+        text=True,
+        capture_output=True,
+        check=True,
     ).stdout
     return {
         "capi/src/number_forms.rs": formatted,
