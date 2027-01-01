@@ -76,6 +76,9 @@ const MAX_SWEEPS: usize = 64;
 /// [`hermitian_eigen`]. Read more about the method on English Wikipedia:
 /// [Jacobi eigenvalue method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Eigenvalues and eigenvectors use the cyclic complex Jacobi method for a Hermitian matrix.
+///
 /// # References
 ///
 /// Method: `docs/methods/eigen.md#hermitian_eigenvalues`.
@@ -143,6 +146,8 @@ pub fn hermitian_eigenvalues<T: Float>(
 /// [`kraus_from_choi`](crate::represent::kraus_from_choi) use the same idea. Read more about the method on
 /// English Wikipedia: [Jacobi eigenvalue
 /// method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -212,6 +217,8 @@ pub fn hermitian_eigen<T: Float>(
 /// [`hermitian_eigen`] when you need the pieces. Read more about the method
 /// on English Wikipedia: [matrix square
 /// root](https://en.wikipedia.org/wiki/Square_root_of_a_matrix).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

@@ -74,6 +74,9 @@ use crate::types::MAX_DIM;
 /// [Choi-Jamiolkowski
 /// isomorphism](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Exact Choi and superoperator reshuffling preserves entries; trace-preservation and unitality defects are available separately.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#superoperator_from_choi`.
@@ -169,6 +172,8 @@ fn choi_defect<T: Float>(d: usize, choi: &[Complex<T>], unital: bool) -> Result<
 /// Check it after [`choi_from_kraus`].
 /// [`unital_defect`] checks the other property. Read more about the method on
 /// English Wikipedia: [trace preserving](https://en.wikipedia.org/wiki/Quantum_operation).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -513,6 +518,8 @@ fn one_column<T: Float>(
 /// about the method on English Wikipedia: [Choi
 /// matrix](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#choi_from_kraus`.
@@ -566,6 +573,8 @@ pub fn choi_from_kraus<T: Float>(
 /// matrix. Read more about the method on English Wikipedia:
 /// [superoperator](https://en.wikipedia.org/wiki/Quantum_operation).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#superoperator_from_kraus`.
@@ -616,6 +625,8 @@ pub fn superoperator_from_kraus<T: Float>(
 /// the same channel use [`choi_from_kraus`]. Read more about the method on
 /// English Wikipedia: [Pauli transfer
 /// matrix](https://en.wikipedia.org/wiki/Quantum_process_tomography).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -686,6 +697,8 @@ pub fn ptm_from_kraus<T: Float>(
 /// more about the method on English Wikipedia: [Choi
 /// matrix](https://en.wikipedia.org/wiki/Choi%E2%80%93Jamio%C5%82kowski_isomorphism).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#kraus_from_choi`.
@@ -741,6 +754,9 @@ fn dilation_kraus<T: Float>(d: usize, kraus: &[Complex<T>]) -> Result<usize, Err
 /// more about the method on English Wikipedia: [Stinespring
 /// dilation](https://en.wikipedia.org/wiki/Stinespring_dilation_theorem).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// System-major Stinespring dilation packs Kraus blocks; the inverse extraction recovers the Kraus operators, and the complementary channel gives the environment output.
+///
 /// # References
 ///
 /// Method: `docs/methods/represent.md#stinespring_from_kraus`.
@@ -780,6 +796,8 @@ pub fn stinespring_from_kraus<T: Float>(
 /// It undoes [`stinespring_from_kraus`]. Pass the result to
 /// [`apply_kraus`](crate::channel::apply_kraus). Read more about the method on English Wikipedia:
 /// [Stinespring dilation theorem](https://en.wikipedia.org/wiki/Stinespring_dilation_theorem).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -826,6 +844,8 @@ pub fn kraus_from_stinespring<T: Float>(
 /// [`stinespring_from_kraus`] for the larger-system picture. Read
 /// more about the method on English Wikipedia: [complementary
 /// channel](https://en.wikipedia.org/wiki/Quantum_channel).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

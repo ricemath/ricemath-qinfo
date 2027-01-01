@@ -35,6 +35,8 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::real`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexnew`.
@@ -59,6 +61,8 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::new`].
+    ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     ///
     /// # References
     ///
@@ -85,6 +89,8 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::one`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexzero`.
@@ -110,6 +116,8 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::zero`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexone`.
@@ -134,6 +142,8 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::norm_sqr`].
+    ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     ///
     /// # References
     ///
@@ -163,6 +173,8 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::abs`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexnorm_sqr`.
@@ -188,6 +200,8 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::norm_sqr`].
     ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+    ///
     /// # References
     ///
     /// Method: `docs/methods/complex.md#complexabs`.
@@ -212,6 +226,8 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::new`].
+    ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     ///
     /// # References
     ///
@@ -240,6 +256,8 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::abs`].
+    ///
+    /// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
     ///
     /// # References
     ///

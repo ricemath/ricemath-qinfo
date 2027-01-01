@@ -45,6 +45,8 @@ use crate::matrix::{get, herm_at, set};
 /// random ket. Read more about the method on English Wikipedia: [density
 /// matrix](https://en.wikipedia.org/wiki/Density_matrix).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/state.md#density_from_ket`.
@@ -104,6 +106,8 @@ pub fn density_from_ket<T: Float>(
 /// loss. [`von_neumann_entropy`](crate::entropy::von_neumann_entropy) gives a finer measure. Read more about
 /// the method on English Wikipedia:
 /// [purity](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

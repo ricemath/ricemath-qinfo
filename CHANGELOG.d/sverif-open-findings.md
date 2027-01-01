@@ -1,0 +1,3 @@
+- Align six function method descriptions with their spec summaries and enforce zero summary/f32 documentation gaps in verification.
+- Replace three unexplained test tolerances with rounding bounds based on epsilon and scale; keep numerical implementations and reference values unchanged.
+- Read repository audit inputs at run time with absent-folder handling and record remaining citation, binding and mutation evidence requirements.

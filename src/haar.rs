@@ -71,6 +71,9 @@ use crate::types::MAX_DIM;
 /// [`haar_unitary`]. Read more about the method on English Wikipedia: [Haar
 /// measure](https://en.wikipedia.org/wiki/Haar_measure).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+/// Haar random pure states and unitary matrices use caller-supplied standard normal samples.
+///
 /// # References
 ///
 /// Method: `docs/methods/haar.md#haar_state`.
@@ -131,6 +134,8 @@ pub fn haar_state<T: Float>(d: usize, normals: &[T], out: &mut [Complex<T>]) -> 
 /// [`process_fidelity`](crate::channel::process_fidelity). For a random ket use
 /// [`haar_state`]. Read more about the method on English Wikipedia:
 /// [Gram-Schmidt process](https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

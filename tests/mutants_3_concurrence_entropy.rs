@@ -34,7 +34,9 @@ fn mutual_information_rejects_short_work() {
     let mut work = zeros(48);
     let i = mutual_information(2, 2, &rho, &mut work).unwrap();
     // The maximally mixed state has no correlation: S(A) + S(B) - S(AB) = 1 + 1 - 2 = 0.
-    assert!(i.abs() <= 1e-14, "{i}");
+    // Entropy sum bound: three entropies are combined as S(A) + S(B) - S(AB).
+    // Their absolute magnitudes sum to 4 bits; use k = 32 at that scale.
+    assert!(i.abs() <= 32.0 * f64::EPSILON * 4.0, "{i}");
 }
 
 /// `kraus_from_choi` needs `2 wide` work entries. With `2 / wide` (0) a work of 1 entry passes

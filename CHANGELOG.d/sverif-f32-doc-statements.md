@@ -1,0 +1,1 @@
+- Docs: every public function states its f32 behaviour (no change of results).

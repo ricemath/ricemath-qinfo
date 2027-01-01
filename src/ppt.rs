@@ -123,6 +123,8 @@ fn pt_b_values<T: Float>(
 /// do both steps for you. Read more about the method on English Wikipedia: [partial
 /// transpose](https://en.wikipedia.org/wiki/Peres%E2%80%93Horodecki_criterion).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#partial_transpose`.
@@ -192,6 +194,8 @@ pub fn partial_transpose<T: Float>(
 /// [`concurrence`](crate::concurrence::concurrence). Read more about the method on English Wikipedia:
 /// [negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#negativity`.
@@ -253,6 +257,8 @@ pub fn negativity<T: Float>(
 /// use [`entanglement_of_formation`](crate::concurrence::entanglement_of_formation). Read more about the method
 /// on English Wikipedia: [logarithmic
 /// negativity](https://en.wikipedia.org/wiki/Negativity_(quantum_mechanics)).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -319,6 +325,8 @@ fn realign_dims(da: usize, db: usize) -> Result<usize, Error> {
 /// method on English Wikipedia: [realignment
 /// criterion](https://en.wikipedia.org/wiki/Quantum_entanglement).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/ppt.md#realign`.
@@ -379,6 +387,8 @@ pub fn realign<T: Float>(
 /// [`negativity`] misses, so use both. Read more about the method on English
 /// Wikipedia: [computable cross norm or
 /// realignment](https://en.wikipedia.org/wiki/Quantum_entanglement).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

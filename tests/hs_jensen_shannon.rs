@@ -88,7 +88,9 @@ fn boundaries() {
     for magnitude in [1e-300, 1e300] {
         let a = [Complex::real(magnitude), z, z, Complex::real(magnitude)];
         let h = hs(2, &a, &[z; 4]).unwrap();
-        assert!((h / magnitude - 2.0_f64.sqrt()).abs() < 1e-14);
+        // Scaled norm bound: the scaled sum of two squares, square root, rescaling,
+        // and division add rounding; k = 32 covers these operations at unit scale.
+        assert!((h / magnitude - 2.0_f64.sqrt()).abs() <= 32.0 * f64::EPSILON);
     }
     let mut w = [Complex::real(7.0); 9];
     js(2, &a, &a, &mut w).unwrap();

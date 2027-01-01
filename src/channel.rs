@@ -97,6 +97,8 @@ fn four<T: Float>(out: &mut [Complex<T>], real: &[(usize, T)]) -> Result<usize, 
 /// English Wikipedia: [Pauli
 /// channel](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/channel.md#pauli_channel_kraus`.
@@ -150,6 +152,8 @@ pub fn pauli_channel_kraus<T: Float>(
 /// Pass the four operators to [`apply_kraus`]. For the cold case you can also
 /// use [`qubit_channel_kraus`]. Read more about the method on English
 /// Wikipedia: [amplitude damping](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -207,6 +211,8 @@ pub fn generalized_amplitude_damping_kraus<T: Float>(
 /// [`generalized_amplitude_damping_kraus`]. Read more
 /// about the method on English Wikipedia: [Kraus
 /// operator](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -319,6 +325,8 @@ pub fn qubit_channel_kraus<T: Float>(
 /// size use [`depolarize`]. Read more about the method on English Wikipedia:
 /// [Kraus form](https://en.wikipedia.org/wiki/Quantum_operation#Kraus_operators).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/channel.md#apply_kraus`.
@@ -408,6 +416,8 @@ pub fn apply_kraus<T: Float>(
 /// [`purity`](crate::state::purity). Read more about the method on English Wikipedia: [depolarizing
 /// channel](https://en.wikipedia.org/wiki/Quantum_channel).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/channel.md#depolarize`.
@@ -467,6 +477,8 @@ pub fn depolarize<T: Float>(
 /// method on English Wikipedia: [fidelity of quantum
 /// states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/channel.md#process_fidelity`.
@@ -525,6 +537,8 @@ pub fn process_fidelity<T: Float>(
 ///
 /// Call [`process_fidelity`] when you want the stricter score. For two
 /// states use [`fidelity`](crate::distance::fidelity).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

@@ -22,7 +22,10 @@ use ricemath_qinfo::{
 /// Given the Renyi docs, when read, then the order range and conditioning are explicit.
 #[test]
 fn renyi_accuracy_documentation() {
-    let source = include_str!("../src/entropy.rs");
+    if !repository_paths_available(&["spec"]) {
+        return;
+    }
+    let source = std::fs::read_to_string(root().join("src/entropy.rs")).unwrap();
     let doc = source
         .split("/// Renyi entropy")
         .nth(1)
@@ -40,7 +43,9 @@ fn renyi_accuracy_documentation() {
     ] {
         assert!(doc.contains(text), "missing Renyi guidance: {text}");
         assert!(
-            include_str!("../spec/entropy.yaml").contains(text),
+            std::fs::read_to_string(root().join("spec/entropy.yaml"))
+                .unwrap()
+                .contains(text),
             "missing spec guidance: {text}"
         );
     }
@@ -49,7 +54,10 @@ fn renyi_accuracy_documentation() {
 /// Given the plan, when read, then existing extensions appear in the present inventory.
 #[test]
 fn plan_lists_implemented_extensions() {
-    let plan = include_str!("../PLAN.md");
+    if !repository_paths_available(&["PLAN.md"]) {
+        return;
+    }
+    let plan = std::fs::read_to_string(root().join("PLAN.md")).unwrap();
     let current = plan.split("## Design points").next().unwrap();
     let (present, later) = current.split_once("Later, not in 0.1:").unwrap();
     for name in [
@@ -803,11 +811,11 @@ fn d1_8_core_items_exist() {
     assert!(as_core_error(&invalid).contains("rho"));
     assert!(as_core_error(&none).starts_with("no value"));
     let _ = (Subsystem::A, Pauli::X, QubitChannel::Depolarizing);
-    let float = include_str!("../src/float.rs");
+    let float = std::fs::read_to_string(root().join("src/float.rs")).unwrap();
     assert!(float.contains("+ private::Sealed"));
     assert_eq!(float.matches("impl Sealed for").count(), 2);
     assert!(float.contains("impl Sealed for f32") && float.contains("impl Sealed for f64"));
-    let error = include_str!("../src/error.rs");
+    let error = std::fs::read_to_string(root().join("src/error.rs")).unwrap();
     assert!(error.contains("#[non_exhaustive]\npub enum Error"));
 }
 
@@ -815,7 +823,10 @@ fn d1_8_core_items_exist() {
 /// names a public module of src/lib.rs that holds each function of the spec.
 #[test]
 fn d1_9_spec_modules_exist() {
-    let lib = include_str!("../src/lib.rs");
+    if !repository_paths_available(&["spec"]) {
+        return;
+    }
+    let lib = std::fs::read_to_string(root().join("src/lib.rs")).unwrap();
     let all = specs();
     assert_eq!(all.len(), 21, "spec file count");
     for (path, text) in all {
@@ -883,6 +894,9 @@ fn d6_4_every_public_function_has_an_example() {
 /// Given D7.2, when the oracle sources are read, then no import names the crate or a binding.
 #[test]
 fn d7_2_oracle_does_not_import_the_crate() {
+    if !repository_paths_available(&["tools/oracle"]) {
+        return;
+    }
     let mut paths = Vec::new();
     files_under(&root().join("tools/oracle"), &["py"], &mut paths);
     assert!(paths.len() >= 3, "oracle files: {}", paths.len());
@@ -905,6 +919,9 @@ fn d7_2_oracle_does_not_import_the_crate() {
 /// ignored or skipped.
 #[test]
 fn d7_4_no_ignored_or_skipped_test() {
+    if !repository_paths_available(&["capi", "go", "python", "wasm"]) {
+        return;
+    }
     // The markers are built at run time so that this file does not match itself.
     let markers = [
         format!("#[{}", "ignore"),
@@ -946,6 +963,9 @@ fn fixture_keys(text: &str) -> Vec<String> {
 /// and every function of every spec has a row in both types.
 #[test]
 fn d7_5_fixtures_cover_every_spec_function() {
+    if !repository_paths_available(&["spec"]) {
+        return;
+    }
     let mut pairs = vec![(
         std::fs::read_to_string(root().join("tests/fixtures/values.tsv")).unwrap(),
         std::fs::read_to_string(root().join("tests/fixtures/values_f32.tsv")).unwrap(),
@@ -1471,13 +1491,26 @@ fn d5_line(binding: &str, folder: &str, suffixes: &[&str], functions: &[String])
 /// grade effect.
 #[test]
 fn d5_binding_names_listed_in_report() {
+    if !repository_paths_available(&[
+        "docs/sverif",
+        "capi",
+        "wasm",
+        "python",
+        "go",
+        "perl",
+        "matlab",
+        "excel",
+        "excel-xll",
+    ]) {
+        return;
+    }
     let functions = public_functions();
     assert!(
         functions.len() >= 50,
         "found {} public functions",
         functions.len()
     );
-    let report = include_str!("../docs/sverif/report.md");
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
     let section = report
         .split("## Fix R2-3")
         .nth(1)
@@ -1498,7 +1531,10 @@ fn d5_binding_names_listed_in_report() {
 /// rows replayed.
 #[test]
 fn d5_report_holds_replay_counts() {
-    let report = include_str!("../docs/sverif/report.md");
+    if !repository_paths_available(&["docs/sverif"]) {
+        return;
+    }
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
     let section = report
         .split("## Fix R2-3")
         .nth(1)
@@ -1650,8 +1686,21 @@ fn entry_count(line: &str) -> usize {
 /// entries remain than in Fix R2-3.
 #[test]
 fn d5_named_probes_reduce_entries() {
+    if !repository_paths_available(&[
+        "docs/sverif",
+        "capi",
+        "wasm",
+        "python",
+        "go",
+        "perl",
+        "matlab",
+        "excel",
+        "excel-xll",
+    ]) {
+        return;
+    }
     let functions = public_functions();
-    let report = include_str!("../docs/sverif/report.md");
+    let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
     let section = report.split("## Fix R3-3").nth(1).unwrap_or_default();
     let (mut before, mut after, mut missing) = (0, 0, Vec::new());
     for (binding, folder, suffixes) in BINDING_TESTS {
@@ -1715,6 +1764,9 @@ fn public_fn_docs() -> Vec<(String, String, String)> {
 /// functions with no f32 statement (D6.3). The count is checked against docs/sverif/report.md.
 #[test]
 fn d6_3_functions_without_an_f32_statement_are_reported() {
+    if !repository_paths_available(&["docs/sverif"]) {
+        return;
+    }
     let docs = public_fn_docs();
     assert!(docs.len() >= 63, "public functions found: {}", docs.len());
     let missing: Vec<String> = docs
@@ -1728,6 +1780,7 @@ fn d6_3_functions_without_an_f32_statement_are_reported() {
         docs.len(),
         missing.join(", ")
     );
+    assert!(missing.is_empty(), "f32 guidance is required per function");
     let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
     let line = format!(
         "{} of {} public functions have no f32 statement",
@@ -1741,6 +1794,9 @@ fn d6_3_functions_without_an_f32_statement_are_reported() {
 /// functions with no citation that names a source and a locator (D6.2).
 #[test]
 fn d6_2_functions_without_a_read_citation_are_reported() {
+    if !repository_paths_available(&["docs/sverif"]) {
+        return;
+    }
     let docs = public_fn_docs();
     let sources = [
         "Nielsen", "Watrous", "Wilde", "Peres", "Uhlmann", "Wootters", "Mezzadri",
@@ -1768,6 +1824,9 @@ fn d6_2_functions_without_a_read_citation_are_reported() {
 /// line is checked against docs/sverif/report.md.
 #[test]
 fn d6_6_spec_summary_is_compared_with_the_docs() {
+    if !repository_paths_available(&["docs/sverif", "spec"]) {
+        return;
+    }
     let docs = public_fn_docs();
     let mut specs = Vec::new();
     files_under(&root().join("spec"), &["yaml"], &mut specs);
@@ -1820,8 +1879,38 @@ fn d6_6_spec_summary_is_compared_with_the_docs() {
         }
         println!("D6.6 {}: absent summary words {absent:?}", path.display());
     }
+    assert_eq!(
+        no, 0,
+        "spec summaries must agree with function documentation"
+    );
     let line = format!("D6.6 summary check: {yes} specs match, {no} specs differ");
     println!("{line}");
     let report = std::fs::read_to_string(root().join("docs/sverif/report.md")).unwrap();
     assert!(report.contains(&line), "report.md does not record: {line}");
+}
+
+/// Repository audits have no input in a packaged crate; numerical tests remain active.
+fn repository_paths_available(paths: &[&str]) -> bool {
+    if let Some(path) = paths.iter().find(|path| !root().join(path).exists()) {
+        println!("repository audit unavailable: {path} absent from CARGO_MANIFEST_DIR");
+        return false;
+    }
+    true
+}
+
+/// Given the retained wide-tolerance findings, when their tests are read, then every bound
+/// has a rounding rationale next to its use.
+#[test]
+fn d7_3_retained_tolerances_have_reasons() {
+    for (file, reason) in [
+        ("tests/eigen.rs", "Trace bound:"),
+        ("tests/hs_jensen_shannon.rs", "Scaled norm bound:"),
+        (
+            "tests/mutants_3_concurrence_entropy.rs",
+            "Entropy sum bound:",
+        ),
+    ] {
+        let text = std::fs::read_to_string(root().join(file)).unwrap();
+        assert!(text.contains(reason), "{file}: missing {reason}");
+    }
 }

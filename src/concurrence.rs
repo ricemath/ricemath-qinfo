@@ -62,6 +62,8 @@ use crate::types::MAX_DIM;
 /// larger parts use [`i_concurrence`]. Read more about the method on English
 /// Wikipedia: [concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
 ///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
+///
 /// # References
 ///
 /// Method: `docs/methods/concurrence.md#concurrence_pure`.
@@ -101,6 +103,8 @@ pub fn concurrence_pure<T: Float>(psi: &[Complex<T>]) -> Result<T, Error> {
 /// For two qubits it matches [`concurrence_pure`]. For mixed states use
 /// [`negativity`](crate::ppt::negativity). Read more about the method on English Wikipedia:
 /// [I-concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -183,6 +187,8 @@ pub fn i_concurrence<T: Float>(da: usize, db: usize, psi: &[Complex<T>]) -> Resu
 /// a pure state [`concurrence_pure`] is faster, and for larger parts use
 /// [`negativity`](crate::ppt::negativity). Read more about the method on English Wikipedia:
 /// [concurrence](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///
@@ -289,6 +295,8 @@ fn spin_flip<T: Float>(rho: &[Complex<T>], i: usize, j: usize) -> Complex<T> {
 /// larger than a qubit use [`log_negativity`](crate::ppt::log_negativity). Read more about the method on
 /// English Wikipedia: [entanglement of
 /// formation](https://en.wikipedia.org/wiki/Concurrence_(quantum_computing)).
+///
+/// Generic over `Float`: `f32` and `f64` both work; `f32` carries about 1e-7 relative rounding, so prefer `f64` when the result needs more digits.
 ///
 /// # References
 ///

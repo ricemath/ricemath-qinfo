@@ -23,6 +23,9 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// - [`bloch_vector_batch`](crate::batch::bloch_vector_batch): a batch function.
 ///
+/// This query takes no numbers and returns the same kernel name for `f32` and
+/// `f64` batch calls; it does not convert numeric values.
+///
 /// # References
 ///
 /// Method: `docs/methods/batch.md#batch_kernel`.
