@@ -74,7 +74,7 @@ units described in the [C library guide](https://github.com/ricemath/ricemath-qi
 
 | Excel name | Arguments (dimensionless) | C function |
 |---|---|---|
-| [QINFO.VERSION](../excel-xll/README.md) | none (returns text) | `rm_qinfo_version` |
+| [QINFO.VERSION](https://github.com/ricemath/ricemath-qinfo/blob/main/excel-xll/README.md) | none (returns text) | `rm_qinfo_version` |
 | [QINFO.BLOCH_VECTOR](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#bloch_vector) | `rho` | `rm_qinfo_bloch_vector` |
 | [QINFO.DENSITY_FROM_BLOCH](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#density_from_bloch) | `r` | `rm_qinfo_density_from_bloch` |
 | [QINFO.PAULI_EXPECTATION](https://github.com/ricemath/ricemath-qinfo/blob/main/docs/excel.md#pauli_expectation) | `paulis, rho` | `rm_qinfo_pauli_expectation` |
