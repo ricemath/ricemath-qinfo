@@ -52,5 +52,4 @@ superoperator_from_kraus_f32: cobol excel excel-xll matlab r
 trace_distance_f32: cobol excel excel-xll matlab r
 trace_preserving_defect_f32: cobol excel excel-xll matlab r wasm
 unital_defect_f32: cobol excel excel-xll matlab r wasm
-version: excel-xll r
 von_neumann_entropy_f32: cobol excel excel-xll matlab r

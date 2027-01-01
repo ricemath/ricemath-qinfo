@@ -21,13 +21,13 @@
 #include <string.h>
 #include <winnls.h>
 static unsigned failures, registrations, frees;
-static unsigned seen[54];
+static unsigned seen[55];
 static const char *const names[] = {
 #define UDF(fn, id, shape, help) "QINFO." #id,
 #include "udf_list.h"
 #undef UDF
 };
-static const char *const types[] = {"QQ$","QQ$","QQQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQBQ$","QBBBQ$","QBBBQ$","QBBQ$","QBBQ$","QQ$","QBQ$","QBBQ$","QBQQ$","QBQQ$","QBQQ$","QBQQ$","QQ$","QQ$","QBB$","QBQQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBB$","QBB$","QBQQ$","QBQQ$","QQQQ$","QQQQ$","QQ$","QBBQ$","QBBQ$","QBBQ$","QBQQ$","QBQQ$","QBBQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBQ$","QBQQ$"};
+static const char *const types[] = {"QQ$","Q$","QQ$","QQQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQBQ$","QBBBQ$","QBBBQ$","QBBQ$","QBBQ$","QQ$","QBQ$","QBBQ$","QBQQ$","QBQQ$","QBQQ$","QBQQ$","QQ$","QQ$","QBB$","QBQQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBB$","QBB$","QBQQ$","QBQQ$","QQQQ$","QQQQ$","QQ$","QBBQ$","QBBQ$","QBBQ$","QBQQ$","QBQQ$","QBBQ$","QBBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBQ$","QBBQ$","QBQQ$"};
 static void check(int condition) { if (!condition) { ++failures; } }
 static int matches(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -43,7 +43,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     else if (fn == xlCoerce) { check(count == 2); *result = *args[0]; }
     else if (fn == xlfRegister) {
         check(count == 10); ++registrations;
-        for (size_t i = 0; i < 54; ++i) {
+        for (size_t i = 0; i < 55; ++i) {
             if (matches(args[3], names[i])) { ++seen[i]; check(matches(args[2], types[i])); }
         }
         check(matches(args[6], "ricemath qinfo")); result->xltype = xltypeNum; result->val.num = 1;
@@ -102,8 +102,14 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_addin)(void); FARPROC address = symbol(dll, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof(address));
-    if (open_addin == NULL) { return 1; } check(open_addin() == 1); check(registrations == 54);
-    for (size_t i = 0; i < 54; ++i) { check(seen[i] == 1); }
+    if (open_addin == NULL) { return 1; } check(open_addin() == 1); check(registrations == 55);
+    for (size_t i = 0; i < 55; ++i) { check(seen[i] == 1); }
+    /* Given the linked C library, when QINFO.VERSION runs, then its text matches exactly. */
+    XLOPER12 *(WINAPI *version)(void);
+    address = symbol(dll, "xll_version"); memcpy((void *)&version, (const void *)&address, sizeof(address));
+    if (version == NULL) { return 1; }
+    check(matches(version(), rm_qinfo_version()));
+    check(matches(version(), rm_qinfo_version()));
     const double raw[] = {0.75, 0, 0.125, -0.25, 0.125, 0.25, 0.25, 0}; const double r[] = {0.25, 0.5, 0.5}; const double p[] = {2};
     rm_qinfo_complex rho[] = {{0.75, 0}, {0.125, -0.25}, {0.125, 0.25}, {0.25, 0}}; rm_qinfo_complex out[4];
     XLOPER12 storage[8]; XLOPER12 rs[3]; XLOPER12 ps[1]; XLOPER12 a = cells(raw, 8, storage); XLOPER12 b = cells(r, 3, rs); XLOPER12 c = cells(p, 1, ps);

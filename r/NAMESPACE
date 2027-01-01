@@ -1,4 +1,5 @@
 useDynLib(ricemathqinfo, .registration = TRUE)
+export(qinfo_version)
 export(hermitian_eigenvalues, hermitian_eigen, psd_sqrt, density_from_ket, purity, kron,
   partial_trace, partial_transpose, negativity, log_negativity, shannon_entropy,
   von_neumann_entropy, renyi_entropy, relative_entropy, fidelity, trace_distance,

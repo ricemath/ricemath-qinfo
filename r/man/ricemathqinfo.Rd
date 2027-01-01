@@ -1,6 +1,7 @@
 \name{ricemathqinfo}
 \alias{ricemathqinfo}
 \alias{ricemathqinfo-package}
+\alias{qinfo_version}
 \alias{hermitian_eigenvalues}
 \alias{hermitian_eigen}
 \alias{psd_sqrt}
@@ -42,6 +43,7 @@
   \code{field} and \code{reason}.
 }
 \usage{
+qinfo_version()
 hermitian_eigenvalues(a)
 hermitian_eigen(a)
 psd_sqrt(a)
