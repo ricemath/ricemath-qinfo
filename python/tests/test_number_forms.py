@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pyrmathqinfo as q
 import pytest
+from pyrmathqinfo._number_forms import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,7 +36,7 @@ def test_fraction_and_mixed_inputs() -> None:
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_bool_is_refused(value: bool) -> None:
+def test_bool_is_refused(value: object) -> None:
     """Given a bool in a real parameter, when called, then it is refused."""
     with pytest.raises(TypeError, match="bool"):
         q.renyi_entropy(2, value, (0.5, 0, 0, 0.5))
@@ -50,7 +51,7 @@ def test_numpy_dispatch() -> None:
     assert q.pauli_channel_kraus(a, a, a) == q.pauli_channel_kraus_f32(a, a, a)
     p = np.array([0.1, 0.2, 0.7], dtype=np.float32)
     assert struct.pack("d", q.shannon_entropy(p)) == struct.pack("d", q.shannon_entropy_f32(p))
-    with np.errstate(over="ignore"), pytest.raises(ValueError):
+    with np.errstate(over="ignore"), pytest.raises(ValueError, match="finite|range|probabil"):
         q.pauli_channel_kraus(np.float32(1e39), a, a)
 
 
@@ -70,8 +71,6 @@ def test_import_does_not_load_numpy() -> None:
 
 def test_generated_coverage() -> None:
     """Given the index, when coverage runs, then every form is bound or explained."""
-    from pyrmathqinfo._number_forms import FORMS
-
     with (ROOT / "docs/number-forms.tsv").open() as file:
         rows = list(csv.DictReader(file, delimiter="\t"))
     page = (ROOT / "python/README.md").read_text()
@@ -87,3 +86,88 @@ def test_generated_coverage() -> None:
         assert FORMS[name][2] == row["ratio"]
     signature = inspect.signature(q.renyi_entropy)
     assert "Fraction" in str(signature.parameters["alpha"].annotation)
+
+
+def _split(text: str) -> list[str]:
+    """Split Rust example arguments only at the outer nesting level."""
+    parts, start, depth = [], 0, 0
+    for at, char in enumerate(text):
+        depth += (char in "([") - (char in ")]")
+        if char == "," and depth == 0:
+            parts.append(text[start:at].strip())
+            start = at + 1
+    return [*parts, text[start:].strip()]
+
+
+def _value(text: str) -> object:
+    """Decode only the constructors and numeric literals used in the index examples."""
+    if text.startswith("&["):
+        inner = text[2:-1]
+        if ";" in inner:
+            value, count = inner.split(";")
+            return [_value(value)] * int(count)
+        return [_value(value) for value in _split(inner)]
+    if text == "Complex::one()":
+        return complex(1)
+    if text == "Complex::zero()":
+        return complex(0)
+    if text.startswith("Complex::real("):
+        return complex(float(text[len("Complex::real(") : -1]))
+    if text == "QubitChannel::BitFlip":
+        return q.QubitChannel.BIT_FLIP
+    return float(text) if "." in text else int(text)
+
+
+def _rows() -> list[dict]:
+    """Read every available ratio form directly from the shared table."""
+    with (ROOT / "docs/number-forms.tsv").open() as file:
+        return [row for row in csv.DictReader(file, delimiter="\t") if row["ratio"] != "-"]
+
+
+@pytest.mark.parametrize("row", _rows(), ids=lambda row: row["function"])
+@pytest.mark.parametrize("form", ["float", "ratio", "integer", "f32"])
+def test_each_index_example(row: dict, form: str) -> None:
+    """Given each listed example and form, when called, then its native result agrees."""
+    name = row["function"]
+    args = [_value(v) for v in _split(row["example"]) if not v.startswith("&mut ")]
+    scalar, arrays, _ = FORMS[name]
+    bound = inspect.signature(getattr(q, name)).bind(*args)
+    converter = float
+    if form == "ratio":
+        converter = Fraction
+    elif form == "integer":
+        converter = int
+    elif form == "f32":
+        converter = pytest.importorskip("numpy").float32
+    for key in scalar:
+        bound.arguments[key] = converter(bound.arguments[key])
+    for key in arrays:
+        bound.arguments[key] = [converter(v) for v in bound.arguments[key]]
+    if form == "integer" and name == "shannon_entropy":
+        bound.arguments["p"] = [1, 0]
+    plain = dict(bound.arguments)
+    for key in scalar:
+        plain[key] = float(plain[key])
+    for key in arrays:
+        plain[key] = [float(v) for v in plain[key]]
+    native = (
+        getattr(q, name + "_f32")
+        if form == "f32"
+        else (getattr(q, name).__dict__["_number_backend"])
+    )
+    assert getattr(q, name)(**bound.arguments) == native(**plain)
+
+
+@pytest.mark.parametrize("row", _rows(), ids=lambda row: row["function"])
+def test_every_rounded_form_refuses_large_integer(row: dict) -> None:
+    """Given each rounded form, when a real input is 2^53+1, then conversion fails."""
+    name = row["function"]
+    args = [_value(v) for v in _split(row["example"]) if not v.startswith("&mut ")]
+    bound = inspect.signature(getattr(q, name)).bind(*args)
+    scalars, arrays, _ = FORMS[name]
+    if scalars:
+        bound.arguments[scalars[0]] = 2**53 + 1
+    else:
+        bound.arguments[arrays[0]][0] = 2**53 + 1
+    with pytest.raises(ValueError, match="represent"):
+        getattr(q, name)(**bound.arguments)
