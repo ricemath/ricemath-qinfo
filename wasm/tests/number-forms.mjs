@@ -102,6 +102,11 @@ for (const [, member, name, kinds] of table) {
     assert.deepEqual(q.f64[member + 'F32'](...args), q.f32[member](...args));
     const ratioArgs = args.map((value, n) => kinds[n] === 'f' ? exact(value) : kinds[n] === 'v' ? value.map(exact) : value);
     for (const functions of [q.f64, q.f32]) assert.deepEqual(functions[member + 'Ratio'](...ratioArgs), q.f64[member](...args));
+    const integers = args.map((value, n) => kinds[n] === 'f' ? Math.trunc(value) : kinds[n] === 'v' ? value.map(Math.trunc) : value);
+    if (member === 'shannonEntropy') integers[0] = [1, 0];
+    const wholeArgs = integers.map((value, n) => kinds[n] === 'f' ? BigInt(value) : kinds[n] === 'v' ? value.map(BigInt) : value);
+    assert.deepEqual(q.f64[member + 'Ratio'](...wholeArgs), q.f64[member](...integers));
+
   });
 }
 

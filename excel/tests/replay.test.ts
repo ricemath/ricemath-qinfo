@@ -137,8 +137,7 @@ await test("Given number forms, when coverage is checked, then only a bound base
   requireBindings(["traceDistance", "traceDistanceF32", "traceDistanceRatio"], {
     trace_distance: (): number => 0,
   });
-  assert.throws(
-    (): void => requireBindings(["unknownF32"], {}),
-    /missing custom function unknownF32/,
-  );
+  assert.throws((): void => {
+    requireBindings(["unknownF32"], {});
+  }, /missing custom function unknownF32/);
 });
