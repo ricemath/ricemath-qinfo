@@ -6,7 +6,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-static unsigned seen[54];
+static unsigned seen[55];
 static const char *const names[] = {
 #define UDF(fn, id, shape, help) "QINFO." #id,
 #include "udf_list.h"

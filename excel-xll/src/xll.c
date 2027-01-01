@@ -13,6 +13,11 @@
 #include <string.h>
 static XllCallback callback;
 static _Thread_local XLOPER12 result, output[8257];
+static void text(XLOPER12 *value, XCHAR *buffer, const char *source);
+static XLOPER12 *library_version(void) {
+    static _Thread_local XCHAR buffer[256];
+    text(&result, buffer, rm_qinfo_version()); return &result;
+}
 static XLOPER12 *error(int32_t status) {
     int32_t kind = rm_qinfo_error_kind(status);
     result.xltype = xltypeErr; result.val.err = (kind == RM_QINFO_INVALID_INPUT || kind == RM_QINFO_NO_VALUE) ? xlerrNum : xlerrValue; return &result;
@@ -216,6 +221,9 @@ static XLOPER12 *shape_s32(int32_t (*fn)(size_t v0, const rm_qinfo_complex *v1, 
 #define CALL_s32(fn) shape_s32(rm_qinfo_##fn, v0_arg, v1, v2)
 #define TYPE_s32 "QBQQ$"
 #define ARGS_vector XLOPER12 *a
+#define ARGS_version void
+#define CALL_version(fn) library_version()
+#define TYPE_version "Q$"
 #define ARGS_density XLOPER12 *a
 #define ARGS_pauli XLOPER12 *a, XLOPER12 *b
 #define ARGS_gell double a, XLOPER12 *b
