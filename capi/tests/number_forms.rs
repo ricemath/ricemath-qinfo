@@ -368,6 +368,8 @@ fn rounded_integer_ratio_and_pointer_errors_are_checked() {
         ));
         assert_eq!(code, 513);
         assert_eq!(detail.code, code);
+        assert_eq!(detail.field.first().copied(), Some(112));
+        assert_eq!(detail.set, 0);
         assert_eq!(count, 73);
     }
     assert_eq!(

@@ -162,6 +162,12 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
     out = []
+    probe = ["plain", "plain_ratio", "plain_i64", "orphan_ratio", "unknown"]
+    expected = {("probe", "orphan_ratio"), ("probe", "unknown")}
+    if absent(probe, {"probe": {"plain"}}) != expected:
+        out.append("self-test: only forms with a present plain function may be deferred")
+    if absent(probe, {"probe": set()}) != {("probe", n) for n in probe}:
+        out.append("self-test: an absent plain function and all its forms must be reported")
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
         if name is None:
