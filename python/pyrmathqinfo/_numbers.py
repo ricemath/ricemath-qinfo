@@ -39,7 +39,7 @@ def _checked(value: object) -> float:
     return result
 
 
-def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple) -> Callable:
+def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple, ratio: str) -> Callable:
     """Attach type selection while preserving the binding's parameter names and results."""
     signature = inspect.signature(plain)
     parameters = [
@@ -56,6 +56,9 @@ def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple) -> C
         values = [bound.arguments[key] for key in scalars]
         for key in arrays:
             values.extend(bound.arguments[key])
+        if ratio == "-" and any(isinstance(v, Fraction) for v in values):
+            msg = "this fixed array has no ratio form"
+            raise TypeError(msg)
         use_single = bool(values) and all(_is_float32(v) for v in values)
         for key in scalars:
             bound.arguments[key] = _checked(bound.arguments[key])

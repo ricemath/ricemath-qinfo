@@ -7,5 +7,6 @@ it can have. A function that is not written yet is not in this table: it is in a
 | language | function | reason |
 | --- | --- | --- |
 
-The C `_ratio` and `_i64` forms are checked with their plain function. The number forms of each
+The C `_ratio` and `_i64` forms are checked with their plain function. Python selects
+these input forms through its existing names; its generated form tests check coverage. The number forms of each
 other language come with their own task; this exception applies only when its plain function exists.

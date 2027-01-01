@@ -17,6 +17,7 @@ def main() -> None:
     """Read the GIL state, import the package, read it again."""
     enabled()
     importlib.import_module("pyrmathqinfo")
+    sys.stdout.write(f"{before} {enabled()}\n")
 
 
 if __name__ == "__main__":

@@ -45,9 +45,11 @@ INSTALL = '''
 
 def _install(namespace: dict) -> None:
     """Build each real-input function from its generated parameter definition."""
-    for name, (scalars, arrays, _ratio) in FORMS.items():
+    for name, (scalars, arrays, ratio) in FORMS.items():
         if scalars or arrays:
-            namespace[name] = _make(namespace[name], namespace[name + "_f32"], scalars, arrays)
+            namespace[name] = _make(
+                namespace[name], namespace[name + "_f32"], scalars, arrays, ratio
+            )
 '''
 
 

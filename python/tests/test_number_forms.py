@@ -26,7 +26,9 @@ def test_rounded_integer_is_refused() -> None:
 def test_fraction_and_mixed_inputs() -> None:
     """Given exact and mixed real inputs, when called, then checked f64 results agree."""
     if q.pauli_channel_kraus(
-        Fraction(1, 4), Fraction(1, 8), Fraction(1, 8)
+        Fraction(1, 4),
+        Fraction(1, 8),
+        Fraction(1, 8),
     ) != q.pauli_channel_kraus(0.25, 0.125, 0.125):
         pytest.fail("number form check failed")
     if q.pauli_channel_kraus(0, 0.0, Fraction(1, 4)) != q.pauli_channel_kraus(0.0, 0.0, 0.25):
@@ -180,3 +182,9 @@ def test_every_rounded_form_refuses_large_integer(row: dict) -> None:
         bound.arguments[arrays[0]][0] = 2**53 + 1
     with pytest.raises(ValueError, match="represent"):
         getattr(q, name)(**bound.arguments)
+
+
+def test_unavailable_fixed_array_ratio() -> None:
+    """Given a fixed array without a listed ratio form, when passed a Fraction, then it fails."""
+    with pytest.raises(TypeError, match="no ratio form"):
+        q.density_from_bloch([Fraction(0), Fraction(0), Fraction(1)])
