@@ -43,7 +43,11 @@ def _make(plain: Callable, single: Callable, scalars: tuple, arrays: tuple, rati
     """Attach type selection while preserving the binding's parameter names and results."""
     signature = inspect.signature(plain)
     parameters = [
-        p.replace(annotation=_Real if p.name in scalars else Sequence[_Real])
+        p.replace(
+            annotation=_Real
+            if p.name in scalars
+            else (Sequence[float] if ratio == "-" else Sequence[_Real])
+        )
         if p.name in (*scalars, *arrays)
         else p
         for p in signature.parameters.values()
