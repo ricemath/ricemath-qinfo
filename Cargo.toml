@@ -22,6 +22,7 @@ include = [
     "!/tests/bibliography.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/version_consistency.rs", "!/tests/bibliography/**", "!/tests/sverif/**",
     "!/tests/tool_present/**", "!/tests/gate-java.mjs", "!/tests/gate-neon.mjs",
+    "!/tests/number_forms_index.rs",
 ]
 
 [lib]

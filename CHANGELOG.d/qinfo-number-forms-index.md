@@ -1,0 +1,1 @@
+- Number types: a list of the number forms of each function (docs/number-forms.tsv), checked by the gate with --check --complete; user text on the number types in README and the functions page.

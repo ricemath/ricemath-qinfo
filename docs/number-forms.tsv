@@ -1,0 +1,58 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	bloch_vector_batch	yes	-	-	-	-			slice of complex matrices: no real-number form, uncertain: the lane input is not a real number
+batch	concurrence_pure_batch	yes	-	-	-	-			slice of complex matrices: no real-number form, uncertain: the lane input is not a real number
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+bloch	bloch_vector	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+bloch	density_from_bloch	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+bloch	pauli_expectation	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+bloch	gell_mann_vector	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+bloch	density_from_gell_mann	yes	native	-	rounded	yes		3, &[0.0; 8], &mut [Complex::zero(); 9]	uncertain: to do
+channel	pauli_channel_kraus	yes	native	-	rounded	yes		0.25, 0.125, 0.125, &mut [Complex::zero(); 16]	uncertain: to do
+channel	generalized_amplitude_damping_kraus	yes	native	-	rounded	yes		0.25, 0.5, &mut [Complex::zero(); 16]	uncertain: to do
+channel	qubit_channel_kraus	yes	native	-	rounded	yes		QubitChannel::BitFlip, 0.25, &mut [Complex::zero(); 8]	uncertain: to do
+channel	apply_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+channel	depolarize	yes	native	-	rounded	yes		2, 0.25, &[Complex::one(), Complex::zero(), Complex::zero(), Complex::zero()], &mut [Complex::zero(); 4]	uncertain: to do
+channel	process_fidelity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+channel	average_gate_fidelity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+composite	kron	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+composite	partial_trace	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+composite	partial_trace_multi	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+composite	permute_subsystems	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+concurrence	concurrence_pure	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+concurrence	i_concurrence	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+concurrence	concurrence	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+concurrence	entanglement_of_formation	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+distance	fidelity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+distance	trace_distance	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+distance	bures_distance	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+distance	hilbert_schmidt_distance	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+distance	jensen_shannon_divergence	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+eigen	hermitian_eigenvalues	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+eigen	hermitian_eigen	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+eigen	psd_sqrt	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+entropy	shannon_entropy	yes	native	-	rounded	yes		&[0.5, 0.5]	uncertain: to do
+entropy	von_neumann_entropy	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+entropy	renyi_entropy	yes	native	-	rounded	yes		2, 2.0, &[Complex::real(0.5), Complex::zero(), Complex::zero(), Complex::real(0.5)], &mut [Complex::zero(); 4]	uncertain: to do
+entropy	relative_entropy	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+entropy	conditional_entropy	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+entropy	mutual_information	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+haar	haar_state	yes	native	-	rounded	yes		2, &[0.0, 0.0, 4.0, 0.0], &mut [Complex::zero(); 2]	uncertain: to do
+haar	haar_unitary	yes	native	-	rounded	yes		2, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], &mut [Complex::zero(); 4]	uncertain: to do
+ppt	partial_transpose	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ppt	negativity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ppt	log_negativity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ppt	realign	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+ppt	ccnr_norm	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	superoperator_from_choi	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	choi_from_superoperator	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	trace_preserving_defect	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	unital_defect	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	choi_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	superoperator_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	ptm_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	kraus_from_choi	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	stinespring_from_kraus	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	kraus_from_stinespring	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+represent	complementary_channel	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+state	density_from_ket	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
+state	purity	yes	native	-	-	-			ratio/integer: the generator does not convert complex inputs or fixed real arrays; uncertain: to do
