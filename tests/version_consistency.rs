@@ -164,9 +164,17 @@ fn given_changelog_when_read_then_task_additions_are_unreleased() {
         .iter()
         .map(|path| fs::read_to_string(path).unwrap())
         .collect::<String>();
+    // Empty task parts add separator whitespace when the page join runs.
+    let compact = |text: &str| {
+        let mut out = text.trim().to_string();
+        while out.contains("\n\n\n") {
+            out = out.replace("\n\n\n", "\n\n");
+        }
+        out
+    };
     assert_eq!(
-        unreleased.trim(),
-        additions.trim(),
+        compact(unreleased),
+        compact(&additions),
         "Unreleased must contain exactly the current task parts"
     );
     let (release, _) = rest.split_once("\n## ").unwrap_or_default();
