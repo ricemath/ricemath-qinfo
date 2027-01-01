@@ -1,0 +1,1 @@
+- Python selects checked integer and Fraction input or NumPy float32 input through existing function names, with generated coverage and unchanged native plain results.

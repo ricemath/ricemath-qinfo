@@ -1,9 +1,12 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The compiled module says gil_used = false: importing it does not turn the lock on."""
 
 import subprocess
 import sys
 import sysconfig
 from pathlib import Path
+
+import pytest
 
 
 def same(pair: tuple[bool, bool]) -> bool:
@@ -27,12 +30,15 @@ def probe() -> tuple[bool, bool]:
 def test_import_keeps_gil_state() -> None:
     """The import leaves the lock as it was."""
     before, after = probe()
-    assert same((before, after))
-    if sysconfig.get_config_var("Py_GIL_DISABLED"):
-        assert (before, after) == (False, False)
+    if not (same((before, after))):
+        pytest.fail("check failed: 30")
+    if sysconfig.get_config_var("Py_GIL_DISABLED") and (before, after) != (False, False):
+        pytest.fail("check failed: 32")
 
 
 def test_compare_finds_a_wrong_pair() -> None:
     """A pair with a changed lock is found."""
-    assert not same((False, True))
-    assert same((True, True))
+    if same((False, True)):
+        pytest.fail("check failed: 37")
+    if not (same((True, True))):
+        pytest.fail("check failed: 38")
